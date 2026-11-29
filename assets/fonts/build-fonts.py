@@ -25,6 +25,7 @@ def subset_text(src, name, instance=None):
     f = TTFont(src)
     if instance: f = instancer.instantiateVariableFont(f, instance)
     opts = subset.Options(); opts.layout_features = ["*"]; opts.name_IDs = ["*"]; opts.notdef_outline = True; opts.glyph_names = False
+    opts.retain_gids = True                  # keep every glyph number: a system copy of the same family can then never be mixed up with this one
     s = subset.Subsetter(opts); s.populate(unicodes=subset.parse_unicodes(TEXT_RANGES)); s.subset(f)
     save(f, name)
 
