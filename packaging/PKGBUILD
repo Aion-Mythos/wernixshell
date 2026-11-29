@@ -47,9 +47,9 @@ optdepends=(
 )
 checkdepends=('nodejs')
 # Source: the GitHub archive of the release tag (v$pkgver). After you tag a release, run `updpkgsums` once to fill in the
-# checksum. To build the current checkout instead (no tag needed), run packaging/build-package.sh.
+# checksum (already filled in for this release). To build the current checkout instead (no tag needed), run packaging/build-package.sh.
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('73a59693c0d6a62ec1281347e4e8b5be63dbb2673758d2f52ca72e447c13e6fc')
 
 check() {
   cd "$pkgname-$pkgver"
