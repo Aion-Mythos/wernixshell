@@ -9,8 +9,8 @@ url='https://github.com/Aion-Mythos/wernixshell'
 # (see /usr/share/licenses/wernixshell/THIRD-PARTY.md).
 license=('GPL-3.0-only' 'MIT' 'Apache-2.0' 'OFL-1.1')
 depends=(
-  'quickshell>=0.3'            # runs the shell
-  'qt6-declarative'            # QtQuick and Qt.labs.folderlistmodel
+  'quickshell'                 # runs the shell; needs 0.3 or newer (no version here: quickshell-git only provides the bare name)
+  'qt6-declarative'            # QtQuick, Shapes, Effects, Qt.labs.folderlistmodel
   'qt6-multimedia'             # QtMultimedia (video wallpapers)
   'hyprland>=0.57'             # workspaces, screen-off; the shell sends Lua dispatchers
   'qt6-multimedia-ffmpeg'      # the FFmpeg backend that decodes the videos
@@ -46,10 +46,9 @@ optdepends=(
   'papirus-icon-theme: app icons in the launcher and notifications'
 )
 checkdepends=('nodejs')
-# Until a version tag exists on GitHub, build from a local archive (git archive --prefix=wernixshell-0.1.0/),
-# then switch to the GitHub tag archive below and run `updpkgsums`.
-source=("$pkgname-$pkgver.tar.gz")
-#source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+# Source: the GitHub archive of the release tag (v$pkgver). After you tag a release, run `updpkgsums` once to fill in the
+# checksum. To build the current checkout instead (no tag needed), run packaging/build-package.sh.
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 check() {
@@ -85,5 +84,6 @@ package() {
   install -Dm644 docs/themes.md "$pkgdir/usr/share/doc/$pkgname/themes.md"
   install -Dm644 docs/DEPENDENCIES.md "$pkgdir/usr/share/doc/$pkgname/DEPENDENCIES.md"
   install -Dm644 docs/hyprland.md "$pkgdir/usr/share/doc/$pkgname/hyprland.md"
+  install -Dm644 docs/lock-screen.md "$pkgdir/usr/share/doc/$pkgname/lock-screen.md"
   cp -r docs/design "$pkgdir/usr/share/doc/$pkgname/design"
 }

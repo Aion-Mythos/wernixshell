@@ -2,3 +2,4 @@
 .qmlls.ini
 packaging/sddm/wernix/background.jpg
 packaging/sddm/wernix/face
+dist/
