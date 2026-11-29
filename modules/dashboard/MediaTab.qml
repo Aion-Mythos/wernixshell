@@ -42,7 +42,7 @@ Item {
                   Label { text: tab.mmss(wave.dragging ? wave.dragValue * (tab.player?.length ?? 0) : song.position); width: parent.width / 2; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 }
                   Label { text: tab.mmss(tab.player?.length ?? 0); width: parent.width / 2; horizontalAlignment: Text.AlignRight; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 } }
             Item { width: 1; height: 6; visible: tab.player !== null }
-            MediaControls { player: tab.player; visible: tab.player !== null }
+            MediaControls { anchors.horizontalCenter: parent.horizontalCenter; player: tab.player; visible: tab.player !== null }
         }
     }
     Tile {

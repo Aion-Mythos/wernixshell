@@ -1,5 +1,5 @@
 // A small music player on the desktop (behind your windows): cover, title and artist, a progress line you can click or
-// drag to seek, shuffle / previous / play / next / repeat, a volume slider and a switch between players. It shows only while a player exists. Where it sits is a setting.
+// drag to seek, shuffle / previous / play / next / repeat and a switch between players. It shows only while a player exists. Where it sits is a setting.
 import QtQuick
 import Quickshell.Widgets
 import Quickshell.Services.Mpris
@@ -23,7 +23,7 @@ Item {
 
     Glass {
         id: card
-        width: 340; height: 212
+        width: 340; height: 176
         radius: Theme.radius(26)
         glassLevel: 0.6
         readonly property int margin: 72
@@ -90,7 +90,7 @@ Item {
         }
 
         Row {                                             // shuffle / previous / play / next / repeat
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 50 }
+            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 }
             spacing: 18
             Repeater {
                 model: [{ kind: "shuffle", icon: "shuffle", ok: widget.player?.shuffleSupported, on: widget.player?.shuffle },
@@ -119,15 +119,6 @@ Item {
                     }
                 }
             }
-        }
-
-        Row {                                             // volume
-            visible: widget.player?.volumeSupported ?? false
-            anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 12 }
-            spacing: 8
-            Icon { anchors.verticalCenter: parent.verticalCenter; size: 18; color: Theme.textDim; text: (widget.player?.volume ?? 1) === 0 ? "volume_off" : "volume_up"
-                   TapHandler { onTapped: { const p = widget.player; if (p) p.volume = p.volume === 0 ? 0.5 : 0; } } }
-            Slider { width: 200; anchors.verticalCenter: parent.verticalCenter; value: widget.player?.volume ?? 0; onMoved: v => { if (widget.player) widget.player.volume = v; } }
         }
     }
 }
