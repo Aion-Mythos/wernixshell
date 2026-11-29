@@ -18,6 +18,7 @@ Scope {
     IpcHandler {
         target: "dashboard"
         function toggle(): void { DashboardState.toggle(); }
+        function openTab(tab: int): void { DashboardState.show(tab); }           // open on a tab: 0 Dash, 1 Media, 2 Performance, 3 Weather
         function pickFace(): void { DashboardState.show(0); DashboardState.picking = true; }      // opens the picture chooser (for testing)
         function cropTest(file: string): void { DashboardState.show(0); DashboardState.picking = true; DashboardState.cropFile = file; }
         function cropSave(): void { DashboardState.cropSave(); }

@@ -28,8 +28,11 @@ PageBase {
                    onClicked: Wallpapers.previewPath = Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : (Wallpapers.videos[0] ?? "") }
     }
     LivePreview { cpu: page.cpu }
-    Label { visible: Wallpapers.videos.length === 0 && Wallpapers.previewPath === ""; width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; leftPadding: 8
+    Label { visible: Wallpapers.videos.length === 0 && Wallpapers.previewPath === "" && !Wallpapers.isVideo(Wallpapers.current); width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; leftPadding: 8
             text: "Add a video first, then test it here. You can also press the play button on any video tile." }
+
+    SectionHeader { visible: Wallpapers.isVideo(Wallpapers.current); text: "Now playing" }
+    RowGroup { visible: Wallpapers.isVideo(Wallpapers.current); LiveTransport {} }
 
     SectionHeader { text: "Playback" }
     RowGroup {
@@ -45,12 +48,53 @@ PageBase {
             checked: !Settings.wallpaper.videoMuted
             onToggled: v => Settings.set("wallpaper", "videoMuted", !v)
         }
+        SliderRow {
+            settingId: "live.volume"
+            visible: !Settings.wallpaper.videoMuted
+            icon: "volume_up"; label: "Volume"; valueLabel: Math.round(Settings.wallpaper.videoVolume * 100) + "%"
+            value: Settings.wallpaper.videoVolume
+            onMoved: v => Settings.set("wallpaper", "videoVolume", Math.round(v * 100) / 100)
+        }
         SelectRow {
             settingId: "live.speed"
             label: "Speed"; subtext: "Playback speed."
             options: [0.5, 0.75, 1, 1.5, 2].map(s => ({ value: s, label: s + "×" }))
             current: Settings.wallpaper.videoSpeed
             onPicked: v => Settings.set("wallpaper", "videoSpeed", v)
+        }
+    }
+
+    SectionHeader { text: "Look" }
+    RowGroup {
+        SelectRow {
+            settingId: "live.fill"
+            label: "Fit"; subtext: "How the video fills the screen."
+            options: [{ value: "fill", label: "Fill (crop)" }, { value: "fit", label: "Fit (bars)" }, { value: "stretch", label: "Stretch" }]
+            current: Settings.wallpaper.videoFill
+            onPicked: v => Settings.set("wallpaper", "videoFill", v)
+        }
+        SliderRow {
+            settingId: "live.dim"
+            icon: "brightness_6"; label: "Dim"; valueLabel: Math.round(Settings.wallpaper.videoDim / 0.7 * 100) + "%"
+            value: Settings.wallpaper.videoDim; to: 0.7
+            onMoved: v => Settings.set("wallpaper", "videoDim", Math.round(v * 100) / 100)
+        }
+    }
+
+    SectionHeader { text: "Playlist" }
+    RowGroup {
+        ToggleRow {
+            settingId: "live.playlist"
+            text: "Playlist"; subtext: "Move on to the next video by itself."
+            checked: Settings.wallpaper.videoPlaylist
+            onToggled: v => Settings.set("wallpaper", "videoPlaylist", v)
+        }
+        SelectRow {
+            visible: Settings.wallpaper.videoPlaylist
+            label: "Next video every"; subtext: "Time between videos."
+            options: [5, 15, 30, 60, 180].map(m => ({ value: m, label: m < 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours") }))
+            current: Settings.wallpaper.videoPlaylistMinutes
+            onPicked: v => Settings.set("wallpaper", "videoPlaylistMinutes", v)
         }
     }
 

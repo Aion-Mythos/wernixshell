@@ -36,9 +36,10 @@ Item {
             Label { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontScript; font.italic: true; color: Theme.accent; font.pixelSize: 19
                     text: tab.player ? (tab.player.trackArtist || "") : "Start music in any player" }
             Item { width: 1; height: 4 }
-            WavySlider { width: parent.width; value: song.position / Math.max(1, tab.player?.length ?? 1); visible: tab.player !== null }
+            WavySlider { id: wave; width: parent.width; value: song.position / Math.max(1, tab.player?.length ?? 1); visible: tab.player !== null
+                         seekable: tab.player?.canSeek ?? false; onSeeked: f => song.seek(f) }
             Row { width: parent.width; visible: tab.player !== null
-                  Label { text: tab.mmss(song.position); width: parent.width / 2; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 }
+                  Label { text: tab.mmss(wave.dragging ? wave.dragValue * (tab.player?.length ?? 0) : song.position); width: parent.width / 2; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 }
                   Label { text: tab.mmss(tab.player?.length ?? 0); width: parent.width / 2; horizontalAlignment: Text.AlignRight; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 } }
             Item { width: 1; height: 6; visible: tab.player !== null }
             MediaControls { player: tab.player; visible: tab.player !== null }

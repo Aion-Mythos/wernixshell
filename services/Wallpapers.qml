@@ -17,6 +17,11 @@ Singleton {
     property string current: ""      // absolute path of the wallpaper in use
     property var files: []           // absolute paths in the folder, sorted by name
     property bool pickerOpen: false
+    // The live wallpaper's transport: VideoWallpaper reports where it is, and listens for seek / restart requests.
+    property real videoPosition: 0                // seconds into the video
+    property real videoDuration: 0
+    signal seekRequested(real fraction)           // 0..1
+    signal restartRequested()
     property string previewPath: ""    // a video being tested in Settings > Live wallpapers (not set as the wallpaper)
     readonly property var images: files.filter(f => !isVideo(f))
     readonly property var videos: files.filter(f => isVideo(f))
@@ -50,6 +55,24 @@ Singleton {
     function remove(path) {
         Quickshell.execDetached(["gio", "trash", path]);
         if (isFavourite(path)) toggleFavourite(path);
+    }
+
+    // Step to the next / previous video (wraps around), or a random other one.
+    function stepVideo(dir) {
+        if (videos.length === 0) return;
+        const i = videos.indexOf(current);
+        set(videos[((i < 0 ? 0 : i + dir) + videos.length) % videos.length]);
+    }
+    function randomVideo() {
+        const pool = videos.filter(p => p !== current);
+        if (pool.length) set(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    // The video playlist: while a video is the wallpaper, move to the next one every N minutes.
+    Timer {
+        interval: Settings.wallpaper.videoPlaylistMinutes * 60000
+        running: Settings.wallpaper.videoPlaylist && root.videos.length > 1 && root.isVideo(root.current)
+        repeat: true
+        onTriggered: root.stepVideo(1)
     }
 
     // The slideshow: every N minutes pick another still wallpaper. A video wallpaper is left alone.
@@ -109,6 +132,8 @@ Singleton {
         function togglePicker(): void { root.pickerOpen = !root.pickerOpen; }
         function random(): void { root.random(false); }
         function set(path: string): void { root.set(path); }
+        function nextVideo(): void { root.stepVideo(1); }
+        function previousVideo(): void { root.stepVideo(-1); }
         function preview(path: string): void { root.previewPath = path; }          // test a video without setting it ("" closes)
     }
 }

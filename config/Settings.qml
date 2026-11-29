@@ -41,7 +41,9 @@ Singleton {
             favourites: [],                                         // wallpaper paths you starred
             slideshow: false, slideshowMinutes: 30, slideshowFavourites: false,   // change wallpaper on a timer
             videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
-            videoPauseFullscreen: true, videoPauseBattery: true     // save power: pause while a window is fullscreen / on battery
+            videoPauseFullscreen: true, videoPauseBattery: true,    // save power: pause while a window is fullscreen / on battery
+            videoVolume: 0.5, videoFill: "fill", videoDim: 0,          // sound level, how the video fills the screen, darkening over it (0..0.7)
+            videoPlaylist: false, videoPlaylistMinutes: 15,         // change to the next video on a timer
         },
         notifications: { timeout: 5 },                              // seconds
         desktop: { clock: true, clockPosition: "topCentre", clockStyle: "poster", clockScale: 1.0, clockColor: "onSurface", clockFont: "auto", player: true, playerPosition: "bottomLeft", clockX: -1, clockY: -1, playerX: -1, playerY: -1 },   // a clock on the wallpaper (Settings > Wallpaper & style)
@@ -106,6 +108,11 @@ Singleton {
         readonly property bool videoPauseFullscreen: root.get("wallpaper", "videoPauseFullscreen")
         readonly property bool videoPauseBattery: root.get("wallpaper", "videoPauseBattery")
         readonly property bool visualiser: root.get("wallpaper", "visualiser")
+        readonly property real videoVolume: root.get("wallpaper", "videoVolume")
+        readonly property string videoFill: root.get("wallpaper", "videoFill")
+        readonly property real videoDim: root.get("wallpaper", "videoDim")
+        readonly property bool videoPlaylist: root.get("wallpaper", "videoPlaylist")
+        readonly property int videoPlaylistMinutes: root.get("wallpaper", "videoPlaylistMinutes")
     }
     readonly property QtObject notifications: QtObject {
         readonly property int timeout: root.get("notifications", "timeout")
