@@ -1,0 +1,89 @@
+# Maintainer: Wernix OS <https://github.com/Aion-Mythos/wernixshell>
+pkgname=wernixshell
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='Desktop shell for Wernix OS: bar, launcher, notifications, wallpapers and settings (QML, Quickshell)'
+arch=('any')    # QML only, nothing is compiled
+url='https://github.com/Aion-Mythos/wernixshell'
+# GPL-3.0-only is the shell. The theme data and font bundled inside carry their own licences
+# (see /usr/share/licenses/wernixshell/THIRD-PARTY.md).
+license=('GPL-3.0-only' 'MIT' 'Apache-2.0' 'OFL-1.1')
+depends=(
+  'quickshell>=0.3'            # runs the shell
+  'qt6-declarative'            # QtQuick and Qt.labs.folderlistmodel
+  'qt6-multimedia'             # QtMultimedia (video wallpapers)
+  'hyprland>=0.57'             # workspaces, screen-off; the shell sends Lua dispatchers
+  'qt6-multimedia-ffmpeg'      # the FFmpeg backend that decodes the videos
+  'fontconfig'
+  'ttf-jetbrains-mono-nerd'    # default UI font
+  'ttf-rubik-vf'               # default clock font
+  'ttf-cascadia-code-nerd'     # default monospace font
+  'pam'                        # lock screen password check
+  'power-profiles-daemon'      # power profiles in the battery popout
+  'cliphist'                   # clipboard history
+  'curl'                       # weather and lyrics
+  'ffmpeg'                     # thumbnails of video wallpapers
+  'xdg-utils'                  # open folders and links
+  'glib2'                      # gio trash, gsettings
+  'ttf-material-symbols-variable'  # icon font
+  'networkmanager'             # Wi-Fi page and the bar network indicator (nmcli)
+  'pipewire'                   # volume, sound page
+  'wireplumber'
+  'upower'                     # battery
+  'bluez'                      # Bluetooth page
+  'brightnessctl'              # brightness slider
+  'wl-clipboard'               # launcher calculator: copy result
+  'systemd'                    # lock and sleep actions (loginctl, systemctl)
+)
+optdepends=(
+  'matugen: Dynamic theme made from the wallpaper'
+  'cava: music visualiser on the desktop'
+  'kitty: terminal that follows the theme'
+  'ghostty: terminal that follows the theme'
+  'pciutils: GPU on the About page'
+  'sddm: Wernix login screen (see /usr/share/wernixshell/packaging)'
+  'plymouth: Wernix boot splash (see /usr/share/wernixshell/packaging)'
+  'papirus-icon-theme: app icons in the launcher and notifications'
+)
+checkdepends=('nodejs')
+# Until a version tag exists on GitHub, build from a local archive (git archive --prefix=wernixshell-0.1.0/),
+# then switch to the GitHub tag archive below and run `updpkgsums`.
+source=("$pkgname-$pkgver.tar.gz")
+#source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+  cd "$pkgname-$pkgver"
+  node tests/utils.test.mjs
+  node tests/qml-hygiene.test.mjs
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+
+  # The shell itself. Quickshell finds named configs under <XDG config dir>/quickshell/<name>/, and the
+  # system XDG config dir is /etc/xdg, so /etc/xdg/quickshell/wernixshell links to the files in /usr/share.
+  install -d "$pkgdir/usr/share/$pkgname"
+  cp -r shell.qml assets components config data modules services utils "$pkgdir/usr/share/$pkgname/"
+  install -d "$pkgdir/etc/xdg/quickshell"
+  ln -s "/usr/share/$pkgname" "$pkgdir/etc/xdg/quickshell/$pkgname"
+
+  # Login screen, boot splash and their installer
+  install -d "$pkgdir/usr/share/$pkgname/packaging"
+  cp -rL packaging/sddm packaging/plymouth "$pkgdir/usr/share/$pkgname/packaging/"
+  install -m755 packaging/install-boot-themes.sh packaging/sync-sddm.sh packaging/wernix-doctor "$pkgdir/usr/share/$pkgname/packaging/"
+
+  # Licences and credits
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 CREDITS.md "$pkgdir/usr/share/licenses/$pkgname/CREDITS.md"
+  install -Dm644 licenses/THIRD-PARTY.md "$pkgdir/usr/share/licenses/$pkgname/THIRD-PARTY.md"
+  install -Dm644 licenses/Apache-2.0-tokyonight.txt "$pkgdir/usr/share/licenses/$pkgname/Apache-2.0-tokyonight.txt"
+  install -Dm644 assets/fonts/OFL.txt "$pkgdir/usr/share/licenses/$pkgname/OFL.txt"
+
+  # Docs
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 docs/themes.md "$pkgdir/usr/share/doc/$pkgname/themes.md"
+  install -Dm644 docs/DEPENDENCIES.md "$pkgdir/usr/share/doc/$pkgname/DEPENDENCIES.md"
+  install -Dm644 docs/hyprland.md "$pkgdir/usr/share/doc/$pkgname/hyprland.md"
+  cp -r docs/design "$pkgdir/usr/share/doc/$pkgname/design"
+}

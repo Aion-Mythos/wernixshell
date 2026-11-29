@@ -1,0 +1,308 @@
+[
+ {
+  "id": "wernixos",
+  "label": "Wernix",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "070504",
+     "1c1916",
+     "63a19c",
+     "8dc0bb",
+     "a6a29c"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "f2f0ec",
+     "e4e2dc",
+     "206060",
+     "206060",
+     "615d57"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "catppuccin",
+  "label": "Catppuccin",
+  "flavours": [
+   {
+    "id": "mocha-dark",
+    "label": "Mocha",
+    "mode": "dark",
+    "swatch": [
+     "1E1E2E",
+     "45475A",
+     "CBA6F7",
+     "89B4FA",
+     "F5C2E7"
+    ]
+   },
+   {
+    "id": "latte-light",
+    "label": "Latte",
+    "mode": "light",
+    "swatch": [
+     "EFF1F5",
+     "CCD0DA",
+     "8839EF",
+     "1E66F5",
+     "EA76CB"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "gruvbox",
+  "label": "Gruvbox",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "282828",
+     "504945",
+     "FABD2F",
+     "8EC07C",
+     "D3869B"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "FBF1C7",
+     "D5C4A1",
+     "AF3A03",
+     "427B58",
+     "8F3F71"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rosepine",
+  "label": "Rosé Pine",
+  "flavours": [
+   {
+    "id": "main-dark",
+    "label": "Main",
+    "mode": "dark",
+    "swatch": [
+     "191724",
+     "26233A",
+     "C4A7E7",
+     "9CCFD8",
+     "EBBCBA"
+    ]
+   },
+   {
+    "id": "dawn-light",
+    "label": "Dawn",
+    "mode": "light",
+    "swatch": [
+     "FAF4ED",
+     "DFDAD9",
+     "907AA9",
+     "286983",
+     "D7827E"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "everforest",
+  "label": "Everforest",
+  "flavours": [
+   {
+    "id": "hard-dark",
+    "label": "Hard dark",
+    "mode": "dark",
+    "swatch": [
+     "1E2326",
+     "343E43",
+     "7FBBB3",
+     "83C092",
+     "A7C080"
+    ]
+   },
+   {
+    "id": "medium-dark",
+    "label": "Medium dark",
+    "mode": "dark",
+    "swatch": [
+     "2D353B",
+     "475258",
+     "7FBBB3",
+     "83C092",
+     "A7C080"
+    ]
+   },
+   {
+    "id": "soft-dark",
+    "label": "Soft dark",
+    "mode": "dark",
+    "swatch": [
+     "323C41",
+     "4D585D",
+     "7FBBB3",
+     "83C092",
+     "A7C080"
+    ]
+   },
+   {
+    "id": "medium-light",
+    "label": "Medium light",
+    "mode": "light",
+    "swatch": [
+     "FDF6E3",
+     "EAE4CA",
+     "3A94C5",
+     "35A77C",
+     "8DA101"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tokyonight",
+  "label": "Tokyo Night",
+  "flavours": [
+   {
+    "id": "medium-dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "1A1B26",
+     "3B4261",
+     "7AA2F7",
+     "9ECE6A",
+     "BB9AF7"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nord",
+  "label": "Nord",
+  "flavours": [
+   {
+    "id": "medium-dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "2E3440",
+     "4C566A",
+     "88C0D0",
+     "81A1C1",
+     "5E81AC"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dracula",
+  "label": "Dracula",
+  "flavours": [
+   {
+    "id": "medium-dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "282A36",
+     "4D4F66",
+     "BD93F9",
+     "50FA7B",
+     "FF79C6"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "onedark",
+  "label": "One Dark",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "282C34",
+     "3E4452",
+     "61AFEF",
+     "C678DD",
+     "56B6C2"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "FAFAFA",
+     "E5E5E6",
+     "4078F2",
+     "A626A4",
+     "0184BC"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "solarized",
+  "label": "Solarized",
+  "flavours": [
+   {
+    "id": "medium-dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "002B36",
+     "0D4250",
+     "268BD2",
+     "2AA198",
+     "6C71C4"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "oxocarbon",
+  "label": "Oxocarbon",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "161616",
+     "393939",
+     "78a9ff",
+     "be95ff",
+     "3ddbd9"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "f2f4f8",
+     "e0e1e5",
+     "0f62fe",
+     "673ab7",
+     "08bdba"
+    ]
+   }
+  ]
+ }
+]

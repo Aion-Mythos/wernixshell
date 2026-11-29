@@ -1,0 +1,112 @@
+// The wallpaper library and the current choice.
+// Files come from the wallpaper folder (shell.json: wallpaper.dir). The current wallpaper is kept in
+// ~/.local/state/wernixshell/wallpaper/path.txt, the file a script can write, so changing the wallpaper from
+// the terminal works too. This service also runs the slideshow and decides when a video wallpaper should pause.
+pragma Singleton
+import QtQuick
+import Qt.labs.folderlistmodel
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Services.UPower
+import qs.config
+
+Singleton {
+    id: root
+
+    property string current: ""      // absolute path of the wallpaper in use
+    property var files: []           // absolute paths in the folder, sorted by name
+    property bool pickerOpen: false
+    readonly property var images: files.filter(f => !isVideo(f))
+    readonly property var videos: files.filter(f => isVideo(f))
+
+    // "~/Pictures" -> "/home/you/Pictures"
+    readonly property string dir: Settings.wallpaper.dir.replace(/^~/, Paths.home)
+    readonly property string stateFile: Paths.state + "/wallpaper/path.txt"
+
+    function isVideo(path) { return /\.(mp4|webm|mkv)$/i.test(path); }
+    function set(path) { current = path; stateWriter.setText(path); }
+
+    // Favourites (stored in shell.json as a list of paths).
+    function isFavourite(path) { return Settings.wallpaper.favourites.includes(path); }
+    function toggleFavourite(path) {
+        const favs = Settings.wallpaper.favourites.filter(p => p !== path);
+        if (favs.length === Settings.wallpaper.favourites.length) favs.push(path);
+        Settings.set("wallpaper", "favourites", favs);
+    }
+
+    // A random still wallpaper (not the current one), from your favourites or from all images.
+    function random(favouritesOnly) {
+        const pool = (favouritesOnly ? images.filter(p => isFavourite(p)) : images).filter(p => p !== current);
+        if (pool.length) set(pool[Math.floor(Math.random() * pool.length)]);
+    }
+
+    // Add files (copied into the wallpaper folder, never overwriting) or remove one (moved to the trash).
+    function add(paths) {
+        const usable = paths.filter(p => /\.(jpe?g|png|webp|mp4|webm|mkv)$/i.test(p));
+        if (usable.length) Quickshell.execDetached(["cp", "-n", ...usable, dir + "/"]);
+    }
+    function remove(path) {
+        Quickshell.execDetached(["gio", "trash", path]);
+        if (isFavourite(path)) toggleFavourite(path);
+    }
+
+    // The slideshow: every N minutes pick another still wallpaper. A video wallpaper is left alone.
+    Timer {
+        interval: Settings.wallpaper.slideshowMinutes * 60000
+        running: Settings.wallpaper.slideshow && root.images.length > 1
+        repeat: true
+        onTriggered: if (!root.isVideo(root.current)) root.random(Settings.wallpaper.slideshowFavourites)
+    }
+
+    // A video wallpaper pauses when you ask, when a window is fullscreen, or on battery (each can be turned off).
+    readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.lastIpcObject?.hasfullscreen === true
+    readonly property bool videoShouldPause: Settings.wallpaper.videoPaused
+        || (Settings.wallpaper.videoPauseFullscreen && fullscreenActive)
+        || (Settings.wallpaper.videoPauseBattery && UPower.onBattery)
+
+    FolderListModel {
+        id: folder
+        folder: "file://" + root.dir
+        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.mp4", "*.webm", "*.mkv"]
+        showDirs: false
+        // Copy the model into a plain array whenever it changes.
+        onCountChanged: {
+            root.files = Array.from({ length: count }, (_, i) => get(i, "filePath"));
+            if (root.current === "" && root.files.length) root.current = root.files[0];   // first run
+        }
+    }
+
+    // Older builds kept the choice in current-wallpaper.txt. Read it once, move it to path.txt, then watch path.txt.
+    property bool legacyDone: false
+    FileView {
+        path: Paths.state + "/current-wallpaper.txt"
+        printErrors: false
+        onLoaded: {
+            const old = text().trim();
+            if (old !== "") root.set(old);
+            Quickshell.execDetached(["mv", Paths.state + "/current-wallpaper.txt", Paths.state + "/current-wallpaper.txt.migrated"]);
+            root.legacyDone = true;
+        }
+        onLoadFailed: root.legacyDone = true
+    }
+    FileView {
+        id: stateReader
+        path: root.legacyDone ? root.stateFile : ""     // only after the old file has been dealt with
+        printErrors: false
+        watchChanges: true                               // a script may rewrite this file
+        onFileChanged: reload()
+        onLoaded: { const p = text().trim(); if (p !== "" && p !== root.current) root.current = p; }
+    }
+    FileView { id: stateWriter; path: root.stateFile; printErrors: false }
+
+    Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", Paths.state + "/wallpaper", Paths.cache + "/thumbs"])
+
+    // qs -c wernixshell ipc call wallpaper random
+    IpcHandler {
+        target: "wallpaper"
+        function togglePicker(): void { root.pickerOpen = !root.pickerOpen; }
+        function random(): void { root.random(false); }
+        function set(path: string): void { root.set(path); }
+    }
+}

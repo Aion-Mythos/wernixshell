@@ -1,0 +1,60 @@
+# Wernix Shell
+
+The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshell.org) and running on Hyprland.
+
+![Wernix Shell screenshot](docs/screenshot.png)
+<!-- Screenshot placeholder: save a screenshot as docs/screenshot.png -->
+
+- **Bar**: top, bottom, left or right, in a dozen styles (islands, pill, glass, floating, outline, neon, tabs, notch,
+  dock...), with workspaces, clock, tray, volume, network, battery and notifications.
+- **Dashboard**: weather, profile, calendar, system rings, a media player, performance and weather tabs.
+- **Launcher**: fuzzy app search, calculator, power actions, most-used apps first. **Clipboard history**, **session
+  menu**, **shortcut cheat sheet**, **volume/brightness OSD**, **notifications** with a history panel and Do Not Disturb.
+- **Desktop**: wallpapers (images with crossfade, videos), a poster clock, a mini music player (both draggable), a
+  music visualiser.
+- **Lock screen** and matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
+- **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
+  Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,
+  fonts, network, Bluetooth, sound, display, power and more.
+
+## Install
+
+1. Install the dependencies. The full list, with what each one is for, is in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+   Check your machine and get the exact install command with:
+
+   ```bash
+   git clone https://github.com/Aion-Mythos/wernixshell ~/.config/quickshell/wernixshell
+   bash ~/.config/quickshell/wernixshell/packaging/wernix-doctor
+   ```
+
+2. Start it (`-d` runs it in the background; run only one shell at a time, two fight over the notification service):
+
+   ```bash
+   qs -c wernixshell -d
+   ```
+
+3. Start it with Hyprland and add the keybinds: see [docs/hyprland.md](docs/hyprland.md).
+
+Try it without installing: `qs -p /path/to/wernixshell`.
+
+Settings live in `~/.config/wernixshell/shell.json`; the Settings window edits it. Nothing in the shell depends on
+where it is installed or on a particular user name.
+
+## Login screen and boot splash
+
+```bash
+bash packaging/install-boot-themes.sh all        # SDDM login screen + Plymouth splash (asks for sudo)
+bash packaging/install-boot-themes.sh autosync   # keep the login screen's colours, wallpaper and face in step with the shell
+```
+
+See [docs/lock-screen.md](docs/lock-screen.md) for the lock screen (off until you switch it on in Settings > Power).
+
+## Arch package
+
+`packaging/PKGBUILD` installs the shell as a system config (`qs -c wernixshell` works with no link), plus the SDDM and
+Plymouth themes.
+
+## Licence
+
+GPL-3.0-only. Fonts, theme data and brand assets keep their own licences: see [CREDITS.md](CREDITS.md) and
+[licenses/THIRD-PARTY.md](licenses/THIRD-PARTY.md).

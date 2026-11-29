@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=Wernix OS
+Description=Blurred wallpaper, a poster clock and the Wernix mark with turning rings
+Author=Wernix OS
+License=GPL-3.0-only
+Type=sddm-theme
+Version=0.1
+Website=https://github.com/Aion-Mythos/wernixshell
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=wernix
+Theme-API=2.0

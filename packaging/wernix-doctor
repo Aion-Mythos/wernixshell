@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Checks that everything Wernix Shell needs is on this machine, feature by feature, and prints the one command that
+# installs what is missing (Arch and Arch-based systems). Changes nothing.   Run: bash packaging/wernix-doctor
+missing=()      # pacman packages to install
+ok()   { printf '  \033[32m✓\033[0m %s\n' "$1"; }
+bad()  { printf '  \033[31m✗\033[0m %s  (%s)\n' "$1" "$2"; missing+=("$3"); }
+warn() { printf '  \033[33m!\033[0m %s\n' "$1"; }
+bin()  { command -v "$1" >/dev/null 2>&1; }
+font() { fc-list 2>/dev/null | grep -qi "$1"; }
+svc()  { systemctl is-active --quiet "$1" 2>/dev/null; }
+need_bin()  { bin "$1" && ok "$1" || bad "$1" "$2" "$3"; }
+need_font() { font "$1" && ok "font: $1" || bad "font: $1" "$2" "$3"; }
+need_svc()  { svc "$1" && ok "$1 running" || bad "$1 not running" "sudo systemctl enable --now $1" "$2"; }
+section() { printf '\n\033[1m%s\033[0m\n' "$1"; }
+
+section "Core (the shell does not start without these)"
+need_bin qs "Quickshell 0.3 or newer" quickshell
+if bin qs; then v="$(qs --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)"; [[ -n $v && $(printf '%s\n0.3.0\n' "$v" | sort -V | head -1) == 0.3.0 ]] && ok "Quickshell $v is 0.3 or newer" || warn "Quickshell $v: 0.3 or newer is needed"; fi
+need_bin hyprctl "Hyprland 0.57 or newer, Lua config" hyprland
+if bin Hyprland; then hv="$(Hyprland --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)"; [[ -n $hv && $(printf '%s\n0.57.0\n' "$hv" | sort -V | head -1) == 0.57.0 ]] && ok "Hyprland $hv is 0.57 or newer" || warn "Hyprland $hv: 0.57 or newer is needed"; fi
+[[ -e /usr/lib/qt6/qml/QtQuick/Effects || -e /usr/lib/qt6/qml/QtQuick/Effects/qmldir ]] && ok "Qt Quick (qt6-declarative)" || bad "qt6-declarative" "QtQuick Effects/Shapes" qt6-declarative
+[[ -d /usr/lib/qt6/qml/QtMultimedia ]] && ok "Qt Multimedia (video wallpapers)" || bad "qt6-multimedia-ffmpeg" "video wallpapers" qt6-multimedia-ffmpeg
+need_bin fc-list "font tools" fontconfig
+
+section "Fonts (icons and text; without them you see empty boxes or fallback fonts)"
+need_font "Material Symbols Rounded" "all icons" ttf-material-symbols-variable
+need_font "JetBrainsMono Nerd Font" "main UI font (changeable in Settings > Fonts)" ttf-jetbrains-mono-nerd
+need_font "Rubik" "clock font" ttf-rubik-vf
+need_font "CaskaydiaCove" "monospace font" ttf-cascadia-code-nerd
+
+section "Network, Bluetooth, sound, power"
+need_svc NetworkManager networkmanager
+need_svc bluetooth bluez
+bin wpctl && ok "wireplumber / pipewire" || bad "pipewire, wireplumber" "volume and sound page" pipewire
+bin wpctl || missing+=(wireplumber)
+need_svc upower upower
+need_bin brightnessctl "brightness slider" brightnessctl
+need_bin powerprofilesctl "battery popout power profiles" power-profiles-daemon
+need_bin systemctl "lock, sleep, restart, shut down" systemd
+[[ -e /etc/pam.d/login ]] && ok "PAM login service (lock screen password check)" || bad "pam" "lock screen" pam
+
+section "Features"
+need_bin wl-copy "launcher calculator, clipboard, About copy" wl-clipboard
+need_bin cliphist "clipboard history (also start: wl-paste --watch cliphist store)" cliphist
+need_bin curl "weather, lyrics" curl
+need_bin ffmpeg "video wallpaper thumbnails" ffmpeg
+need_bin cava "music visualiser" cava
+need_bin matugen "Dynamic theme from the wallpaper" matugen
+need_bin xdg-open "Open folder / links" xdg-utils
+need_bin gio "move wallpapers to the trash" glib2
+need_bin gsettings "dark/light mode for GTK apps" glib2
+[[ -d /usr/share/icons/Papirus ]] && ok "icon theme (Papirus)" || bad "icon theme" "app icons in launcher and notifications" papirus-icon-theme
+
+section "Optional"
+bin kitty || bin ghostty && ok "terminal that follows the theme (kitty or ghostty)" || warn "kitty or ghostty: only needed for terminal theming"
+bin lspci && ok "lspci (GPU on the About page)" || warn "pciutils: shows the GPU on the About page"
+bin sddm && ok "SDDM (login screen: packaging/install-boot-themes.sh sddm)" || warn "sddm: only for the Wernix login screen"
+bin plymouth-set-default-theme && ok "Plymouth (boot splash: packaging/install-boot-themes.sh plymouth)" || warn "plymouth: only for the Wernix boot splash"
+
+echo
+if ((${#missing[@]})); then
+  mapfile -t uniq < <(printf '%s\n' "${missing[@]}" | sort -u)
+  echo "Install what is missing:"; echo "  sudo pacman -S --needed ${uniq[*]}"
+  exit 1
+fi
+echo "Everything the shell needs is here."

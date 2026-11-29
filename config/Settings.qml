@@ -1,0 +1,229 @@
+// All user settings live in ONE file, ~/.config/wernixshell/shell.json. You can edit it by hand and the Settings
+// window writes to it too. The whole file is kept in memory (`data`), so keys this shell doesn't know about (for
+// example the old fork's) are written back untouched. Before the first write a copy is saved as shell.json.backup.
+//
+// Code reads  Settings.<group>.<key>  and changes a value with  Settings.set(group, key, value).
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs.services
+
+Singleton {
+    id: root
+
+    property var data: ({})                  // the parsed shell.json
+    property bool broken: false              // true while the file can't be parsed (never overwrite it then)
+    property bool backedUp: false
+    property bool ready: false               // true once shell.json has been read (or found missing)
+    property string pendingText: ""
+    property real lastWrite: 0               // when we last saved; our own saves must not trigger a reload
+    readonly property string path: Paths.config + "/shell.json"
+
+    // A value the file doesn't have falls back to this.
+    readonly property var defaults: ({
+        theme: {
+            name: "wernixos", flavour: "dark",                      // a theme folder + variant; "dynamic" = colours from the wallpaper; "custom:<id>" = yours
+            mode: "dark",                                           // the mode in use right now: "dark" | "light"
+            modeSource: "manual",                                   // who picks the mode: "manual" | "system" | "time" | "sunset"
+            darkFrom: "19:00", darkUntil: "07:00",                  // the dark hours for modeSource "time"
+            latitude: null, longitude: null,                        // for modeSource "sunset" (degrees)
+            variant: "scheme-tonal-spot", contrast: 0,              // Dynamic theme: matugen scheme type, contrast -1..1
+            accentOverride: "", locked: false, source: "",          // Dynamic: your own accent (hex), freeze the palette, a fixed source wallpaper
+            favourites: [], hidden: [], showHidden: false,          // theme ids you starred / hid
+            targets: { hyprland: false, gtk: false, qt: false, terminals: false }   // which other things follow the theme (applied in a later update)
+        },
+        launcher: { maxShown: 7, enableDangerousActions: false, view: "grid", hidden: [] },
+        wallpaper: {
+            dir: "~/Pictures/Wallpapers",
+            visualiser: true,                                       // bars at the bottom of the desktop that move with the music
+            fill: "fill",                                           // "fill" (crop) | "fit" | "stretch" | "centre" | "tile"
+            favourites: [],                                         // wallpaper paths you starred
+            slideshow: false, slideshowMinutes: 30, slideshowFavourites: false,   // change wallpaper on a timer
+            videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
+            videoPauseFullscreen: true, videoPauseBattery: true     // save power: pause while a window is fullscreen / on battery
+        },
+        notifications: { timeout: 5 },                              // seconds
+        desktop: { clock: true, clockPosition: "topCentre", clockStyle: "poster", clockScale: 1.0, clockColor: "onSurface", clockFont: "auto", player: true, playerPosition: "bottomLeft", clockX: -1, clockY: -1, playerX: -1, playerY: -1 },   // a clock on the wallpaper (Settings > Wallpaper & style)
+        lock: { enabled: false },                                   // the lock screen is off until you turn it on (Settings > Power)
+        idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
+        appearance: {
+            animations: true, animationSpeed: 1,
+            transparency: 0,                                        // 0..0.6: how see-through panels are
+            rounding: 1,                                            // 0..1.5: multiplies the corner radius of panels and tiles
+            borderWidth: 1                                          // 0..3 px: outline around panels
+        },        // 1 = normal, 2 = twice as fast
+        fonts: { main: "JetBrainsMono Nerd Font", clock: "Rubik", mono: "CaskaydiaCove NF", icons: "Material Symbols Rounded", extras: true },   // see Settings > Fonts
+        region: { clock: "24", dataUnits: "binary" },                 // clock "24" | "12"; data sizes "binary" (KiB) | "decimal" (KB)
+        weather: { mode: "auto", city: "", latitude: null, longitude: null, units: "metric" },   // auto = found from your internet address
+        bar: { height: 36, style: "islands", position: "bottom" }                                         // bar height in pixels; the contents scale with it
+    })
+    function get(group, key) {
+        const v = data[group]?.[key];
+        const d = defaults[group][key];
+        // A value of the wrong kind (old files from the previous shell, hand edits) falls back to the default.
+        return v !== undefined && v !== null && (d === null || d === undefined || typeof v === typeof d) ? v : d;
+    }
+
+    // The groups, as objects so the rest of the code reads like Settings.theme.name.
+    readonly property QtObject theme: QtObject {
+        readonly property string name: root.get("theme", "name")
+        readonly property string flavour: root.get("theme", "flavour")   // file name, e.g. "mocha-dark"
+        readonly property string mode: root.get("theme", "mode")
+        readonly property string modeSource: root.get("theme", "modeSource")
+        readonly property string darkFrom: root.get("theme", "darkFrom")
+        readonly property string darkUntil: root.get("theme", "darkUntil")
+        readonly property var latitude: root.get("theme", "latitude")
+        readonly property var longitude: root.get("theme", "longitude")
+        readonly property string variant: root.get("theme", "variant")
+        readonly property real contrast: root.get("theme", "contrast")
+        readonly property string accentOverride: root.get("theme", "accentOverride")
+        readonly property bool locked: root.get("theme", "locked")
+        readonly property string source: root.get("theme", "source")
+        readonly property var favourites: root.get("theme", "favourites")
+        readonly property var hidden: root.get("theme", "hidden")
+        readonly property bool showHidden: root.get("theme", "showHidden")
+        readonly property var targets: root.get("theme", "targets")
+    }
+    readonly property QtObject launcher: QtObject {
+        readonly property int maxShown: root.get("launcher", "maxShown")       // rows visible at once
+        readonly property bool enableDangerousActions: root.get("launcher", "enableDangerousActions")
+        readonly property string view: root.get("launcher", "view")            // "grid" | "list"
+        // Favourites start from the old fork's key (favouriteApps) until you change them here.
+        readonly property var favourites: root.data.launcher?.favourites ?? root.data.launcher?.favouriteApps ?? []
+        readonly property var hidden: root.get("launcher", "hidden")           // app ids you hid from the launcher
+    }
+    readonly property QtObject wallpaper: QtObject {
+        readonly property string dir: root.get("wallpaper", "dir")
+        readonly property string fill: root.get("wallpaper", "fill")
+        readonly property var favourites: root.get("wallpaper", "favourites")
+        readonly property bool slideshow: root.get("wallpaper", "slideshow")
+        readonly property int slideshowMinutes: root.get("wallpaper", "slideshowMinutes")
+        readonly property bool slideshowFavourites: root.get("wallpaper", "slideshowFavourites")
+        readonly property bool videoPaused: root.get("wallpaper", "videoPaused")
+        readonly property bool videoMuted: root.get("wallpaper", "videoMuted")
+        readonly property real videoSpeed: root.get("wallpaper", "videoSpeed")
+        readonly property bool videoPauseFullscreen: root.get("wallpaper", "videoPauseFullscreen")
+        readonly property bool videoPauseBattery: root.get("wallpaper", "videoPauseBattery")
+        readonly property bool visualiser: root.get("wallpaper", "visualiser")
+    }
+    readonly property QtObject notifications: QtObject {
+        readonly property int timeout: root.get("notifications", "timeout")
+    }
+    readonly property QtObject appearance: QtObject {
+        readonly property bool animations: root.get("appearance", "animations")
+        readonly property real animationSpeed: root.get("appearance", "animationSpeed")
+        readonly property real transparency: root.get("appearance", "transparency")
+        readonly property real rounding: root.get("appearance", "rounding")
+        readonly property int borderWidth: root.get("appearance", "borderWidth")
+    }
+    readonly property QtObject bar: QtObject {
+        readonly property int height: root.get("bar", "height")
+        readonly property string position: root.get("bar", "position")   // "top" or "bottom" (an old "Left" value counts as bottom)
+        readonly property string style: root.get("bar", "style")      // "islands" | "pill" | "straight" | "transparent"
+    }
+    readonly property QtObject fonts: QtObject {
+        readonly property string main: root.get("fonts", "main")          // all normal text
+        readonly property string clock: root.get("fonts", "clock")        // the clock and big numbers
+        readonly property string mono: root.get("fonts", "mono")          // small data (times, speeds, names of hardware)
+        readonly property string icons: root.get("fonts", "icons")        // the icon font
+        readonly property bool extras: root.get("fonts", "extras")        // the dashboard's decorative typefaces
+    }
+    readonly property QtObject region: QtObject {
+        readonly property string clock: root.get("region", "clock")
+        readonly property string dataUnits: root.get("region", "dataUnits")
+    }
+    // The Qt time format for the chosen clock ("14:05" or "2:05 PM"); use it with Qt.formatTime / formatDateTime.
+    readonly property string timeFormat: region.clock === "12" ? "h:mm AP" : "HH:mm"
+    readonly property QtObject weather: QtObject {
+        readonly property string mode: root.get("weather", "mode")             // "auto" | "manual"
+        readonly property string city: root.get("weather", "city")
+        readonly property var latitude: root.get("weather", "latitude")
+        readonly property var longitude: root.get("weather", "longitude")
+        readonly property string units: root.get("weather", "units")           // "metric" | "imperial"
+    }
+    readonly property QtObject desktop: QtObject {
+        readonly property bool clock: root.get("desktop", "clock")
+        readonly property string clockPosition: root.get("desktop", "clockPosition")     // topLeft | topCentre | topRight | bottomLeft | bottomCentre | bottomRight | centre
+        readonly property real clockScale: root.get("desktop", "clockScale")             // 0.5 .. 2
+        readonly property string clockColor: root.get("desktop", "clockColor")           // a theme colour role
+        // Where you dragged each widget, as a fraction of the free room (0..1). -1 = use the position preset.
+        readonly property real clockX: root.get("desktop", "clockX")
+        readonly property real clockY: root.get("desktop", "clockY")
+        readonly property real playerX: root.get("desktop", "playerX")
+        readonly property real playerY: root.get("desktop", "playerY")
+        readonly property bool player: root.get("desktop", "player")                     // the mini music player
+        readonly property string playerPosition: root.get("desktop", "playerPosition")   // same positions as the clock
+        readonly property string clockFont: root.get("desktop", "clockFont")             // "auto" or a family name
+        readonly property string clockStyle: root.get("desktop", "clockStyle")           // poster | greeting | big | stacked | minimal
+    }
+    readonly property QtObject lock: QtObject {
+        readonly property bool enabled: root.get("lock", "enabled")
+    }
+    readonly property QtObject idle: QtObject {
+        readonly property int screenOff: root.get("idle", "screenOff")
+        readonly property int suspend: root.get("idle", "suspend")
+        readonly property int lock: root.get("idle", "lock")             // minutes of no input before locking, 0 = never
+    }
+
+    // Change one value, or several in one write so nothing sees a half-applied state.
+    function set(group, key, value) { setMany(group, { [key]: value }); }
+    function setMany(group, values) {
+        if (broken || !ready) { console.warn("shell.json is not loaded or has a syntax error; change not saved"); return; }
+        const next = JSON.parse(JSON.stringify(data));        // copy, so bindings see a new object
+        next[group] = next[group] ?? {};
+        for (const key in values) next[group][key] = values[key];
+        data = next;
+        write();
+    }
+
+    function write() {
+        pendingText = JSON.stringify(data, null, 4) + "\n";
+        lastWrite = Date.now();
+        if (backedUp) file.setText(pendingText);
+        else backup.running = true;                           // first write: keep a copy of the original first
+    }
+    // `cp -n` never overwrites an existing backup. Write the new file once the copy is done.
+    Process {
+        id: backup
+        command: ["cp", "-n", root.path, root.path + ".backup"]
+        onExited: { root.backedUp = true; file.setText(root.pendingText); }
+    }
+
+    FileView {
+        id: file
+        path: root.path
+        printErrors: false             // the file may not exist yet
+        watchChanges: true             // pick up hand edits
+        onFileChanged: if (Date.now() - root.lastWrite > 1000) reload()
+        onLoaded: {
+            try { root.data = JSON.parse(text()); root.broken = false; }
+            catch (e) { root.broken = true; console.warn("shell.json is not valid JSON:", e); }
+            root.ready = true;
+            root.migrateLegacy();
+        }
+        onLoadFailed: { root.ready = true; root.migrateLegacy(); }
+    }
+
+    // Older builds saved UI changes to settings.json. Merge it into shell.json once, then rename it.
+    // The path is only set after shell.json is loaded, so merging can never write a half-empty file.
+    property string legacyPath: ""
+    function migrateLegacy() {
+        if (legacyPath === "" && !broken) legacyPath = Paths.config + "/settings.json";
+    }
+    FileView {
+        id: legacy
+        path: root.legacyPath
+        printErrors: false
+        onLoaded: {
+            let old = {};
+            try { old = JSON.parse(text()); } catch (e) { return; }
+            for (const group in old) {
+                const values = {};
+                for (const key in old[group]) if (old[group][key] !== null) values[key] = old[group][key];
+                if (Object.keys(values).length) root.setMany(group, values);
+            }
+            Quickshell.execDetached(["mv", Paths.config + "/settings.json", Paths.config + "/settings.json.migrated"]);
+        }
+    }
+}

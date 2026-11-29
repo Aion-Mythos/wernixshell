@@ -1,0 +1,1534 @@
+{
+  "name": "Wernix OS",
+  "version": 1,
+  "color": {
+    "themes": [
+      {
+        "id": "dark",
+        "name": "Dark"
+      },
+      {
+        "id": "light",
+        "name": "Light"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "verdigris-50",
+        "value": "#eaf7f5",
+        "usage": "Primitive. Brand primary (Verdigris). Extremely light backgrounds."
+      },
+      {
+        "name": "verdigris-100",
+        "value": "#d5ece9",
+        "usage": "Primitive. Brand primary (Verdigris). Subtle background surfaces."
+      },
+      {
+        "name": "verdigris-200",
+        "value": "#b4dad6",
+        "usage": "Primitive. Brand primary (Verdigris). Light borders and backgrounds."
+      },
+      {
+        "name": "verdigris-300",
+        "value": "#8dc0bb",
+        "usage": "Primitive. Brand primary (Verdigris). Muted interactive elements."
+      },
+      {
+        "name": "verdigris-400",
+        "value": "#63a19c",
+        "usage": "Primitive. Brand primary (Verdigris). Secondary emphasis."
+      },
+      {
+        "name": "verdigris-500",
+        "value": "#337774",
+        "usage": "Primitive. Brand primary (Verdigris). Core colour of the family."
+      },
+      {
+        "name": "verdigris-600",
+        "value": "#206060",
+        "usage": "Primitive. Brand primary (Verdigris). Primary interactive states."
+      },
+      {
+        "name": "verdigris-700",
+        "value": "#144c4c",
+        "usage": "Primitive. Brand primary (Verdigris). Darker emphasis."
+      },
+      {
+        "name": "verdigris-800",
+        "value": "#0a3637",
+        "usage": "Primitive. Brand primary (Verdigris). Strong contrast and dark surfaces."
+      },
+      {
+        "name": "verdigris-900",
+        "value": "#052223",
+        "usage": "Primitive. Brand primary (Verdigris). Deepest shade."
+      },
+      {
+        "name": "neutral-0",
+        "value": "#fefdfc",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Brightest Bone: raised and overlay surfaces in the light theme, one step above surface-default."
+      },
+      {
+        "name": "neutral-50",
+        "value": "#faf9f6",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Extremely light backgrounds."
+      },
+      {
+        "name": "neutral-100",
+        "value": "#f2f0ec",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Subtle background surfaces."
+      },
+      {
+        "name": "neutral-200",
+        "value": "#e4e2dc",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Light borders and backgrounds."
+      },
+      {
+        "name": "neutral-300",
+        "value": "#cfccc6",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Muted interactive elements."
+      },
+      {
+        "name": "neutral-400",
+        "value": "#a6a29c",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Secondary emphasis."
+      },
+      {
+        "name": "neutral-500",
+        "value": "#7f7b75",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Core colour of the family."
+      },
+      {
+        "name": "neutral-600",
+        "value": "#615d57",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Primary interactive states."
+      },
+      {
+        "name": "neutral-700",
+        "value": "#44403c",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Darker emphasis."
+      },
+      {
+        "name": "neutral-800",
+        "value": "#25221f",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Strong contrast and dark surfaces."
+      },
+      {
+        "name": "neutral-900",
+        "value": "#13100d",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Deepest shade."
+      },
+      {
+        "name": "neutral-950",
+        "value": "#070504",
+        "usage": "Primitive. Neutral (Ebony to Bone, warm undertone). Darkest ground (dark-mode page)."
+      },
+      {
+        "name": "success-50",
+        "value": "#eef6eb",
+        "usage": "Primitive. Success (leaf green). Light: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "success-100",
+        "value": "#e0efda",
+        "usage": "Primitive. Success (leaf green). Light: alert background. Dark: message text."
+      },
+      {
+        "name": "success-200",
+        "value": "#c3ddb9",
+        "usage": "Primitive. Success (leaf green). Light: hover on tinted rows and alerts (bg-hover)."
+      },
+      {
+        "name": "success-300",
+        "value": "#a0c391",
+        "usage": "Primitive. Success (leaf green). Light: alert borders. Dark: inline status text on surfaces (strong)."
+      },
+      {
+        "name": "success-400",
+        "value": "#78a464",
+        "usage": "Primitive. Success (leaf green). Dark: status icons."
+      },
+      {
+        "name": "success-500",
+        "value": "#457b25",
+        "usage": "Primitive. Success (leaf green). Mid tone and reference shade of the ramp."
+      },
+      {
+        "name": "success-600",
+        "value": "#356516",
+        "usage": "Primitive. Success (leaf green). Light: status icons."
+      },
+      {
+        "name": "success-700",
+        "value": "#28520c",
+        "usage": "Primitive. Success (leaf green). Light: inline status text on surfaces (strong). Dark: alert borders and hover on tinted rows (bg-hover)."
+      },
+      {
+        "name": "success-800",
+        "value": "#1c3d05",
+        "usage": "Primitive. Success (leaf green). Dark: alert background."
+      },
+      {
+        "name": "success-900",
+        "value": "#112a02",
+        "usage": "Primitive. Success (leaf green). Light: message text. Dark: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "warning-50",
+        "value": "#faf2e8",
+        "usage": "Primitive. Warning (ochre). Light: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "warning-100",
+        "value": "#f7e7d3",
+        "usage": "Primitive. Warning (ochre). Light: alert background. Dark: message text."
+      },
+      {
+        "name": "warning-200",
+        "value": "#e9d0b0",
+        "usage": "Primitive. Warning (ochre). Light: hover on tinted rows and alerts (bg-hover)."
+      },
+      {
+        "name": "warning-300",
+        "value": "#d4b286",
+        "usage": "Primitive. Warning (ochre). Light: alert borders. Dark: inline status text on surfaces (strong)."
+      },
+      {
+        "name": "warning-400",
+        "value": "#ba9057",
+        "usage": "Primitive. Warning (ochre). Dark: status icons."
+      },
+      {
+        "name": "warning-500",
+        "value": "#966303",
+        "usage": "Primitive. Warning (ochre). Mid tone and reference shade of the ramp."
+      },
+      {
+        "name": "warning-600",
+        "value": "#7e4e01",
+        "usage": "Primitive. Warning (ochre). Light: status icons."
+      },
+      {
+        "name": "warning-700",
+        "value": "#683c01",
+        "usage": "Primitive. Warning (ochre). Light: inline status text on surfaces (strong). Dark: alert borders and hover on tinted rows (bg-hover)."
+      },
+      {
+        "name": "warning-800",
+        "value": "#502a00",
+        "usage": "Primitive. Warning (ochre). Dark: alert background."
+      },
+      {
+        "name": "warning-900",
+        "value": "#381a01",
+        "usage": "Primitive. Warning (ochre). Light: message text. Dark: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "error-50",
+        "value": "#feefee",
+        "usage": "Primitive. Error / critical (brick red). Light: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "error-100",
+        "value": "#ffe2df",
+        "usage": "Primitive. Error / critical (brick red). Light: alert background. Dark: message text."
+      },
+      {
+        "name": "error-200",
+        "value": "#fbc7c2",
+        "usage": "Primitive. Error / critical (brick red). Light: hover on tinted rows and alerts (bg-hover)."
+      },
+      {
+        "name": "error-300",
+        "value": "#eda59e",
+        "usage": "Primitive. Error / critical (brick red). Light: alert borders. Dark: inline status text on surfaces (strong)."
+      },
+      {
+        "name": "error-400",
+        "value": "#d97d76",
+        "usage": "Primitive. Error / critical (brick red). Dark: status icons."
+      },
+      {
+        "name": "error-500",
+        "value": "#bb4844",
+        "usage": "Primitive. Error / critical (brick red). Mid tone and reference shade of the ramp. Destructive button fill (error-solid)."
+      },
+      {
+        "name": "error-600",
+        "value": "#9c3533",
+        "usage": "Primitive. Error / critical (brick red). Light: status icons. Destructive button hover in both themes (error-solid-hover)."
+      },
+      {
+        "name": "error-700",
+        "value": "#802626",
+        "usage": "Primitive. Error / critical (brick red). Light: inline status text on surfaces (strong). Dark: alert borders and hover on tinted rows (bg-hover)."
+      },
+      {
+        "name": "error-800",
+        "value": "#601818",
+        "usage": "Primitive. Error / critical (brick red). Dark: alert background."
+      },
+      {
+        "name": "error-900",
+        "value": "#420c0d",
+        "usage": "Primitive. Error / critical (brick red). Light: message text. Dark: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "info-50",
+        "value": "#ebf4fe",
+        "usage": "Primitive. Information (slate blue). Light: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "info-100",
+        "value": "#d9ecfe",
+        "usage": "Primitive. Information (slate blue). Light: alert background. Dark: message text."
+      },
+      {
+        "name": "info-200",
+        "value": "#bbd8f2",
+        "usage": "Primitive. Information (slate blue). Light: hover on tinted rows and alerts (bg-hover)."
+      },
+      {
+        "name": "info-300",
+        "value": "#96bcde",
+        "usage": "Primitive. Information (slate blue). Light: alert borders. Dark: inline status text on surfaces (strong)."
+      },
+      {
+        "name": "info-400",
+        "value": "#6c9cc5",
+        "usage": "Primitive. Information (slate blue). Dark: status icons."
+      },
+      {
+        "name": "info-500",
+        "value": "#3472a3",
+        "usage": "Primitive. Information (slate blue). Mid tone and reference shade of the ramp."
+      },
+      {
+        "name": "info-600",
+        "value": "#245d88",
+        "usage": "Primitive. Information (slate blue). Light: status icons."
+      },
+      {
+        "name": "info-700",
+        "value": "#194b70",
+        "usage": "Primitive. Information (slate blue). Light: inline status text on surfaces (strong). Dark: alert borders and hover on tinted rows (bg-hover)."
+      },
+      {
+        "name": "info-800",
+        "value": "#0f3755",
+        "usage": "Primitive. Information (slate blue). Dark: alert background."
+      },
+      {
+        "name": "info-900",
+        "value": "#07253b",
+        "usage": "Primitive. Information (slate blue). Light: message text. Dark: subtle tinted rows and badges (bg-subtle)."
+      },
+      {
+        "name": "background-default",
+        "value": {
+          "dark": "{neutral-950}",
+          "light": "{neutral-100}"
+        },
+        "usage": "Semantic. Page / app background."
+      },
+      {
+        "name": "background-subtle",
+        "value": {
+          "dark": "{neutral-900}",
+          "light": "{neutral-200}"
+        },
+        "usage": "Semantic. Secondary page regions, sidebars, footers."
+      },
+      {
+        "name": "surface-default",
+        "value": {
+          "dark": "{neutral-900}",
+          "light": "{neutral-50}"
+        },
+        "usage": "Semantic. Cards and panels resting on the background."
+      },
+      {
+        "name": "surface-raised",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-0}"
+        },
+        "usage": "Semantic. Elevated surfaces: cards with shadow, popovers. Light: one step brighter than surface-default."
+      },
+      {
+        "name": "surface-sunken",
+        "value": {
+          "dark": "{neutral-950}",
+          "light": "{neutral-200}"
+        },
+        "usage": "Semantic. Wells, code blocks, inset areas."
+      },
+      {
+        "name": "surface-overlay",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-0}"
+        },
+        "usage": "Semantic. Dialogs, menus, dropdowns (above a scrim). Light: one step brighter than surface-default."
+      },
+      {
+        "name": "surface-hover",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-200}"
+        },
+        "usage": "Semantic. Hover fill for neutral rows, menu items, ghost buttons."
+      },
+      {
+        "name": "surface-selected",
+        "value": {
+          "dark": "{verdigris-900}",
+          "light": "{verdigris-100}"
+        },
+        "usage": "Semantic. Selected rows, active nav items."
+      },
+      {
+        "name": "text-primary",
+        "value": {
+          "dark": "{neutral-100}",
+          "light": "{neutral-900}"
+        },
+        "usage": "Semantic. Body text and headings."
+      },
+      {
+        "name": "text-secondary",
+        "value": {
+          "dark": "{neutral-300}",
+          "light": "{neutral-700}"
+        },
+        "usage": "Semantic. Supporting text, labels, nav items."
+      },
+      {
+        "name": "text-tertiary",
+        "value": {
+          "dark": "{neutral-400}",
+          "light": "{neutral-600}"
+        },
+        "usage": "Semantic. Captions, timestamps, placeholders. Still 4.5:1."
+      },
+      {
+        "name": "text-disabled",
+        "value": {
+          "dark": "{neutral-600}",
+          "light": "{neutral-500}"
+        },
+        "usage": "Semantic. Disabled labels. Exempt from WCAG contrast; never the only cue."
+      },
+      {
+        "name": "text-link",
+        "value": {
+          "dark": "{verdigris-300}",
+          "light": "{verdigris-600}"
+        },
+        "usage": "Semantic. Inline links."
+      },
+      {
+        "name": "text-link-hover",
+        "value": {
+          "dark": "{verdigris-200}",
+          "light": "{verdigris-700}"
+        },
+        "usage": "Semantic. Link hover."
+      },
+      {
+        "name": "text-on-selected",
+        "value": {
+          "dark": "{verdigris-200}",
+          "light": "{verdigris-800}"
+        },
+        "usage": "Semantic. Text on surface-selected."
+      },
+      {
+        "name": "border-default",
+        "value": {
+          "dark": "{neutral-700}",
+          "light": "{neutral-300}"
+        },
+        "usage": "Semantic. Decorative dividers and card outlines (not a control boundary)."
+      },
+      {
+        "name": "border-subtle",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-200}"
+        },
+        "usage": "Semantic. Faint separators inside surfaces."
+      },
+      {
+        "name": "border-strong",
+        "value": {
+          "dark": "{neutral-500}",
+          "light": "{neutral-500}"
+        },
+        "usage": "Semantic. Input, checkbox and toggle boundaries. 3:1 against surfaces."
+      },
+      {
+        "name": "icon-primary",
+        "value": {
+          "dark": "{neutral-200}",
+          "light": "{neutral-800}"
+        },
+        "usage": "Semantic. Default icons."
+      },
+      {
+        "name": "icon-secondary",
+        "value": {
+          "dark": "{neutral-400}",
+          "light": "{neutral-600}"
+        },
+        "usage": "Semantic. Supporting icons. 3:1 against surfaces."
+      },
+      {
+        "name": "accent-default",
+        "value": {
+          "dark": "{verdigris-500}",
+          "light": "{verdigris-500}"
+        },
+        "usage": "Semantic. Primary buttons, checked controls, active indicators."
+      },
+      {
+        "name": "accent-hover",
+        "value": {
+          "dark": "{verdigris-600}",
+          "light": "{verdigris-600}"
+        },
+        "usage": "Semantic. Hover on accent fills."
+      },
+      {
+        "name": "accent-active",
+        "value": {
+          "dark": "{verdigris-700}",
+          "light": "{verdigris-700}"
+        },
+        "usage": "Semantic. Pressed accent fills."
+      },
+      {
+        "name": "accent-foreground",
+        "value": {
+          "dark": "{neutral-50}",
+          "light": "{neutral-50}"
+        },
+        "usage": "Semantic. Text and icons on accent fills."
+      },
+      {
+        "name": "accent-subtle",
+        "value": {
+          "dark": "{verdigris-900}",
+          "light": "{verdigris-100}"
+        },
+        "usage": "Semantic. Tinted accent fill: selected chips, tags."
+      },
+      {
+        "name": "accent-subtle-foreground",
+        "value": {
+          "dark": "{verdigris-200}",
+          "light": "{verdigris-800}"
+        },
+        "usage": "Semantic. Text on accent-subtle."
+      },
+      {
+        "name": "accent-emphasis",
+        "value": {
+          "dark": "{verdigris-400}",
+          "light": "{verdigris-600}"
+        },
+        "usage": "Semantic. Opt-in stronger accent for dense interfaces (the .wx--emphasis scope): primary actions, checked controls, current-page and selection indicators. 6.3:1 or more against every background and surface, where accent-default reaches only 3.6–3.9:1 in the dark theme. One emphasis action per view."
+      },
+      {
+        "name": "accent-emphasis-hover",
+        "value": {
+          "dark": "{verdigris-300}",
+          "light": "{verdigris-700}"
+        },
+        "usage": "Semantic. Hover on accent-emphasis fills."
+      },
+      {
+        "name": "accent-emphasis-foreground",
+        "value": {
+          "dark": "{neutral-950}",
+          "light": "{neutral-50}"
+        },
+        "usage": "Semantic. Text and icons on accent-emphasis fills (6.9:1 in both themes; 10.1:1 dark and 9.2:1 light on the hover fill)."
+      },
+      {
+        "name": "focus-ring",
+        "value": {
+          "dark": "{verdigris-300}",
+          "light": "{verdigris-600}"
+        },
+        "usage": "Semantic. 2px focus outline with 2px offset on every focusable element."
+      },
+      {
+        "name": "success-bg",
+        "value": {
+          "dark": "{success-800}",
+          "light": "{success-100}"
+        },
+        "usage": "Semantic. Success banner / alert background."
+      },
+      {
+        "name": "success-bg-subtle",
+        "value": {
+          "dark": "{success-900}",
+          "light": "{success-50}"
+        },
+        "usage": "Semantic. Success badge or tinted row."
+      },
+      {
+        "name": "success-bg-hover",
+        "value": {
+          "dark": "{success-700}",
+          "light": "{success-200}"
+        },
+        "usage": "Semantic. Hover on clickable success rows, dismissible alerts and tinted list items."
+      },
+      {
+        "name": "success-border",
+        "value": {
+          "dark": "{success-700}",
+          "light": "{success-300}"
+        },
+        "usage": "Semantic. Success alert border."
+      },
+      {
+        "name": "success-icon",
+        "value": {
+          "dark": "{success-400}",
+          "light": "{success-600}"
+        },
+        "usage": "Semantic. Success icon. 3:1 on its bg and on surfaces."
+      },
+      {
+        "name": "success-text",
+        "value": {
+          "dark": "{success-100}",
+          "light": "{success-900}"
+        },
+        "usage": "Semantic. Success message text on its bg."
+      },
+      {
+        "name": "success-strong",
+        "value": {
+          "dark": "{success-300}",
+          "light": "{success-700}"
+        },
+        "usage": "Semantic. Success inline text on surfaces; status emphasis."
+      },
+      {
+        "name": "warning-bg",
+        "value": {
+          "dark": "{warning-800}",
+          "light": "{warning-100}"
+        },
+        "usage": "Semantic. Warning banner / alert background."
+      },
+      {
+        "name": "warning-bg-subtle",
+        "value": {
+          "dark": "{warning-900}",
+          "light": "{warning-50}"
+        },
+        "usage": "Semantic. Warning badge or tinted row."
+      },
+      {
+        "name": "warning-bg-hover",
+        "value": {
+          "dark": "{warning-700}",
+          "light": "{warning-200}"
+        },
+        "usage": "Semantic. Hover on clickable warning rows, dismissible alerts and tinted list items."
+      },
+      {
+        "name": "warning-border",
+        "value": {
+          "dark": "{warning-700}",
+          "light": "{warning-300}"
+        },
+        "usage": "Semantic. Warning alert border."
+      },
+      {
+        "name": "warning-icon",
+        "value": {
+          "dark": "{warning-400}",
+          "light": "{warning-600}"
+        },
+        "usage": "Semantic. Warning icon. 3:1 on its bg and on surfaces."
+      },
+      {
+        "name": "warning-text",
+        "value": {
+          "dark": "{warning-100}",
+          "light": "{warning-900}"
+        },
+        "usage": "Semantic. Warning message text on its bg."
+      },
+      {
+        "name": "warning-strong",
+        "value": {
+          "dark": "{warning-300}",
+          "light": "{warning-700}"
+        },
+        "usage": "Semantic. Warning inline text on surfaces; status emphasis."
+      },
+      {
+        "name": "error-bg",
+        "value": {
+          "dark": "{error-800}",
+          "light": "{error-100}"
+        },
+        "usage": "Semantic. Error banner / alert background."
+      },
+      {
+        "name": "error-bg-subtle",
+        "value": {
+          "dark": "{error-900}",
+          "light": "{error-50}"
+        },
+        "usage": "Semantic. Error badge or tinted row."
+      },
+      {
+        "name": "error-bg-hover",
+        "value": {
+          "dark": "{error-700}",
+          "light": "{error-200}"
+        },
+        "usage": "Semantic. Hover on clickable error rows, dismissible alerts and tinted list items."
+      },
+      {
+        "name": "error-border",
+        "value": {
+          "dark": "{error-700}",
+          "light": "{error-300}"
+        },
+        "usage": "Semantic. Error alert border."
+      },
+      {
+        "name": "error-icon",
+        "value": {
+          "dark": "{error-400}",
+          "light": "{error-600}"
+        },
+        "usage": "Semantic. Error icon. 3:1 on its bg and on surfaces."
+      },
+      {
+        "name": "error-text",
+        "value": {
+          "dark": "{error-100}",
+          "light": "{error-900}"
+        },
+        "usage": "Semantic. Error message text on its bg."
+      },
+      {
+        "name": "error-strong",
+        "value": {
+          "dark": "{error-300}",
+          "light": "{error-700}"
+        },
+        "usage": "Semantic. Error inline text on surfaces; status emphasis."
+      },
+      {
+        "name": "info-bg",
+        "value": {
+          "dark": "{info-800}",
+          "light": "{info-100}"
+        },
+        "usage": "Semantic. Info banner / alert background."
+      },
+      {
+        "name": "info-bg-subtle",
+        "value": {
+          "dark": "{info-900}",
+          "light": "{info-50}"
+        },
+        "usage": "Semantic. Info badge or tinted row."
+      },
+      {
+        "name": "info-bg-hover",
+        "value": {
+          "dark": "{info-700}",
+          "light": "{info-200}"
+        },
+        "usage": "Semantic. Hover on clickable info rows, dismissible alerts and tinted list items."
+      },
+      {
+        "name": "info-border",
+        "value": {
+          "dark": "{info-700}",
+          "light": "{info-300}"
+        },
+        "usage": "Semantic. Info alert border."
+      },
+      {
+        "name": "info-icon",
+        "value": {
+          "dark": "{info-400}",
+          "light": "{info-600}"
+        },
+        "usage": "Semantic. Info icon. 3:1 on its bg and on surfaces."
+      },
+      {
+        "name": "info-text",
+        "value": {
+          "dark": "{info-100}",
+          "light": "{info-900}"
+        },
+        "usage": "Semantic. Info message text on its bg."
+      },
+      {
+        "name": "info-strong",
+        "value": {
+          "dark": "{info-300}",
+          "light": "{info-700}"
+        },
+        "usage": "Semantic. Info inline text on surfaces; status emphasis."
+      },
+      {
+        "name": "error-solid",
+        "value": {
+          "dark": "{error-500}",
+          "light": "{error-500}"
+        },
+        "usage": "Semantic. Destructive button fill."
+      },
+      {
+        "name": "error-solid-hover",
+        "value": {
+          "dark": "{error-600}",
+          "light": "{error-600}"
+        },
+        "usage": "Semantic. Destructive button hover."
+      },
+      {
+        "name": "error-solid-foreground",
+        "value": {
+          "dark": "{neutral-50}",
+          "light": "{neutral-50}"
+        },
+        "usage": "Semantic. Label on destructive buttons."
+      },
+      {
+        "name": "skeleton",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-200}"
+        },
+        "usage": "Semantic. Loading placeholders."
+      },
+      {
+        "name": "disabled-bg",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-200}"
+        },
+        "usage": "Semantic. Disabled control fill."
+      },
+      {
+        "name": "disabled-border",
+        "value": {
+          "dark": "{neutral-700}",
+          "light": "{neutral-300}"
+        },
+        "usage": "Semantic. Disabled control border."
+      },
+      {
+        "name": "disabled-fg",
+        "value": {
+          "dark": "{neutral-500}",
+          "light": "{neutral-500}"
+        },
+        "usage": "Semantic. Disabled label and icon."
+      },
+      {
+        "name": "button-primary-bg",
+        "value": {
+          "dark": "{accent-default}",
+          "light": "{accent-default}"
+        },
+        "usage": "Component. Primary button fill. Refers to accent-default."
+      },
+      {
+        "name": "button-primary-bg-hover",
+        "value": {
+          "dark": "{accent-hover}",
+          "light": "{accent-hover}"
+        },
+        "usage": "Component. Primary button hover. Refers to accent-hover."
+      },
+      {
+        "name": "button-primary-bg-active",
+        "value": {
+          "dark": "{accent-active}",
+          "light": "{accent-active}"
+        },
+        "usage": "Component. Primary button pressed. Refers to accent-active."
+      },
+      {
+        "name": "button-primary-fg",
+        "value": {
+          "dark": "{accent-foreground}",
+          "light": "{accent-foreground}"
+        },
+        "usage": "Component. Primary button label. Refers to accent-foreground."
+      },
+      {
+        "name": "button-secondary-bg",
+        "value": {
+          "dark": "{surface-default}",
+          "light": "{surface-default}"
+        },
+        "usage": "Component. Secondary button fill. Refers to surface-default."
+      },
+      {
+        "name": "button-secondary-bg-hover",
+        "value": {
+          "dark": "{surface-hover}",
+          "light": "{surface-hover}"
+        },
+        "usage": "Component. Secondary button hover. Refers to surface-hover."
+      },
+      {
+        "name": "button-secondary-border",
+        "value": {
+          "dark": "{border-strong}",
+          "light": "{border-strong}"
+        },
+        "usage": "Component. Secondary button outline. Refers to border-strong."
+      },
+      {
+        "name": "button-secondary-fg",
+        "value": {
+          "dark": "{text-primary}",
+          "light": "{text-primary}"
+        },
+        "usage": "Component. Secondary button label. Refers to text-primary."
+      },
+      {
+        "name": "button-ghost-bg-hover",
+        "value": {
+          "dark": "{surface-hover}",
+          "light": "{surface-hover}"
+        },
+        "usage": "Component. Ghost button hover fill. Refers to surface-hover."
+      },
+      {
+        "name": "button-ghost-fg",
+        "value": {
+          "dark": "{text-secondary}",
+          "light": "{text-secondary}"
+        },
+        "usage": "Component. Ghost button label. Refers to text-secondary."
+      },
+      {
+        "name": "button-danger-bg",
+        "value": {
+          "dark": "{error-solid}",
+          "light": "{error-solid}"
+        },
+        "usage": "Component. Destructive button fill. Refers to error-solid."
+      },
+      {
+        "name": "button-danger-bg-hover",
+        "value": {
+          "dark": "{error-solid-hover}",
+          "light": "{error-solid-hover}"
+        },
+        "usage": "Component. Destructive button hover. Refers to error-solid-hover."
+      },
+      {
+        "name": "button-danger-fg",
+        "value": {
+          "dark": "{error-solid-foreground}",
+          "light": "{error-solid-foreground}"
+        },
+        "usage": "Component. Destructive button label. Refers to error-solid-foreground."
+      },
+      {
+        "name": "button-disabled-bg",
+        "value": {
+          "dark": "{disabled-bg}",
+          "light": "{disabled-bg}"
+        },
+        "usage": "Component. Any disabled button. Refers to disabled-bg."
+      },
+      {
+        "name": "button-disabled-fg",
+        "value": {
+          "dark": "{disabled-fg}",
+          "light": "{disabled-fg}"
+        },
+        "usage": "Component. Any disabled button label. Refers to disabled-fg."
+      },
+      {
+        "name": "input-bg",
+        "value": {
+          "dark": "{surface-default}",
+          "light": "{surface-default}"
+        },
+        "usage": "Component. Text field fill. Refers to surface-default."
+      },
+      {
+        "name": "input-border",
+        "value": {
+          "dark": "{border-strong}",
+          "light": "{border-strong}"
+        },
+        "usage": "Component. Text field boundary. Refers to border-strong."
+      },
+      {
+        "name": "input-border-hover",
+        "value": {
+          "dark": "{text-tertiary}",
+          "light": "{text-tertiary}"
+        },
+        "usage": "Component. Text field hover boundary. Refers to text-tertiary."
+      },
+      {
+        "name": "input-border-focus",
+        "value": {
+          "dark": "{accent-default}",
+          "light": "{accent-default}"
+        },
+        "usage": "Component. Text field boundary while focused (plus focus ring). Refers to accent-default."
+      },
+      {
+        "name": "input-border-error",
+        "value": {
+          "dark": "{error-icon}",
+          "light": "{error-icon}"
+        },
+        "usage": "Component. Text field in error (with message). Refers to error-icon."
+      },
+      {
+        "name": "input-fg",
+        "value": {
+          "dark": "{text-primary}",
+          "light": "{text-primary}"
+        },
+        "usage": "Component. Typed value. Refers to text-primary."
+      },
+      {
+        "name": "input-placeholder",
+        "value": {
+          "dark": "{text-tertiary}",
+          "light": "{text-tertiary}"
+        },
+        "usage": "Component. Placeholder text. Refers to text-tertiary."
+      },
+      {
+        "name": "control-border",
+        "value": {
+          "dark": "{border-strong}",
+          "light": "{border-strong}"
+        },
+        "usage": "Component. Unchecked checkbox / radio / toggle track. Refers to border-strong."
+      },
+      {
+        "name": "control-checked-bg",
+        "value": {
+          "dark": "{accent-default}",
+          "light": "{accent-default}"
+        },
+        "usage": "Component. Checked checkbox, radio dot, toggle-on track. Refers to accent-default."
+      },
+      {
+        "name": "control-checked-fg",
+        "value": {
+          "dark": "{accent-foreground}",
+          "light": "{accent-foreground}"
+        },
+        "usage": "Component. Checkmark and toggle thumb when on. Refers to accent-foreground."
+      },
+      {
+        "name": "control-thumb",
+        "value": {
+          "dark": "{surface-default}",
+          "light": "{surface-default}"
+        },
+        "usage": "Component. Toggle thumb when off. Refers to surface-default."
+      },
+      {
+        "name": "nav-item-fg",
+        "value": {
+          "dark": "{text-secondary}",
+          "light": "{text-secondary}"
+        },
+        "usage": "Component. Navigation item label. Refers to text-secondary."
+      },
+      {
+        "name": "nav-item-bg-hover",
+        "value": {
+          "dark": "{surface-hover}",
+          "light": "{surface-hover}"
+        },
+        "usage": "Component. Navigation item hover. Refers to surface-hover."
+      },
+      {
+        "name": "nav-item-bg-active",
+        "value": {
+          "dark": "{surface-selected}",
+          "light": "{surface-selected}"
+        },
+        "usage": "Component. Current page in navigation. Refers to surface-selected."
+      },
+      {
+        "name": "nav-item-fg-active",
+        "value": {
+          "dark": "{text-on-selected}",
+          "light": "{text-on-selected}"
+        },
+        "usage": "Component. Current page label. Refers to text-on-selected."
+      },
+      {
+        "name": "nav-indicator",
+        "value": {
+          "dark": "{accent-default}",
+          "light": "{accent-default}"
+        },
+        "usage": "Component. Current-page bar / underline. Refers to accent-default."
+      },
+      {
+        "name": "card-bg",
+        "value": {
+          "dark": "{surface-raised}",
+          "light": "{surface-raised}"
+        },
+        "usage": "Component. Card fill. Refers to surface-raised."
+      },
+      {
+        "name": "card-border",
+        "value": {
+          "dark": "{border-subtle}",
+          "light": "{border-subtle}"
+        },
+        "usage": "Component. Card outline. Refers to border-subtle."
+      },
+      {
+        "name": "card-border-hover",
+        "value": {
+          "dark": "{border-default}",
+          "light": "{border-default}"
+        },
+        "usage": "Component. Interactive card hover outline. Refers to border-default."
+      },
+      {
+        "name": "card-border-selected",
+        "value": {
+          "dark": "{accent-default}",
+          "light": "{accent-default}"
+        },
+        "usage": "Component. Selected card outline (2px). Refers to accent-default."
+      },
+      {
+        "name": "dropdown-bg",
+        "value": {
+          "dark": "{surface-overlay}",
+          "light": "{surface-overlay}"
+        },
+        "usage": "Component. Menu / dropdown panel. Refers to surface-overlay."
+      },
+      {
+        "name": "dropdown-border",
+        "value": {
+          "dark": "{border-default}",
+          "light": "{border-default}"
+        },
+        "usage": "Component. Menu panel outline. Refers to border-default."
+      },
+      {
+        "name": "dropdown-item-bg-hover",
+        "value": {
+          "dark": "{surface-hover}",
+          "light": "{surface-hover}"
+        },
+        "usage": "Component. Highlighted menu item. Refers to surface-hover."
+      },
+      {
+        "name": "dropdown-item-bg-selected",
+        "value": {
+          "dark": "{surface-selected}",
+          "light": "{surface-selected}"
+        },
+        "usage": "Component. Chosen menu item. Refers to surface-selected."
+      },
+      {
+        "name": "link-fg",
+        "value": {
+          "dark": "{text-link}",
+          "light": "{text-link}"
+        },
+        "usage": "Component. Links. Refers to text-link."
+      },
+      {
+        "name": "link-fg-hover",
+        "value": {
+          "dark": "{text-link-hover}",
+          "light": "{text-link-hover}"
+        },
+        "usage": "Component. Link hover (plus underline). Refers to text-link-hover."
+      },
+      {
+        "name": "scrim",
+        "value": {
+          "dark": "rgba(19,17,15,0.72)",
+          "light": "rgba(19,17,15,0.48)"
+        },
+        "usage": "Semantic. Backdrop behind dialogs: neutral-950 at 72% (dark) / 48% (light)."
+      },
+      {
+        "name": "terminal-background",
+        "value": {
+          "dark": "{neutral-950}",
+          "light": "{neutral-50}"
+        },
+        "usage": "Terminal. Terminal background."
+      },
+      {
+        "name": "terminal-foreground",
+        "value": {
+          "dark": "{neutral-100}",
+          "light": "{neutral-900}"
+        },
+        "usage": "Terminal. Default terminal text."
+      },
+      {
+        "name": "terminal-cursor",
+        "value": {
+          "dark": "{verdigris-300}",
+          "light": "{verdigris-600}"
+        },
+        "usage": "Terminal. Terminal cursor."
+      },
+      {
+        "name": "terminal-selection",
+        "value": {
+          "dark": "{verdigris-800}",
+          "light": "{verdigris-100}"
+        },
+        "usage": "Terminal. Selected text background in the terminal."
+      },
+      {
+        "name": "ansi-black",
+        "value": {
+          "dark": "{neutral-800}",
+          "light": "{neutral-900}"
+        },
+        "usage": "Terminal. ANSI colour 0 (black)."
+      },
+      {
+        "name": "ansi-bright-black",
+        "value": {
+          "dark": "{neutral-500}",
+          "light": "{neutral-600}"
+        },
+        "usage": "Terminal. ANSI colour 8 (bright black)."
+      },
+      {
+        "name": "ansi-red",
+        "value": {
+          "dark": "{error-400}",
+          "light": "{error-600}"
+        },
+        "usage": "Terminal. ANSI colour 1 (red)."
+      },
+      {
+        "name": "ansi-bright-red",
+        "value": {
+          "dark": "{error-300}",
+          "light": "{error-700}"
+        },
+        "usage": "Terminal. ANSI colour 9 (bright red)."
+      },
+      {
+        "name": "ansi-green",
+        "value": {
+          "dark": "{success-400}",
+          "light": "{success-600}"
+        },
+        "usage": "Terminal. ANSI colour 2 (green)."
+      },
+      {
+        "name": "ansi-bright-green",
+        "value": {
+          "dark": "{success-300}",
+          "light": "{success-700}"
+        },
+        "usage": "Terminal. ANSI colour 10 (bright green)."
+      },
+      {
+        "name": "ansi-yellow",
+        "value": {
+          "dark": "{warning-400}",
+          "light": "{warning-600}"
+        },
+        "usage": "Terminal. ANSI colour 3 (yellow)."
+      },
+      {
+        "name": "ansi-bright-yellow",
+        "value": {
+          "dark": "{warning-300}",
+          "light": "{warning-700}"
+        },
+        "usage": "Terminal. ANSI colour 11 (bright yellow)."
+      },
+      {
+        "name": "ansi-blue",
+        "value": {
+          "dark": "{info-400}",
+          "light": "{info-600}"
+        },
+        "usage": "Terminal. ANSI colour 4 (blue)."
+      },
+      {
+        "name": "ansi-bright-blue",
+        "value": {
+          "dark": "{info-300}",
+          "light": "{info-700}"
+        },
+        "usage": "Terminal. ANSI colour 12 (bright blue)."
+      },
+      {
+        "name": "ansi-magenta",
+        "value": {
+          "dark": "#bd829c",
+          "light": "#7e425e"
+        },
+        "usage": "Terminal. ANSI colour 5 (magenta). Dusty rose, used only here: the brand has no violet, so the magenta slot borrows a rose that no UI token uses."
+      },
+      {
+        "name": "ansi-bright-magenta",
+        "value": {
+          "dark": "#d8a7bb",
+          "light": "#68334c"
+        },
+        "usage": "Terminal. ANSI colour 13 (bright magenta). Dusty rose, used only here: the brand has no violet, so the magenta slot borrows a rose that no UI token uses."
+      },
+      {
+        "name": "ansi-cyan",
+        "value": {
+          "dark": "{verdigris-400}",
+          "light": "{verdigris-600}"
+        },
+        "usage": "Terminal. ANSI colour 6 (cyan)."
+      },
+      {
+        "name": "ansi-bright-cyan",
+        "value": {
+          "dark": "{verdigris-300}",
+          "light": "{verdigris-700}"
+        },
+        "usage": "Terminal. ANSI colour 14 (bright cyan)."
+      },
+      {
+        "name": "ansi-white",
+        "value": {
+          "dark": "{neutral-300}",
+          "light": "{neutral-500}"
+        },
+        "usage": "Terminal. ANSI colour 7 (white). Light theme: 4.0:1, fine for the backgrounds TUIs paint with it, not for long text."
+      },
+      {
+        "name": "ansi-bright-white",
+        "value": {
+          "dark": "{neutral-50}",
+          "light": "{neutral-400}"
+        },
+        "usage": "Terminal. ANSI colour 15 (bright white). Light theme: decorative only (2.4:1); TUIs use it as a fill."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [
+      {
+        "family": "IBM Plex Sans",
+        "file": "fonts/ibm-plex-sans-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "file": "fonts/ibm-plex-sans-latin-400-italic.woff2",
+        "weight": "400",
+        "style": "italic"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "file": "fonts/ibm-plex-sans-latin-500-normal.woff2",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Sans",
+        "file": "fonts/ibm-plex-sans-latin-600-normal.woff2",
+        "weight": "600",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-400-normal.woff2",
+        "weight": "400",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-400-italic.woff2",
+        "weight": "400",
+        "style": "italic"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-500-normal.woff2",
+        "weight": "500",
+        "style": "normal"
+      },
+      {
+        "family": "IBM Plex Mono",
+        "file": "fonts/ibm-plex-mono-latin-600-normal.woff2",
+        "weight": "600",
+        "style": "normal"
+      }
+    ],
+    "families": {
+      "sans": "\"IBM Plex Sans\", system-ui, sans-serif",
+      "mono": "\"IBM Plex Mono\", ui-monospace, monospace"
+    },
+    "groups": [
+      {
+        "name": "Text",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "display",
+            "fontSize": "48px",
+            "lineHeight": "52px",
+            "fontWeight": 600,
+            "letterSpacing": "-0.02em",
+            "usage": "Hero titles."
+          },
+          {
+            "name": "title",
+            "fontSize": "24px",
+            "lineHeight": "32px",
+            "fontWeight": 600,
+            "usage": "Page titles."
+          },
+          {
+            "name": "heading",
+            "fontSize": "18px",
+            "lineHeight": "26px",
+            "fontWeight": 600,
+            "usage": "Section and card headings."
+          },
+          {
+            "name": "body",
+            "fontSize": "15px",
+            "lineHeight": "22px",
+            "fontWeight": 400,
+            "usage": "Default text."
+          },
+          {
+            "name": "label",
+            "fontSize": "13px",
+            "lineHeight": "16px",
+            "fontWeight": 500,
+            "usage": "Buttons, form labels, nav."
+          },
+          {
+            "name": "small",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 400,
+            "usage": "Captions, help text."
+          }
+        ]
+      },
+      {
+        "name": "Code",
+        "family": "mono",
+        "styles": [
+          {
+            "name": "mono",
+            "fontSize": "13px",
+            "lineHeight": "20px",
+            "fontWeight": 400,
+            "usage": "Commands, paths, code."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-1",
+        "value": "4px",
+        "usage": "Icon-to-label gap."
+      },
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Control inner gaps."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Button horizontal padding."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Card padding, stack gap."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Section gap."
+      },
+      {
+        "name": "space-8",
+        "value": "32px",
+        "usage": "Page gutters."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-sm",
+        "value": "4px",
+        "usage": "Checkboxes, tags."
+      },
+      {
+        "name": "radius-md",
+        "value": "8px",
+        "usage": "Buttons, inputs, menus."
+      },
+      {
+        "name": "radius-lg",
+        "value": "14px",
+        "usage": "Cards, dialogs."
+      },
+      {
+        "name": "radius-full",
+        "value": "999px",
+        "usage": "Toggles, radios, pills."
+      }
+    ]
+  },
+  "shadow": {
+    "tokens": [
+      {
+        "name": "shadow-raised",
+        "value": {
+          "dark": "0 1px 2px rgba(0,0,0,0.45), 0 6px 18px rgba(0,0,0,0.35)",
+          "light": "0 1px 2px rgba(30,27,24,0.08), 0 4px 14px rgba(30,27,24,0.07)"
+        },
+        "usage": "surface-raised and surface-overlay. Dark mode leans on lighter surfaces, not on shadow."
+      }
+    ]
+  }
+}

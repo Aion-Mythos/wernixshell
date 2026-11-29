@@ -1,0 +1,94 @@
+# Wernix OS boot splash: the mark's three rings turn around the accent core, a thin line fills as the boot goes on.
+# Plymouth "script" module. Drawn on the same dark tone as the shell, the rings in the text colour, the core in the accent.
+
+Window.SetBackgroundTopColor(0.043, 0.059, 0.059);
+Window.SetBackgroundBottomColor(0.043, 0.059, 0.059);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+S = Math.Min(W, H) * 0.20;                 # mark size on screen
+CX = W / 2;
+CY = H / 2 - S * 0.25;
+
+ring[1].img = Image("ring1.png");
+ring[2].img = Image("ring2.png");
+ring[3].img = Image("ring3.png");
+core = Image("core.png");
+
+for (i = 1; i <= 3; i++) {
+    ring[i].base = ring[i].img.Scale(S, S);
+    ring[i].sprite = Sprite(ring[i].base);
+    ring[i].sprite.SetX(CX - S / 2);
+    ring[i].sprite.SetY(CY - S / 2);
+    ring[i].sprite.SetOpacity(0);
+}
+core_sprite = Sprite(core.Scale(S, S));
+core_sprite.SetX(CX - S / 2);
+core_sprite.SetY(CY - S / 2);
+core_sprite.SetOpacity(0);
+
+word = Image("wordmark.png");
+word_w = S * 1.5;
+word_h = word.GetHeight() * word_w / word.GetWidth();
+word_sprite = Sprite(word.Scale(word_w, word_h));
+word_sprite.SetX(CX - word_w / 2);
+word_sprite.SetY(CY + S / 2 + S * 0.35);
+word_sprite.SetOpacity(0);
+
+# The progress line: a faint track and a bright fill on top.
+BAR_W = S * 1.5;
+BAR_Y = word_sprite.GetY() + word_h + S * 0.30;
+px = Image("px.png");
+track = Sprite(px.Scale(BAR_W, 2));
+track.SetX(CX - BAR_W / 2); track.SetY(BAR_Y); track.SetOpacity(0);
+fill = Sprite(px.Scale(1, 2));
+fill.SetX(CX - BAR_W / 2); fill.SetY(BAR_Y); fill.SetOpacity(0);
+progress_now = 0;
+
+tick = 0;
+fun refresh() {
+    tick++;
+    t = tick / 50;                          # about seconds (the callback runs ~50 times a second)
+    fade = Math.Min(1, t / 1.2);            # everything fades in over the first second
+    # Each ring turns at its own speed; the middle one goes the other way.
+    ring[1].sprite.SetImage(ring[1].base.Rotate(t * 0.24));
+    ring[2].sprite.SetImage(ring[2].base.Rotate(-t * 0.35));
+    ring[3].sprite.SetImage(ring[3].base.Rotate(t * 0.52));
+    for (i = 1; i <= 3; i++) ring[i].sprite.SetOpacity(fade);
+    core_sprite.SetOpacity(fade * (0.75 + 0.25 * Math.Sin(t * 2.2)));       # the core breathes
+    word_sprite.SetOpacity(fade * 0.9);
+    track.SetOpacity(fade * 0.18);
+    fill.SetOpacity(fade * 0.9);
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun boot_progress(time, progress) {
+    # Ease toward the real value so the line never jumps.
+    progress_now = progress_now + (progress - progress_now) * 0.5;
+    fill.SetImage(px.Scale(Math.Max(1, BAR_W * progress_now), 2));
+}
+Plymouth.SetBootProgressFunction(boot_progress);
+
+# Disk password (encrypted root): bullets under the mark.
+pw_sprite = Sprite();
+fun password(prompt, bullets) {
+    s = "";
+    for (i = 0; i < bullets; i++) s = s + "*";
+    img = Image.Text(s, 0.95, 0.94, 0.93, 1, "Sans 20");
+    pw_sprite.SetImage(img);
+    pw_sprite.SetX(CX - img.GetWidth() / 2);
+    pw_sprite.SetY(BAR_Y + S * 0.35);
+}
+Plymouth.SetDisplayPasswordFunction(password);
+fun normal() { pw_sprite.SetOpacity(0); }
+Plymouth.SetDisplayNormalFunction(normal);
+
+# A message from the boot ("Checking disks...") in small text under the line.
+msg_sprite = Sprite();
+fun message(text) {
+    img = Image.Text(text, 0.95, 0.94, 0.93, 0.6, "Sans 11");
+    msg_sprite.SetImage(img);
+    msg_sprite.SetX(CX - img.GetWidth() / 2);
+    msg_sprite.SetY(BAR_Y + S * 0.35);
+}
+Plymouth.SetMessageFunction(message);

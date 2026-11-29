@@ -1,0 +1,4 @@
+Orbitron, Audiowide, Krona One, Oxanium, Exo 2, Rajdhani, Lexend Zetta, Bruno Ace, Aldrich, Anta, Gruppo,
+Train One, DotGothic16, Dela Gothic One and Big Shoulders Display are each licensed under the SIL Open Font
+License 1.1 (the full text is in the other *-OFL.txt files here). Each family's own copyright line is listed on
+its page at https://fonts.google.com/specimen/<Family+Name>. Bundled unmodified (Latin subsets via Fontsource).

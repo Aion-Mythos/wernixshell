@@ -1,0 +1,90 @@
+// Run: node tests/utils.test.mjs  (strips the QML-only ".pragma library" line first)
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+const load = async (f, exp) => {
+    const d = mkdtempSync(tmpdir() + "/w-"), p = d + "/m.mjs";
+    writeFileSync(p, readFileSync(f, "utf8").replace(/^\.pragma.*$/m, "") + `\nexport {${exp}}`);
+    return import(p);
+};
+const F = await load("utils/Fuzzy.js", "score"), C = await load("utils/Calc.js", "evaluate");
+const ok = (c, m) => { if (!c) throw new Error("FAIL " + m); };
+ok(F.score("ffx", "Firefox") > 0, "subsequence match");
+ok(F.score("xyz", "Firefox") < 0, "no match");
+ok(F.score("fire", "Firefox") > F.score("fx", "Firefox"), "consecutive ranks higher");
+ok(C.evaluate("2+2*5") === "12", "precedence");
+ok(C.evaluate("2^10") === "1024", "power");
+ok(C.evaluate("hello") === null && C.evaluate("5") === null, "not a calculation");
+ok(C.evaluate("process.exit()") === null && C.evaluate("(1+") === null, "rejects code and bad syntax");
+console.log("ok");
+
+const K = await load("utils/Colours.js", "fromMatugen");
+const t = K.fromMatugen({ on_surface_variant: "#aabbcc", primary: "#010203" });
+ok(t.onSurfaceVariant === "aabbcc" && t.primary === "010203", "matugen keys: camelCase, no #");
+const t2 = K.fromMatugen({ on_primary: { default: { color: "#112233" }, dark: { color: "#112233" } } });
+ok(t2.onPrimary === "112233", "matugen 4 nested format");
+console.log("ok colours");
+
+const Cat = await load("utils/Categories.js", "chipsFor, present");
+ok(Cat.chipsFor(["Network", "WebBrowser"]).join() === "Internet", "categories merge into chips");
+ok(Cat.chipsFor(["Unknown"]).join() === "Other" && Cat.chipsFor([]).join() === "Other", "unknown -> Other");
+ok(Cat.present([{ categories: ["Game"] }, { categories: ["Development"] }]).join() === "Development,Games", "chips in fixed order");
+
+const R = await load("utils/Rows.js", "build, vertical, rowOf");
+const sec = [{ title: "A", items: [1, 2, 3, 4, 5] }, { title: "", items: [6, 7] }, { title: "Empty", items: [] }];
+const g = R.build(sec, 3);
+ok(g.items.length === 7 && g.rows.length === 4, "rows: header + 2 rows + 1 row (empty section skipped)");
+ok(g.rows[1].cells.map(c => c.index).join() === "0,1,2" && g.rows[2].cells.map(c => c.index).join() === "3,4", "flat indexes");
+ok(R.vertical(g.rows, 2, 1) === 4, "down from last column lands on the last cell of a short row");
+ok(R.vertical(g.rows, 4, 1) === 6, "down crosses into the next section, same column");
+ok(R.vertical(g.rows, 0, -1) === 0, "up at the top stays");
+ok(R.rowOf(g.rows, 5) === 3, "rowOf");
+console.log("ok launcher utils");
+
+const SS = await load("utils/SettingsSearch.js", "search");
+const entries = [
+    { id: "a", title: "Wallpaper folder", description: "Images in this folder", keywords: "pictures directory", pageName: "Appearance" },
+    { id: "b", title: "Do Not Disturb", description: "Hide popups", keywords: "dnd quiet", pageName: "Notifications" },
+    { id: "c", title: "Popup time", description: "How long a popup stays", keywords: "timeout", pageName: "Notifications" }
+];
+ok(SS.search(entries, "dnd").map(e => e.id).join() === "b", "keyword match");
+ok(SS.search(entries, "popup")[0].id === "c", "title match ranks first");
+ok(SS.search(entries, "notif popup").map(e => e.id).join() === "c,b", "every word must match (page name counts)");
+ok(SS.search(entries, "zzz").length === 0 && SS.search(entries, "  ").length === 0, "no match / empty query");
+console.log("ok settings search");
+
+const Hex = await load("utils/Hex.js", "normalize, luminance, wantsDarkText, slug");
+ok(Hex.normalize("#A1b2C3") === "a1b2c3" && Hex.normalize("abc") === "aabbcc" && Hex.normalize("xyz") === "" && Hex.normalize("#12345") === "", "hex normalising");
+ok(Hex.wantsDarkText("ffffff") && !Hex.wantsDarkText("000000") && !Hex.wantsDarkText("1d4ed8"), "text colour on an accent");
+ok(Hex.slug("My Theme!") === "my-theme" && Hex.slug("!!!") === "theme", "slug");
+
+const Sun = await load("utils/Sun.js", "times, isNight, inWindow");
+const london = Sun.times(new Date(2026, 5, 21, 12), 51.5, -0.12);      // midsummer: a long day, sunrise early and sunset late
+ok(london.sunset - london.sunrise > 15 * 3600000 && london.sunset - london.sunrise < 17 * 3600000, "London midsummer day is about 16 h");
+const eq = Sun.times(new Date(2026, 2, 20, 12), 0, 0);                  // equinox on the equator: about 12 h
+ok(Math.abs((eq.sunset - eq.sunrise) / 3600000 - 12) < 0.3, "equator equinox day is about 12 h");
+ok(Sun.times(new Date(2026, 5, 21, 12), 80, 0) === null, "polar day has no sunrise");
+ok(Sun.inWindow(new Date(2026, 0, 1, 23, 0), "19:00", "07:00") && !Sun.inWindow(new Date(2026, 0, 1, 12, 0), "19:00", "07:00") && Sun.inWindow(new Date(2026, 0, 1, 3, 0), "19:00", "07:00"), "dark window wraps midnight");
+ok(!Sun.inWindow(new Date(), "bad", "07:00"), "bad time text is ignored");
+console.log("ok theme utils");
+
+const T = await load("utils/Templates.js", "kitty, ghostty, gtk, qt, hyprBorders");
+const col = { primary: "a8c8ff", onPrimary: "05305f", background: "121317", onSurface: "e3e2e7", term1: "ff0000" };
+ok(T.kitty(col).includes("color1 #ff0000") && T.kitty(col).includes("background #121317"), "kitty colours");
+ok(T.ghostty(col).includes("palette = 1=#ff0000") && T.ghostty(col).includes("background = 121317"), "ghostty palette");
+ok(T.gtk(col).includes("@define-color accent_bg_color #a8c8ff;") && T.gtk(col).includes("@define-color theme_bg_color_breeze"), "gtk named colours, adwaita and breeze");
+ok(T.qt(col).includes("[Colors:Selection]") && T.qt(col).includes("BackgroundNormal=#a8c8ff"), "qt scheme");
+ok(T.hyprBorders(col).active === "rgba(a8c8ffe6)", "hypr border");
+ok([T.kitty(col), T.gtk(col), T.qt(col), T.ghostty(col)].every(t => t.includes("wernixshell-managed")), "marker in every file");
+console.log("ok templates");
+
+const W = await load("utils/Weather.js", "describe, temp");
+ok(W.describe(0).icon === "sunny" && W.describe(63).text === "Rain" && W.describe(999).text === "Unknown", "weather codes");
+ok(W.temp(20, "metric") === "20°" && W.temp(0, "imperial") === "32°", "temperature units");
+console.log("ok weather");
+
+const KB = await load("utils/Keybinds.js", "parse, title, caps");
+const sample = '    ---- KEYBINDS ----\n    -- Window Actions\n    kbWindowFullscreen         = "SUPER + F",\n    kbNextWs = { "SUPER + mouse_down", "SUPER + Page_Down" },\n';
+const parsed = KB.parse(sample);
+ok(parsed.length === 2 && parsed[0].section === "Window Actions" && parsed[0].title === "Window fullscreen", "keybind sections and titles");
+ok(parsed[0].combos[0].join("+") === "Super+F" && parsed[1].combos.length === 2 && parsed[1].combos[1].join(" ") === "Super PgDn", "keybind combos");
+console.log("ok keybinds");
