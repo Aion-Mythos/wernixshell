@@ -1,4 +1,4 @@
-// One wallpaper in a grid: a 16:9 thumbnail. Click to use it. On hover a star (favourite) and a bin (remove, asks twice)
+// One wallpaper in a grid: a 16:9 thumbnail. Click to use it. On hover a test button (videos), a star (favourite) and a bin (remove, asks twice)
 // appear. A video has no picture of its own, so its first frame is made with ffmpeg and cached.
 import QtQuick
 import Quickshell
@@ -51,7 +51,7 @@ Item {
             opacity: hover.hovered ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
             Repeater {
-                model: [{ id: "star" }, { id: "bin" }]
+                model: tile.isVideo ? [{ id: "play" }, { id: "star" }, { id: "bin" }] : [{ id: "star" }, { id: "bin" }]
                 Rectangle {
                     id: chip
                     required property var modelData
@@ -62,13 +62,14 @@ Item {
                     Row {
                         anchors.centerIn: parent
                         spacing: 4
-                        Icon { text: chip.modelData.id === "star" ? (Wallpapers.isFavourite(tile.path) ? "star" : "star_outline") : "delete"
-                               size: 18; color: chip.modelData.id === "star" ? Theme.accent : chip.armed ? Theme.onAccent : Theme.textDim }
+                        Icon { text: chip.modelData.id === "play" ? "science" : chip.modelData.id === "star" ? (Wallpapers.isFavourite(tile.path) ? "star" : "star_outline") : "delete"
+                               size: 18; color: chip.modelData.id !== "bin" ? Theme.accent : chip.armed ? Theme.onAccent : Theme.textDim }
                         Label { visible: chip.armed; text: "Remove?"; font.pixelSize: 12; color: Theme.onAccent }
                     }
                     TapHandler {
                         onTapped: {
-                            if (chip.modelData.id === "star") Wallpapers.toggleFavourite(tile.path);
+                            if (chip.modelData.id === "play") Wallpapers.previewPath = tile.path;       // test it, do not set it
+                            else if (chip.modelData.id === "star") Wallpapers.toggleFavourite(tile.path);
                             else if (tile.confirmRemove) Wallpapers.remove(tile.path);
                             else { tile.confirmRemove = true; resetConfirm.restart(); }
                         }

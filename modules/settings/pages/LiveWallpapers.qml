@@ -20,6 +20,17 @@ PageBase {
         stdout: StdioCollector { onStreamFinished: page.cpu = text.trim() + "%" }
     }
 
+    // Add videos from anywhere, and test one before using it.
+    Row {
+        spacing: 10
+        IconChip { icon: "add"; text: "Add videos"; accent: true; onClicked: { SettingsState.pickKind = "video"; SettingsState.pushPage("pages/FilePicker.qml"); } }
+        IconChip { icon: "science"; text: "Test a video"
+                   onClicked: Wallpapers.previewPath = Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : (Wallpapers.videos[0] ?? "") }
+    }
+    LivePreview { cpu: page.cpu }
+    Label { visible: Wallpapers.videos.length === 0 && Wallpapers.previewPath === ""; width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; leftPadding: 8
+            text: "Add a video first, then test it here. You can also press the play button on any video tile." }
+
     SectionHeader { text: "Playback" }
     RowGroup {
         ToggleRow {

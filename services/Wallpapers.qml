@@ -17,6 +17,7 @@ Singleton {
     property string current: ""      // absolute path of the wallpaper in use
     property var files: []           // absolute paths in the folder, sorted by name
     property bool pickerOpen: false
+    property string previewPath: ""    // a video being tested in Settings > Live wallpapers (not set as the wallpaper)
     readonly property var images: files.filter(f => !isVideo(f))
     readonly property var videos: files.filter(f => isVideo(f))
 
@@ -44,7 +45,7 @@ Singleton {
     // Add files (copied into the wallpaper folder, never overwriting) or remove one (moved to the trash).
     function add(paths) {
         const usable = paths.filter(p => /\.(jpe?g|png|webp|mp4|webm|mkv)$/i.test(p));
-        if (usable.length) Quickshell.execDetached(["cp", "-n", ...usable, dir + "/"]);
+        if (usable.length) Quickshell.execDetached(["sh", "-c", 'd="$1"; shift; mkdir -p "$d"; cp -n -- "$@" "$d/"', "sh", dir, ...usable]);
     }
     function remove(path) {
         Quickshell.execDetached(["gio", "trash", path]);
@@ -108,5 +109,6 @@ Singleton {
         function togglePicker(): void { root.pickerOpen = !root.pickerOpen; }
         function random(): void { root.random(false); }
         function set(path: string): void { root.set(path); }
+        function preview(path: string): void { root.previewPath = path; }          // test a video without setting it ("" closes)
     }
 }

@@ -10,6 +10,8 @@ import qs.services
 PageBase {
     title: "Wallpapers"
 
+    IconChip { icon: "add"; text: "Add images"; accent: true; onClicked: { SettingsState.pickKind = "image"; SettingsState.pushPage("pages/FilePicker.qml"); } }
+
     SectionHeader { text: "Change" }
     RowGroup {
         ActionRow {
