@@ -7,17 +7,13 @@ arch=('any')    # QML only, nothing is compiled
 url='https://github.com/Aion-Mythos/wernixshell'
 # GPL-3.0-only is the shell. The theme data and font bundled inside carry their own licences
 # (see /usr/share/licenses/wernixshell/THIRD-PARTY.md).
-license=('GPL-3.0-only' 'MIT' 'Apache-2.0' 'OFL-1.1')
+license=('GPL-3.0-only' 'MIT' 'Apache-2.0' 'OFL-1.1')   # fonts are bundled, see THIRD-PARTY.md
 depends=(
   'quickshell'                 # runs the shell; needs 0.3 or newer (no version here: quickshell-git only provides the bare name)
   'qt6-declarative'            # QtQuick, Shapes, Effects, Qt.labs.folderlistmodel
   'qt6-multimedia'             # QtMultimedia (video wallpapers)
   'hyprland>=0.57'             # workspaces, screen-off; the shell sends Lua dispatchers
   'qt6-multimedia-ffmpeg'      # the FFmpeg backend that decodes the videos
-  'fontconfig'
-  'ttf-jetbrains-mono-nerd'    # default UI font
-  'ttf-rubik-vf'               # default clock font
-  'ttf-cascadia-code-nerd'     # default monospace font
   'pam'                        # lock screen password check
   'power-profiles-daemon'      # power profiles in the battery popout
   'cliphist'                   # clipboard history
@@ -25,7 +21,6 @@ depends=(
   'ffmpeg'                     # thumbnails of video wallpapers
   'xdg-utils'                  # open folders and links
   'glib2'                      # gio trash, gsettings
-  'ttf-material-symbols-variable'  # icon font
   'networkmanager'             # Wi-Fi page and the bar network indicator (nmcli)
   'pipewire'                   # volume, sound page
   'wireplumber'

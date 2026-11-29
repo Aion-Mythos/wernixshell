@@ -70,3 +70,23 @@ Bruno Ace, Aldrich, Anta, Gruppo, Train One, DotGothic16, Dela Gothic One and Bi
 see `licenses/fonts/clock-fonts-NOTE.txt`).
 
 The poster clock's date and time use Montserrat (SIL OFL 1.1, Latin subset via Fontsource).
+
+### The shell's own default and menu fonts (subsets made with `assets/fonts/build-fonts.py`)
+
+So the shell needs no font packages, these are bundled as small woff2 subsets (Latin, Greek, Cyrillic, punctuation,
+arrows, maths and box drawing; Material Symbols keeps only the icons the shell uses). Subsetting only removes glyphs;
+the designs and names are unchanged. Licence texts are in `fonts/`.
+
+| Font | Licence | Text |
+|---|---|---|
+| Material Symbols (Outlined, Rounded, Sharp), Google | Apache-2.0 | `fonts/material-symbols-Apache-2.0.txt` |
+| JetBrains Mono Nerd Font (JetBrains Mono, patched by Nerd Fonts) | SIL OFL 1.1 | `fonts/jetbrains-mono-nerd-OFL.txt` |
+| CaskaydiaCove Nerd Font (Cascadia Code, Microsoft, patched by Nerd Fonts) | SIL OFL 1.1 | `fonts/caskaydia-cove-nerd-LICENSE.txt` |
+| Rubik, Hubert & Fischer, Meir Sadan, Cyreal | SIL OFL 1.1 | `fonts/rubik-OFL.txt`, `fonts/rubik-AUTHORS.txt` |
+| Hack, Source Foundry Authors (based on DejaVu / Bitstream Vera) | MIT | `fonts/hack-LICENSE.txt` |
+| Noto Sans, Google | Apache-2.0 | `fonts/noto-sans-LICENSE.txt` |
+| Adwaita Sans, GNOME (based on Inter) | SIL OFL 1.1 | `fonts/adwaita-fonts-LICENSE.txt` |
+
+The poster clock can also use Anurati, which is **not** bundled: its free file is for personal use. The shell uses it
+only if you install it yourself.
+

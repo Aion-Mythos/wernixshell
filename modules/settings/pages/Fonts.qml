@@ -12,7 +12,7 @@ PageBase {
     title: "Fonts"
 
     // Fonts offered in the menus: ones installed here, and the ones bundled with the shell.
-    readonly property var choices: ["JetBrainsMono Nerd Font", "CaskaydiaCove NF", "Hack", "IBM Plex Sans", "Rubik", "Noto Sans", "Adwaita Sans",
+    readonly property var choices: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "Hack", "IBM Plex Sans", "Rubik", "Noto Sans", "Adwaita Sans",
                                     "Space Grotesk", "Outfit", "Bricolage Grotesque", "Syne", "IBM Plex Mono", "Space Mono", "Instrument Serif"]
     function options(current) {
         const list = page.choices.includes(current) ? page.choices : [current, ...page.choices];

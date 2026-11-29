@@ -3,6 +3,13 @@
 Run `bash packaging/wernix-doctor` to check this list on your machine; it prints the one `pacman` command that installs
 what is missing. Package names are Arch Linux names (Arch, EndeavourOS, CachyOS, Manjaro...).
 
+## Fonts and icons
+
+Nothing to install: every font and the whole icon set are bundled in `assets/fonts` (JetBrainsMono Nerd Font,
+CaskaydiaCove NF, Rubik, Hack, Noto Sans, Adwaita Sans, Material Symbols, IBM Plex, Montserrat and the display fonts).
+Licences are in `licenses/`. Only Anurati (the poster clock's weekday) is not bundled; its free file is for personal use,
+so install it yourself if you want it.
+
 ## Must have (the shell does not start without these)
 
 | Package | Why |
@@ -11,9 +18,6 @@ what is missing. Package names are Arch Linux names (Arch, EndeavourOS, CachyOS,
 | `hyprland` 0.57 or newer, **Lua config** | the compositor; workspace clicks, screen-off and the global shortcuts use its Lua dispatchers |
 | `qt6-declarative` | QtQuick, Shapes, Effects (blur), folder lists |
 | `qt6-multimedia-ffmpeg` | video wallpapers |
-| `ttf-material-symbols-variable` | **every icon** (without it you see empty boxes) |
-| `ttf-jetbrains-mono-nerd`, `ttf-rubik-vf`, `ttf-cascadia-code-nerd` | the default UI, clock and monospace fonts (you can pick others in Settings > Fonts; Wernix bundles IBM Plex Sans, Montserrat, Syncopate, Instrument Serif and a set of clock fonts) |
-| `fontconfig` | font lookup |
 
 ## Needed for one function each
 
@@ -51,8 +55,7 @@ what is missing. Package names are Arch Linux names (Arch, EndeavourOS, CachyOS,
 ## One command for everything
 
 ```bash
-sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpeg fontconfig \
-  ttf-material-symbols-variable ttf-jetbrains-mono-nerd ttf-rubik-vf ttf-cascadia-code-nerd \
+sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpeg \
   networkmanager bluez pipewire wireplumber upower power-profiles-daemon brightnessctl systemd pam \
   wl-clipboard cliphist curl ffmpeg cava matugen xdg-utils glib2 papirus-icon-theme
 sudo systemctl enable --now NetworkManager bluetooth upower

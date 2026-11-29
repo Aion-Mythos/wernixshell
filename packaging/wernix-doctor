@@ -20,13 +20,9 @@ need_bin hyprctl "Hyprland 0.57 or newer, Lua config" hyprland
 if bin Hyprland; then hv="$(Hyprland --version 2>/dev/null | grep -o '[0-9]\+\.[0-9]\+\.[0-9]\+' | head -1)"; [[ -n $hv && $(printf '%s\n0.57.0\n' "$hv" | sort -V | head -1) == 0.57.0 ]] && ok "Hyprland $hv is 0.57 or newer" || warn "Hyprland $hv: 0.57 or newer is needed"; fi
 [[ -e /usr/lib/qt6/qml/QtQuick/Effects || -e /usr/lib/qt6/qml/QtQuick/Effects/qmldir ]] && ok "Qt Quick (qt6-declarative)" || bad "qt6-declarative" "QtQuick Effects/Shapes" qt6-declarative
 [[ -d /usr/lib/qt6/qml/QtMultimedia ]] && ok "Qt Multimedia (video wallpapers)" || bad "qt6-multimedia-ffmpeg" "video wallpapers" qt6-multimedia-ffmpeg
-need_bin fc-list "font tools" fontconfig
 
-section "Fonts (icons and text; without them you see empty boxes or fallback fonts)"
-need_font "Material Symbols Rounded" "all icons" ttf-material-symbols-variable
-need_font "JetBrainsMono Nerd Font" "main UI font (changeable in Settings > Fonts)" ttf-jetbrains-mono-nerd
-need_font "Rubik" "clock font" ttf-rubik-vf
-need_font "CaskaydiaCove" "monospace font" ttf-cascadia-code-nerd
+section "Fonts"
+ok "all fonts the shell uses are bundled in assets/fonts (nothing to install)"
 
 section "Network, Bluetooth, sound, power"
 need_svc NetworkManager networkmanager

@@ -64,6 +64,29 @@ ShellRoot {
     FontLoader { source: Quickshell.shellPath("assets/fonts/dela-gothic-one-latin-400-normal.woff2") }
     FontLoader { source: Quickshell.shellPath("assets/fonts/big-shoulders-display-latin-800-normal.woff2") }
 
+    // The shell's default and menu fonts, bundled so no font package is needed (subsets: see assets/fonts/build-fonts.py).
+    FontLoader { source: Quickshell.shellPath("assets/fonts/adwaita-sans-variable.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/caskaydia-cove-nerd-bold.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/caskaydia-cove-nerd-light.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/caskaydia-cove-nerd-regular.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/caskaydia-cove-nerd-semibold.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/hack-bold.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/hack-italic.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/hack-regular.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/jetbrains-mono-nerd-bold.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/jetbrains-mono-nerd-italic.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/jetbrains-mono-nerd-light.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/jetbrains-mono-nerd-medium.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/jetbrains-mono-nerd-regular.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/jetbrains-mono-nerd-semibold.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/material-symbols-outlined.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/material-symbols-rounded.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/material-symbols-sharp.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/noto-sans-bold.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/noto-sans-medium.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/noto-sans-regular.woff2") }
+    FontLoader { source: Quickshell.shellPath("assets/fonts/rubik-variable.woff2") }
+
     Background {}
     Launcher {}
     Picker {}
