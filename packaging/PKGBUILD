@@ -1,6 +1,6 @@
 # Maintainer: Wernix OS <https://github.com/Aion-Mythos/wernixshell>
 pkgname=wernixshell
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='Desktop shell for Wernix OS: bar, launcher, notifications, wallpapers and settings (QML, Quickshell)'
 arch=('any')    # QML only, nothing is compiled
