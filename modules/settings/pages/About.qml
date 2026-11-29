@@ -32,7 +32,8 @@ PageBase {
             echo "pkgs=$(pacman -Qq 2>/dev/null | wc -l)"
             echo "hypr=$(hyprctl version 2>/dev/null | head -1 | cut -d' ' -f2)"
             echo "qs=$(quickshell --version 2>/dev/null | cut -d' ' -f2)"
-            echo "ver=$(git -C '${page.shellDir}' describe --tags --always --dirty 2>/dev/null)"
+            echo "ver=v$(cat '${page.shellDir}/VERSION' 2>/dev/null || echo dev)"
+            echo "build=$(git -C '${page.shellDir}' rev-parse --short HEAD 2>/dev/null)$(git -C '${page.shellDir}' diff --quiet 2>/dev/null || echo ' (modified)')"
             echo "shell=$(basename "$SHELL")"
             echo "qt=$(pacman -Q qt6-base 2>/dev/null | cut -d' ' -f2 | cut -d- -f1)"
         `]
@@ -75,7 +76,7 @@ PageBase {
 
     SectionHeader { text: "Software" }
     RowGroup {
-        InfoRow { label: "Wernix Shell"; value: page.val("ver", "dev"); subtext: "From the git checkout the shell runs from." }
+        InfoRow { label: "Wernix Shell"; value: page.val("ver", "dev"); subtext: page.val("build", "") !== "" ? "Build " + page.val("build", "") : "Release version" }
         InfoRow { label: "Quickshell"; value: page.val("qs") }
         InfoRow { label: "Qt"; value: page.val("qt") }
         InfoRow { label: "Hyprland"; value: page.val("hypr") }

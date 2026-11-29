@@ -64,7 +64,7 @@ package() {
   # The shell itself. Quickshell finds named configs under <XDG config dir>/quickshell/<name>/, and the
   # system XDG config dir is /etc/xdg, so /etc/xdg/quickshell/wernixshell links to the files in /usr/share.
   install -d "$pkgdir/usr/share/$pkgname"
-  cp -r shell.qml assets components config data modules services utils "$pkgdir/usr/share/$pkgname/"
+  cp -r shell.qml VERSION assets components config data modules services utils "$pkgdir/usr/share/$pkgname/"
   install -d "$pkgdir/etc/xdg/quickshell"
   ln -s "/usr/share/$pkgname" "$pkgdir/etc/xdg/quickshell/$pkgname"
 
