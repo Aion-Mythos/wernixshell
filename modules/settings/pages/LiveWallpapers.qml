@@ -20,13 +20,10 @@ PageBase {
         stdout: StdioCollector { onStreamFinished: page.cpu = text.trim() + "%" }
     }
 
-    // Add videos from anywhere, and test one before using it.
-    Row {
-        spacing: 10
-        IconChip { icon: "add"; text: "Add videos"; accent: true; onClicked: { SettingsState.pickKind = "video"; SettingsState.pushPage("pages/FilePicker.qml"); } }
-        IconChip { icon: "science"; text: "Test a video"
-                   onClicked: Wallpapers.previewPath = Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : (Wallpapers.videos[0] ?? "") }
-    }
+    AddFiles { kind: "video" }
+    // Test a video before using it.
+    IconChip { icon: "science"; text: "Test a video"
+               onClicked: Wallpapers.previewPath = Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : (Wallpapers.videos[0] ?? "") }
     LivePreview { cpu: page.cpu }
     Label { visible: Wallpapers.videos.length === 0 && Wallpapers.previewPath === "" && !Wallpapers.isVideo(Wallpapers.current); width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; leftPadding: 8
             text: "Add a video first, then test it here. You can also press the play button on any video tile." }
@@ -120,13 +117,7 @@ PageBase {
         }
     }
 
-    DropZone { text: "Drop videos here to add them to the folder"; onDropped: paths => Wallpapers.add(paths) }
 
     SectionHeader { text: Wallpapers.videos.length ? "Videos (" + Wallpapers.videos.length + ")" : "No videos in this folder yet" }
     WallpaperGrid { paths: Wallpapers.videos }
-    Label {
-        visible: Wallpapers.videos.length === 0
-        width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; leftPadding: 8
-        text: "Put .mp4, .webm or .mkv files in " + Wallpapers.dir + " or drop them above."
-    }
 }

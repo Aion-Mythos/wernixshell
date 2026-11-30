@@ -10,7 +10,6 @@ Singleton {
     property bool open: false
     property int page: 0               // index into SettingsIndex.pages
     property var subPages: []          // page files pushed on top of the page, e.g. ["pages/WallpaperPicker.qml"]
-    property string pickKind: "video"   // what the file picker page looks for: "video" or "image"
     property string query: ""          // text in the search box
     property string highlight: ""      // id of the setting to flash after jumping to it from a search result
     property bool navHover: false      // the pointer is over the sidebar: arrow keys move between pages instead of scrolling one

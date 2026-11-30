@@ -1,4 +1,4 @@
-// Wallpapers (images): pick one, favourites, random, slideshow, fit mode and the folder they come from.
+// Wallpapers (images): pick one, favourites, random, slideshow, fit mode; adding images is the box at the top.
 import QtQuick
 import Quickshell
 import qs.components
@@ -10,7 +10,7 @@ import qs.services
 PageBase {
     title: "Wallpapers"
 
-    IconChip { icon: "add"; text: "Add images"; accent: true; onClicked: { SettingsState.pickKind = "image"; SettingsState.pushPage("pages/FilePicker.qml"); } }
+    AddFiles { kind: "image" }
 
     SectionHeader { text: "Change" }
     RowGroup {
@@ -50,14 +50,6 @@ PageBase {
         }
     }
 
-    SectionHeader { text: "Folder" }
-    RowGroup {
-        InfoRow { settingId: "wall.folder"; label: "Wallpaper folder"; subtext: Settings.wallpaper.dir }
-        ActionRow { label: "Choose another folder"; subtext: "Browse your folders."; buttonText: "Choose…"; onActivated: SettingsState.pushPage("pages/FolderBrowser.qml") }
-        ActionRow { label: "Open the folder"; subtext: "Show it in your file manager."; buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", Wallpapers.dir]) }
-    }
-
-    DropZone { text: "Drop images here to add them to the folder"; onDropped: paths => Wallpapers.add(paths) }
 
     SectionHeader { visible: Settings.wallpaper.favourites.some(p => Wallpapers.images.includes(p)); text: "Favourites" }
     WallpaperGrid { visible: paths.length > 0; paths: Wallpapers.images.filter(p => Wallpapers.isFavourite(p)) }
