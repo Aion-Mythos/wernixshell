@@ -34,7 +34,7 @@ PageBase {
         ToggleRow {
             settingId: "bt.scan"
             visible: page.adapter?.enabled ?? false
-            text: "Scan for new devices"; subtext: "Put your device in pairing mode, then scan."
+            text: "Scan for new devices"; subtext: "Set the device to pairing mode first."
             checked: page.adapter?.discovering ?? false
             onToggled: v => { if (page.adapter) page.adapter.discovering = v; }
         }

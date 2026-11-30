@@ -26,7 +26,7 @@ PageBase {
                onClicked: Wallpapers.previewPath = Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : (Wallpapers.videos[0] ?? "") }
     LivePreview { cpu: page.cpu }
     Label { visible: Wallpapers.videos.length === 0 && Wallpapers.previewPath === "" && !Wallpapers.isVideo(Wallpapers.current); width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; leftPadding: 8
-            text: "Add a video first, then test it here. You can also press the play button on any video tile." }
+            text: "Add a video to test it here." }
 
     SectionHeader { visible: Wallpapers.isVideo(Wallpapers.current); text: "Now playing" }
     RowGroup { visible: Wallpapers.isVideo(Wallpapers.current); LiveTransport {} }
@@ -35,13 +35,13 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "live.play"
-            text: "Play wallpaper"; subtext: "Pause to keep the current frame and stop using power."
+            text: "Play wallpaper"; subtext: "Off = paused."
             checked: !Settings.wallpaper.videoPaused
             onToggled: v => Settings.set("wallpaper", "videoPaused", !v)
         }
         ToggleRow {
             settingId: "live.sound"
-            text: "Sound"; subtext: "Play the video's audio."
+            text: "Sound"
             checked: !Settings.wallpaper.videoMuted
             onToggled: v => Settings.set("wallpaper", "videoMuted", !v)
         }
@@ -54,7 +54,7 @@ PageBase {
         }
         SelectRow {
             settingId: "live.speed"
-            label: "Speed"; subtext: "Playback speed."
+            label: "Speed"
             options: [0.5, 0.75, 1, 1.5, 2].map(s => ({ value: s, label: s + "×" }))
             current: Settings.wallpaper.videoSpeed
             onPicked: v => Settings.set("wallpaper", "videoSpeed", v)
@@ -65,7 +65,7 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "live.fill"
-            label: "Fit"; subtext: "How the video fills the screen."
+            label: "Fit"; subtext: "Fill, fit, stretch."
             options: [{ value: "fill", label: "Fill (crop)" }, { value: "fit", label: "Fit (bars)" }, { value: "stretch", label: "Stretch" }]
             current: Settings.wallpaper.videoFill
             onPicked: v => Settings.set("wallpaper", "videoFill", v)
@@ -82,13 +82,13 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "live.playlist"
-            text: "Playlist"; subtext: "Move on to the next video by itself."
+            text: "Playlist"; subtext: "Next video automatically."
             checked: Settings.wallpaper.videoPlaylist
             onToggled: v => Settings.set("wallpaper", "videoPlaylist", v)
         }
         SelectRow {
             visible: Settings.wallpaper.videoPlaylist
-            label: "Next video every"; subtext: "Time between videos."
+            label: "Next video every"
             options: [5, 15, 30, 60, 180].map(m => ({ value: m, label: m < 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours") }))
             current: Settings.wallpaper.videoPlaylistMinutes
             onPicked: v => Settings.set("wallpaper", "videoPlaylistMinutes", v)
@@ -99,20 +99,20 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "live.fullscreen"
-            text: "Pause when a window is fullscreen"; subtext: "Nobody sees the wallpaper then."
+            text: "Pause when a window is fullscreen"; subtext: "Saves power."
             checked: Settings.wallpaper.videoPauseFullscreen
             onToggled: v => Settings.set("wallpaper", "videoPauseFullscreen", v)
         }
         ToggleRow {
             settingId: "live.battery"
-            text: "Pause on battery"; subtext: "Video wallpapers drain a laptop battery quickly."
+            text: "Pause on battery"; subtext: "Saves battery."
             checked: Settings.wallpaper.videoPauseBattery
             onToggled: v => Settings.set("wallpaper", "videoPauseBattery", v)
         }
         InfoRow {
             settingId: "live.cpu"
             label: "CPU and GPU use"
-            subtext: "A video decodes all the time. Without hardware decoding it can use a lot of CPU; a smaller, lower-frame-rate video helps."
+            subtext: "Smaller videos use less."
             value: Wallpapers.isVideo(Wallpapers.current) ? "Shell now: " + page.cpu : ""
         }
     }

@@ -60,6 +60,6 @@ PageBase {
                 subtext: modelData.width + " × " + modelData.height + " @ " + Math.round(modelData.lastIpcObject.refreshRate ?? 0) + " Hz  ·  scale " + modelData.scale
             }
         }
-        InfoRow { label: "Resolution and scale"; subtext: "These are set in your Hyprland config." }
+        InfoRow { label: "Resolution and scale"; subtext: "Set in Hyprland config." }
     }
 }

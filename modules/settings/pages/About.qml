@@ -68,9 +68,9 @@ PageBase {
         InfoRow { label: "Processor"; value: SystemStats.cpuName || "…" }
         InfoRow { label: "Graphics"; value: page.val("gpu") }
         InfoRow { label: "Memory"; value: page.memory }
-        InfoRow { label: "Disk"; value: page.disk; subtext: "The root filesystem." }
+        InfoRow { label: "Disk"; value: page.disk }
         InfoRow { label: "Display"; value: page.screens }
-        InfoRow { label: "Packages"; value: page.val("pkgs"); subtext: "Installed with pacman." }
+        InfoRow { label: "Packages"; value: page.val("pkgs"); subtext: "From pacman." }
         InfoRow { label: "Uptime"; value: SystemStats.uptime || "…" }
     }
 
@@ -85,30 +85,30 @@ PageBase {
 
     SectionHeader { text: "Actions" }
     RowGroup {
-        ActionRow { settingId: "about.copy"; label: "Copy system info"; subtext: "Puts the details above on the clipboard, ready to paste into a bug report."
+        ActionRow { settingId: "about.copy"; label: "Copy system info"; subtext: "For bug reports."
                     buttonText: "Copy"; accent: true; onActivated: { Quickshell.execDetached(["wl-copy", page.report]); Toasts.show("content_copy", "System info copied", ""); } }
-        ActionRow { settingId: "about.config"; label: "Open the config folder"; subtext: "~/.config/wernixshell, where shell.json lives."
+        ActionRow { settingId: "about.config"; label: "Open the config folder"; subtext: "~/.config/wernixshell"
                     buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") + "/.config/wernixshell"]) }
-        ActionRow { settingId: "about.source"; label: "Source code"; subtext: "Issues and releases on GitHub."
+        ActionRow { settingId: "about.source"; label: "Source code"
                     buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", page.repoUrl]) }
-        ActionRow { settingId: "about.restart"; label: "Restart the shell"; subtext: "Reloads Wernix Shell. Needed after adding fonts or new files."
+        ActionRow { settingId: "about.restart"; label: "Restart the shell"
                     buttonText: "Restart"; onActivated: Quickshell.reload(true) }
     }
 
     SectionHeader { text: "Files" }
     RowGroup {
-        InfoRow { settingId: "about.about"; label: "Settings file"; subtext: "~/.config/wernixshell/shell.json. Unknown keys are kept." }
+        InfoRow { settingId: "about.about"; label: "Settings file"; subtext: "shell.json" }
         InfoRow { label: "Shell folder"; subtext: page.shellDir }
-        InfoRow { label: "Backup"; subtext: "shell.json.backup is made once before the first change." }
+        InfoRow { label: "Backup"; subtext: "shell.json.backup" }
     }
 
     SectionHeader { text: "Credits and licences" }
     RowGroup {
-        InfoRow { label: "Licence"; value: "GPL-3.0-only"; subtext: "Credits: CREDITS.md. Licences: licenses/." }
-        InfoRow { label: "Ideas from"; subtext: "Caelestia and end-4 dots-hyprland (GPL-3.0). Ideas only, no code." }
-        InfoRow { label: "Fonts"; subtext: "Bundled under the SIL Open Font License or Apache 2.0." }
-        InfoRow { label: "Anurati"; subtext: "Personal-use font. You install it; it is not bundled." }
-        InfoRow { label: "Icons"; subtext: "Material Symbols Rounded (Apache 2.0)." }
-        InfoRow { label: "Colours"; subtext: "Made with matugen. Theme palettes by their authors." }
+        InfoRow { label: "Licence"; value: "GPL-3.0-only"; subtext: "CREDITS.md, licenses/" }
+        InfoRow { label: "Ideas from"; subtext: "Caelestia, end-4. Ideas only." }
+        InfoRow { label: "Fonts"; subtext: "OFL / Apache 2.0." }
+        InfoRow { label: "Anurati"; subtext: "Not bundled." }
+        InfoRow { label: "Icons"; subtext: "Material Symbols." }
+        InfoRow { label: "Colours"; subtext: "matugen and theme authors." }
     }
 }

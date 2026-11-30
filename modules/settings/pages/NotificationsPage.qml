@@ -13,13 +13,13 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "not.dnd"
-            text: "Do Not Disturb"; subtext: "Hide popups. Notifications are still saved in the history. Resets when the shell restarts."
+            text: "Do Not Disturb"; subtext: "Hide popups. History still kept."
             checked: Notifs.dnd
             onToggled: v => Notifs.dnd = v
         }
         SelectRow {
             settingId: "not.time"
-            label: "Popup time"; subtext: "How long a popup stays when the app doesn't say. Critical ones stay until dismissed."
+            label: "Popup time"
             options: [3, 5, 10, 15].map(n => ({ value: n, label: n + " seconds" }))
             current: Settings.notifications.timeout
             onPicked: v => Settings.set("notifications", "timeout", v)

@@ -12,13 +12,13 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "anim.on"
-            text: "Animations"; subtext: "Turn them off for an instant, motion-free shell."
+            text: "Animations"; subtext: "Off = no motion."
             checked: Settings.appearance.animations
             onToggled: v => Settings.set("appearance", "animations", v)
         }
         SelectRow {
             settingId: "anim.speed"
-            label: "Animation speed"; subtext: "Applies to the settings window, launcher and other shell animations."
+            label: "Animation speed"
             options: [{ value: 0.5, label: "Slow" }, { value: 1, label: "Normal" }, { value: 1.5, label: "Fast" }, { value: 2, label: "Faster" }]
             current: Settings.appearance.animationSpeed
             onPicked: v => Settings.set("appearance", "animationSpeed", v)

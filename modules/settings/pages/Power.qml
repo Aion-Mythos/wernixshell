@@ -14,21 +14,21 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "pow.screenoff"
-            label: "Turn the screen off"; subtext: "After no keyboard or mouse input. Apps playing video keep it on."
+            label: "Turn the screen off"; subtext: "When idle."
             options: [0, 2, 5, 10, 15, 30].map(n => ({ value: n, label: n === 0 ? "Never" : n + " minutes" }))
             current: Settings.idle.screenOff
             onPicked: v => Settings.set("idle", "screenOff", v)
         }
         SelectRow {
             settingId: "pow.autolock"
-            label: "Lock the screen"; subtext: "After no keyboard or mouse input. Needs the lock screen switched on below."
+            label: "Lock the screen"; subtext: "When idle. Needs lock screen."
             options: [0, 5, 10, 15, 30].map(n => ({ value: n, label: n === 0 ? "Never" : n + " minutes" }))
             current: Settings.idle.lock
             onPicked: v => Settings.set("idle", "lock", v)
         }
         SelectRow {
             settingId: "pow.suspend"
-            label: "Suspend"; subtext: "Put the computer to sleep after no input."
+            label: "Suspend"; subtext: "When idle."
             options: [0, 5, 10, 15, 30, 60].map(n => ({ value: n, label: n === 0 ? "Never" : n + " minutes" }))
             current: Settings.idle.suspend
             onPicked: v => Settings.set("idle", "suspend", v)
@@ -40,13 +40,13 @@ PageBase {
         ToggleRow {
             settingId: "pow.lock"
             text: "Lock screen (experimental)"
-            subtext: "Off by default. When on, you can lock with the keybind or the button below; it asks for your login password. Idle never locks on its own."
+            subtext: "Uses your login password."
             checked: Settings.lock.enabled
             onToggled: v => Settings.set("lock", "enabled", v)
         }
         ActionRow {
             visible: Settings.lock.enabled
-            label: "Lock now"; subtext: "Be ready to type your password. If you get stuck, see docs/lock-screen.md."
+            label: "Lock now"
             buttonText: "Lock"
             onActivated: Quickshell.execDetached(["qs", "-c", "wernixshell", "ipc", "call", "lock", "lock"])
         }
@@ -57,7 +57,7 @@ PageBase {
         InfoRow {
             settingId: "pow.lid"
             label: "Closing the lid"
-            subtext: "Handled by systemd-logind (it suspends by default). Edit HandleLidSwitch in /etc/systemd/logind.conf to change it."
+            subtext: "Suspends. Lid awake keeps it running."
         }
     }
 }

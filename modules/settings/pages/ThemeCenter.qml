@@ -15,10 +15,10 @@ PageBase {
 
     SectionHeader { text: "Customise" }
     RowGroup {
-        NavRow { icon: "contrast"; label: "Light & dark"; subtext: "Manual, follow the system, by time, or sunrise and sunset"; page: "pages/ThemeMode.qml" }
-        NavRow { icon: "wallpaper"; label: "Dynamic colours"; subtext: "Colours from your wallpaper: palette style, contrast, accent, lock"; page: "pages/ThemeDynamic.qml" }
-        NavRow { icon: "apps"; label: "Apply to apps"; subtext: "Terminals, GTK, Qt and Hyprland borders"; page: "pages/ThemeApply.qml" }
-        NavRow { icon: "rounded_corner"; label: "Panel style"; subtext: "Transparency, corner rounding and borders"; page: "pages/ThemeStyle.qml" }
+        NavRow { icon: "contrast"; label: "Light & dark"; subtext: "Light, dark, schedule"; page: "pages/ThemeMode.qml" }
+        NavRow { icon: "wallpaper"; label: "Dynamic colours"; subtext: "Wallpaper colours"; page: "pages/ThemeDynamic.qml" }
+        NavRow { icon: "apps"; label: "Apply to apps"; subtext: "Apps, terminals, borders"; page: "pages/ThemeApply.qml" }
+        NavRow { icon: "rounded_corner"; label: "Panel style"; subtext: "Transparency, corners"; page: "pages/ThemeStyle.qml" }
     }
 
     SectionHeader { text: "Themes" }
@@ -40,7 +40,7 @@ PageBase {
                 ThemeCard { required property var modelData; theme: modelData; width: grid.cellWidth }
             }
         }
-        Label { visible: Themes.catalogue.length === 0; text: "No themes found: the data/themes folder is missing or empty."; color: Theme.textDim }
+        Label { visible: Themes.catalogue.length === 0; text: "No themes in data/themes."; color: Theme.textDim }
     }
     RowGroup {
         ToggleRow {
@@ -55,7 +55,7 @@ PageBase {
             onAccepted: t => { if (t.trim() !== "") Themes.importFile(t); }
         }
         ActionRow {
-            label: "Reset theme"; subtext: "Back to Wernix dark, manual mode, no overrides. Your own themes are kept."
+            label: "Reset theme"; subtext: "Back to Wernix dark. Your themes stay."
             buttonText: "Reset"
             onActivated: Themes.reset()
         }

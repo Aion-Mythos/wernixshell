@@ -43,7 +43,7 @@ PageBase {
         }
         SelectRow {
             settingId: "theme.variant"
-            label: "Palette style"; subtext: "How matugen turns the wallpaper into colours."
+            label: "Palette style"; subtext: "How colours are picked."
             options: [{ value: "scheme-tonal-spot", label: "Tonal spot" }, { value: "scheme-content", label: "Content" },
                       { value: "scheme-expressive", label: "Expressive" }, { value: "scheme-fidelity", label: "Fidelity" },
                       { value: "scheme-fruit-salad", label: "Fruit salad" }, { value: "scheme-monochrome", label: "Monochrome" },
@@ -61,19 +61,19 @@ PageBase {
         }
         TextFieldRow {
             settingId: "theme.accent"
-            label: "Accent colour"; subtext: "A hex colour such as 4f9cff to replace the generated accent. Empty = generated."
+            label: "Accent colour"; subtext: "Hex like 4f9cff. Empty = auto."
             text: Settings.theme.accentOverride
             onAccepted: t => { const h = Hex.normalize(t); if (t.trim() === "" || h !== "") Settings.set("theme", "accentOverride", h); }
         }
         ToggleRow {
             settingId: "theme.locked"
-            text: "Lock palette"; subtext: "Keep these colours when the wallpaper changes."
+            text: "Lock palette"; subtext: "Keep colours on wallpaper change."
             checked: Settings.theme.locked
             onToggled: v => Themes.lockDynamic(v)
         }
         ActionRow {
             visible: Settings.theme.name === "dynamic"
-            label: "Save as a theme"; subtext: "Keep the current Dynamic colours as a theme of your own."
+            label: "Save as a theme"; subtext: "Save as your own theme."
             buttonText: "Save"
             onActivated: Themes.saveDynamicAsCustom("Dynamic " + Qt.formatDate(new Date(), "d MMM"))
         }

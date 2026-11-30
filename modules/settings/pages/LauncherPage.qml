@@ -13,14 +13,14 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "lau.view"
-            label: "View"; subtext: "Big icons in a grid, or a compact list. You can also switch inside the launcher."
+            label: "View"; subtext: "Grid or list."
             options: [{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]
             current: Settings.launcher.view
             onPicked: v => Settings.set("launcher", "view", v)
         }
         StepperRow {
             settingId: "lau.rows"
-            label: "Rows visible"; subtext: "How tall the list may grow before it scrolls."
+            label: "Rows visible"; subtext: "Rows before scrolling."
             value: Settings.launcher.maxShown; from: 3; to: 15
             onMoved: v => Settings.set("launcher", "maxShown", v)
         }
@@ -30,7 +30,7 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "lau.danger"
-            text: "Dangerous actions"; subtext: "Show Log out, Reboot and Shut down when you type > in the launcher."
+            text: "Dangerous actions"; subtext: "Type > for power actions."
             checked: Settings.launcher.enableDangerousActions
             onToggled: v => Settings.set("launcher", "enableDangerousActions", v)
         }

@@ -22,14 +22,14 @@ PageBase {
         }
         SelectRow {
             settingId: "style.rounding"
-            label: "Corner rounding"; subtext: "How round panels, buttons and cards are."
+            label: "Corner rounding"
             options: [{ value: 0, label: "Sharp" }, { value: 0.5, label: "Slight" }, { value: 1, label: "Normal" }, { value: 1.5, label: "Round" }]
             current: Settings.appearance.rounding
             onPicked: v => Settings.set("appearance", "rounding", v)
         }
         SelectRow {
             settingId: "style.border"
-            label: "Border width"; subtext: "The thin outline around panels."
+            label: "Border width"
             options: [{ value: 0, label: "None" }, { value: 1, label: "Thin" }, { value: 2, label: "Thick" }]
             current: Settings.appearance.borderWidth
             onPicked: v => Settings.set("appearance", "borderWidth", v)

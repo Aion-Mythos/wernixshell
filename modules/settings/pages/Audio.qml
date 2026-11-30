@@ -35,7 +35,7 @@ PageBase {
             onIconClicked: { if (Pipewire.defaultAudioSink) Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; }
         }
         SelectRow {
-            label: "Output device"; subtext: "Where sound plays."
+            label: "Output device"
             options: page.deviceOptions(page.sinks)
             current: Pipewire.defaultAudioSink
             onPicked: v => Pipewire.preferredDefaultAudioSink = v
@@ -55,7 +55,7 @@ PageBase {
             onIconClicked: { if (Pipewire.defaultAudioSource) Pipewire.defaultAudioSource.audio.muted = !Pipewire.defaultAudioSource.audio.muted; }
         }
         SelectRow {
-            label: "Input device"; subtext: "Which microphone to listen to."
+            label: "Input device"
             options: page.deviceOptions(page.sources)
             current: Pipewire.defaultAudioSource
             onPicked: v => Pipewire.preferredDefaultAudioSource = v

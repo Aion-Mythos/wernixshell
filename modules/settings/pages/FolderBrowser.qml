@@ -26,7 +26,7 @@ PageBase {
     RowGroup {
         ActionRow { label: "Use this folder"; subtext: "Wallpapers come from " + page.where; buttonText: "Use"; accent: true
                     onActivated: { Settings.set("wallpaper", "dir", page.where); SettingsState.popPage(); } }
-        ActionRow { visible: page.where !== "/"; label: "Go up"; subtext: "To the parent folder."; buttonText: "Up"
+        ActionRow { visible: page.where !== "/"; label: "Go up"; buttonText: "Up"
                     onActivated: page.where = page.where.replace(/\/[^\/]+\/?$/, "") || "/" }
     }
 
@@ -49,6 +49,6 @@ PageBase {
                 Icon { anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: "chevron_right"; color: Theme.textDim }
             }
         }
-        InfoRow { visible: listing.count === 0; label: "No folders here"; subtext: "Use this folder, or go up." }
+        InfoRow { visible: listing.count === 0; label: "No folders here" }
     }
 }

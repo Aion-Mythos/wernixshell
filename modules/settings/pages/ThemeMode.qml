@@ -14,7 +14,7 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "theme.modeSource"
-            label: "Light or dark"; subtext: "Choose by hand, follow the system, use hours, or switch at sunset."
+            label: "Light or dark"; subtext: "Manual, system, hours or sunset."
             options: [{ value: "manual", label: "Manual" }, { value: "system", label: "Follow system" },
                       { value: "time", label: "By time" }, { value: "sunset", label: "Sunrise and sunset" }]
             current: Settings.theme.modeSource
@@ -23,31 +23,31 @@ PageBase {
         ToggleRow {
             visible: Settings.theme.modeSource === "manual"
             settingId: "wall.dynMode"
-            text: "Dark theme"; subtext: "Off gives the light variant. Themes with a light variant switch with it."
+            text: "Dark theme"; subtext: "Off = light."
             checked: Settings.theme.mode === "dark"
             onToggled: v => Themes.setMode(v ? "dark" : "light")
         }
         TextFieldRow {
             visible: Settings.theme.modeSource === "time"
-            label: "Dark from"; subtext: "24-hour time, for example 19:00."
+            label: "Dark from"; subtext: "e.g. 19:00"
             text: Settings.theme.darkFrom
             onAccepted: t => { if (/^\d{1,2}:\d{2}$/.test(t)) Settings.set("theme", "darkFrom", t); }
         }
         TextFieldRow {
             visible: Settings.theme.modeSource === "time"
-            label: "Dark until"; subtext: "24-hour time, for example 07:00."
+            label: "Dark until"; subtext: "e.g. 07:00"
             text: Settings.theme.darkUntil
             onAccepted: t => { if (/^\d{1,2}:\d{2}$/.test(t)) Settings.set("theme", "darkUntil", t); }
         }
         TextFieldRow {
             visible: Settings.theme.modeSource === "sunset"
-            label: "Latitude"; subtext: "Degrees north (negative for south). Weather location will fill this in later."
+            label: "Latitude"; subtext: "Degrees north."
             text: Settings.theme.latitude === null ? "" : String(Settings.theme.latitude)
             onAccepted: t => { const n = parseFloat(t); if (!isNaN(n) && Math.abs(n) <= 90) Settings.set("theme", "latitude", n); }
         }
         TextFieldRow {
             visible: Settings.theme.modeSource === "sunset"
-            label: "Longitude"; subtext: "Degrees east (negative for west)."
+            label: "Longitude"; subtext: "Degrees east."
             text: Settings.theme.longitude === null ? "" : String(Settings.theme.longitude)
             onAccepted: t => { const n = parseFloat(t); if (!isNaN(n) && Math.abs(n) <= 180) Settings.set("theme", "longitude", n); }
         }

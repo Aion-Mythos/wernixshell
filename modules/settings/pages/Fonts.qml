@@ -38,33 +38,33 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "font.main"
-            label: "Main font"; subtext: "All normal text in the shell."
+            label: "Main font"
             options: page.options(Settings.fonts.main)
             current: Settings.fonts.main
             onPicked: v => Settings.set("fonts", "main", v)
         }
         TextFieldRow {
-            label: "Another main font"; subtext: "Type the name of any installed font and press Enter."
+            label: "Another main font"; subtext: "Any installed font, then Enter."
             text: ""
             onAccepted: t => { if (t.trim() !== "") Settings.set("fonts", "main", t.trim()); }
         }
         SelectRow {
             settingId: "font.clock"
-            label: "Clock font"; subtext: "The clock in the bar and on the dashboard."
+            label: "Clock font"; subtext: "Bar and dashboard clock."
             options: page.options(Settings.fonts.clock)
             current: Settings.fonts.clock
             onPicked: v => Settings.set("fonts", "clock", v)
         }
         SelectRow {
             settingId: "font.mono"
-            label: "Monospace font"; subtext: "Small data such as times, speeds and the processor name."
+            label: "Monospace font"; subtext: "Numbers and data."
             options: page.options(Settings.fonts.mono)
             current: Settings.fonts.mono
             onPicked: v => Settings.set("fonts", "mono", v)
         }
         SelectRow {
             settingId: "font.icons"
-            label: "Icon style"; subtext: "Outlined, rounded or sharp icons."
+            label: "Icon style"
             options: [{ value: "Material Symbols Outlined", label: "Outlined" }, { value: "Material Symbols Rounded", label: "Rounded" }, { value: "Material Symbols Sharp", label: "Sharp" }]
             current: Settings.fonts.icons
             onPicked: v => Settings.set("fonts", "icons", v)
@@ -74,7 +74,7 @@ PageBase {
     RowGroup {
         ToggleRow {
             settingId: "font.extras"
-            text: "Dashboard typefaces"; subtext: "Serif titles, a wide percentage and other decorative fonts. Off = the main font everywhere."
+            text: "Dashboard typefaces"; subtext: "Off = main font everywhere."
             checked: Settings.fonts.extras
             onToggled: v => Settings.set("fonts", "extras", v)
         }

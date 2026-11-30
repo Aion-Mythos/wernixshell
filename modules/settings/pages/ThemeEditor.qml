@@ -23,7 +23,7 @@ PageBase {
 
     ThemePreview { width: parent.width }
     Label { visible: !page.entry?.custom; width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim
-            text: "Only your own themes can be edited. Use Duplicate on a theme card to make a copy first." }
+            text: "Duplicate a theme to edit it." }
     SectionHeader { visible: page.entry?.custom ?? false; text: "Colours" }
     RowGroup {
         visible: page.entry?.custom ?? false

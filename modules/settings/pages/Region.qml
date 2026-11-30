@@ -14,7 +14,7 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "reg.weather"
-            label: "Location"; subtext: "Automatic uses your internet address (approximate, city level)."
+            label: "Location"; subtext: "Automatic guesses from your IP."
             options: [{ value: "auto", label: "Automatic" }, { value: "manual", label: "A city I choose" }]
             current: Settings.weather.mode
             onPicked: v => Settings.set("weather", "mode", v)
@@ -36,7 +36,7 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "reg.temp"
-            label: "Temperature"; subtext: "For the weather on the dashboard."
+            label: "Temperature"; subtext: "For weather."
             options: [{ value: "metric", label: "°C" }, { value: "imperial", label: "°F" }]
             current: Settings.weather.units
             onPicked: v => Settings.set("weather", "units", v)
@@ -54,7 +54,7 @@ PageBase {
     RowGroup {
         SelectRow {
             settingId: "reg.clock"
-            label: "Clock format"; subtext: "How times show in the bar and the dashboard."
+            label: "Clock format"
             options: [{ value: "24", label: "24-hour" }, { value: "12", label: "12-hour" }]
             current: Settings.region.clock
             onPicked: v => Settings.set("region", "clock", v)

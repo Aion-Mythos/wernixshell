@@ -28,15 +28,15 @@ PageBase {
 
     SectionHeader { text: "Wallpaper" }
     RowGroup {
-        NavRow { icon: "wallpaper"; label: "Wallpapers"; subtext: "Images, favourites, slideshow, fit mode, folder"; page: "pages/Wallpapers.qml" }
-        NavRow { icon: "motion_photos_on"; label: "Live wallpapers"; subtext: "Videos, speed, pause rules, power use"; page: "pages/LiveWallpapers.qml" }
-        ActionRow { settingId: "wall.picker"; label: "Wallpaper picker"; subtext: "The quick picker window."; buttonText: "Open"; onActivated: Wallpapers.pickerOpen = true }
+        NavRow { icon: "wallpaper"; label: "Wallpapers"; subtext: "Images, slideshow"; page: "pages/Wallpapers.qml" }
+        NavRow { icon: "motion_photos_on"; label: "Live wallpapers"; subtext: "Videos, playback"; page: "pages/LiveWallpapers.qml" }
+        ActionRow { settingId: "wall.picker"; label: "Wallpaper picker"; buttonText: "Open"; onActivated: Wallpapers.pickerOpen = true }
     }
 
     SectionHeader { text: "Style" }
     RowGroup {
-        NavRow { icon: "schedule"; label: "Desktop"; subtext: "Clock position, style, size, colour and font; music visualiser"; page: "pages/DesktopPage.qml" }
-        NavRow { icon: "dock_to_bottom"; label: "Bar"; subtext: "Position, style and size"; page: "pages/BarPage.qml" }
-        NavRow { icon: "animation"; label: "Animations"; subtext: "Turn motion on or off, and its speed"; page: "pages/AnimationsPage.qml" }
+        NavRow { icon: "schedule"; label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
+        NavRow { icon: "dock_to_bottom"; label: "Bar"; subtext: "Position, style, size"; page: "pages/BarPage.qml" }
+        NavRow { icon: "animation"; label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }
     }
 }
