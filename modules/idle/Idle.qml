@@ -34,6 +34,6 @@ Scope {
         enabled: Settings.idle.suspend > 0
         timeout: Settings.idle.suspend * 60
         respectInhibitors: true
-        onIsIdleChanged: if (isIdle && !KeepAwake.on) Quickshell.execDetached(["systemctl", "suspend"])
+        onIsIdleChanged: if (isIdle && !KeepAwake.on && !LidAwake.on) Quickshell.execDetached(["systemctl", "suspend"])
     }
 }

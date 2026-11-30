@@ -23,6 +23,7 @@ Column {
         QuickToggle { width: parent.cellW; icon: Notifs.dnd ? "notifications_off" : "notifications"; text: "Do not disturb"; active: Notifs.dnd
                       onClicked: Notifs.dnd = !Notifs.dnd }
         QuickToggle { width: parent.cellW; icon: "coffee"; text: "Keep awake"; active: KeepAwake.on; onClicked: KeepAwake.toggle() }
+        QuickToggle { width: parent.cellW; icon: "laptop_chromebook"; text: "Lid awake"; active: LidAwake.on; onClicked: LidAwake.toggle() }
         QuickToggle { width: parent.cellW; icon: "sports_esports"; text: "Game mode"; active: GameMode.on; onClicked: GameMode.toggle() }
     }
     Row {
