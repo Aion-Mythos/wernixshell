@@ -19,6 +19,7 @@ Item {
     property bool checking: false
     property bool preview: false
     property bool secondary: false             // another monitor when only the main one gets the full screen: the clock and nothing else
+    property bool previewSaver: false          // preview only: show the idle screensaver
     property bool previewOpen: true            // preview only: show the password state or the welcome state
     property bool unlocking: false             // Lock.qml sets it when the password was right: play the unlock animation
     property real enter: preview ? 1 : 0       // 0..1 while the screen locks in (blur and dim come in, the clock scales up)
@@ -35,8 +36,18 @@ Item {
     Behavior on reveal { NumberAnimation { duration: Theme.dur(450); easing.type: Easing.OutCubic } }
     readonly property var quote: Quotes.random()      // [text, author]
 
+    // ---- idle screensaver: after a while without a key or mouse move the screen goes dark (any input wakes it) --------
+    property bool saver: false
+    readonly property bool saverOn: preview ? previewSaver : saver
+    function wake() { saver = false; saverTimer.restart(); }
+    Timer { id: saverTimer; interval: Math.max(1, Settings.lock.screensaverMinutes) * 60000
+            running: Settings.lock.screensaver && !surface.preview && !surface.saver && !surface.unlocking; onTriggered: surface.saver = true }
+    HoverHandler { enabled: !surface.preview; onPointChanged: surface.wake() }
+
     Keys.onPressed: event => {
         if (preview || secondary) return;
+        if (saver) { wake(); event.accepted = true; return; }
+        saverTimer.restart();
         if (!open) { open = true; focusPassword(); event.accepted = true; }
         else if (event.key === Qt.Key_Escape) { open = false; surface.forceActiveFocus(); event.accepted = true; }
     }
@@ -162,6 +173,8 @@ Item {
         }
 
     }
+
+    LockScreensaver { anchors.fill: parent; active: surface.saverOn; s: surface.s; date: clock.date }
 
     // A wrong password opens the screen (if it was closed), shakes the field and refocuses the input.
     onNoticeChanged: if (notice !== "" && !secondary) {

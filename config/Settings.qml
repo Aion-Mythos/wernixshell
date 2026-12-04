@@ -79,6 +79,8 @@ Singleton {
             mediaArtBackground: false,    // the cover of what is playing replaces the background picture
             quickToggles: false,    // Wi-Fi, Bluetooth, Do Not Disturb and volume buttons on the lock screen
             fingerprint: false,    // also unlock with a fingerprint (needs fprintd and packaging/install-fprint.sh; the password always works)
+            screensaver: false,    // after a few minutes locked, the screen goes dark with a dim drifting clock
+            screensaverMinutes: 5,    // minutes of no input before the screensaver
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -233,6 +235,8 @@ Singleton {
         readonly property bool mediaArtBackground: root.get("lock", "mediaArtBackground")   // the cover of what is playing replaces the background picture
         readonly property bool quickToggles: root.get("lock", "quickToggles")   // Wi-Fi, Bluetooth, Do Not Disturb and volume buttons on the lock screen
         readonly property bool fingerprint: root.get("lock", "fingerprint")   // also unlock with a fingerprint (needs fprintd and packaging/install-fprint.sh; the password always works)
+        readonly property bool screensaver: root.get("lock", "screensaver")   // after a few minutes locked, the screen goes dark with a dim drifting clock
+        readonly property int screensaverMinutes: root.get("lock", "screensaverMinutes")   // minutes of no input before the screensaver
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
