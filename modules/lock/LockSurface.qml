@@ -96,7 +96,14 @@ Item {
                         font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1 }
             }
 
-            Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 48 * surface.s }
+            LockWidgets {
+                id: widgets
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 56 * surface.s }
+                scale: Math.min(surface.s, 0.94 * surface.width / Math.max(1, implicitWidth)); transformOrigin: Item.Bottom
+                preview: surface.preview; date: clock.date
+            }
+
+            Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 210 * surface.s }
                     visible: !surface.shown; opacity: 0.6 * (1 - surface.reveal)
                     text: "Press any key"; font.capitalization: Font.AllUppercase; font.family: Theme.fontSub; font.pixelSize: 13 * surface.s; font.letterSpacing: 4 * surface.s }
         }

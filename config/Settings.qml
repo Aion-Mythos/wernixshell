@@ -61,6 +61,11 @@ Singleton {
             bgBlur: 0.6,    // 0..1: how blurred the picture gets
             bgDim: 0.35,    // 0..0.8: how much it is darkened
             bgGrain: 0.05,    // 0..0.3: film grain (also hides banding)
+            widgetMedia: true,    // the now-playing card
+            widgetWeather: true,
+            widgetBattery: true,
+            widgetDate: false,
+            widgetNotifs: true,
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -197,6 +202,11 @@ Singleton {
         readonly property real bgBlur: root.get("lock", "bgBlur")   // 0..1: how blurred the picture gets
         readonly property real bgDim: root.get("lock", "bgDim")   // 0..0.8: how much it is darkened
         readonly property real bgGrain: root.get("lock", "bgGrain")   // 0..0.3: film grain (also hides banding)
+        readonly property bool widgetMedia: root.get("lock", "widgetMedia")   // the now-playing card
+        readonly property bool widgetWeather: root.get("lock", "widgetWeather")
+        readonly property bool widgetBattery: root.get("lock", "widgetBattery")
+        readonly property bool widgetDate: root.get("lock", "widgetDate")
+        readonly property bool widgetNotifs: root.get("lock", "widgetNotifs")
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")

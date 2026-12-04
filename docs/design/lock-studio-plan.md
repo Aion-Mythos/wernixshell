@@ -7,7 +7,7 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 - [x] A1 Clock gallery: stacked digital, analog (3 faces: minimal, classic, numbered), word clock (English + Urdu), poster/typographic (solid, outlined, serif). One component per file under modules/lock/clocks/.
 - [x] A2 Lock/unlock animations: blur+dim in, clock scale-up; unlock styles slide-up / dissolve / zoom. Selectable; honour the existing animations setting (reduced motion = instant).
 - [x] A3 Background options: same as desktop wallpaper, separate image, blur strength, dim, grain, solid theme colour.
-- [ ] A4 Widgets row: media, battery, weather, date/calendar, notification count — each toggleable.
+- [x] A4 Widgets row: media, battery, weather, date/calendar, notification count — each toggleable.
 - [ ] A5 Notification privacy: hidden / count only / previews.
 - [ ] A6 Password field styles: pill / underline / dots-only; shake on wrong password; caps-lock warning.
 - [ ] A7 Profile block: avatar/face, greeting ("Good evening, <name>"), optional custom message.
