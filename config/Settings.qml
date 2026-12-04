@@ -73,6 +73,7 @@ Singleton {
             greeting: true,    // "Good evening," above the name
             displayName: "",    // name to show; empty = your user name
             message: "",    // a line of your own text under the name
+            monitors: "primary",    // "primary" (full screen on the main monitor, clock only on the others) | "all"
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -221,6 +222,7 @@ Singleton {
         readonly property bool greeting: root.get("lock", "greeting")   // "Good evening," above the name
         readonly property string displayName: root.get("lock", "displayName")   // name to show; empty = your user name
         readonly property string message: root.get("lock", "message")   // a line of your own text under the name
+        readonly property string monitors: root.get("lock", "monitors")   // "primary" (full screen on the main monitor, clock only on the others) | "all"
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")

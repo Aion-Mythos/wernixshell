@@ -19,9 +19,19 @@ Scope {
     property bool checking: false
     property bool unlocking: false                   // the password was right; the unlock animation plays, then the session unlocks
 
+    // The monitor that gets the full lock UI when Settings > Lock Screen > Monitors is "primary": the focused one when
+    // the lock starts. If it has gone (unplugged while locked) every monitor gets the full UI, so you can always unlock.
+    property string primaryName: ""
+    readonly property bool primaryExists: Quickshell.screens.some(sc => sc.name === primaryName)
+    function pickPrimary() {
+        const n = Hyprland.focusedMonitor?.name ?? "";
+        return Quickshell.screens.some(sc => sc.name === n) ? n : (Quickshell.screens[0]?.name ?? "");
+    }
+
     function lockNow() {
         if (!Settings.lock.enabled) return;          // the master switch
         notice = ""; checking = false; unlocking = false;
+        primaryName = pickPrimary();
         session.locked = true;
     }
     // Unlock after the animation (a timer always finishes it, so a broken animation can never keep you locked).
@@ -46,9 +56,11 @@ Scope {
         id: session
         locked: false
         WlSessionLockSurface {
+            id: lockSurface
             color: Theme.background
             LockSurface {
                 anchors.fill: parent
+                secondary: Settings.lock.monitors === "primary" && lock.primaryExists && lockSurface.screen?.name !== lock.primaryName
                 notice: lock.notice
                 checking: lock.checking
                 unlocking: lock.unlocking

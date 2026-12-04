@@ -16,28 +16,29 @@ Item {
     property string notice: ""
     property bool checking: false
     property bool preview: false
+    property bool secondary: false             // another monitor when only the main one gets the full screen: the clock and nothing else
     property bool previewOpen: true            // preview only: show the password state or the welcome state
     property bool unlocking: false             // Lock.qml sets it when the password was right: play the unlock animation
     property real enter: preview ? 1 : 0       // 0..1 while the screen locks in (blur and dim come in, the clock scales up)
     property real leave: 0                     // 0..1 while it unlocks
     signal submitted(string password)
 
-    focus: !preview
+    focus: !preview && !secondary
     readonly property real s: Math.max(0.2, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080
     readonly property bool is12: Settings.timeFormat.indexOf("AP") >= 0
     readonly property bool card: Settings.lock.layout === "card"
     property bool open: false
-    readonly property bool shown: preview ? previewOpen : open
+    readonly property bool shown: secondary ? false : preview ? previewOpen : open
     property real reveal: shown ? 1 : 0
     Behavior on reveal { NumberAnimation { duration: Theme.dur(450); easing.type: Easing.OutCubic } }
     readonly property var quote: Quotes.random()      // [text, author]
 
     Keys.onPressed: event => {
-        if (preview) return;
+        if (preview || secondary) return;
         if (!open) { open = true; focusPassword(); event.accepted = true; }
         else if (event.key === Qt.Key_Escape) { open = false; surface.forceActiveFocus(); event.accepted = true; }
     }
-    function focusPassword() { if (card) cardLayout.focusInput(); else password.focusInput(); }
+    function focusPassword() { if (secondary) return; if (card) cardLayout.focusInput(); else password.focusInput(); }
     function goBack() { open = false; surface.forceActiveFocus(); }
 
     // ---- background ---------------------------------------------------------------------------------------------
@@ -76,7 +77,8 @@ Item {
                 scale: Math.min(Settings.lock.clockScale * surface.s, 0.6 * surface.height / Math.max(1, implicitHeight), 0.92 * surface.width / Math.max(1, implicitWidth))
                 readonly property var at: LockStyles.anchorFor(Settings.lock.clockPosition)
                 x: at[0] * surface.width - width / 2
-                y: at[1] * surface.height - height / 2
+                // When the password field opens, a clock in the middle or at the bottom moves up out of its way.
+            y: at[1] * surface.height - height / 2 - (Settings.lock.clockPosition.startsWith("top") ? 0 : 0.12 * surface.height * surface.reveal)
                 Behavior on x { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
                 Behavior on y { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
             }
@@ -100,10 +102,11 @@ Item {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 56 * surface.s }
                 scale: Math.min(surface.s, 0.94 * surface.width / Math.max(1, implicitWidth)); transformOrigin: Item.Bottom
                 preview: surface.preview; date: clock.date
+                visible: !surface.secondary
             }
 
             Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 210 * surface.s }
-                    visible: !surface.shown; opacity: 0.6 * (1 - surface.reveal)
+                    visible: !surface.shown && !surface.secondary; opacity: 0.6 * (1 - surface.reveal)
                     text: "Press any key"; font.capitalization: Font.AllUppercase; font.family: Theme.fontSub; font.pixelSize: 13 * surface.s; font.letterSpacing: 4 * surface.s }
         }
 
@@ -146,12 +149,12 @@ Item {
     }
 
     // A wrong password opens the screen (if it was closed), shakes the field and refocuses the input.
-    onNoticeChanged: if (notice !== "") {
+    onNoticeChanged: if (notice !== "" && !secondary) {
         open = true;
         if (card) cardLayout.shake(); else password.shake();
         focusPassword();
     }
-    Component.onCompleted: { if (!preview) surface.forceActiveFocus(); playEnter(); }
+    Component.onCompleted: { if (!preview && !secondary) surface.forceActiveFocus(); playEnter(); }
 
     // ---- lock-in and unlock animations (they honour Settings > Animations: reduced motion = instant) ---------------
     NumberAnimation { id: enterAnim; target: surface; property: "enter"; from: 0; to: 1; duration: Theme.dur(900); easing.type: Easing.OutCubic }
