@@ -10,6 +10,9 @@ Item {
     property string title
     property bool isSubPage: false
     default property alias content: col.data
+    // An optional strip that stays in view while the sections below scroll (the Lock Screen page keeps its live preview there).
+    property alias sticky: stickyBox.data
+    property real stickyHeight: 0
 
     Row {
         id: header
@@ -30,9 +33,11 @@ Item {
         Label { anchors.verticalCenter: parent.verticalCenter; text: page.title; font.pixelSize: 26; font.weight: Font.DemiBold }
     }
 
+    Item { id: stickyBox; y: header.height + 10; width: parent.width; height: page.stickyHeight; visible: page.stickyHeight > 0 }
+
     Flickable {
         id: flick
-        y: header.height + 10
+        y: header.height + 10 + (page.stickyHeight > 0 ? page.stickyHeight + 12 : 0)
         width: parent.width; height: parent.height - y
         contentWidth: width
         contentHeight: col.height + 40

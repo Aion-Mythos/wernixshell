@@ -23,6 +23,9 @@ const COLOUR_ROLES = [
     { value: "tertiary", label: "Tertiary" }
 ];
 
+const FONTS = ["auto", "Rubik", "Space Grotesk", "Montserrat", "Outfit", "Instrument Serif", "DM Serif Display", "Fraunces", "Syncopate",
+    "Michroma", "Zen Dots", "Jura", "Orbitron", "Unbounded", "Big Shoulders Display"].map(f => ({ value: f, label: f === "auto" ? "Automatic" : f }));
+
 // Which clock component and which variant a style value means: { file, face, variant, lang }.
 function resolve(style) {
     switch (style) {
