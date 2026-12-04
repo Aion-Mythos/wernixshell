@@ -169,6 +169,7 @@ Item {
                 date: clock.date; is12: surface.is12; quote: surface.quote
                 onSubmitted: p => surface.submitted(p)
                 onEscaped: surface.goBack()
+                onActivity: surface.wake()
             }
         }
 
