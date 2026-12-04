@@ -32,5 +32,5 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 - [x] C3 Promo render: self-contained animated HTML mockup of the lock screen (lock-in animation, clock styles cycling, unlock) like LunariaOS's feature video, labelled "Concept render". docs/promo/lock-screen.html.
 
 ## D. Finish
-- [ ] D1 `node tests/qml-hygiene.test.mjs` and `node tests/utils.test.mjs` pass; config defaults added for every new key; docs updated.
+- [x] D1 `node tests/qml-hygiene.test.mjs` and `node tests/utils.test.mjs` pass; config defaults added for every new key; docs updated.
 - [ ] D2 Push branch, open PR with summary + untested-on-real-hardware notes.
