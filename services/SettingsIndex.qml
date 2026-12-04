@@ -12,6 +12,7 @@ Singleton {
         { file: "WallpaperStyle",     name: "Wallpaper & style", icon: "palette",       about: "Wallpaper, fill, animations", category: "appearance" },
         { file: "Fonts",              name: "Fonts",             icon: "font_download", about: "Main font, clock, icons", category: "appearance" },
         { file: "ThemeCenter",        name: "Theme Center",      icon: "format_paint",  about: "Colour themes, light and dark", category: "appearance" },
+        { file: "LockStudio",         name: "Lock Screen",       icon: "lock",          about: "Clock, widgets, privacy", category: "appearance" },
         // Connectivity
         { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and connections", category: "connectivity" },
         { file: "Bluetooth",          name: "Bluetooth",         icon: "bluetooth",     about: "Pair and connect devices", category: "connectivity" },
@@ -100,6 +101,11 @@ Singleton {
         { id: "not.dnd",        page: "NotificationsPage", title: "Do Not Disturb", description: "Hide popups, keep them in the history", keywords: "dnd quiet silence" },
         { id: "not.time",       page: "NotificationsPage", title: "Popup time", description: "How long a popup stays on screen", keywords: "timeout duration" },
         { id: "not.history",    page: "NotificationsPage", title: "History", description: "Saved notifications", keywords: "clear delete" },
+        { id: "lock.enabled", page: "LockStudio", title: "Lock screen", description: "Turn the lock screen on", keywords: "security password experimental" },
+        { id: "lock.preset", page: "LockStudio", title: "Lock screen look", description: "Calm, Poster, Minimal, Info or your own", keywords: "preset theme" },
+        { id: "lock.savePreset", page: "LockStudio", title: "Save lock look", description: "Keep this look as a preset", keywords: "preset store" },
+        { id: "lock.exportPreset", page: "LockStudio", title: "Export lock look", description: "Copy it as JSON", keywords: "preset share backup" },
+        { id: "lock.importPreset", page: "LockStudio", title: "Import lock look", description: "Paste JSON from the clipboard", keywords: "preset share restore" },
         { id: "about.about",    page: "About", title: "About Wernix Shell", description: "Licence, credits and config files", keywords: "version gpl credits" }
     ]
     // Each entry also knows its page's display name, so you can search "sound mute" and find it.
