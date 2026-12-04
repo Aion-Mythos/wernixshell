@@ -23,7 +23,7 @@ immediately. Each row has a small reset arrow when it differs from the default, 
 - **Clock gallery**: digital, stacked, analog (minimal, classic, numbered), word clock in English or Urdu (with
   "quarter past", "sava", "sarhe", "paune" and so on), and poster (solid, outline, serif). Choose position, size, colour
   role and font. The same clocks are available for the desktop clock.
-- **Animations**: how it appears (fade, blur-in, zoom) and how it leaves (fade, slide up). They follow the global
+- **Animations**: how it appears (blur, fade, none) and how it leaves (slide, dissolve, zoom, none). They follow the global
   animations switch, so reduced motion gives instant changes. The unlock animation can only fade the lock UI and clear
   the blur; the desktop itself is not drawn until the lock is released.
 - **Background**: your wallpaper, a picture (yours or one bundled in `assets/wallpapers/`), or a plain colour, with blur,
