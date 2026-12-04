@@ -21,6 +21,7 @@ PageBase {
             onPicked: v => Settings.set("weather", "mode", v)
         }
         TextFieldRow {
+            settingId: "reg.city"
             visible: Settings.weather.mode === "manual"
             label: "City"
             subtext: Weather.error !== "" ? Weather.error : Settings.weather.city !== "" ? "Showing " + Settings.weather.city + ". Type another, then Enter." : "Type a city, then Enter."

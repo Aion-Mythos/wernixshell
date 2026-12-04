@@ -75,6 +75,7 @@ PageBase {
             onToggled: v => Themes.lockDynamic(v)
         }
         ActionRow {
+            settingId: "theme.saveDynamic"
             visible: Settings.theme.name === "dynamic"
             label: "Save as a theme"; subtext: "Save as your own theme."
             buttonText: "Save"

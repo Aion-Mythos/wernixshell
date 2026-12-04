@@ -20,6 +20,7 @@ PageBase {
         ToggleRow { settingId: "theme.target.hyprland"; text: "Hyprland"; subtext: "Window borders."
                     checked: Settings.theme.targets.hyprland; onToggled: v => page.setTarget("hyprland", v) }
         ActionRow {
+            settingId: "theme.restore"
             label: "Restore original files"
             buttonText: "Restore"
             onActivated: { for (const k of ["terminals", "gtk", "qt", "hyprland"]) page.setTarget(k, false); SystemTheme.restore(); }

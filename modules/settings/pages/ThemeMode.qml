@@ -29,6 +29,7 @@ PageBase {
             onToggled: v => Themes.setMode(v ? "dark" : "light")
         }
         TextFieldRow {
+            settingId: "theme.darkFrom"
             settingPath: "theme.darkFrom"
             visible: Settings.theme.modeSource === "time"
             label: "Dark from"; subtext: "e.g. 19:00"
@@ -36,6 +37,7 @@ PageBase {
             onAccepted: t => { if (/^\d{1,2}:\d{2}$/.test(t)) Settings.set("theme", "darkFrom", t); }
         }
         TextFieldRow {
+            settingId: "theme.darkUntil"
             settingPath: "theme.darkUntil"
             visible: Settings.theme.modeSource === "time"
             label: "Dark until"; subtext: "e.g. 07:00"
@@ -43,6 +45,7 @@ PageBase {
             onAccepted: t => { if (/^\d{1,2}:\d{2}$/.test(t)) Settings.set("theme", "darkUntil", t); }
         }
         TextFieldRow {
+            settingId: "theme.latitude"
             settingPath: "theme.latitude"
             visible: Settings.theme.modeSource === "sunset"
             label: "Latitude"; subtext: "Degrees north."
@@ -50,6 +53,7 @@ PageBase {
             onAccepted: t => { const n = parseFloat(t); if (!isNaN(n) && Math.abs(n) <= 90) Settings.set("theme", "latitude", n); }
         }
         TextFieldRow {
+            settingId: "theme.longitude"
             settingPath: "theme.longitude"
             visible: Settings.theme.modeSource === "sunset"
             label: "Longitude"; subtext: "Degrees east."

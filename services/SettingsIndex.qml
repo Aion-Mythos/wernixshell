@@ -27,6 +27,18 @@ Singleton {
         { file: "About",              name: "About",             icon: "info",          about: "Version, licence, credits", category: "about" }
     ]
 
+    // Names for the breadcrumbs ("Appearance › Theme Center › Light or dark").
+    readonly property var categories: ({ appearance: "Appearance", connectivity: "Connectivity", shell: "Shell", about: "About" })
+    readonly property var subNames: ({
+        "pages/ThemeMode.qml": "Light or dark", "pages/ThemeDynamic.qml": "Dynamic theme", "pages/ThemeStyle.qml": "Style", "pages/ThemeApply.qml": "Apply to apps",
+        "pages/DesktopPage.qml": "Desktop", "pages/BarPage.qml": "Bar", "pages/Wallpapers.qml": "Wallpapers", "pages/LiveWallpapers.qml": "Live wallpapers",
+        "pages/AnimationsPage.qml": "Animations"
+    })
+    function crumbs(entry) {
+        const pg = pageOf(entry.page);
+        return [categories[pg.category], pg.name, entry.sub ? subNames[entry.sub] ?? "" : ""].filter(x => x !== "");
+    }
+
     readonly property var raw: [
         { id: "theme.themes",   page: "ThemeCenter", title: "Themes", description: "Pick a colour theme for the shell", keywords: "colour color dark light palette wernix catppuccin nord gruvbox dracula" },
         { id: "theme.modeSource", page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Light or dark mode", description: "Manual, follow the system, by time or at sunset", keywords: "night day schedule automatic sunrise" },
@@ -139,10 +151,35 @@ Singleton {
         { id: "lock.screensaver", page: "LockStudio", title: "Lock screensaver", description: "A dim drifting clock after a while", keywords: "idle oled burn-in" },
         { id: "lock.screensaverMinutes", page: "LockStudio", title: "Screensaver delay", description: "Minutes before the screensaver starts", keywords: "idle timeout" },
         { id: "lock.fingerprint", page: "LockStudio", title: "Fingerprint unlock", description: "Also unlock with a fingerprint", keywords: "fprintd biometric finger" },
+        { id: "about.copy", page: "About", title: "Copy system info", description: "For bug reports", keywords: "sysinfo clipboard" },
+        { id: "about.config", page: "About", title: "Open the config folder", description: "~/.config/wernixshell", keywords: "files" },
+        { id: "about.source", page: "About", title: "Source code", description: "Open the repository", keywords: "github git" },
+        { id: "about.restart", page: "About", title: "Restart the shell", description: "Reload everything", keywords: "reload quickshell" },
+        { id: "desk.resetPos", page: "WallpaperStyle", sub: "pages/DesktopPage.qml", title: "Reset widget positions", description: "Reset clock and player", keywords: "drag placement" },
+        { id: "live.dim", page: "WallpaperStyle", sub: "pages/LiveWallpapers.qml", title: "Live wallpaper dim", description: "Darken the video", keywords: "video" },
+        { id: "live.fill", page: "WallpaperStyle", sub: "pages/LiveWallpapers.qml", title: "Live wallpaper fill", description: "How the video fills the screen", keywords: "video crop fit" },
+        { id: "live.playlist", page: "WallpaperStyle", sub: "pages/LiveWallpapers.qml", title: "Video playlist", description: "Change videos on a timer", keywords: "video rotate" },
+        { id: "live.volume", page: "WallpaperStyle", sub: "pages/LiveWallpapers.qml", title: "Live wallpaper volume", description: "Sound level", keywords: "video audio" },
+        { id: "live.next", page: "WallpaperStyle", sub: "pages/LiveWallpapers.qml", title: "Next video every", description: "Playlist interval", keywords: "video timer" },
+        { id: "snd.outputDevice", page: "Audio", title: "Output device", description: "Pick the speakers", keywords: "speakers headphones sink" },
+        { id: "snd.inputDevice", page: "Audio", title: "Input device", description: "Pick the microphone", keywords: "mic source" },
+        { id: "font.another", page: "Fonts", title: "Another main font", description: "Type any installed font", keywords: "family typeface" },
+        { id: "reg.city", page: "Region", title: "City", description: "Type a city for the weather", keywords: "weather place" },
+        { id: "theme.restore", page: "ThemeCenter", sub: "pages/ThemeApply.qml", title: "Restore original files", description: "Undo theming of other apps", keywords: "gtk qt kitty backup" },
+        { id: "theme.showHidden", page: "ThemeCenter", title: "Show hidden themes", description: "List themes you hid", keywords: "" },
+        { id: "theme.reset", page: "ThemeCenter", title: "Reset theme", description: "Back to Wernix dark", keywords: "default" },
+        { id: "theme.saveDynamic", page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Save as a theme", description: "Keep the Dynamic colours", keywords: "custom" },
+        { id: "theme.darkFrom", page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Dark from", description: "Start of the dark hours", keywords: "schedule night" },
+        { id: "theme.darkUntil", page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Dark until", description: "End of the dark hours", keywords: "schedule morning" },
+        { id: "theme.latitude", page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Latitude", description: "For sunset mode", keywords: "sun location" },
+        { id: "theme.longitude", page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Longitude", description: "For sunset mode", keywords: "sun location" },
+        { id: "wall.every", page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Slideshow interval", description: "Minutes between wallpapers", keywords: "slideshow timer" },
+        { id: "wall.pick", page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Slideshow source", description: "All images or favourites", keywords: "slideshow favourites" },
+        { id: "lock.lockNow", page: "LockStudio", title: "Lock now", description: "Lock the screen right away", keywords: "lock screen" },
         { id: "about.about",    page: "About", title: "About Wernix Shell", description: "Licence, credits and config files", keywords: "version gpl credits" }
     ]
     // Each entry also knows its page's display name, so you can search "sound mute" and find it.
-    readonly property var entries: raw.map(e => Object.assign({ pageName: pageOf(e.page).name }, e))
+    readonly property var entries: raw.map(e => Object.assign({ pageName: pageOf(e.page).name, crumb: crumbs(e).join("  ›  ") }, e))
 
     function pageOf(file) { return pages.find(p => p.file === file) ?? pages[0]; }
     function pageIndex(file) { return Math.max(0, pages.findIndex(p => p.file === file)); }

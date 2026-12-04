@@ -35,6 +35,7 @@ PageBase {
             onIconClicked: { if (Pipewire.defaultAudioSink) Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; }
         }
         SelectRow {
+            settingId: "snd.outputDevice"
             label: "Output device"
             options: page.deviceOptions(page.sinks)
             current: Pipewire.defaultAudioSink
@@ -55,6 +56,7 @@ PageBase {
             onIconClicked: { if (Pipewire.defaultAudioSource) Pipewire.defaultAudioSource.audio.muted = !Pipewire.defaultAudioSource.audio.muted; }
         }
         SelectRow {
+            settingId: "snd.inputDevice"
             label: "Input device"
             options: page.deviceOptions(page.sources)
             current: Pipewire.defaultAudioSource

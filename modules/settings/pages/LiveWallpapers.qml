@@ -94,6 +94,7 @@ PageBase {
             onToggled: v => Settings.set("wallpaper", "videoPlaylist", v)
         }
         SelectRow {
+            settingId: "live.next"
             settingPath: "wallpaper.videoPlaylistMinutes"
             visible: Settings.wallpaper.videoPlaylist
             label: "Next video every"

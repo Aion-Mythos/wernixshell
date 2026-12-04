@@ -115,3 +115,19 @@ ok(LP.parse("{nope", cur).ok === false && LP.parse("{}", cur).ok === false, "imp
 ok(LP.sanitise({ clockStyle: 5, showDate: false }, cur).clockStyle === undefined, "import drops values of the wrong kind");
 ok(LP.slug("My Calm Look!") === "my-calm-look", "slug");
 console.log("ok lock presets");
+
+// Settings search: every row with a settingId must have an entry in services/SettingsIndex.qml, ids must be unique and
+// every entry must point at a real page file.
+import { readdirSync as ls } from "node:fs";
+const idx = readFileSync("services/SettingsIndex.qml", "utf8");
+const rawIds = [...idx.matchAll(/\{\s*id:\s*"([^"]+)",\s*page\s*:\s*"(\w+)"/g)];
+ok(new Set(rawIds.map(m => m[1])).size === rawIds.length, "settings index: ids are unique");
+const pageFiles = new Set([...idx.matchAll(/\{ file: "(\w+)"/g)].map(m => m[1]));
+ok(rawIds.every(m => pageFiles.has(m[2])), "settings index: every entry points at a page in `pages`");
+ok([...pageFiles].every(f => ls("modules/settings/pages").includes(f + ".qml")), "settings index: every page file exists");
+const used = [];
+for (const f of ls("modules/settings/pages")) for (const m of readFileSync("modules/settings/pages/" + f, "utf8").matchAll(/settingId:\s*"([^"]+)"/g)) used.push(m[1]);
+const known = new Set(rawIds.map(m => m[1]));
+const missing = used.filter(id => !known.has(id));
+ok(missing.length === 0, "settings index: rows without a search entry: " + missing.join(", "));
+console.log("ok settings index");

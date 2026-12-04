@@ -45,6 +45,7 @@ PageBase {
             onPicked: v => Settings.set("fonts", "main", v)
         }
         TextFieldRow {
+            settingId: "font.another"
             settingPath: "fonts.main"
             label: "Another main font"; subtext: "Any installed font, then Enter."
             text: ""

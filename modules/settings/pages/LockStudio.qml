@@ -86,6 +86,7 @@ PageBase {
             onToggled: v => Settings.set("lock", "enabled", v)
         }
         ActionRow {
+            settingId: "lock.lockNow"
             visible: Settings.lock.enabled
             label: "Lock now"; buttonText: "Lock"
             onActivated: Quickshell.execDetached(["qs", "-c", "wernixshell", "ipc", "call", "lock", "lock"])

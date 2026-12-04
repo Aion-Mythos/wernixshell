@@ -29,7 +29,7 @@ Item {
             id: hit
             required property var modelData
             required property int index
-            width: ListView.view.width; height: 64
+            width: ListView.view.width; height: 78
             interactive: true
             first: index === 0
             last: index === results.found.length - 1
@@ -46,7 +46,8 @@ Item {
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
                     Label { text: hit.modelData.title; font.pixelSize: 14 }
-                    Label { text: hit.modelData.pageName + "  ·  " + hit.modelData.description; color: Theme.textDim; font.pixelSize: 12 }
+                    Label { text: hit.modelData.crumb; color: Theme.accent; font.pixelSize: 11; opacity: 0.9 }
+                    Label { text: hit.modelData.description; color: Theme.textDim; font.pixelSize: 12 }
                 }
             }
             Rectangle {   // outline on the one Enter will open

@@ -27,7 +27,7 @@ Item {
         // Keep the selected page in view when the window is short.
         Connections {
             target: SettingsState
-            function onPageChanged() { navList.contentY = Math.max(0, Math.min(navList.contentHeight - navList.height, SettingsState.page * 62 - navList.height / 2)); }
+            function onPageChanged() { navList.contentY = Math.max(0, Math.min(navList.contentHeight - navList.height, SettingsState.page * 62 + 30 - navList.height / 2)); }
         }
 
         Column {
@@ -45,7 +45,8 @@ Item {
                     readonly property bool groupEnd: index === SettingsIndex.pages.length - 1 || SettingsIndex.pages[index + 1].category !== modelData.category
                     width: list.width
 
-                    Item { width: 1; height: entry.groupStart && entry.index > 0 ? 12 : 0 }    // a gap between groups
+                    Label { visible: entry.groupStart; width: parent.width; height: entry.groupStart ? 30 : 0; leftPadding: 10; verticalAlignment: Text.AlignBottom; bottomPadding: 4
+                            text: SettingsIndex.categories[entry.modelData.category] ?? ""; color: Theme.textDim; font.pixelSize: 12; font.weight: Font.Medium; font.letterSpacing: 0.4 }
                     NavItem {
                         width: entry.width
                         page: entry.modelData

@@ -44,6 +44,7 @@ PageBase {
     }
     RowGroup {
         ToggleRow {
+            settingId: "theme.showHidden"
             settingPath: "theme.showHidden"
             visible: Themes.hiddenCount > 0 || Settings.theme.showHidden
             text: "Show hidden themes"; subtext: Themes.hiddenCount + " hidden"
@@ -56,6 +57,7 @@ PageBase {
             onAccepted: t => { if (t.trim() !== "") Themes.importFile(t); }
         }
         ActionRow {
+            settingId: "theme.reset"
             label: "Reset theme"; subtext: "Back to Wernix dark. Your themes stay."
             buttonText: "Reset"
             onActivated: Themes.reset()

@@ -30,6 +30,8 @@ Item {
                         Behavior on color { ColorAnimation { duration: Theme.dur(120) } } }
             TapHandler { onTapped: SettingsState.popPage() }
         }
+        Label { visible: page.isSubPage; anchors.verticalCenter: parent.verticalCenter; text: (SettingsIndex.pages[SettingsState.page]?.name ?? "") + "  ›"
+                color: Theme.textDim; font.pixelSize: 16 }
         Label { anchors.verticalCenter: parent.verticalCenter; text: page.title; font.pixelSize: 26; font.weight: Font.DemiBold }
     }
 

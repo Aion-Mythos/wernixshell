@@ -28,6 +28,7 @@ PageBase {
             onToggled: v => Settings.set("wallpaper", "slideshow", v)
         }
         SelectRow {
+            settingId: "wall.every"
             settingPath: "wallpaper.slideshowMinutes"
             visible: Settings.wallpaper.slideshow
             label: "Change every"
@@ -36,6 +37,7 @@ PageBase {
             onPicked: v => Settings.set("wallpaper", "slideshowMinutes", v)
         }
         SelectRow {
+            settingId: "wall.pick"
             settingPath: "wallpaper.slideshowFavourites"
             visible: Settings.wallpaper.slideshow
             label: "Pick from"; subtext: "All or favourites."
