@@ -4,7 +4,9 @@ import QtQuick
 import Quickshell
 import qs.components
 import qs.config
+import qs.modules.lock
 import qs.services
+import "../../utils/LockStyles.js" as LockStyles
 
 Item {
     id: clock
@@ -51,9 +53,14 @@ Item {
         Loader {
             id: content
             scale: clock.size; transformOrigin: Item.TopLeft
-            sourceComponent: clock.style === "stacked" ? stacked : clock.style === "minimal" ? minimal : clock.style === "big" ? big : clock.style === "greeting" ? greeting : poster
+            sourceComponent: LockStyles.CLOCK_STYLES.some(c => c.value === clock.style && c.value !== "stacked") ? shared : clock.style === "stacked" ? stacked : clock.style === "minimal" ? minimal : clock.style === "big" ? big : clock.style === "greeting" ? greeting : poster
         }
     }
+
+    // The clocks of the lock screen (digital, analog, words, poster looks) are shared with the desktop: same component.
+    Component { id: shared
+        LockClock { style: clock.style; date: tick.date; ink: clock.ink; accentColor: Theme.accent
+                    fontFamily: Settings.desktop.clockFont; is12: clock.twelve; showDate: true } }
 
     // "Poster": the weekday huge and spread out, the date small and tracked, the time between dashes.
     Component { id: poster

@@ -30,7 +30,10 @@ PageBase {
             visible: Settings.desktop.clock
             settingId: "desk.clockStyle"
             label: "Clock style"
-            options: [{ value: "poster", label: "Poster" }, { value: "greeting", label: "Greeting" }, { value: "big", label: "Big" }, { value: "stacked", label: "Stacked" }, { value: "minimal", label: "Minimal" }]
+            options: [{ value: "poster", label: "Poster" }, { value: "greeting", label: "Greeting" }, { value: "big", label: "Big" }, { value: "stacked", label: "Stacked" }, { value: "minimal", label: "Minimal" },
+                      { value: "digital", label: "Digital (new)" }, { value: "analogMinimal", label: "Analog, minimal" }, { value: "analogClassic", label: "Analog, classic" }, { value: "analogNumbered", label: "Analog, numbered" },
+                      { value: "wordEn", label: "Words, English" }, { value: "wordUr", label: "Words, Urdu" },
+                      { value: "posterSolid", label: "Poster, solid" }, { value: "posterOutline", label: "Poster, outlined" }, { value: "posterSerif", label: "Poster, serif" }]
             current: Settings.desktop.clockStyle
             onPicked: v => Settings.set("desktop", "clockStyle", v)
         }

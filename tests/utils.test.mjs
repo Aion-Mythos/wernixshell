@@ -88,3 +88,18 @@ const parsed = KB.parse(sample);
 ok(parsed.length === 2 && parsed[0].section === "Window Actions" && parsed[0].title === "Window fullscreen", "keybind sections and titles");
 ok(parsed[0].combos[0].join("+") === "Super+F" && parsed[1].combos.length === 2 && parsed[1].combos[1].join(" ") === "Super PgDn", "keybind combos");
 console.log("ok keybinds");
+
+const WC = await load("utils/WordClock.js", "phrase");
+const at = (h, m) => new Date(2026, 0, 1, h, m);
+ok(WC.phrase(at(11, 0), "en") === "eleven o'clock", "word clock: on the hour");
+ok(WC.phrase(at(11, 20), "en") === "twenty past eleven", "word clock: past");
+ok(WC.phrase(at(11, 30), "en") === "half past eleven", "word clock: half");
+ok(WC.phrase(at(11, 40), "en") === "twenty to twelve", "word clock: to, next hour");
+ok(WC.phrase(at(23, 58), "en") === "twelve o'clock", "word clock: rounds up across the hour and midnight");
+ok(WC.phrase(at(13, 7), "en") === "five past one", "word clock: rounds to five");
+ok(WC.phrase(at(11, 30), "ur") === "ساڑھے گیارہ بجے", "urdu: half past eleven");
+ok(WC.phrase(at(1, 30), "ur") === "ڈیڑھ بجے" && WC.phrase(at(14, 30), "ur") === "ڈھائی بجے", "urdu: dedh and dhai");
+ok(WC.phrase(at(11, 15), "ur") === "سوا گیارہ بجے" && WC.phrase(at(11, 45), "ur") === "پونے بارہ بجے", "urdu: sawa and paune");
+ok(WC.phrase(at(11, 5), "ur") === "گیارہ بج کر پانچ منٹ", "urdu: minutes past");
+ok(WC.phrase(at(11, 35), "ur") === "بارہ بجنے میں پچیس منٹ", "urdu: minutes to");
+console.log("ok word clock");

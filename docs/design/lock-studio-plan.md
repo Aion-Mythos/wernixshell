@@ -4,7 +4,7 @@ Branch: `feat/lock-screen-studio`. One commit per item. Tick items `[x]` here as
 Owner asked: refactor freely, no questions, everything in one PR for review.
 
 ## A. Lock screen (modules/lock)
-- [ ] A1 Clock gallery: stacked digital, analog (3 faces: minimal, classic, numbered), word clock (English + Urdu), poster/typographic (solid, outlined, serif). One component per file under modules/lock/clocks/.
+- [x] A1 Clock gallery: stacked digital, analog (3 faces: minimal, classic, numbered), word clock (English + Urdu), poster/typographic (solid, outlined, serif). One component per file under modules/lock/clocks/.
 - [ ] A2 Lock/unlock animations: blur+dim in, clock scale-up; unlock styles slide-up / dissolve / zoom. Selectable; honour the existing animations setting (reduced motion = instant).
 - [ ] A3 Background options: same as desktop wallpaper, separate image, blur strength, dim, grain, solid theme colour.
 - [ ] A4 Widgets row: media, battery, weather, date/calendar, notification count — each toggleable.
@@ -13,10 +13,10 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 - [ ] A7 Profile block: avatar/face, greeting ("Good evening, <name>"), optional custom message.
 - [ ] A8 Multi-monitor: full UI on primary only vs all; secondaries show clock only.
 - [ ] A9 Presets: built-in Calm / Poster / Minimal / Info; save/load/export JSON from the GUI.
-- [ ] A10 Media card with album art (art optionally blurred as background), play/pause/skip.
-- [ ] A11 Quick toggles while locked: Wi-Fi, Bluetooth, DND, volume (no access to anything private).
-- [ ] A12 Fingerprint unlock via fprintd (PAM), alongside password; degrade gracefully if absent. Document in docs/lock-screen.md.
-- [ ] A13 Idle screensaver: after N minutes locked, dim to a drifting clock / ambient animation (OLED-safe, pixel shift).
+- [x] A10 Media card with album art (art optionally blurred as background), play/pause/skip.
+- [x] A11 Quick toggles while locked: Wi-Fi, Bluetooth, DND, volume (no access to anything private).
+- [x] A12 Fingerprint unlock via fprintd (PAM), alongside password; degrade gracefully if absent. Document in docs/lock-screen.md.
+- [x] A13 Idle screensaver: after N minutes locked, dim to a drifting clock / ambient animation (OLED-safe, pixel shift).
 
 ## B. Settings (modules/settings)
 - [ ] B1 Lock Screen Studio page with a live preview of the lock surface; every A-option editable there.

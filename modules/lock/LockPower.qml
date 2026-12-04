@@ -10,6 +10,7 @@ Rectangle {
     id: btn
     property string kind: "power"           // "power" | "reboot"
     property bool armed: false
+    property bool preview: false             // in the Settings preview the buttons do nothing
     radius: width * 0.28
     color: Qt.alpha(Theme.text, hit.containsMouse ? 0.16 : 0.08)
     border { width: armed ? 2 : 0; color: Theme.error }
@@ -43,7 +44,7 @@ Rectangle {
     Label { visible: btn.armed; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: btn.height * 0.08 }
             text: "Click again"; color: Theme.error; font.pixelSize: Math.max(10, btn.height * 0.08) }
     MouseArea {
-        id: hit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+        id: hit; anchors.fill: parent; hoverEnabled: true; enabled: !btn.preview; cursorShape: Qt.PointingHandCursor
         onClicked: {
             if (!btn.armed) { btn.armed = true; disarm.restart(); return; }
             Quickshell.execDetached(["systemctl", btn.isPower ? "poweroff" : "reboot"]);

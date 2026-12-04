@@ -47,7 +47,14 @@ Singleton {
         },
         notifications: { timeout: 5 },                              // seconds
         desktop: { clock: true, clockPosition: "topCentre", clockStyle: "poster", clockScale: 1.0, clockColor: "onSurface", clockFont: "auto", player: true, playerPosition: "bottomLeft", clockX: -1, clockY: -1, playerX: -1, playerY: -1 },   // a clock on the wallpaper (Settings > Wallpaper & style)
-        lock: { enabled: false },                                   // the lock screen is off until you turn it on (Settings > Power)
+        lock: {                                                     // the lock screen (Settings > Lock Screen)
+            enabled: false,                                         // off until you turn it on
+            // clock
+            clockStyle: "digital",                                  // see utils/LockStyles.js: digital | stacked | analogMinimal | analogClassic | analogNumbered | wordEn | wordUr | posterSolid | posterOutline | posterSerif
+            clockFont: "auto", clockScale: 1.0, clockColor: "onSurface",   // "auto" = the style's own font; scale 0.5..1.6; a theme colour role
+            clockPosition: "centre", showSeconds: false, showDate: true,   // topLeft | topCentre | topRight | centre | bottomLeft | bottomCentre | bottomRight
+            layout: "centred",    // "centred" | "card": the original glass card look
+        },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
             animations: true, animationSpeed: 1,
@@ -164,10 +171,18 @@ Singleton {
         readonly property bool player: root.get("desktop", "player")                     // the mini music player
         readonly property string playerPosition: root.get("desktop", "playerPosition")   // same positions as the clock
         readonly property string clockFont: root.get("desktop", "clockFont")             // "auto" or a family name
-        readonly property string clockStyle: root.get("desktop", "clockStyle")           // poster | greeting | big | stacked | minimal
+        readonly property string clockStyle: root.get("desktop", "clockStyle")           // poster | greeting | big | stacked | minimal, or a lock clock style (utils/LockStyles.js)
     }
     readonly property QtObject lock: QtObject {
         readonly property bool enabled: root.get("lock", "enabled")
+        readonly property string clockStyle: root.get("lock", "clockStyle")
+        readonly property string clockFont: root.get("lock", "clockFont")
+        readonly property real clockScale: root.get("lock", "clockScale")
+        readonly property string clockColor: root.get("lock", "clockColor")
+        readonly property string clockPosition: root.get("lock", "clockPosition")
+        readonly property bool showSeconds: root.get("lock", "showSeconds")
+        readonly property bool showDate: root.get("lock", "showDate")
+        readonly property string layout: root.get("lock", "layout")   // "centred" | "card": the original glass card look
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
