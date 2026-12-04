@@ -22,7 +22,7 @@ PageBase {
         TextFieldRow {
             visible: Settings.weather.mode === "manual"
             label: "City"
-            subtext: Weather.error !== "" ? Weather.error : Settings.weather.city !== "" ? "Showing " + Settings.weather.city + ". Type another name and press Enter." : "Type a city name and press Enter."
+            subtext: Weather.error !== "" ? Weather.error : Settings.weather.city !== "" ? "Showing " + Settings.weather.city + ". Type another, then Enter." : "Type a city, then Enter."
             text: Settings.weather.city
             onAccepted: t => Weather.findCity(t)
         }

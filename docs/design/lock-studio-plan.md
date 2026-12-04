@@ -20,7 +20,7 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 
 ## B. Settings (modules/settings)
 - [x] B1 Lock Screen Studio page with a live preview of the lock surface; every A-option editable there.
-- [ ] B2 Maturity pass across all pages: GNOME/macOS-style grouped cards, consistent spacing, short helper text per option.
+- [x] B2 Maturity pass across all pages: GNOME/macOS-style grouped cards, consistent spacing, short helper text per option.
 - [ ] B3 Reset-to-default per row + undo last change (toast with Undo).
 - [ ] B4 Navigation + search: sidebar categories, search that finds every option, breadcrumbs.
 - [ ] B5 Live previews where it makes sense (bar, clock, theme, lock).

@@ -9,15 +9,16 @@ Rectangle {
     property bool first: false
     property bool last: false
     property bool interactive: false
+    property bool grouped: false           // set by RowGroup: the group draws one outline and hairlines, the row only its fill
     property string settingId: ""
     signal clicked()
 
     readonly property bool flashing: settingId !== "" && SettingsState.highlight === settingId
     readonly property int big: Theme.radius(16)       // follows Style > Corner rounding
-    readonly property int small: Theme.radius(4)
+    readonly property int small: grouped ? 0 : Theme.radius(4)
 
     color: Qt.alpha(Theme.surface, Theme.opacity)         // see-through along with the window (Style > Panel transparency)
-    border { width: Math.max(1, Theme.borderWidth); color: Qt.alpha(Theme.text, 0.10) }      // the glass rim, like the dashboard tiles
+    border { width: grouped ? 0 : Math.max(1, Theme.borderWidth); color: Qt.alpha(Theme.text, 0.10) }      // the glass rim, like the dashboard tiles (a group draws its own)
     topLeftRadius: first ? big : small
     topRightRadius: first ? big : small
     bottomLeftRadius: last ? big : small

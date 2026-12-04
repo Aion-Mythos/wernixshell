@@ -48,8 +48,8 @@ Item {
             id: col
             width: Math.min(1000, flick.width - 20)
             x: (flick.width - width) / 2            // centred; the column never gets wider than 1000
-            y: 4
-            spacing: 6
+            y: 0
+            spacing: 4
         }
     }
 

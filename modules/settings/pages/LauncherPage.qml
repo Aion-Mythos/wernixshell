@@ -40,13 +40,13 @@ PageBase {
     RowGroup {
         ActionRow {
             settingId: "lau.hidden"
-            label: "Hidden apps"; subtext: Apps.hiddenByUser.length + " hidden. Hide an app with right-click in the launcher."
+            label: "Hidden apps"; subtext: Apps.hiddenByUser.length + " hidden. Right-click an app to hide."
             buttonText: "Show all"
             onActivated: Apps.unhideAll()
         }
         ActionRow {
             settingId: "lau.favs"
-            label: "Favourites"; subtext: Settings.launcher.favourites.length + " favourite apps, pinned at the top of the launcher."
+            label: "Favourites"; subtext: Settings.launcher.favourites.length + " pinned at the top."
             buttonText: "Clear"
             onActivated: Settings.set("launcher", "favourites", [])
         }

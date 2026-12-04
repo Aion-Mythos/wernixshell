@@ -51,7 +51,7 @@ PageBase {
         }
         TextFieldRow {
             settingId: "theme.import"
-            label: "Import a theme"; subtext: Themes.importMessage !== "" ? Themes.importMessage : "Type the path of a theme .json file and press Enter."
+            label: "Import a theme"; subtext: Themes.importMessage !== "" ? Themes.importMessage : "Path of a .json theme, then Enter."
             onAccepted: t => { if (t.trim() !== "") Themes.importFile(t); }
         }
         ActionRow {
