@@ -54,6 +54,8 @@ Singleton {
             clockFont: "auto", clockScale: 1.0, clockColor: "onSurface",   // "auto" = the style's own font; scale 0.5..1.6; a theme colour role
             clockPosition: "centre", showSeconds: false, showDate: true,   // topLeft | topCentre | topRight | centre | bottomLeft | bottomCentre | bottomRight
             layout: "centred",    // "centred" | "card": the original glass card look
+            enterAnim: "blur",    // "blur" | "fade" | "none": how the screen comes in when you lock
+            unlockAnim: "slide",    // "slide" | "dissolve" | "zoom" | "none": how it goes away when the password is right
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -183,6 +185,8 @@ Singleton {
         readonly property bool showSeconds: root.get("lock", "showSeconds")
         readonly property bool showDate: root.get("lock", "showDate")
         readonly property string layout: root.get("lock", "layout")   // "centred" | "card": the original glass card look
+        readonly property string enterAnim: root.get("lock", "enterAnim")   // "blur" | "fade" | "none": how the screen comes in when you lock
+        readonly property string unlockAnim: root.get("lock", "unlockAnim")   // "slide" | "dissolve" | "zoom" | "none": how it goes away when the password is right
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")

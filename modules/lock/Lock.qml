@@ -17,12 +17,21 @@ Scope {
     id: lock
     property string notice: ""                       // what the screen tells you: "Wrong password", ...
     property bool checking: false
+    property bool unlocking: false                   // the password was right; the unlock animation plays, then the session unlocks
 
     function lockNow() {
         if (!Settings.lock.enabled) return;          // the master switch
-        notice = ""; checking = false;
+        notice = ""; checking = false; unlocking = false;
         session.locked = true;
     }
+    // Unlock after the animation (a timer always finishes it, so a broken animation can never keep you locked).
+    function unlock() {
+        if (Settings.lock.unlockAnim === "none" || Theme.dur(420) === 0) { finishUnlock(); return; }
+        unlocking = true;
+        unlockDelay.restart();
+    }
+    function finishUnlock() { unlocking = false; session.locked = false; }
+    Timer { id: unlockDelay; interval: 420; onTriggered: lock.finishUnlock() }
 
     GlobalShortcut { appid: "wernixshell"; name: "lock"; description: "Lock the screen"; onPressed: lock.lockNow() }
     IpcHandler {
@@ -42,8 +51,9 @@ Scope {
                 anchors.fill: parent
                 notice: lock.notice
                 checking: lock.checking
+                unlocking: lock.unlocking
                 onSubmitted: password => {
-                    if (lock.checking) return;
+                    if (lock.checking || lock.unlocking) return;
                     lock.checking = true; lock.notice = "";
                     pam.password = password;
                     pam.start();
@@ -62,7 +72,7 @@ Scope {
         onCompleted: result => {
             lock.checking = false;
             pam.password = "";
-            if (result === PamResult.Success) session.locked = false;
+            if (result === PamResult.Success) lock.unlock();
             else lock.notice = result === PamResult.Failed ? "Wrong password" : "Could not check the password";
         }
         onError: { lock.checking = false; lock.notice = "Could not check the password"; }
