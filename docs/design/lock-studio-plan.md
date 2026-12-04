@@ -33,4 +33,4 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 
 ## D. Finish
 - [x] D1 `node tests/qml-hygiene.test.mjs` and `node tests/utils.test.mjs` pass; config defaults added for every new key; docs updated.
-- [ ] D2 Push branch, open PR with summary + untested-on-real-hardware notes.
+- [x] D2 Push branch, open PR with summary + untested-on-real-hardware notes.

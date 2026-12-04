@@ -50,7 +50,7 @@ the same background picture. The SDDM theme cannot read the shell's settings, wh
 
 ## Bundled wallpapers
 
-`assets/wallpapers/<theme>/<style>.jpg` holds 28 pictures (Wernix, Multani, Foundry, Nightshade, Jamun, Graphite,
+`assets/wallpapers/<theme>/<style>.jpg` holds 28 pictures (JPEG q80, about 8 MB in all; Wernix, Multani, Foundry, Nightshade, Jamun, Graphite,
 Verdigris, each in aurora, hexagon, frost and minimal styles) at 3840x2160. They are drawn by
 `python3 assets/wallpapers/generate.py` (needs numpy and Pillow; `--theme`, `--style`, `--size`, `--format` options).
 

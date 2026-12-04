@@ -22,7 +22,7 @@ Design rules (from looking at how macOS, iOS, Pixel and GNOME wallpapers work be
       with triangular dither plus a little grain (about one level), which breaks the steps up;
     * colours come from the theme palette only (data/themes/<theme>/dark.json, or the palettes below).
 
-Format: lossless PNG with grain is 15-25 MB per picture (about 500 MB for all 28), so JPEG quality 90, 4:4:4, is the
+Format: lossless PNG with grain is 15-25 MB per picture (about 500 MB for all 28), so JPEG quality 80, 4:4:4, is the
 default (about 2-3 MB each). Use --format png when you want the lossless files.
 
 Themes: "wernix" reads data/themes/wernixos/dark.json (and cools its near-black slightly, to the chilly side of the brand
@@ -112,26 +112,48 @@ def vertical_base(cv, p, top=0.0, bottom=0.55):
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+def noise1d(rng, n, w):
+    """Smooth random curve over x (0..1), n control points, w samples."""
+    return np.interp(np.linspace(0, n - 1, w), np.arange(n), rng.random(n)).astype(np.float32)
+
+
+def stars(cv, rng, amount, mask):
+    """A few tiny dim points, only where mask is high."""
+    r = rng.random((cv.h, cv.w)).astype(np.float32)
+    return (r > 1 - amount).astype(np.float32) * rng.random((cv.h, cv.w)).astype(np.float32) ** 3 * mask
+
+
 def aurora(cv, p, rng):
-    img = vertical_base(cv, p)
-    calm = cv.calm(0.5, 0.36, 0.40, 0.34)[..., None]
-    n1 = smooth_field(rng, cv.w, cv.h, 3); n2 = smooth_field(rng, cv.w, cv.h, 5)
-    glow = np.zeros_like(img)
+    img = vertical_base(cv, p, 0.0, 0.25)
     xs = cv.x / cv.aspect
-    ribbons = [(0.78, 0.075, 0.0, p["accent"], 0.60), (0.86, 0.060, 1.9, p["accent2"], 0.45), (0.70, 0.045, 3.7, p["accent3"], 0.25), (0.93, 0.090, 5.2, p["accent"], 0.30)]
-    for base, width, phase, col, strength in ribbons:
-        centre = base + 0.060 * np.sin(2.1 * xs * np.pi + phase) + 0.035 * np.sin(4.3 * xs * np.pi + 2 * phase) + 0.12 * (n1 - 0.5)
-        d = (cv.y - centre) / (width * (0.75 + 0.5 * n2))
-        band = np.exp(-d * d) * (0.55 + 0.45 * n2)
-        # soft folds along the ribbon: slow brightness waves, not streaks
-        folds = 0.75 + 0.25 * np.sin(xs * 9 * np.pi + 5 * n1 + phase)
-        glow += (band * folds * strength)[..., None] * col
-    haze = np.exp(-((cv.y - 0.98) / 0.30) ** 2)[..., None] * p["accent"] * 0.08
-    return img + (glow * 0.34 + haze) * (0.20 + 0.80 * calm)
+    calm = cv.calm(0.5, 0.40, 0.36, 0.30)
+    n1 = smooth_field(rng, cv.w, cv.h, 3)
+    # colour along the picture: accent -> accent3 (pale) -> accent2, so a ribbon changes hue as it travels
+    def hue(t):
+        t = np.clip(t, 0, 1)[..., None]
+        return np.where(t < 0.5, mix(p["accent2"], p["accent3"], t * 2), mix(p["accent3"], p["accent"], (t - 0.5) * 2))
+    glow = np.zeros_like(img)
+    ribbons = [  # base y, height of the soft top, strength, phase, hue offset
+        (0.90, 0.30, 0.95, 0.0, 0.00), (0.80, 0.22, 0.70, 2.1, 0.35), (0.97, 0.20, 0.60, 4.0, 0.70), (0.62, 0.16, 0.38, 5.3, 0.15)]
+    for base, top, strength, phase, ho in ribbons:
+        yc = base + 0.055 * np.sin(2.0 * xs * np.pi + phase) + 0.030 * np.sin(5.0 * xs * np.pi + 1.7 * phase) + 0.10 * (n1 - 0.5)
+        d = yc - cv.y                                                                # > 0 above the ribbon's lower edge
+        curtain = np.where(d > 0, np.exp(-d / top), np.exp(-(d / 0.025) ** 2))       # soft fade upward, crisp lower edge
+        rays = 0.45 + 0.55 * (noise1d(rng, 90, cv.w)[None, :] * 0.6 + noise1d(rng, 31, cv.w)[None, :] * 0.4)
+        rays = 1.0 - (1.0 - rays) * np.clip(d / 0.12, 0, 1)                          # vertical rays only above the edge
+        lift = 0.55 + 0.45 * np.sin(xs * 3.2 * np.pi + phase) ** 2                    # slow swells along the ribbon
+        edge = np.exp(-(d / 0.018) ** 2) * 0.9                                       # a thin hot line along the lower edge
+        col = hue(0.5 + 0.5 * np.sin(xs * 2.4 * np.pi + phase) + ho)
+        glow += ((curtain * rays * lift * 0.55 + edge * 0.5) * strength)[..., None] * col
+    img = img + glow * (0.12 + 0.88 * calm[..., None]) * 0.55
+    img = img + np.exp(-((cv.y - 1.05) / 0.35) ** 2)[..., None] * p["accent"] * 0.05
+    img = img + stars(cv, rng, 0.0009, np.clip(1.3 - cv.y * 1.6, 0, 1) * calm)[..., None] * p["text"] * 0.55
+    return img
 
 
 def hex_sdf(x, y, ang):
-    """Distance-like value of a regular hexagon (circumradius 1 at value 1), rotated by ang."""
+    """Regular hexagon value, rotated by ang: equals the circumradius on the hexagon's outline (pointy vertices on the
+    x axis when ang = 0). x and y must be in the same units."""
     c, s = np.cos(ang), np.sin(ang)
     u, v = x * c - y * s, x * s + y * c
     k = np.stack([np.abs(v), np.abs(u * 0.8660254 + v * 0.5), np.abs(u * 0.8660254 - v * 0.5)])
@@ -139,80 +161,84 @@ def hex_sdf(x, y, ang):
 
 
 def hexagon(cv, p, rng):
-    img = vertical_base(cv, p, 0.0, 0.35)
-    # The Vortex: hexagons that twist inward a little more each time, off to the lower right and partly off the edge.
-    cx, cy, R = 1.30 * cv.aspect * 0.78, 0.78, 0.62
+    """The Vortex: nested regular hexagons, each turned a little more, around a solid core; right third of the picture."""
+    img = vertical_base(cv, p, 0.0, 0.30)
+    cx, cy, R = 0.795 * cv.aspect, 0.52, 0.36
     x, y = cv.x - cx, cv.y - cy
-    calm = cv.calm(0.5, 0.38, 0.36, 0.32)
-    dist = np.sqrt(x * x + y * y)
-    fade = np.clip(1.0 - dist / (R * 1.5), 0, 1) ** 1.2                              # lines fade out away from the centre
-    img = img + np.exp(-(dist * dist) / (2 * (R * 0.6) ** 2))[..., None] * p["accent"] * 0.06
-    px = 1.5 / 1080                                                                  # line half-width: about 1.5 px at 1080p
-    lines = np.zeros_like(cv.x)
-    for i in range(11):
-        r = R * (1 - i * 0.082)
-        major = i % 3 == 0
-        d = hex_sdf(x, y, i * 0.12)
-        lines = np.maximum(lines, np.clip(1 - np.abs(d - r) / (px * (2.0 if major else 1.2)), 0, 1) * (1.0 if major else 0.5))
-    img = img + (lines * fade * (0.30 + 0.70 * calm))[..., None] * mix(p["accent"], p["accent2"], 0.45) * 0.60
-    # the solid core hexagon, like the logo's centre
-    core = hex_sdf(x, y, 0.0)
-    img = img + (np.clip((0.075 - core) / (px * 2), 0, 1) * 0.30)[..., None] * p["accent"]
-    # a faint hexagon grid across the picture: vertices of a honeycomb as tiny dots, absent behind the clock
-    gs = 0.11
-    row = np.floor(cv.y / (gs * 0.866))
-    xs = cv.x / gs + (row % 2) * 0.5
-    fx, fy = (xs % 1.0) - 0.5, ((cv.y / (gs * 0.866)) % 1.0) - 0.5
-    dots = np.clip(1 - np.sqrt((fx * gs) ** 2 + (fy * gs * 0.866) ** 2) / (px * 2.4), 0, 1)
-    img = img + (dots * calm * 0.55 * (1 - fade * 0.6))[..., None] * p["text"] * 0.10
+    calm = cv.calm(0.45, 0.40, 0.30, 0.30)
+    px = 1.6 / 1080                                                                  # line half-width: about 1.6 px at 1080p
+    img = img + np.exp(-(x * x + y * y) / (2 * 0.30 ** 2))[..., None] * mix(p["accent"], p["accent2"], 0.5) * 0.10   # soft glow behind it
+    lines = np.zeros_like(cv.x); n = 10
+    for i in range(n):
+        r = R * (1 - i / (n + 1.2)) ** 1.15                                        # circumradius, rings get closer together inward
+        d = hex_sdf(x, y, i * 0.050) * 0.8660254                                    # distance in real units
+        line = np.clip(1 - np.abs(d - r * 0.8660254) / (px * 1.2), 0, 1)
+        lines = np.maximum(lines, line * (0.95 - 0.35 * i / n))
+    ring_col = mix(p["accent"], p["accent3"], 0.35)
+    img = img + (lines * (0.12 + 0.88 * calm))[..., None] * ring_col * 0.85
+    core_r = R * 0.12
+    core = np.clip((core_r * 0.8660254 - hex_sdf(x, y, n * 0.050) * 0.8660254) / (px * 1.5), 0, 1)
+    img = img + (core * 0.55)[..., None] * mix(p["accent"], p["accent3"], 0.5)
+    img = img + np.exp(-(x * x + y * y) / (2 * 0.05 ** 2))[..., None] * p["accent3"] * 0.10
     return img
 
 
 def frost(cv, p, rng):
+    """Ice: angular crystal facets lit from different sides, bright edges on some, frost speckle, dark calm centre."""
     h, w = cv.h, cv.w
-    # Voronoi cells from a jittered grid of seeds; edges are where the nearest two seeds are almost equally far.
-    gx, gy = 15, 9
+    gx, gy = 17, 10
+    idx = np.arange(gx * gy)
     seeds = np.zeros((gx * gy, 2), np.float32)
-    seeds[:, 0] = (np.arange(len(seeds)) // gy + 0.15 + 0.7 * rng.random(len(seeds))) / gx * cv.aspect
-    seeds[:, 1] = (np.arange(len(seeds)) % gy + 0.15 + 0.7 * rng.random(len(seeds))) / gy
-    tone = rng.random(len(seeds)).astype(np.float32)
-    ang = rng.random(len(seeds)).astype(np.float32) * 2 * np.pi
-    f1 = np.full((h, w), 9.0, np.float32); f2 = np.full((h, w), 9.0, np.float32); cell = np.zeros((h, w), np.float32); tilt = np.zeros((h, w), np.float32)
-    for k in range(0, h, 120):                                                       # in bands, to keep memory small
-        sl = slice(k, min(h, k + 120))
+    seeds[:, 0] = (idx // gy + 0.1 + 0.8 * rng.random(len(idx))) / gx * cv.aspect
+    seeds[:, 1] = (idx % gy + 0.1 + 0.8 * rng.random(len(idx))) / gy
+    tone = rng.random(len(idx)).astype(np.float32)
+    ang = rng.random(len(idx)).astype(np.float32) * 2 * np.pi
+    pair = rng.random((len(idx), len(idx))).astype(np.float32); pair = np.maximum(pair, pair.T)   # one random value per touching pair
+    f1 = np.full((h, w), 9.0, np.float32); f2 = np.full((h, w), 9.0, np.float32)
+    shade = np.zeros((h, w), np.float32); lit = np.zeros((h, w), np.float32)
+    for k in range(0, h, 90):
+        sl = slice(k, min(h, k + 90))
         d = np.sqrt((cv.x[sl][..., None] - seeds[:, 0]) ** 2 + (cv.y[sl][..., None] - seeds[:, 1]) ** 2)
         order = np.argsort(d, axis=2)[:, :, :2]
         a = np.take_along_axis(d, order[:, :, :1], 2)[..., 0]; b = np.take_along_axis(d, order[:, :, 1:2], 2)[..., 0]
-        f1[sl], f2[sl] = a, b; near = order[:, :, 0]; cell[sl] = tone[near]
-        tilt[sl] = ((cv.x[sl] - seeds[near, 0]) * np.cos(ang[near]) + (cv.y[sl] - seeds[near, 1]) * np.sin(ang[near])) * 5.0     # each facet is lit from its own side
-    edge = np.clip(1 - (f2 - f1) / 0.0036, 0, 1)       # thin bright cracks
-    calm = cv.calm(0.5, 0.40, 0.36, 0.32)
-    fine = smooth_field(rng, w, h, 60, 2)
-    base = vertical_base(cv, p, 0.05, 0.45)
-    ice = mix(p["accent2"], p["accent3"], 0.5)
-    facets = (cell - 0.5) * 0.20 + tilt * 0.18 + (fine - 0.5) * 0.08                              # brightness differences between facets
-    img = base + (facets * (0.08 + 0.92 * calm))[..., None] * ice * 0.5
-    img = img + (edge * (0.04 + 0.30 * calm) * (0.5 + 0.5 * fine))[..., None] * ice * 0.55
-    # a slow diagonal sheen across the ice, brightest toward the lower right
-    sheen = np.clip(1 - np.abs((cv.x / cv.aspect * 0.8 + cv.y * 0.6) - 1.0) / 0.45, 0, 1) ** 2
-    img = img + (sheen * (0.3 + 0.7 * (1 - calm)))[..., None] * ice * 0.05
-    # a cold highlight low on the screen
-    img = img + np.exp(-((cv.y - 1.0) / 0.40) ** 2)[..., None] * p["accent"] * 0.07
+        f1[sl], f2[sl] = a, b
+        near, second = order[:, :, 0], order[:, :, 1]
+        shade[sl] = tone[near]
+        lit[sl] = pair[near, second]
+        along = (cv.x[sl] - seeds[near, 0]) * np.cos(ang[near]) + (cv.y[sl] - seeds[near, 1]) * np.sin(ang[near])
+        shade[sl] += along * 6.0                                                     # a gradient across each facet
+    gap = (f2 - f1)
+    edge = np.clip(1 - gap / 0.0030, 0, 1)
+    glint = edge * np.clip((lit - 0.62) / 0.38, 0, 1)                                # only some edges catch the light
+    calm = cv.calm(0.5, 0.40, 0.34, 0.30)
+    depth = np.clip(((cv.x / cv.aspect - 0.5) ** 2 * 2.0 + (cv.y - 0.42) ** 2 * 1.4) * 1.8, 0, 1)   # brighter toward the edges
+    fine = smooth_field(rng, w, h, 70, 2)
+    base = vertical_base(cv, p, 0.03, 0.35)
+    ice = mix(p["accent2"], p["accent3"], 0.55)
+    facets = np.clip(shade, -0.6, 1.6) - 0.5
+    img = base + (facets * (0.06 + 0.45 * depth) * (0.25 + 0.75 * calm))[..., None] * ice * 0.55
+    img = img + ((edge * 0.30 + glint * 1.30) * (0.03 + 0.97 * calm) * (0.3 + 0.7 * depth))[..., None] * mix(ice, p["text"], 0.5) * 0.55
+    # frost speckle: tiny bright grains, thicker toward cracks and the edges
+    r = rng.random((h, w)).astype(np.float32)
+    grains = (r > 1 - (0.0025 + 0.012 * np.clip(1 - gap / 0.05, 0, 1))).astype(np.float32) * (0.4 + 0.6 * rng.random((h, w)).astype(np.float32))
+    img = img + (grains * (0.15 + 0.85 * calm) * (0.25 + 0.75 * depth))[..., None] * p["text"] * 0.45
+    img = img + (np.clip(fine - 0.5, 0, 1) * 0.10 * (0.2 + 0.8 * depth))[..., None] * ice
+    img = img + np.exp(-((cv.y - 1.0) / 0.40) ** 2)[..., None] * p["accent"] * 0.06
     return img
 
 
 def minimal(cv, p, rng):
-    img = vertical_base(cv, p, 0.0, 0.30)
+    img = vertical_base(cv, p, 0.05, 0.35)
     x, y = cv.x, cv.y
-    img = img + np.exp(-(((x - 0.30 * cv.aspect) / 0.55) ** 2 + ((y - 1.0) / 0.45) ** 2))[..., None] * p["accent"] * 0.075     # one faint glow, lower left
-    img = img + np.exp(-(((x - 0.80 * cv.aspect) / 0.50) ** 2 + ((y - 0.1) / 0.40) ** 2))[..., None] * p["accent2"] * 0.025
+    img = img + np.exp(-(((x - 0.74 * cv.aspect) / 0.60) ** 2 + ((y - 0.72) / 0.42) ** 2))[..., None] * p["accent"] * 0.13      # off-centre glow, lower right
+    img = img + np.exp(-(((x - 0.15 * cv.aspect) / 0.50) ** 2 + ((y - 0.15) / 0.35) ** 2))[..., None] * p["accent2"] * 0.06     # cooler echo, upper left
     vig = np.clip(((x / cv.aspect - 0.5) ** 2 + (y - 0.5) ** 2) * 1.6, 0, 1)[..., None]
-    img = img * (1 - 0.35 * vig)
+    img = img * (1 - 0.30 * vig)
     # a hairline near the bottom and a very small Vortex mark in the middle of it
     line = np.clip(1 - np.abs(y - 0.925) / (1.2 / 1080), 0, 1) * np.clip(1 - np.abs(x / cv.aspect - 0.5) / 0.42, 0, 1) ** 0.6
     img = img + (line * 0.10)[..., None] * p["text"]
     mx, my = x - 0.5 * cv.aspect, y - 0.925
-    for i, (r, ang) in enumerate([(0.020, 0.0), (0.014, 0.26), (0.008, 0.52)]):
+    for r, ang in [(0.020, 0.0), (0.014, 0.26), (0.008, 0.52)]:
         d = hex_sdf(mx, my, ang)
         ring = np.clip(1 - np.abs(d - r) / (1.5 / 1080), 0, 1)
         img = img + (ring * 0.35)[..., None] * p["text"] * 0.8
@@ -240,7 +266,7 @@ def main():
     ap.add_argument("--style", choices=STYLES + ["all"], default="all")
     ap.add_argument("--size", default="3840x2160")
     ap.add_argument("--format", choices=["jpg", "png", "webp"], default="jpg")
-    ap.add_argument("--quality", type=int, default=90)
+    ap.add_argument("--quality", type=int, default=80)
     ap.add_argument("--out", default=str(HERE))
     a = ap.parse_args()
     w, h = (int(v) for v in a.size.lower().split("x"))
