@@ -103,6 +103,11 @@ Item {
                         font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1 }
             }
 
+            LockToggles {
+                anchors { top: parent.top; topMargin: 36 * surface.s; right: parent.right; rightMargin: 48 * surface.s }
+                scale: surface.s; transformOrigin: Item.TopRight
+                preview: surface.preview; visible: Settings.lock.quickToggles && !surface.secondary
+            }
             LockWidgets {
                 id: widgets
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 56 * surface.s }
