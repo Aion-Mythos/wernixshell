@@ -29,6 +29,9 @@ png("core.png", poly(CORE, fill=ACCENT, stroke=ACCENT, stroke_width=2))
 # One white pixel, scaled by the script into the progress bar.
 Image.new("RGBA", (1, 1), (255, 255, 255, 255)).save(out / "px.png")
 
+# A plain dark tile for the background; install-boot-themes.sh swaps in your blurred wallpaper.
+Image.new("RGB", (2, 2), (11, 15, 15)).save(out / "bg.png")
+
 # The wordmark: spaced capitals under the mark.
 font = next((p for p in ["/usr/share/fonts/noto/NotoSans-Medium.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf"] if os.path.exists(p)), None)
 f = ImageFont.truetype(font, 26)

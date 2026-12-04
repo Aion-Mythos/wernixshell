@@ -10,6 +10,13 @@ S = Math.Min(W, H) * 0.20;                 # mark size on screen
 CX = W / 2;
 CY = H / 2 - S * 0.25;
 
+# The picture behind everything (the lock screen's wallpaper, blurred and dimmed, made by install-boot-themes.sh;
+# a plain dark tile when there is none).
+bg = Image("bg.png");
+bg_sprite = Sprite(bg.Scale(W, H));
+bg_sprite.SetZ(-100);
+bg_sprite.SetOpacity(0);
+
 ring[1].img = Image("ring1.png");
 ring[2].img = Image("ring2.png");
 ring[3].img = Image("ring3.png");
@@ -54,6 +61,7 @@ fun refresh() {
     ring[1].sprite.SetImage(ring[1].base.Rotate(t * 0.24));
     ring[2].sprite.SetImage(ring[2].base.Rotate(-t * 0.35));
     ring[3].sprite.SetImage(ring[3].base.Rotate(t * 0.52));
+    bg_sprite.SetOpacity(fade);
     for (i = 1; i <= 3; i++) ring[i].sprite.SetOpacity(fade);
     core_sprite.SetOpacity(fade * (0.75 + 0.25 * Math.Sin(t * 2.2)));       # the core breathes
     word_sprite.SetOpacity(fade * 0.9);
