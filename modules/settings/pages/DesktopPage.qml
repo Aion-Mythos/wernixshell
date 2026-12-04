@@ -2,12 +2,29 @@
 import QtQuick
 import qs.components
 import qs.config
+import qs.modules.wallpaper
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
 
 PageBase {
     title: "Desktop"
+    stickyHeight: 270
+
+    // The real desktop clock, drawn on the wallpaper at 1920 x 1080 and shrunk. It is inert here (drag it on the desktop).
+    sticky: Item {
+        anchors.fill: parent
+        Rectangle {
+            id: frame
+            anchors { left: parent.left; leftMargin: Math.max(0, (parent.width - 1000) / 2); top: parent.top }
+            width: 480; height: 270; radius: Theme.radius(14); color: Theme.surfaceHigh; clip: true
+            Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(960, 540); asynchronous: true
+                    source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? "file://" + Wallpapers.current : "" }
+            Item { width: 1920; height: 1080; scale: frame.width / 1920; transformOrigin: Item.TopLeft; enabled: false
+                   DesktopClock {} }
+            Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.text, 0.18) } }
+        }
+    }
 
     SectionHeader { text: "Clock" }
     RowGroup {

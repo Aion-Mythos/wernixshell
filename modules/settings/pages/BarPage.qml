@@ -8,6 +8,14 @@ import qs.services
 
 PageBase {
     title: "Bar"
+    stickyHeight: 270
+
+    sticky: Item {
+        anchors.fill: parent
+        BarPreview { anchors { left: parent.left; leftMargin: Math.max(0, (parent.width - 1000) / 2); top: parent.top } width: 480; height: 270 }
+        Label { anchors { right: parent.right; rightMargin: Math.max(0, (parent.width - 1000) / 2); top: parent.top } width: Math.max(0, parent.width - 480 - Math.max(0, (parent.width - 1000) / 2) * 2 - 20)
+                wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12; text: "A small picture of the bar: position, style and size." }
+    }
 
     SectionHeader { text: "Position and look" }
     RowGroup {

@@ -23,7 +23,7 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 - [x] B2 Maturity pass across all pages: GNOME/macOS-style grouped cards, consistent spacing, short helper text per option.
 - [x] B3 Reset-to-default per row + undo last change (toast with Undo).
 - [x] B4 Navigation + search: sidebar categories, search that finds every option, breadcrumbs.
-- [ ] B5 Live previews where it makes sense (bar, clock, theme, lock).
+- [x] B5 Live previews where it makes sense (bar, clock, theme, lock).
 - [ ] B6 First-run onboarding wizard: theme, wallpaper, clock, bar style.
 
 ## C. Beyond the shell
