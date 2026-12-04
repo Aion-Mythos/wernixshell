@@ -28,10 +28,49 @@ Scope {
         return Quickshell.screens.some(sc => sc.name === n) ? n : (Quickshell.screens[0]?.name ?? "");
     }
 
+    // ---- fingerprint (additive: the password always works, and nothing here can lock you out) ----------------------
+    // It uses its own PAM service, /etc/pam.d/wernix-fprint (packaging/install-fprint.sh), so the password check is not
+    // touched. It is used only when the option is on, the service file exists, fprintd is installed and a finger is enrolled.
+    property bool fprintReady: false
+    property string fprintHint: ""
+    property int fprintTries: 0
+    function startFingerprint() {
+        fprintTries = 0; fprintHint = "";
+        if (Settings.lock.fingerprint) fprintProbe.running = true;
+    }
+    function stopFingerprint() {
+        fprintRetry.stop(); fprintHint = "";
+        if (fprint.active) fprint.abort();
+    }
+    Process {
+        id: fprintProbe
+        command: ["sh", "-c", "test -f /etc/pam.d/wernix-fprint && command -v fprintd-list >/dev/null && fprintd-list \"$USER\" 2>/dev/null | grep -q -- '- #'"]
+        onExited: code => {
+            lock.fprintReady = code === 0;
+            if (lock.fprintReady && session.locked && !lock.unlocking) { lock.fprintHint = "Touch the fingerprint reader"; fprint.start(); }
+        }
+    }
+    Timer { id: fprintRetry; interval: 1500; onTriggered: if (session.locked && !lock.unlocking && lock.fprintReady) { lock.fprintHint = "Touch the fingerprint reader"; fprint.start(); } }
+    PamContext {
+        id: fprint
+        config: "wernix-fprint"
+        user: Quickshell.env("USER")
+        onPamMessage: { if (responseRequired) fprint.abort(); }       // this service never asks for typing: if it does, give up on it
+        onCompleted: result => {
+            if (result === PamResult.Success) { lock.fprintHint = ""; lock.unlock(); return; }
+            if (!session.locked || lock.unlocking) return;
+            lock.fprintTries++;
+            if (lock.fprintTries < 5) { lock.fprintHint = "Fingerprint not recognised"; fprintRetry.restart(); }
+            else lock.fprintHint = "Use your password";
+        }
+        onError: { lock.fprintReady = false; lock.fprintHint = ""; }     // no reader, no fprintd: the fingerprint quietly turns itself off
+    }
+
     function lockNow() {
         if (!Settings.lock.enabled) return;          // the master switch
         notice = ""; checking = false; unlocking = false;
         primaryName = pickPrimary();
+        startFingerprint();
         session.locked = true;
     }
     // Unlock after the animation (a timer always finishes it, so a broken animation can never keep you locked).
@@ -40,7 +79,7 @@ Scope {
         unlocking = true;
         unlockDelay.restart();
     }
-    function finishUnlock() { unlocking = false; session.locked = false; }
+    function finishUnlock() { unlocking = false; stopFingerprint(); session.locked = false; }
     Timer { id: unlockDelay; interval: 420; onTriggered: lock.finishUnlock() }
 
     GlobalShortcut { appid: "wernixshell"; name: "lock"; description: "Lock the screen"; onPressed: lock.lockNow() }
@@ -50,7 +89,7 @@ Scope {
         // For testing: locks, then unlocks by itself after `seconds` (no password needed), so a mistake can't trap you.
         function testLock(seconds: int): void { if (!Settings.lock.enabled) return; lock.lockNow(); autoUnlock.interval = Math.max(5, seconds) * 1000; autoUnlock.restart(); }
     }
-    Timer { id: autoUnlock; onTriggered: session.locked = false }
+    Timer { id: autoUnlock; onTriggered: lock.finishUnlock() }
 
     WlSessionLock {
         id: session
@@ -64,6 +103,7 @@ Scope {
                 notice: lock.notice
                 checking: lock.checking
                 unlocking: lock.unlocking
+                hint: lock.fprintHint
                 onSubmitted: password => {
                     if (lock.checking || lock.unlocking) return;
                     lock.checking = true; lock.notice = "";

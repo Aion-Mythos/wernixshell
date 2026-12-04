@@ -39,6 +39,7 @@ optdepends=(
   'sddm: Wernix login screen (see /usr/share/wernixshell/packaging)'
   'plymouth: Wernix boot splash (see /usr/share/wernixshell/packaging)'
   'papirus-icon-theme: app icons in the launcher and notifications'
+  'fprintd: fingerprint unlock on the lock screen (enrol with fprintd-enroll)'
 )
 checkdepends=('nodejs')
 # Source: the GitHub archive of the release tag (v$pkgver). After you tag a release, run `updpkgsums` once to fill in the
@@ -65,7 +66,8 @@ package() {
   # Login screen, boot splash and their installer
   install -d "$pkgdir/usr/share/$pkgname/packaging"
   cp -rL packaging/sddm packaging/plymouth "$pkgdir/usr/share/$pkgname/packaging/"
-  install -m755 packaging/install-boot-themes.sh packaging/sync-sddm.sh packaging/wernix-doctor "$pkgdir/usr/share/$pkgname/packaging/"
+  install -m755 packaging/install-boot-themes.sh packaging/sync-sddm.sh packaging/install-fprint.sh packaging/wernix-doctor "$pkgdir/usr/share/$pkgname/packaging/"
+  install -Dm644 packaging/pam.d/wernix-fprint "$pkgdir/etc/pam.d/wernix-fprint"      # lock screen fingerprint (needs fprintd to do anything)
 
   # Licences and credits
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

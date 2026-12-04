@@ -24,3 +24,16 @@ colour). To get back in:
    `hyprctl --instance 0 'keyword misc:allow_session_lock_restore 1'` from the console first.
 
 Test it for the first time with a text console already open and logged in, so you can always get out.
+
+## Fingerprint (optional)
+
+The password always works. Fingerprint is an extra, off by default, and it fails quietly if anything is missing.
+
+1. Install fprintd and enrol a finger: `sudo pacman -S fprintd`, then `fprintd-enroll`.
+2. Add the PAM service the lock screen uses for it (the Arch package already ships it):
+   `bash packaging/install-fprint.sh` (copies `packaging/pam.d/wernix-fprint` to `/etc/pam.d/`).
+3. Turn on "Fingerprint" in Settings > Lock Screen.
+
+The lock screen then also listens for the reader: a match unlocks, a miss tries again a few times and then tells you to
+use the password. It does not touch the `login` service the password goes through. If fprintd, the service file or an
+enrolled finger is missing, the option does nothing. Remove it with `sudo rm /etc/pam.d/wernix-fprint`.

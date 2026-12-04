@@ -78,6 +78,7 @@ Singleton {
             customPresets: [],    // your saved looks: [{ id, name, values }]
             mediaArtBackground: false,    // the cover of what is playing replaces the background picture
             quickToggles: false,    // Wi-Fi, Bluetooth, Do Not Disturb and volume buttons on the lock screen
+            fingerprint: false,    // also unlock with a fingerprint (needs fprintd and packaging/install-fprint.sh; the password always works)
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -231,6 +232,7 @@ Singleton {
         readonly property var customPresets: root.get("lock", "customPresets")   // your saved looks: [{ id, name, values }]
         readonly property bool mediaArtBackground: root.get("lock", "mediaArtBackground")   // the cover of what is playing replaces the background picture
         readonly property bool quickToggles: root.get("lock", "quickToggles")   // Wi-Fi, Bluetooth, Do Not Disturb and volume buttons on the lock screen
+        readonly property bool fingerprint: root.get("lock", "fingerprint")   // also unlock with a fingerprint (needs fprintd and packaging/install-fprint.sh; the password always works)
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
