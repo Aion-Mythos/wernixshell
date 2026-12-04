@@ -110,7 +110,7 @@ Item {
                 LockProfile { anchors.horizontalCenter: parent.horizontalCenter; s: surface.s; date: clock.date }
                 LockPassword { id: password; anchors.horizontalCenter: parent.horizontalCenter; width: 380 * surface.s; s: surface.s
                                checking: surface.checking; notice: surface.notice; preview: surface.preview
-                               onSubmitted: p => surface.submitted(p); onEscaped: surface.goBack() }
+                               onSubmitted: p => surface.submitted(p); onEscaped: surface.goBack(); onActivity: surface.wake() }
                 Row { visible: surface.hint !== "" && surface.notice === ""; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8 * surface.s
                       Icon { text: "fingerprint"; size: 18 * surface.s; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
                       Label { text: surface.hint; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1; anchors.verticalCenter: parent.verticalCenter } }

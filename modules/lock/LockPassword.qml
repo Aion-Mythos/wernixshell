@@ -22,6 +22,7 @@ Item {
     property alias text: input.text
     signal submitted(string password)
     signal escaped()
+    signal activity()                                   // a key was pressed (the screensaver wakes up)
 
     implicitWidth: 360 * s; implicitHeight: 72 * s
     function focusInput() { if (!preview) input.forceActiveFocus(); }
@@ -97,6 +98,7 @@ Item {
             Keys.onEscapePressed: pw.escaped()
             // Caps Lock: a letter that comes out in the opposite case to what Shift says means it is on.
             Keys.onPressed: event => {
+                pw.activity();
                 if (event.key === Qt.Key_CapsLock) { pw.capsLock = !pw.capsLock; return; }
                 const t = event.text;
                 if (t.length === 1 && t.toLowerCase() !== t.toUpperCase()) {

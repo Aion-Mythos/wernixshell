@@ -19,6 +19,7 @@ Item {
     property var quote: ["", ""]            // [text, author]
     signal submitted(string password)
     signal escaped()
+    signal activity()
     function focusInput() { password.focusInput(); }
     function shake() { password.shake(); }
 
@@ -75,7 +76,7 @@ Item {
 
             LockPassword { id: password; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width; s: root.s
                            checking: root.checking; notice: root.notice; preview: root.preview
-                           onSubmitted: p => root.submitted(p); onEscaped: root.escaped() }
+                           onSubmitted: p => root.submitted(p); onEscaped: root.escaped(); onActivity: root.activity() }
             Label { anchors.horizontalCenter: parent.horizontalCenter; height: 16 * root.s; text: root.notice; color: Theme.error
                     font.family: Theme.fontSub; font.pixelSize: 12 * root.s; font.letterSpacing: 1 }
         }
