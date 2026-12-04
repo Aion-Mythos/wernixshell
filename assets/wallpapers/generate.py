@@ -50,12 +50,13 @@ def mix(a, b, t):
 
 # name: (background, surface, accent, accent2, accent3, text)
 PALETTES = {
-    "multani":    ("0e0b08", "1a1511", "c9a87c", "a47c5a", "d9c7a3", "efe6d8"),
-    "foundry":    ("0b0a0a", "171413", "e0753a", "b8472b", "e6b25a", "f0e9e4"),
+    "multani":    ("05070e", "0d1220", "2f5bff", "1b3bb5", "9cc4ff", "e6efff"),     # electric cobalt
+    "foundry":    ("090b0d", "151a1f", "8d9eac", "56646f", "c4cfd8", "e8edf0"),     # cool steel; the molten orange is HOT below
     "nightshade": ("07060d", "12101c", "8b7bd8", "5d4fb0", "b39ddb", "e8e6f2"),
     "jamun":      ("0a0610", "150c1d", "9b4a9e", "6a2d7c", "c78ac9", "efe4f0"),
     "graphite":   ("08090a", "141618", "a9b4bf", "7d8892", "cfd6dc", "e9ecef"),
 }
+HOT = {"foundry": "ff6a1f"}                              # a sparing hot glow on top of the palette
 LABELS = {"wernix": "Wernix", "multani": "Multani", "foundry": "Foundry", "nightshade": "Nightshade",
           "jamun": "Jamun", "graphite": "Graphite", "verdigris": "Verdigris"}
 
@@ -76,6 +77,7 @@ def palette(theme):
     else:
         bg, sf, a1, a2, a3, tx = PALETTES[theme]
         p = dict(bg=hexrgb(bg), surface=hexrgb(sf), accent=hexrgb(a1), accent2=hexrgb(a2), accent3=hexrgb(a3), text=hexrgb(tx))
+    p["hot"] = hexrgb(HOT[theme]) if theme in HOT else p["accent"]
     return p
 
 
@@ -146,7 +148,7 @@ def aurora(cv, p, rng):
         col = hue(0.5 + 0.5 * np.sin(xs * 2.4 * np.pi + phase) + ho)
         glow += ((curtain * rays * lift * 0.55 + edge * 0.5) * strength)[..., None] * col
     img = img + glow * (0.12 + 0.88 * calm[..., None]) * 0.55
-    img = img + np.exp(-((cv.y - 1.05) / 0.35) ** 2)[..., None] * p["accent"] * 0.05
+    img = img + np.exp(-((cv.y - 1.05) / 0.35) ** 2)[..., None] * p["hot"] * (0.05 if p["hot"] is p["accent"] else 0.09)
     img = img + stars(cv, rng, 0.0009, np.clip(1.3 - cv.y * 1.6, 0, 1) * calm)[..., None] * p["text"] * 0.55
     return img
 
@@ -178,8 +180,8 @@ def hexagon(cv, p, rng):
     img = img + (lines * (0.12 + 0.88 * calm))[..., None] * ring_col * 0.85
     core_r = R * 0.12
     core = np.clip((core_r * 0.8660254 - hex_sdf(x, y, n * 0.050) * 0.8660254) / (px * 1.5), 0, 1)
-    img = img + (core * 0.55)[..., None] * mix(p["accent"], p["accent3"], 0.5)
-    img = img + np.exp(-(x * x + y * y) / (2 * 0.05 ** 2))[..., None] * p["accent3"] * 0.10
+    img = img + (core * 0.55)[..., None] * mix(p["hot"], p["accent3"], 0.5 if p["hot"] is p["accent"] else 0.15)
+    img = img + np.exp(-(x * x + y * y) / (2 * 0.05 ** 2))[..., None] * mix(p["hot"], p["accent3"], 0.5) * 0.14
     return img
 
 
@@ -223,14 +225,14 @@ def frost(cv, p, rng):
     grains = (r > 1 - (0.0025 + 0.012 * np.clip(1 - gap / 0.05, 0, 1))).astype(np.float32) * (0.4 + 0.6 * rng.random((h, w)).astype(np.float32))
     img = img + (grains * (0.15 + 0.85 * calm) * (0.25 + 0.75 * depth))[..., None] * p["text"] * 0.45
     img = img + (np.clip(fine - 0.5, 0, 1) * 0.10 * (0.2 + 0.8 * depth))[..., None] * ice
-    img = img + np.exp(-((cv.y - 1.0) / 0.40) ** 2)[..., None] * p["accent"] * 0.06
+    img = img + np.exp(-((cv.y - 1.0) / 0.40) ** 2)[..., None] * p["hot"] * (0.06 if p["hot"] is p["accent"] else 0.10)
     return img
 
 
 def minimal(cv, p, rng):
     img = vertical_base(cv, p, 0.05, 0.35)
     x, y = cv.x, cv.y
-    img = img + np.exp(-(((x - 0.74 * cv.aspect) / 0.60) ** 2 + ((y - 0.72) / 0.42) ** 2))[..., None] * p["accent"] * 0.13      # off-centre glow, lower right
+    img = img + np.exp(-(((x - 0.74 * cv.aspect) / 0.60) ** 2 + ((y - 0.72) / 0.42) ** 2))[..., None] * p["hot"] * (0.13 if p["hot"] is p["accent"] else 0.10)      # off-centre glow, lower right
     img = img + np.exp(-(((x - 0.15 * cv.aspect) / 0.50) ** 2 + ((y - 0.15) / 0.35) ** 2))[..., None] * p["accent2"] * 0.06     # cooler echo, upper left
     vig = np.clip(((x / cv.aspect - 0.5) ** 2 + (y - 0.5) ** 2) * 1.6, 0, 1)[..., None]
     img = img * (1 - 0.30 * vig)
