@@ -7,6 +7,7 @@ import QtQuick
 import Quickshell
 import qs.components
 import qs.config
+import qs.modules.dashboard
 import qs.services
 import "../../utils/LockStyles.js" as LockStyles
 import "../../utils/Quotes.js" as Quotes
@@ -42,7 +43,12 @@ Item {
     function goBack() { open = false; surface.forceActiveFocus(); }
 
     // ---- background ---------------------------------------------------------------------------------------------
-    LockBackground { anchors.fill: parent; reveal: surface.reveal; enter: surface.enter; leave: surface.leave }
+    // With "Album art as background" on, the cover of what is playing replaces the picture (blurred by LockBackground).
+    Song { id: artSong }
+    LockBackground {
+        anchors.fill: parent; reveal: surface.reveal; enter: surface.enter; leave: surface.leave
+        artUrl: Settings.lock.mediaArtBackground && !surface.preview ? artSong.player?.trackArtUrl ?? "" : ""
+    }
 
     SystemClock { id: clock; precision: Settings.lock.showSeconds || Settings.lock.clockStyle === "analogClassic" ? SystemClock.Seconds : SystemClock.Minutes }
 

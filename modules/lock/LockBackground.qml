@@ -43,7 +43,7 @@ Item {
     MultiEffect {
         anchors.fill: parent; source: wall; visible: wall.status === Image.Ready
         blurEnabled: true; blurMax: 64
-        blur: Settings.lock.bgBlur * (0.4 + 0.6 * bg.reveal) * bg.k
+        blur: Math.max(Settings.lock.bgBlur, bg.artUrl !== "" ? 0.85 : 0) * (0.4 + 0.6 * bg.reveal) * bg.k
     }
     Rectangle {                                    // dim
         anchors.fill: parent; color: Theme.background

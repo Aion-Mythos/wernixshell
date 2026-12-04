@@ -1,4 +1,4 @@
-// "Now playing" card for the lock screen: title, artist and the play, previous and next buttons. Shown only while a
+// "Now playing" card for the lock screen: the cover, title, artist and the play, previous and next buttons. Shown only while a
 // player is open (always in the Settings preview, with made-up text). Controlling playback needs no password.
 import QtQuick
 import qs.components
@@ -11,12 +11,12 @@ LockTile {
     property bool preview: false
     readonly property bool has: preview || song.player !== null
     visible: Settings.lock.widgetMedia && has
-    width: 420; height: 120; radius: 30; tintAmount: 0.18
+    width: 440; height: 120; radius: 30; tintAmount: 0.18
     Song { id: song }
 
-    Icon { id: note; x: 22; anchors.verticalCenter: parent.verticalCenter; text: "music_note"; size: 30; color: Theme.accent }
+    ScallopCover { id: note; x: 16; anchors.verticalCenter: parent.verticalCenter; width: 88; height: 88; source: card.preview ? "" : song.player?.trackArtUrl ?? "" }
     Column {
-        anchors { left: note.right; leftMargin: 14; right: parent.right; rightMargin: 150; verticalCenter: parent.verticalCenter }
+        anchors { left: note.right; leftMargin: 12; right: parent.right; rightMargin: 140; verticalCenter: parent.verticalCenter }
         spacing: 2
         Label { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 19
                 text: card.preview ? "Slow Light" : song.player?.trackTitle ?? "" }

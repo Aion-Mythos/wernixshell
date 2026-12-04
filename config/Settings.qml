@@ -76,6 +76,7 @@ Singleton {
             monitors: "primary",    // "primary" (full screen on the main monitor, clock only on the others) | "all"
             preset: "",    // id of the preset you applied last ("" = your own look)
             customPresets: [],    // your saved looks: [{ id, name, values }]
+            mediaArtBackground: false,    // the cover of what is playing replaces the background picture
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -227,6 +228,7 @@ Singleton {
         readonly property string monitors: root.get("lock", "monitors")   // "primary" (full screen on the main monitor, clock only on the others) | "all"
         readonly property string preset: root.get("lock", "preset")   // id of the preset you applied last ("" = your own look)
         readonly property var customPresets: root.get("lock", "customPresets")   // your saved looks: [{ id, name, values }]
+        readonly property bool mediaArtBackground: root.get("lock", "mediaArtBackground")   // the cover of what is playing replaces the background picture
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
