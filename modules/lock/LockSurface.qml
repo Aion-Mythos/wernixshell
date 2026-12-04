@@ -4,7 +4,6 @@
 // Both start in a "welcome" state (press any key); Escape goes back to it. In `preview` mode (the Settings page) it
 // takes no input, shows made-up data and never touches PAM or power: it is the same surface, just inert.
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import qs.components
 import qs.config
@@ -42,25 +41,7 @@ Item {
     function goBack() { open = false; surface.forceActiveFocus(); }
 
     // ---- background ---------------------------------------------------------------------------------------------
-    Image {
-        id: wall
-        anchors.fill: parent
-        source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? "file://" + Wallpapers.current : ""
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(1920, 1080)
-        asynchronous: true
-        visible: false
-    }
-    MultiEffect { anchors.fill: parent; source: wall; visible: wall.status === Image.Ready; blurEnabled: true; blurMax: 64; blur: surface.reveal }
-    Rectangle { anchors.fill: parent; color: Theme.background; opacity: wall.status === Image.Ready ? 0.25 + 0.3 * surface.reveal : 1 }
-    Rectangle {                                                                       // darker toward the edges
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.35) }
-            GradientStop { position: 0.5; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.45) }
-        }
-    }
+    LockBackground { anchors.fill: parent; reveal: surface.reveal; enter: surface.enter; leave: surface.leave }
 
     SystemClock { id: clock; precision: Settings.lock.showSeconds || Settings.lock.clockStyle === "analogClassic" ? SystemClock.Seconds : SystemClock.Minutes }
 

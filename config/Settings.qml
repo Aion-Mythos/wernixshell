@@ -56,6 +56,11 @@ Singleton {
             layout: "centred",    // "centred" | "card": the original glass card look
             enterAnim: "blur",    // "blur" | "fade" | "none": how the screen comes in when you lock
             unlockAnim: "slide",    // "slide" | "dissolve" | "zoom" | "none": how it goes away when the password is right
+            bgSource: "wallpaper",    // "wallpaper" (the desktop one) | "image" (bgImage) | "colour" (the theme colour)
+            bgImage: "",    // path of your own picture for bgSource "image"
+            bgBlur: 0.6,    // 0..1: how blurred the picture gets
+            bgDim: 0.35,    // 0..0.8: how much it is darkened
+            bgGrain: 0.05,    // 0..0.3: film grain (also hides banding)
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -187,6 +192,11 @@ Singleton {
         readonly property string layout: root.get("lock", "layout")   // "centred" | "card": the original glass card look
         readonly property string enterAnim: root.get("lock", "enterAnim")   // "blur" | "fade" | "none": how the screen comes in when you lock
         readonly property string unlockAnim: root.get("lock", "unlockAnim")   // "slide" | "dissolve" | "zoom" | "none": how it goes away when the password is right
+        readonly property string bgSource: root.get("lock", "bgSource")   // "wallpaper" (the desktop one) | "image" (bgImage) | "colour" (the theme colour)
+        readonly property string bgImage: root.get("lock", "bgImage")   // path of your own picture for bgSource "image"
+        readonly property real bgBlur: root.get("lock", "bgBlur")   // 0..1: how blurred the picture gets
+        readonly property real bgDim: root.get("lock", "bgDim")   // 0..0.8: how much it is darkened
+        readonly property real bgGrain: root.get("lock", "bgGrain")   // 0..0.3: film grain (also hides banding)
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
