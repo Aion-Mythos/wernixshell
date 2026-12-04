@@ -66,6 +66,7 @@ Singleton {
             widgetBattery: true,
             widgetDate: false,
             widgetNotifs: true,
+            notifPrivacy: "count",    // "hidden" | "count" | "previews": what the lock screen shows of your notifications (never the message text)
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -207,6 +208,7 @@ Singleton {
         readonly property bool widgetBattery: root.get("lock", "widgetBattery")
         readonly property bool widgetDate: root.get("lock", "widgetDate")
         readonly property bool widgetNotifs: root.get("lock", "widgetNotifs")
+        readonly property string notifPrivacy: root.get("lock", "notifPrivacy")   // "hidden" | "count" | "previews": what the lock screen shows of your notifications (never the message text)
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
