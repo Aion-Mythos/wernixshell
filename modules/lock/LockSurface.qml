@@ -83,12 +83,11 @@ Item {
 
             Column {
                 id: login
-                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 170 * surface.s }
-                spacing: 14 * surface.s
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 210 * surface.s }
+                spacing: 18 * surface.s
                 opacity: surface.reveal; visible: opacity > 0.01
                 transform: Translate { y: (1 - surface.reveal) * 24 * surface.s }
-                Label { anchors.horizontalCenter: parent.horizontalCenter; text: Quickshell.env("USER"); opacity: 0.85
-                        font.family: Theme.fontSub; font.pixelSize: 20 * surface.s; font.letterSpacing: 2 * surface.s }
+                LockProfile { anchors.horizontalCenter: parent.horizontalCenter; s: surface.s; date: clock.date }
                 LockPassword { id: password; anchors.horizontalCenter: parent.horizontalCenter; width: 380 * surface.s; s: surface.s
                                checking: surface.checking; notice: surface.notice; preview: surface.preview
                                onSubmitted: p => surface.submitted(p); onEscaped: surface.goBack() }

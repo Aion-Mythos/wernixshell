@@ -69,6 +69,10 @@ Singleton {
             notifPrivacy: "count",    // "hidden" | "count" | "previews": what the lock screen shows of your notifications (never the message text)
             passwordStyle: "pill",    // "pill" | "underline" | "dots"
             capsWarning: true,    // warn when Caps Lock seems to be on
+            showProfile: true,    // your face, greeting and name above the password
+            greeting: true,    // "Good evening," above the name
+            displayName: "",    // name to show; empty = your user name
+            message: "",    // a line of your own text under the name
         },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
@@ -213,6 +217,10 @@ Singleton {
         readonly property string notifPrivacy: root.get("lock", "notifPrivacy")   // "hidden" | "count" | "previews": what the lock screen shows of your notifications (never the message text)
         readonly property string passwordStyle: root.get("lock", "passwordStyle")   // "pill" | "underline" | "dots"
         readonly property bool capsWarning: root.get("lock", "capsWarning")   // warn when Caps Lock seems to be on
+        readonly property bool showProfile: root.get("lock", "showProfile")   // your face, greeting and name above the password
+        readonly property bool greeting: root.get("lock", "greeting")   // "Good evening," above the name
+        readonly property string displayName: root.get("lock", "displayName")   // name to show; empty = your user name
+        readonly property string message: root.get("lock", "message")   // a line of your own text under the name
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")

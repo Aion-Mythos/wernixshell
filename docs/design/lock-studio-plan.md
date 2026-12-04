@@ -10,7 +10,7 @@ Owner asked: refactor freely, no questions, everything in one PR for review.
 - [x] A4 Widgets row: media, battery, weather, date/calendar, notification count — each toggleable.
 - [x] A5 Notification privacy: hidden / count only / previews.
 - [x] A6 Password field styles: pill / underline / dots-only; shake on wrong password; caps-lock warning.
-- [ ] A7 Profile block: avatar/face, greeting ("Good evening, <name>"), optional custom message.
+- [x] A7 Profile block: avatar/face, greeting ("Good evening, <name>"), optional custom message.
 - [ ] A8 Multi-monitor: full UI on primary only vs all; secondaries show clock only.
 - [ ] A9 Presets: built-in Calm / Poster / Minimal / Info; save/load/export JSON from the GUI.
 - [x] A10 Media card with album art (art optionally blurred as background), play/pause/skip.
