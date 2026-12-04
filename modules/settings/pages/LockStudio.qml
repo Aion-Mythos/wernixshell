@@ -213,8 +213,8 @@ PageBase {
             settingPath: "lock.bgImage"
             visible: Settings.lock.bgSource === "image"
             settingId: "lock.bgImage"
-            label: "Picture"; subtext: "From your wallpapers."
-            options: [{ value: "", label: "None" }].concat(Wallpapers.images.map(f => ({ value: f, label: f.split("/").pop() })))
+            label: "Picture"; subtext: "Yours, or one that ships with Wernix."
+            options: [{ value: "", label: "None" }].concat(Wallpapers.images.map(f => ({ value: f, label: f.split("/").pop() })), BundledWallpapers.files.map(f => ({ value: f, label: BundledWallpapers.label(f) })))
             current: Settings.lock.bgImage
             onPicked: v => page.set("bgImage", v)
         }

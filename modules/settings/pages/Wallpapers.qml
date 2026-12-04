@@ -62,4 +62,7 @@ PageBase {
 
     SectionHeader { text: Wallpapers.images.length ? "All images (" + Wallpapers.images.length + ")" : "No images in this folder yet" }
     WallpaperGrid { paths: Wallpapers.images }
+
+    SectionHeader { visible: BundledWallpapers.files.length > 0; text: "Bundled with Wernix (" + BundledWallpapers.files.length + ")" }
+    WallpaperGrid { visible: paths.length > 0; paths: BundledWallpapers.files }
 }
