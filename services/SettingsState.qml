@@ -17,6 +17,7 @@ Singleton {
     // Tiles register themselves here by settingId, so a page can scroll to the one being highlighted.
     // (A plain object: nobody binds to it, they look tiles up when needed.)
     property var rows: ({})
+    property var labels: ({})              // "group.key" -> the name of the row that edits it (for the undo toast)
     property var currentPage: null         // the PageBase on screen, so scripts can scroll it
 
     onPageChanged: { subPages = []; menu = null; }

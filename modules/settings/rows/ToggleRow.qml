@@ -15,7 +15,7 @@ ConnectedRect {
     interactive: true
     onClicked: toggled(!checked)
 
-    RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - 64; title: row.text; subtext: row.subtext }
+    RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - 64; title: row.text; subtext: row.subtext; resettable: row.canReset; onReset: row.resetSetting() }
     Toggle {
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         checked: row.checked

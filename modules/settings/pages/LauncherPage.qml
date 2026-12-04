@@ -12,6 +12,7 @@ PageBase {
     SectionHeader { text: "Layout" }
     RowGroup {
         SelectRow {
+            settingPath: "launcher.view"
             settingId: "lau.view"
             label: "View"; subtext: "Grid or list."
             options: [{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]
@@ -19,6 +20,7 @@ PageBase {
             onPicked: v => Settings.set("launcher", "view", v)
         }
         StepperRow {
+            settingPath: "launcher.maxShown"
             settingId: "lau.rows"
             label: "Rows visible"; subtext: "Rows before scrolling."
             value: Settings.launcher.maxShown; from: 3; to: 15
@@ -29,6 +31,7 @@ PageBase {
     SectionHeader { text: "Actions" }
     RowGroup {
         ToggleRow {
+            settingPath: "launcher.enableDangerousActions"
             settingId: "lau.danger"
             text: "Dangerous actions"; subtext: "Type > for power actions."
             checked: Settings.launcher.enableDangerousActions

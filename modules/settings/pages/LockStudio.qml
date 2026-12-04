@@ -79,6 +79,7 @@ PageBase {
     SectionHeader { text: "Lock screen" }
     RowGroup {
         ToggleRow {
+            settingPath: "lock.enabled"
             settingId: "lock.enabled"
             text: "Lock screen (experimental)"; subtext: "Uses your login password."
             checked: Settings.lock.enabled
@@ -129,6 +130,7 @@ PageBase {
     SectionHeader { text: "Layout" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.layout"
             settingId: "lock.layout"
             label: "Layout"; subtext: "Card keeps the original look."
             options: [{ value: "centred", label: "Centred" }, { value: "card", label: "Glass card" }]
@@ -140,6 +142,7 @@ PageBase {
     SectionHeader { text: "Clock" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.clockStyle"
             settingId: "lock.clockStyle"
             label: "Clock style"; subtext: "Digital, analog, words, poster."
             options: LockStyles.CLOCK_STYLES
@@ -147,6 +150,7 @@ PageBase {
             onPicked: v => page.set("clockStyle", v)
         }
         SelectRow {
+            settingPath: "lock.clockFont"
             settingId: "lock.clockFont"
             label: "Clock font"; subtext: "Automatic = the style's own."
             options: LockStyles.FONTS
@@ -154,6 +158,7 @@ PageBase {
             onPicked: v => page.set("clockFont", v)
         }
         SliderRow {
+            settingPath: "lock.clockScale"
             settingId: "lock.clockScale"
             icon: "format_size"; label: "Clock size"
             valueLabel: page.pct(Settings.lock.clockScale)
@@ -161,6 +166,7 @@ PageBase {
             onMoved: v => page.set("clockScale", Math.max(0.5, Math.round(v * 20) / 20))
         }
         SelectRow {
+            settingPath: "lock.clockColor"
             settingId: "lock.clockColor"
             label: "Clock colour"; subtext: "From your theme."
             options: LockStyles.COLOUR_ROLES
@@ -168,6 +174,7 @@ PageBase {
             onPicked: v => page.set("clockColor", v)
         }
         SelectRow {
+            settingPath: "lock.clockPosition"
             settingId: "lock.clockPosition"
             label: "Clock position"
             options: LockStyles.POSITIONS
@@ -175,12 +182,14 @@ PageBase {
             onPicked: v => page.set("clockPosition", v)
         }
         ToggleRow {
+            settingPath: "lock.showDate"
             settingId: "lock.showDate"
             text: "Show the date"
             checked: Settings.lock.showDate
             onToggled: v => page.set("showDate", v)
         }
         ToggleRow {
+            settingPath: "lock.showSeconds"
             settingId: "lock.showSeconds"
             text: "Show seconds"; subtext: "Digital and analog clocks."
             checked: Settings.lock.showSeconds
@@ -192,6 +201,7 @@ PageBase {
     SectionHeader { text: "Background" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.bgSource"
             settingId: "lock.bgSource"
             label: "Background"; subtext: "Wallpaper, a picture or a colour."
             options: [{ value: "wallpaper", label: "Desktop wallpaper" }, { value: "image", label: "Own picture" }, { value: "colour", label: "Theme colour" }]
@@ -199,6 +209,7 @@ PageBase {
             onPicked: v => page.set("bgSource", v)
         }
         SelectRow {
+            settingPath: "lock.bgImage"
             visible: Settings.lock.bgSource === "image"
             settingId: "lock.bgImage"
             label: "Picture"; subtext: "From your wallpapers."
@@ -207,6 +218,7 @@ PageBase {
             onPicked: v => page.set("bgImage", v)
         }
         SliderRow {
+            settingPath: "lock.bgBlur"
             settingId: "lock.bgBlur"
             icon: "blur_on"; label: "Blur"
             valueLabel: page.pct(Settings.lock.bgBlur)
@@ -214,6 +226,7 @@ PageBase {
             onMoved: v => page.set("bgBlur", Math.round(v * 20) / 20)
         }
         SliderRow {
+            settingPath: "lock.bgDim"
             settingId: "lock.bgDim"
             icon: "brightness_6"; label: "Dim"
             valueLabel: page.pct(Settings.lock.bgDim)
@@ -221,6 +234,7 @@ PageBase {
             onMoved: v => page.set("bgDim", Math.round(v * 20) / 20)
         }
         SliderRow {
+            settingPath: "lock.bgGrain"
             settingId: "lock.bgGrain"
             icon: "grain"; label: "Grain"
             valueLabel: page.pct(Settings.lock.bgGrain / 0.3)
@@ -228,6 +242,7 @@ PageBase {
             onMoved: v => page.set("bgGrain", Math.round(v * 100) / 100)
         }
         ToggleRow {
+            settingPath: "lock.mediaArtBackground"
             settingId: "lock.mediaArtBackground"
             text: "Album art as background"; subtext: "While music plays."
             checked: Settings.lock.mediaArtBackground
@@ -238,23 +253,24 @@ PageBase {
     // ---- widgets and privacy ---------------------------------------------------------------------------------------
     SectionHeader { text: "Widgets" }
     RowGroup {
-        ToggleRow { settingId: "lock.widgetMedia"; text: "Music"; subtext: "Cover and controls."
+        ToggleRow { settingPath: "lock.widgetMedia"; settingId: "lock.widgetMedia"; text: "Music"; subtext: "Cover and controls."
                     checked: Settings.lock.widgetMedia; onToggled: v => page.set("widgetMedia", v) }
-        ToggleRow { settingId: "lock.widgetWeather"; text: "Weather"
+        ToggleRow { settingPath: "lock.widgetWeather"; settingId: "lock.widgetWeather"; text: "Weather"
                     checked: Settings.lock.widgetWeather; onToggled: v => page.set("widgetWeather", v) }
-        ToggleRow { settingId: "lock.widgetBattery"; text: "Battery"
+        ToggleRow { settingPath: "lock.widgetBattery"; settingId: "lock.widgetBattery"; text: "Battery"
                     checked: Settings.lock.widgetBattery; onToggled: v => page.set("widgetBattery", v) }
-        ToggleRow { settingId: "lock.widgetDate"; text: "Date"; subtext: "Day of the month, big."
+        ToggleRow { settingPath: "lock.widgetDate"; settingId: "lock.widgetDate"; text: "Date"; subtext: "Day of the month, big."
                     checked: Settings.lock.widgetDate; onToggled: v => page.set("widgetDate", v) }
-        ToggleRow { settingId: "lock.widgetNotifs"; text: "Notifications"
+        ToggleRow { settingPath: "lock.widgetNotifs"; settingId: "lock.widgetNotifs"; text: "Notifications"
                     checked: Settings.lock.widgetNotifs; onToggled: v => page.set("widgetNotifs", v) }
-        ToggleRow { settingId: "lock.quickToggles"; text: "Quick toggles"; subtext: "Wi-Fi, Bluetooth, DND, volume."
+        ToggleRow { settingPath: "lock.quickToggles"; settingId: "lock.quickToggles"; text: "Quick toggles"; subtext: "Wi-Fi, Bluetooth, DND, volume."
                     checked: Settings.lock.quickToggles; onToggled: v => page.set("quickToggles", v) }
     }
 
     SectionHeader { text: "Privacy" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.notifPrivacy"
             settingId: "lock.notifPrivacy"
             label: "Notifications"; subtext: "What shows while locked."
             options: [{ value: "hidden", label: "Hidden" }, { value: "count", label: "Count only" }, { value: "previews", label: "App and title" }]
@@ -267,6 +283,7 @@ PageBase {
     SectionHeader { text: "Password field" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.passwordStyle"
             settingId: "lock.passwordStyle"
             label: "Style"
             options: [{ value: "pill", label: "Pill" }, { value: "underline", label: "Underline" }, { value: "dots", label: "Dots only" }]
@@ -274,6 +291,7 @@ PageBase {
             onPicked: v => page.set("passwordStyle", v)
         }
         ToggleRow {
+            settingPath: "lock.capsWarning"
             settingId: "lock.capsWarning"
             text: "Caps Lock warning"
             checked: Settings.lock.capsWarning
@@ -283,13 +301,13 @@ PageBase {
 
     SectionHeader { text: "Profile" }
     RowGroup {
-        ToggleRow { settingId: "lock.showProfile"; text: "Show my face and name"
+        ToggleRow { settingPath: "lock.showProfile"; settingId: "lock.showProfile"; text: "Show my face and name"
                     checked: Settings.lock.showProfile; onToggled: v => page.set("showProfile", v) }
-        ToggleRow { settingId: "lock.greeting"; text: "Greeting"; subtext: "\"Good evening,\" above the name."
+        ToggleRow { settingPath: "lock.greeting"; settingId: "lock.greeting"; text: "Greeting"; subtext: "\"Good evening,\" above the name."
                     checked: Settings.lock.greeting; onToggled: v => page.set("greeting", v) }
-        TextFieldRow { settingId: "lock.displayName"; label: "Name"; subtext: "Empty = your user name."
+        TextFieldRow { settingPath: "lock.displayName"; settingId: "lock.displayName"; label: "Name"; subtext: "Empty = your user name."
                        text: Settings.lock.displayName; onAccepted: t => { if (t !== Settings.lock.displayName) Settings.set("lock", "displayName", t); } }
-        TextFieldRow { settingId: "lock.message"; label: "Message"; subtext: "A line under your name."
+        TextFieldRow { settingPath: "lock.message"; settingId: "lock.message"; label: "Message"; subtext: "A line under your name."
                        text: Settings.lock.message; onAccepted: t => { if (t !== Settings.lock.message) Settings.set("lock", "message", t); } }
     }
 
@@ -297,6 +315,7 @@ PageBase {
     SectionHeader { text: "Animations" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.enterAnim"
             settingId: "lock.enterAnim"
             label: "Locking"; subtext: "Off when animations are off."
             options: [{ value: "blur", label: "Blur and scale in" }, { value: "fade", label: "Fade in" }, { value: "none", label: "None" }]
@@ -304,6 +323,7 @@ PageBase {
             onPicked: v => { page.set("enterAnim", v); preview.replayLock(); }
         }
         SelectRow {
+            settingPath: "lock.unlockAnim"
             settingId: "lock.unlockAnim"
             label: "Unlocking"
             options: [{ value: "slide", label: "Slide up" }, { value: "dissolve", label: "Dissolve" }, { value: "zoom", label: "Zoom" }, { value: "none", label: "None" }]
@@ -315,6 +335,7 @@ PageBase {
     SectionHeader { text: "Monitors" }
     RowGroup {
         SelectRow {
+            settingPath: "lock.monitors"
             settingId: "lock.monitors"
             label: "Full screen on"; subtext: "Others show the clock only."
             options: [{ value: "primary", label: "Main monitor" }, { value: "all", label: "All monitors" }]
@@ -326,12 +347,14 @@ PageBase {
     SectionHeader { text: "Screensaver" }
     RowGroup {
         ToggleRow {
+            settingPath: "lock.screensaver"
             settingId: "lock.screensaver"
             text: "Screensaver"; subtext: "A dim, drifting clock."
             checked: Settings.lock.screensaver
             onToggled: v => page.set("screensaver", v)
         }
         SelectRow {
+            settingPath: "lock.screensaverMinutes"
             visible: Settings.lock.screensaver
             settingId: "lock.screensaverMinutes"
             label: "Start after"
@@ -344,6 +367,7 @@ PageBase {
     SectionHeader { text: "Fingerprint" }
     RowGroup {
         ToggleRow {
+            settingPath: "lock.fingerprint"
             settingId: "lock.fingerprint"
             text: "Fingerprint"; subtext: "Extra. The password still works."
             checked: Settings.lock.fingerprint

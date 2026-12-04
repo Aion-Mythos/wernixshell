@@ -26,7 +26,15 @@ ConnectedRect {
         text: row.icon; size: 22; color: Theme.textDim
         MouseArea { anchors { fill: parent; margins: -6 } onClicked: row.iconClicked() }
     }
-    Label { x: 50; y: 15; text: row.label; font.pixelSize: 14 }
+    Label { id: title; x: 50; y: 15; text: row.label; font.pixelSize: 14 }
+    Rectangle {       // reset to the default, shown when the value was changed
+        visible: row.canReset
+        x: title.x + title.implicitWidth + 6; y: 16; width: 22; height: 22; radius: 11
+        color: Qt.alpha(Theme.text, resetHover.hovered ? 0.14 : 0)
+        Icon { anchors.centerIn: parent; text: "restart_alt"; size: 16; color: resetHover.hovered ? Theme.accent : Theme.textDim }
+        HoverHandler { id: resetHover }
+        TapHandler { onTapped: row.resetSetting() }
+    }
     Label { anchors { right: parent.right; rightMargin: 16 } y: 15; text: row.valueLabel
             color: row.value > row.warnAbove ? Theme.error : Theme.textDim; font.pixelSize: 13 }
     Slider {

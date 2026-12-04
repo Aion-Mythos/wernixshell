@@ -44,6 +44,7 @@ PageBase {
     }
     RowGroup {
         ToggleRow {
+            settingPath: "theme.showHidden"
             visible: Themes.hiddenCount > 0 || Settings.theme.showHidden
             text: "Show hidden themes"; subtext: Themes.hiddenCount + " hidden"
             checked: Settings.theme.showHidden

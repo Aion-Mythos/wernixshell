@@ -13,6 +13,7 @@ PageBase {
     SectionHeader { text: "Weather" }
     RowGroup {
         SelectRow {
+            settingPath: "weather.mode"
             settingId: "reg.weather"
             label: "Location"; subtext: "Automatic guesses from your IP."
             options: [{ value: "auto", label: "Automatic" }, { value: "manual", label: "A city I choose" }]
@@ -35,6 +36,7 @@ PageBase {
     SectionHeader { text: "Units" }
     RowGroup {
         SelectRow {
+            settingPath: "weather.units"
             settingId: "reg.temp"
             label: "Temperature"; subtext: "For weather."
             options: [{ value: "metric", label: "°C" }, { value: "imperial", label: "°F" }]
@@ -42,6 +44,7 @@ PageBase {
             onPicked: v => Settings.set("weather", "units", v)
         }
         SelectRow {
+            settingPath: "region.dataUnits"
             settingId: "reg.data"
             label: "Data sizes"; subtext: "For network speeds."
             options: [{ value: "binary", label: "Binary (KiB, MiB)" }, { value: "decimal", label: "Decimal (KB, MB)" }]
@@ -53,6 +56,7 @@ PageBase {
     SectionHeader { text: "Time" }
     RowGroup {
         SelectRow {
+            settingPath: "region.clock"
             settingId: "reg.clock"
             label: "Clock format"
             options: [{ value: "24", label: "24-hour" }, { value: "12", label: "12-hour" }]

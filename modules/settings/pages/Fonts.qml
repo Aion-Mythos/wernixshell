@@ -37,6 +37,7 @@ PageBase {
     SectionHeader { text: "Fonts" }
     RowGroup {
         SelectRow {
+            settingPath: "fonts.main"
             settingId: "font.main"
             label: "Main font"
             options: page.options(Settings.fonts.main)
@@ -44,11 +45,13 @@ PageBase {
             onPicked: v => Settings.set("fonts", "main", v)
         }
         TextFieldRow {
+            settingPath: "fonts.main"
             label: "Another main font"; subtext: "Any installed font, then Enter."
             text: ""
             onAccepted: t => { if (t.trim() !== "") Settings.set("fonts", "main", t.trim()); }
         }
         SelectRow {
+            settingPath: "fonts.clock"
             settingId: "font.clock"
             label: "Clock font"; subtext: "Bar and dashboard clock."
             options: page.options(Settings.fonts.clock)
@@ -56,6 +59,7 @@ PageBase {
             onPicked: v => Settings.set("fonts", "clock", v)
         }
         SelectRow {
+            settingPath: "fonts.mono"
             settingId: "font.mono"
             label: "Monospace font"; subtext: "Numbers and data."
             options: page.options(Settings.fonts.mono)
@@ -63,6 +67,7 @@ PageBase {
             onPicked: v => Settings.set("fonts", "mono", v)
         }
         SelectRow {
+            settingPath: "fonts.icons"
             settingId: "font.icons"
             label: "Icon style"
             options: [{ value: "Material Symbols Outlined", label: "Outlined" }, { value: "Material Symbols Rounded", label: "Rounded" }, { value: "Material Symbols Sharp", label: "Sharp" }]
@@ -73,6 +78,7 @@ PageBase {
     SectionHeader { text: "Dashboard" }
     RowGroup {
         ToggleRow {
+            settingPath: "fonts.extras"
             settingId: "font.extras"
             text: "Dashboard typefaces"; subtext: "Off = main font everywhere."
             checked: Settings.fonts.extras

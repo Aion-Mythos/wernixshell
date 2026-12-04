@@ -42,6 +42,7 @@ PageBase {
                     text: Theme.dynamicError; color: Theme.error; wrapMode: Text.Wrap; font.pixelSize: 13 }
         }
         SelectRow {
+            settingPath: "theme.variant"
             settingId: "theme.variant"
             label: "Palette style"; subtext: "How colours are picked."
             options: [{ value: "scheme-tonal-spot", label: "Tonal spot" }, { value: "scheme-content", label: "Content" },
@@ -52,6 +53,7 @@ PageBase {
             onPicked: v => Settings.set("theme", "variant", v)
         }
         SliderRow {
+            settingPath: "theme.contrast"
             settingId: "theme.contrast"
             icon: "contrast"; label: "Contrast"
             valueLabel: (page.dragContrast > 0 ? "+" : "") + page.dragContrast.toFixed(1)
@@ -60,6 +62,7 @@ PageBase {
             onCommitted: Settings.set("theme", "contrast", page.dragContrast)
         }
         TextFieldRow {
+            settingPath: "theme.accentOverride"
             settingId: "theme.accent"
             label: "Accent colour"; subtext: "Hex like 4f9cff. Empty = auto."
             text: Settings.theme.accentOverride

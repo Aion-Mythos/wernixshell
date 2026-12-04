@@ -244,10 +244,39 @@ Singleton {
         readonly property int lock: root.get("idle", "lock")             // minutes of no input before locking, 0 = never
     }
 
+    // ---- reset and undo (used by the Settings window) ---------------------------------------------------------------
+    // The last change is remembered with the values it replaced, so Settings can offer "Undo". Changes made in a quick
+    // burst (dragging a slider) count as one. Things the shell changes by itself (dragging a widget, the automatic dark
+    // mode) are not remembered.
+    property var lastChange: null                // { group, keys, before: { key: oldValue }, time }
+    property bool undoing: false
+    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "theme.mode"]
+    function defaultOf(group, key) { return defaults[group]?.[key]; }
+    function isDefault(group, key) { return JSON.stringify(get(group, key)) === JSON.stringify(defaultOf(group, key)); }
+    function reset(group, key) { setMany(group, { [key]: undefined }); }       // an undefined value is left out of the file: the default applies
+    function undo() {
+        const c = lastChange;
+        if (!c) return;
+        undoing = true;
+        setMany(c.group, c.before);
+        undoing = false;
+        lastChange = null;
+    }
+    function remember(group, values) {
+        const keys = Object.keys(values);
+        if (undoing || keys.some(k => untracked.includes(group + "." + k))) return;
+        const now = Date.now(), lc = lastChange;
+        if (lc && lc.group === group && lc.keys.join() === keys.join() && now - lc.time < 1500) { lastChange = { group, keys, before: lc.before, time: now }; return; }
+        const before = {};
+        for (const k of keys) before[k] = data[group]?.[k];
+        lastChange = { group, keys, before, time: now };
+    }
+
     // Change one value, or several in one write so nothing sees a half-applied state.
     function set(group, key, value) { setMany(group, { [key]: value }); }
     function setMany(group, values) {
         if (broken || !ready) { console.warn("shell.json is not loaded or has a syntax error; change not saved"); return; }
+        remember(group, values);
         const next = JSON.parse(JSON.stringify(data));        // copy, so bindings see a new object
         next[group] = next[group] ?? {};
         for (const key in values) next[group][key] = values[key];

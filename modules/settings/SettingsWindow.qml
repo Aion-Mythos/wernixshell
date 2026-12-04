@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.settings.rows    // unused here, but it makes Quickshell register the row types: pages are loaded by path, so nothing else imports them
+import qs.config
 import qs.services
 
 FloatingWindow {
@@ -48,6 +49,9 @@ FloatingWindow {
 
     // Drop-down menus are drawn here, above everything.
     SettingsMenu { anchors.fill: parent; z: 100 }
+
+    // The Undo toast for the last change.
+    SettingsUndo { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 24 } z: 90 }
 
     // Ctrl+F jumps to the search box; Esc closes a menu, then clears the search, then goes back one sub-page.
     Shortcut { sequence: "Ctrl+F"; onActivated: nav.focusSearch() }

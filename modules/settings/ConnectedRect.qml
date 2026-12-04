@@ -2,6 +2,7 @@
 // bottom corners, the ones between only slightly rounded (RowGroup sets `first` and `last` for you).
 // With `interactive: true` it reacts to hover and press and emits `clicked`. A `settingId` makes it findable from search.
 import QtQuick
+import qs.config
 import qs.services
 
 Rectangle {
@@ -11,8 +12,13 @@ Rectangle {
     property bool interactive: false
     property bool grouped: false           // set by RowGroup: the group draws one outline and hairlines, the row only its fill
     property string settingId: ""
+    property string settingPath: ""         // "group.key" of the setting this row edits: makes it resettable and nameable in the undo toast
     signal clicked()
 
+    readonly property string pathGroup: settingPath.split(".")[0]
+    readonly property string pathKey: settingPath.split(".")[1] ?? ""
+    readonly property bool canReset: settingPath !== "" && !Settings.isDefault(pathGroup, pathKey)
+    function resetSetting() { Settings.reset(pathGroup, pathKey); }
     readonly property bool flashing: settingId !== "" && SettingsState.highlight === settingId
     readonly property int big: Theme.radius(16)       // follows Style > Corner rounding
     readonly property int small: grouped ? 0 : Theme.radius(4)
@@ -29,7 +35,10 @@ Rectangle {
     Behavior on bottomRightRadius { NumberAnimation { duration: Theme.dur(120) } }
 
     // Search results scroll to tiles by id, so tiles register themselves (see SettingsState.rows).
-    Component.onCompleted: if (settingId !== "") SettingsState.rows[settingId] = tile
+    Component.onCompleted: {
+        if (settingId !== "") SettingsState.rows[settingId] = tile;
+        if (settingPath !== "") SettingsState.labels[settingPath] = tile["label"] ?? tile["text"] ?? "";
+    }
     Component.onDestruction: if (settingId !== "" && SettingsState.rows[settingId] === tile) delete SettingsState.rows[settingId]
 
     Rectangle {      // the sheen: light at the top, fading out

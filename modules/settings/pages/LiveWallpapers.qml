@@ -34,18 +34,21 @@ PageBase {
     SectionHeader { text: "Playback" }
     RowGroup {
         ToggleRow {
+            settingPath: "wallpaper.videoPaused"
             settingId: "live.play"
             text: "Play wallpaper"; subtext: "Off = paused."
             checked: !Settings.wallpaper.videoPaused
             onToggled: v => Settings.set("wallpaper", "videoPaused", !v)
         }
         ToggleRow {
+            settingPath: "wallpaper.videoMuted"
             settingId: "live.sound"
             text: "Sound"
             checked: !Settings.wallpaper.videoMuted
             onToggled: v => Settings.set("wallpaper", "videoMuted", !v)
         }
         SliderRow {
+            settingPath: "wallpaper.videoVolume"
             settingId: "live.volume"
             visible: !Settings.wallpaper.videoMuted
             icon: "volume_up"; label: "Volume"; valueLabel: Math.round(Settings.wallpaper.videoVolume * 100) + "%"
@@ -53,6 +56,7 @@ PageBase {
             onMoved: v => Settings.set("wallpaper", "videoVolume", Math.round(v * 100) / 100)
         }
         SelectRow {
+            settingPath: "wallpaper.videoSpeed"
             settingId: "live.speed"
             label: "Speed"
             options: [0.5, 0.75, 1, 1.5, 2].map(s => ({ value: s, label: s + "×" }))
@@ -64,6 +68,7 @@ PageBase {
     SectionHeader { text: "Look" }
     RowGroup {
         SelectRow {
+            settingPath: "wallpaper.videoFill"
             settingId: "live.fill"
             label: "Fit"; subtext: "Fill, fit, stretch."
             options: [{ value: "fill", label: "Fill (crop)" }, { value: "fit", label: "Fit (bars)" }, { value: "stretch", label: "Stretch" }]
@@ -71,6 +76,7 @@ PageBase {
             onPicked: v => Settings.set("wallpaper", "videoFill", v)
         }
         SliderRow {
+            settingPath: "wallpaper.videoDim"
             settingId: "live.dim"
             icon: "brightness_6"; label: "Dim"; valueLabel: Math.round(Settings.wallpaper.videoDim / 0.7 * 100) + "%"
             value: Settings.wallpaper.videoDim; to: 0.7
@@ -81,12 +87,14 @@ PageBase {
     SectionHeader { text: "Playlist" }
     RowGroup {
         ToggleRow {
+            settingPath: "wallpaper.videoPlaylist"
             settingId: "live.playlist"
             text: "Playlist"; subtext: "Next video automatically."
             checked: Settings.wallpaper.videoPlaylist
             onToggled: v => Settings.set("wallpaper", "videoPlaylist", v)
         }
         SelectRow {
+            settingPath: "wallpaper.videoPlaylistMinutes"
             visible: Settings.wallpaper.videoPlaylist
             label: "Next video every"
             options: [5, 15, 30, 60, 180].map(m => ({ value: m, label: m < 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours") }))
@@ -98,12 +106,14 @@ PageBase {
     SectionHeader { text: "Save power" }
     RowGroup {
         ToggleRow {
+            settingPath: "wallpaper.videoPauseFullscreen"
             settingId: "live.fullscreen"
             text: "Pause when a window is fullscreen"; subtext: "Saves power."
             checked: Settings.wallpaper.videoPauseFullscreen
             onToggled: v => Settings.set("wallpaper", "videoPauseFullscreen", v)
         }
         ToggleRow {
+            settingPath: "wallpaper.videoPauseBattery"
             settingId: "live.battery"
             text: "Pause on battery"; subtext: "Saves battery."
             checked: Settings.wallpaper.videoPauseBattery

@@ -12,6 +12,7 @@ PageBase {
     SectionHeader { text: "Idle timers" }
     RowGroup {
         SelectRow {
+            settingPath: "idle.screenOff"
             settingId: "pow.screenoff"
             label: "Turn the screen off"; subtext: "When idle."
             options: [0, 2, 5, 10, 15, 30].map(n => ({ value: n, label: n === 0 ? "Never" : n + " minutes" }))
@@ -19,6 +20,7 @@ PageBase {
             onPicked: v => Settings.set("idle", "screenOff", v)
         }
         SelectRow {
+            settingPath: "idle.lock"
             settingId: "pow.autolock"
             label: "Lock the screen"; subtext: "When idle. Needs lock screen."
             options: [0, 5, 10, 15, 30].map(n => ({ value: n, label: n === 0 ? "Never" : n + " minutes" }))
@@ -26,6 +28,7 @@ PageBase {
             onPicked: v => Settings.set("idle", "lock", v)
         }
         SelectRow {
+            settingPath: "idle.suspend"
             settingId: "pow.suspend"
             label: "Suspend"; subtext: "When idle."
             options: [0, 5, 10, 15, 30, 60].map(n => ({ value: n, label: n === 0 ? "Never" : n + " minutes" }))

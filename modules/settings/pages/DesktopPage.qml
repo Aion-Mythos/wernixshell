@@ -12,6 +12,7 @@ PageBase {
     SectionHeader { text: "Clock" }
     RowGroup {
         ToggleRow {
+            settingPath: "desktop.clock"
             settingId: "desk.clock"
             text: "Desktop clock"; subtext: "Clock on the wallpaper."
             checked: Settings.desktop.clock
@@ -27,6 +28,7 @@ PageBase {
             onPicked: v => Settings.setMany("desktop", { clockPosition: v, clockX: -1, clockY: -1 })
         }
         SelectRow {
+            settingPath: "desktop.clockStyle"
             visible: Settings.desktop.clock
             settingId: "desk.clockStyle"
             label: "Clock style"
@@ -38,6 +40,7 @@ PageBase {
             onPicked: v => Settings.set("desktop", "clockStyle", v)
         }
         SliderRow {
+            settingPath: "desktop.clockScale"
             visible: Settings.desktop.clock
             settingId: "desk.clockSize"
             icon: "format_size"; label: "Clock size"
@@ -46,6 +49,7 @@ PageBase {
             onMoved: v => Settings.set("desktop", "clockScale", Math.max(0.4, Math.round(v * 20) / 20))
         }
         SelectRow {
+            settingPath: "desktop.clockColor"
             visible: Settings.desktop.clock
             settingId: "desk.clockColor"
             label: "Clock colour"; subtext: "From your theme."
@@ -55,6 +59,7 @@ PageBase {
             onPicked: v => Settings.set("desktop", "clockColor", v)
         }
         SelectRow {
+            settingPath: "desktop.clockFont"
             visible: Settings.desktop.clock
             settingId: "desk.clockFont"
             label: "Clock font"; subtext: "Auto = style's own."
@@ -69,6 +74,7 @@ PageBase {
     SectionHeader { text: "Music" }
     RowGroup {
         ToggleRow {
+            settingPath: "desktop.player"
             settingId: "desk.player"
             text: "Mini music player"; subtext: "Shows while music plays."
             checked: Settings.desktop.player
@@ -84,6 +90,7 @@ PageBase {
             onPicked: v => Settings.setMany("desktop", { playerPosition: v, playerX: -1, playerY: -1 })
         }
         ToggleRow {
+            settingPath: "wallpaper.visualiser"
             settingId: "wall.visualiser"
             text: "Music visualiser"; subtext: "Music bars. Needs cava."
             checked: Settings.wallpaper.visualiser

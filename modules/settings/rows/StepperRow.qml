@@ -18,7 +18,7 @@ ConnectedRect {
     width: parent?.width ?? 400
     height: Math.max(56, labels.implicitHeight + 24)
 
-    RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - 150; title: row.label; subtext: row.subtext }
+    RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - 150; title: row.label; subtext: row.subtext; resettable: row.canReset; onReset: row.resetSetting() }
     Row {
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         spacing: 6
