@@ -176,6 +176,7 @@ Singleton {
         { id: "wall.every", page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Slideshow interval", description: "Minutes between wallpapers", keywords: "slideshow timer" },
         { id: "wall.pick", page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Slideshow source", description: "All images or favourites", keywords: "slideshow favourites" },
         { id: "lock.lockNow", page: "LockStudio", title: "Lock now", description: "Lock the screen right away", keywords: "lock screen" },
+        { id: "about.tour", page: "About", title: "Welcome tour", description: "Run the first-run wizard again", keywords: "onboarding setup wizard intro" },
         { id: "about.about",    page: "About", title: "About Wernix Shell", description: "Licence, credits and config files", keywords: "version gpl credits" }
     ]
     // Each entry also knows its page's display name, so you can search "sound mute" and find it.

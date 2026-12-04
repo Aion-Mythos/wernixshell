@@ -89,6 +89,8 @@ PageBase {
                     buttonText: "Copy"; accent: true; onActivated: { Quickshell.execDetached(["wl-copy", page.report]); Toasts.show("content_copy", "System info copied", ""); } }
         ActionRow { settingId: "about.config"; label: "Open the config folder"; subtext: "~/.config/wernixshell"
                     buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", Quickshell.env("HOME") + "/.config/wernixshell"]) }
+        ActionRow { settingId: "about.tour"; label: "Welcome tour"; subtext: "Theme, wallpaper, clock, bar."
+                    buttonText: "Start"; onActivated: { SettingsState.open = false; OnboardingState.show(); } }
         ActionRow { settingId: "about.source"; label: "Source code"
                     buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", page.repoUrl]) }
         ActionRow { settingId: "about.restart"; label: "Restart the shell"
