@@ -9,7 +9,7 @@ Flickable {
     contentHeight: grid.height + 8
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    readonly property var options: Themes.all.flatMap(t => t.flavours.map(f => ({ theme: t.id, flavour: f.id, label: t.label + (t.flavours.length > 1 ? "  ·  " + f.label : ""), swatch: f.swatch })))
+    readonly property var options: Themes.all.reduce((acc, t) => acc.concat(t.flavours.map(f => ({ theme: t.id, flavour: f.id, label: t.label + (t.flavours.length > 1 ? "  ·  " + f.label : ""), swatch: f.swatch }))), [])
 
     Flow {
         id: grid
