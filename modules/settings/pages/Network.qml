@@ -35,9 +35,9 @@ PageBase {
         }
     }
 
-    SectionHeader { visible: Networking.wifiEnabled; text: page.networks.length ? "Available networks" : "Looking for networks…" }
+    SectionHeader { visible: page.wifi !== null && Networking.wifiEnabled; text: page.networks.length ? "Available networks" : "Looking for networks…" }
     RowGroup {
-        visible: Networking.wifiEnabled
+        visible: page.wifi !== null && Networking.wifiEnabled
         // ScriptModel keeps each row alive when the sorted list is recomputed (signal strength changes constantly);
         // a bare array would rebuild every row, losing a half-typed password.
         Repeater {
