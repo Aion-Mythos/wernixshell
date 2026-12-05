@@ -20,7 +20,7 @@ The shell offers these global shortcuts. Bind them wherever you like:
 
 ```lua
 hl.bind("SUPER + Super_L",   hl.dsp.global("wernixshell:launcher"), { release = true })   -- tap Super on its own: app launcher
-hl.bind("ALT + Space",       hl.dsp.global("wernixshell:quick"))        -- Quick: search apps, files, settings, windows and more
+hl.bind("ALT + Space",       hl.dsp.global("wernixshell:quick"))        -- Quick: search files, settings, windows, clipboard, calculator and more
 hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- dashboard
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
