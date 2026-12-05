@@ -19,7 +19,8 @@ The shell must be reachable by name: clone it to `~/.config/quickshell/wernixshe
 The shell offers these global shortcuts. Bind them wherever you like:
 
 ```lua
-hl.bind("SUPER + Space",     hl.dsp.global("wernixshell:launcher"))     -- app launcher
+hl.bind("SUPER + Super_L",   hl.dsp.global("wernixshell:launcher"), { release = true })   -- tap Super on its own: app launcher
+hl.bind("ALT + Space",       hl.dsp.global("wernixshell:quick"))        -- Quick: search apps, files, settings, windows and more
 hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- dashboard
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
@@ -28,11 +29,24 @@ hl.bind("SUPER + L",         hl.dsp.global("wernixshell:lock"))         -- lock 
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))     -- Settings window
 ```
 
+### Tap Super for the launcher
+
+The first bind above is a **release bind** on the Super key: Hyprland runs it when Super is let go, and only when no
+other key was pressed while it was down. So a tap opens the launcher, while `Super + Q`, `Super + 1` and every other
+combo behave exactly as before (Hyprland cancels the release bind as soon as another key joins in). Two things to know:
+holding Super for a long time and letting go alone still counts as a tap, and the `{ release = true }` table is what
+makes it a release bind: without it the launcher would open on every Super press. The shell accepts either: the launcher's
+global shortcut handles both a press and a release.
+
+Quick has its own key, `Alt + Space`. See [quick.md](quick.md).
+
 Everything is also reachable from a terminal, for scripts and keybinds:
 
 ```bash
 qs -c wernixshell ipc show                      # every target and function
 qs -c wernixshell ipc call settings toggle
+qs -c wernixshell ipc call quick toggle         # also: quick open, quick close, quick query "some text"
+qs -c wernixshell ipc call launcher toggle
 qs -c wernixshell ipc call themes setMode dark
 qs -c wernixshell ipc call wallpaper random
 qs -c wernixshell ipc call lock lock
