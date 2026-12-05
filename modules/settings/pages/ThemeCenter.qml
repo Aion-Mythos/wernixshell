@@ -15,10 +15,10 @@ PageBase {
 
     SectionHeader { text: "Customise" }
     RowGroup {
-        NavRow { icon: "contrast"; label: "Light & dark"; subtext: "Light, dark, schedule"; page: "pages/ThemeMode.qml" }
-        NavRow { icon: "wallpaper"; label: "Dynamic colours"; subtext: "Wallpaper colours"; page: "pages/ThemeDynamic.qml" }
-        NavRow { icon: "apps"; label: "Apply to apps"; subtext: "Apps, terminals, borders"; page: "pages/ThemeApply.qml" }
-        NavRow { icon: "rounded_corner"; label: "Panel style"; subtext: "Transparency, corners"; page: "pages/ThemeStyle.qml" }
+        NavRow { label: "Light & dark"; subtext: "Light, dark, schedule"; page: "pages/ThemeMode.qml" }
+        NavRow { label: "Dynamic colours"; subtext: "Wallpaper colours"; page: "pages/ThemeDynamic.qml" }
+        NavRow { label: "Apply to apps"; subtext: "Apps, terminals, borders"; page: "pages/ThemeApply.qml" }
+        NavRow { label: "Panel style"; subtext: "Transparency, corners"; page: "pages/ThemeStyle.qml" }
     }
 
     SectionHeader { text: "Themes" }

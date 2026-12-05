@@ -13,6 +13,11 @@ Singleton {
     property string query: ""          // text in the search box
     property string highlight: ""      // id of the setting to flash after jumping to it from a search result
     property bool navHover: false      // the pointer is over the sidebar: arrow keys move between pages instead of scrolling one
+    // Surface roles of the Settings window, so every row, card and sidebar draws from the same ones. The cards sit one
+    // step above the page in dark themes and one step lighter (the "lowest" surface) in light ones, like libadwaita's boxed lists.
+    readonly property color cardFill: Qt.alpha(Theme.themeMode === "light" ? Theme.surfaceLowest : Theme.surface, Theme.opacity)
+    readonly property color sidebarFill: Qt.alpha(Theme.themeMode === "light" ? Theme.surface : Theme.surfaceLowest, Theme.opacity)
+    readonly property color popoverFill: Theme.themeMode === "light" ? Theme.surfaceLowest : Theme.surfaceHigh      // drop-down menus: opaque, one step above the cards
     property var menu: null            // the drop-down that is open: { owner, x, y, w, options, current, pick }
     // Tiles register themselves here by settingId, so a page can scroll to the one being highlighted.
     // (A plain object: nobody binds to it, they look tiles up when needed.)

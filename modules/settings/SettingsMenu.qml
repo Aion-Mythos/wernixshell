@@ -8,6 +8,18 @@ Item {
     id: layer
     readonly property var menu: SettingsState.menu
     visible: menu !== null
+    property int hot: -1                 // the option the keyboard is on
+    onMenuChanged: hot = menu ? menu.options.findIndex(o => o.value === menu.current) : -1
+    function pickHot() {
+        const m = SettingsState.menu;
+        if (!m || hot < 0 || hot >= m.options.length) return;
+        SettingsState.closeMenu();
+        m.pick(m.options[hot].value);
+    }
+    Shortcut { enabled: layer.menu !== null; sequence: "Down"; onActivated: { layer.hot = Math.min(layer.menu.options.length - 1, layer.hot + 1); layer.reveal(); } }
+    Shortcut { enabled: layer.menu !== null; sequence: "Up"; onActivated: { layer.hot = Math.max(0, layer.hot - 1); layer.reveal(); } }
+    Shortcut { enabled: layer.menu !== null; sequence: "Return"; onActivated: layer.pickHot() }
+    function reveal() { scroller.contentY = Math.max(0, Math.min(scroller.contentHeight - scroller.height, Math.max(hot * 36 + 36 - scroller.height, Math.min(scroller.contentY, hot * 36)))); }
 
     // Click outside = close. Clicks that land inside the menu box are left to the options: a TapHandler does not
     // stop this area from also seeing the click, which used to close the menu before the option could be chosen.
@@ -28,11 +40,11 @@ Item {
         transformOrigin: Item.TopLeft
         width: Math.max((layer.menu?.w ?? 0) / k, 190)
         // As tall as the options, but never taller than the window: a long list (fonts) scrolls inside the box.
-        readonly property real maxHeight: Math.min((layer.height - 24) / k, 6.5 * 38 + 12)    // about six options, then it scrolls
+        readonly property real maxHeight: Math.min((layer.height - 24) / k, 6.5 * 36 + 12)    // about six options, then it scrolls
         height: Math.min(list.implicitHeight + 12, maxHeight)
-        radius: Theme.radius(14)
-        color: Theme.background
-        border { width: Theme.borderWidth; color: Theme.outline }
+        radius: Theme.radius(12)
+        color: SettingsState.popoverFill
+        border { width: 1; color: Theme.c("outline") }
         x: Math.min(Math.max(8, (layer.menu?.x ?? 0) + (layer.menu?.w ?? 0) - width * k), layer.width - width * k - 8)   // right edges line up
         // Below the row if it fits, else above it, and always inside the window.
         y: {
@@ -55,7 +67,7 @@ Item {
                 function onMenuChanged() {
                     if (!layer.menu) return;
                     const i = layer.menu.options.findIndex(o => o.value === layer.menu.current);
-                    scroller.contentY = i < 0 ? 0 : Math.max(0, Math.min(scroller.contentHeight - scroller.height, i * 38 - scroller.height / 2));
+                    scroller.contentY = i < 0 ? 0 : Math.max(0, Math.min(scroller.contentHeight - scroller.height, i * 36 - scroller.height / 2));
                 }
             }
         Column {
@@ -66,14 +78,16 @@ Item {
                 Rectangle {
                     id: option
                     required property var modelData
+                    required property int index
                     readonly property bool on: modelData.value === layer.menu?.current
-                    width: list.width; height: 38; radius: Theme.radius(10)
-                    color: on ? Qt.alpha(Theme.accent, 0.22) : hover.hovered ? Qt.alpha(Theme.text, 0.08) : "transparent"
+                    width: list.width; height: 36; radius: Theme.radius(8)
+                    color: hover.hovered || layer.hot === index ? Qt.alpha(Theme.text, 0.08) : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.dur(100) } }
-                    Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: option.modelData.label; color: option.on ? Theme.accent : Theme.text }
+                    Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: option.modelData.label
+                            width: parent.width - 48; elide: Text.ElideRight; font.weight: option.on ? Font.DemiBold : Font.Normal }
                     Icon { visible: option.on; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                           text: "check"; size: 18; color: Theme.accent }
-                    HoverHandler { id: hover }
+                           text: "check"; size: 18; color: Theme.text }
+                    HoverHandler { id: hover; onHoveredChanged: if (hovered) layer.hot = option.index }
                     TapHandler {
                         onTapped: {
                             // Read the state directly: the layer's own `menu` copy can already be cleared at this point.
