@@ -95,6 +95,7 @@ PageBase {
                     buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", page.repoUrl]) }
         ActionRow { settingId: "about.restart"; label: "Restart the shell"
                     buttonText: "Restart"; onActivated: Quickshell.reload(true) }
+    }
 
     SectionHeader { text: "More" }
     RowGroup {

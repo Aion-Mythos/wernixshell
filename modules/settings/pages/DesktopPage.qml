@@ -92,6 +92,7 @@ PageBase {
             checked: Settings.wallpaper.visualiser
             onToggled: v => Settings.set("wallpaper", "visualiser", v)
         }
+    }
 
     SectionHeader { text: "More" }
     RowGroup {

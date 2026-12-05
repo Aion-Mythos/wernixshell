@@ -79,7 +79,7 @@ Item {
                     id: option
                     required property var modelData
                     required property int index
-                    readonly property bool on: modelData.value === layer.menu?.current
+                    readonly property bool on: SettingsState.menu !== null && modelData.value === SettingsState.menu.current
                     width: list.width; height: 36; radius: Theme.radius(8)
                     color: hover.hovered || layer.hot === index ? Qt.alpha(Theme.text, 0.08) : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.dur(100) } }
