@@ -7,7 +7,6 @@ import qs.services
 
 Grid {
     id: tray
-    required property var bar
     property bool vertical: false          // a single column (the vertical bar)
     columns: vertical ? 1 : 100
     spacing: 8
