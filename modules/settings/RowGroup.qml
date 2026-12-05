@@ -20,6 +20,7 @@ Item {
     }
 
     Rectangle {                                       // the card
+        visible: col.height > 0
         width: parent.width; height: col.height
         radius: Theme.radius(12); color: SettingsState.cardFill
     }
@@ -31,6 +32,7 @@ Item {
         Component.onCompleted: Qt.callLater(group.relayout)
     }
     Rectangle {                                       // the outline of the whole card
+        visible: col.height > 0
         width: parent.width; height: col.height
         radius: Theme.radius(12); color: "transparent"
         border { width: 1; color: Theme.outline }

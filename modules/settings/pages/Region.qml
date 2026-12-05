@@ -44,14 +44,6 @@ PageBase {
             current: Settings.weather.units
             onPicked: v => Settings.set("weather", "units", v)
         }
-        SelectRow {
-            settingPath: "region.dataUnits"
-            settingId: "reg.data"
-            label: "Data sizes"; subtext: "For network speeds."
-            options: [{ value: "binary", label: "Binary (KiB, MiB)" }, { value: "decimal", label: "Decimal (KB, MB)" }]
-            current: Settings.region.dataUnits
-            onPicked: v => Settings.set("region", "dataUnits", v)
-        }
     }
 
     SectionHeader { text: "Time" }
@@ -64,5 +56,10 @@ PageBase {
             current: Settings.region.clock
             onPicked: v => Settings.set("region", "clock", v)
         }
+    }
+
+    SectionHeader { text: "More" }
+    RowGroup {
+        NavRow { label: "Advanced"; subtext: "How data sizes are written"; page: "pages/RegionAdvanced.qml" }
     }
 }

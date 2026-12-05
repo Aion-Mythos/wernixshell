@@ -30,6 +30,7 @@ PageBase {
     SectionHeader { text: "History" }
     RowGroup {
         ActionRow {
+            destructive: true
             settingId: "not.history"
             label: "Saved notifications"; subtext: Notifs.history.length + " saved"
             buttonText: "Clear"

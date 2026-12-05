@@ -17,7 +17,7 @@ PageBase {
         ActionRow {
             settingId: "wall.random"
             label: "Random wallpaper"
-            buttonText: "Shuffle"; accent: true
+            buttonText: "Shuffle"
             onActivated: Wallpapers.random(false)
         }
         ToggleRow {

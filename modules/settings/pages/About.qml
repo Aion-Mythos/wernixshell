@@ -95,22 +95,9 @@ PageBase {
                     buttonText: "Open"; onActivated: Quickshell.execDetached(["xdg-open", page.repoUrl]) }
         ActionRow { settingId: "about.restart"; label: "Restart the shell"
                     buttonText: "Restart"; onActivated: Quickshell.reload(true) }
-    }
 
-    SectionHeader { text: "Files" }
+    SectionHeader { text: "More" }
     RowGroup {
-        InfoRow { settingId: "about.about"; label: "Settings file"; subtext: "shell.json" }
-        InfoRow { label: "Shell folder"; subtext: page.shellDir }
-        InfoRow { label: "Backup"; subtext: "shell.json.backup" }
-    }
-
-    SectionHeader { text: "Credits and licences" }
-    RowGroup {
-        InfoRow { label: "Licence"; value: "GPL-3.0-only"; subtext: "CREDITS.md, licenses/" }
-        InfoRow { label: "Ideas from"; subtext: "Caelestia, end-4. Ideas only." }
-        InfoRow { label: "Fonts"; subtext: "OFL / Apache 2.0." }
-        InfoRow { label: "Anurati"; subtext: "Not bundled." }
-        InfoRow { label: "Icons"; subtext: "Material Symbols." }
-        InfoRow { label: "Colours"; subtext: "matugen and theme authors." }
+        NavRow { label: "Advanced"; subtext: "Files, credits and licences"; page: "pages/AboutAdvanced.qml" }
     }
 }

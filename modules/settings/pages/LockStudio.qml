@@ -109,6 +109,7 @@ PageBase {
             onAccepted: t => { page.saveCurrent(t); text = ""; }
         }
         ActionRow {
+            destructive: true
             visible: page.custom.some(p => p.id === Settings.lock.preset)
             label: "Delete this look"; buttonText: "Delete"
             onActivated: page.remove(Settings.lock.preset)

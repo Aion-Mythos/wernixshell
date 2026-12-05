@@ -18,7 +18,7 @@ ConnectedRect {
     function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
     Label { x: 16; y: 14; width: parent.width - 32; elide: Text.ElideMiddle; text: Wallpapers.current.split("/").pop(); font.pixelSize: 14 }
-    Slider {
+    SettingsSlider {
         x: 12; y: 40; width: parent.width - 24
         value: card.dragging ? card.dragValue : card.fraction
         onMoved: v => { card.dragging = true; card.dragValue = v; }
@@ -30,7 +30,7 @@ ConnectedRect {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 }
         spacing: 8
         IconChip { icon: "skip_previous"; text: "Previous"; onClicked: Wallpapers.stepVideo(-1) }
-        IconChip { icon: Settings.wallpaper.videoPaused ? "play_arrow" : "pause"; text: Settings.wallpaper.videoPaused ? "Play" : "Pause"; accent: true
+        IconChip { icon: Settings.wallpaper.videoPaused ? "play_arrow" : "pause"; text: Settings.wallpaper.videoPaused ? "Play" : "Pause"
                    onClicked: Settings.set("wallpaper", "videoPaused", !Settings.wallpaper.videoPaused) }
         IconChip { icon: "skip_next"; text: "Next"; onClicked: Wallpapers.stepVideo(1) }
         IconChip { icon: "replay"; text: "Restart"; onClicked: Wallpapers.restartRequested() }

@@ -84,50 +84,10 @@ PageBase {
         }
     }
 
-    SectionHeader { text: "Playlist" }
+    SectionHeader { text: "More" }
     RowGroup {
-        ToggleRow {
-            settingPath: "wallpaper.videoPlaylist"
-            settingId: "live.playlist"
-            text: "Playlist"; subtext: "Next video automatically."
-            checked: Settings.wallpaper.videoPlaylist
-            onToggled: v => Settings.set("wallpaper", "videoPlaylist", v)
-        }
-        SelectRow {
-            settingId: "live.next"
-            settingPath: "wallpaper.videoPlaylistMinutes"
-            visible: Settings.wallpaper.videoPlaylist
-            label: "Next video every"
-            options: [5, 15, 30, 60, 180].map(m => ({ value: m, label: m < 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours") }))
-            current: Settings.wallpaper.videoPlaylistMinutes
-            onPicked: v => Settings.set("wallpaper", "videoPlaylistMinutes", v)
-        }
+        NavRow { label: "Advanced"; subtext: "Playlist, pause rules, CPU use"; page: "pages/LiveAdvanced.qml" }
     }
-
-    SectionHeader { text: "Save power" }
-    RowGroup {
-        ToggleRow {
-            settingPath: "wallpaper.videoPauseFullscreen"
-            settingId: "live.fullscreen"
-            text: "Pause when a window is fullscreen"; subtext: "Saves power."
-            checked: Settings.wallpaper.videoPauseFullscreen
-            onToggled: v => Settings.set("wallpaper", "videoPauseFullscreen", v)
-        }
-        ToggleRow {
-            settingPath: "wallpaper.videoPauseBattery"
-            settingId: "live.battery"
-            text: "Pause on battery"; subtext: "Saves battery."
-            checked: Settings.wallpaper.videoPauseBattery
-            onToggled: v => Settings.set("wallpaper", "videoPauseBattery", v)
-        }
-        InfoRow {
-            settingId: "live.cpu"
-            label: "CPU and GPU use"
-            subtext: "Smaller videos use less."
-            value: Wallpapers.isVideo(Wallpapers.current) ? "Shell now: " + page.cpu : ""
-        }
-    }
-
 
     SectionHeader { text: Wallpapers.videos.length ? "Videos (" + Wallpapers.videos.length + ")" : "No videos in this folder yet" }
     WallpaperGrid { paths: Wallpapers.videos }

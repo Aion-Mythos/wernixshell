@@ -42,25 +42,8 @@ PageBase {
         }
         Label { visible: Themes.catalogue.length === 0; text: "No themes in data/themes."; color: Theme.textDim }
     }
+    SectionHeader { text: "More" }
     RowGroup {
-        ToggleRow {
-            settingId: "theme.showHidden"
-            settingPath: "theme.showHidden"
-            visible: Themes.hiddenCount > 0 || Settings.theme.showHidden
-            text: "Show hidden themes"; subtext: Themes.hiddenCount + " hidden"
-            checked: Settings.theme.showHidden
-            onToggled: v => Settings.set("theme", "showHidden", v)
-        }
-        TextFieldRow {
-            settingId: "theme.import"
-            label: "Import a theme"; subtext: Themes.importMessage !== "" ? Themes.importMessage : "Path of a .json theme, then Enter."
-            onAccepted: t => { if (t.trim() !== "") Themes.importFile(t); }
-        }
-        ActionRow {
-            settingId: "theme.reset"
-            label: "Reset theme"; subtext: "Back to Wernix dark. Your themes stay."
-            buttonText: "Reset"
-            onActivated: Themes.reset()
-        }
+        NavRow { label: "Advanced"; subtext: "Import a theme, hidden themes, reset"; page: "pages/ThemeAdvanced.qml" }
     }
 }

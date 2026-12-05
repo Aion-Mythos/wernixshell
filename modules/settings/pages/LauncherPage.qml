@@ -27,31 +27,8 @@ PageBase {
             onMoved: v => Settings.set("launcher", "maxShown", v)
         }
     }
-
-    SectionHeader { text: "Actions" }
+    SectionHeader { text: "More" }
     RowGroup {
-        ToggleRow {
-            settingPath: "launcher.enableDangerousActions"
-            settingId: "lau.danger"
-            text: "Dangerous actions"; subtext: "Type > for power actions."
-            checked: Settings.launcher.enableDangerousActions
-            onToggled: v => Settings.set("launcher", "enableDangerousActions", v)
-        }
-    }
-
-    SectionHeader { text: "Your apps" }
-    RowGroup {
-        ActionRow {
-            settingId: "lau.hidden"
-            label: "Hidden apps"; subtext: Apps.hiddenByUser.length + " hidden. Right-click an app to hide."
-            buttonText: "Show all"
-            onActivated: Apps.unhideAll()
-        }
-        ActionRow {
-            settingId: "lau.favs"
-            label: "Favourites"; subtext: Settings.launcher.favourites.length + " pinned at the top."
-            buttonText: "Clear"
-            onActivated: Settings.set("launcher", "favourites", [])
-        }
+        NavRow { label: "Advanced"; subtext: "Dangerous actions, hidden apps, favourites"; page: "pages/LauncherAdvanced.qml" }
     }
 }
