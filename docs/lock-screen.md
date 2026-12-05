@@ -50,9 +50,14 @@ the same background picture. The SDDM theme cannot read the shell's settings, wh
 
 ## Bundled wallpapers
 
-`assets/wallpapers/<theme>/<style>.jpg` holds 28 pictures (JPEG q80, about 8 MB in all; Wernix, Multani, Foundry, Nightshade, Jamun, Graphite,
-Verdigris, each in aurora, hexagon, frost and minimal styles) at 3840x2160. They are drawn by
-`python3 assets/wallpapers/generate.py` (needs numpy and Pillow; `--theme`, `--style`, `--size`, `--format` options).
+`assets/wallpapers/<theme>/` holds 70 pictures at 3840x2160 (about 21 MB): for each of Wernix, Multani, Foundry, Nightshade,
+Jamun, Graphite and Verdigris, `aurora` and `hexagon` (dark) and `bloom`, `dunes`, `waves` and `shapes` in a `-dark` and a
+`-light` version. The pickers (Settings > Wallpapers, the lock background, the welcome tour) list the ones that match the
+theme mode, and switching between dark and light swaps a bundled `-dark`/`-light` wallpaper for its twin. A picture chosen
+as the lock background by path stays as it is. They are drawn by `python3 assets/wallpapers/generate.py` (needs numpy,
+scipy and Pillow; `--theme`, `--style`, `--mode`, `--size`, `--format` options). See
+[assets/wallpapers/README.md](../assets/wallpapers/README.md) for the design principles and
+[promo/wallpapers-contact.jpg](promo/wallpapers-contact.jpg) for a contact sheet (and the blurred version next to it).
 
 ## If you get stuck on the lock screen
 
