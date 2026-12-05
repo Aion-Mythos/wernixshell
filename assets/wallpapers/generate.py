@@ -22,14 +22,14 @@ Design rules (from looking at how macOS, iOS, Pixel and GNOME wallpapers work be
     * low contrast overall: the brightest feature stays well under the text colour, so white text keeps its contrast;
     * no banding: dark smooth gradients show steps in 8 bits, so everything is computed in float and quantised once
       with triangular dither plus a little grain (about one level), which breaks the steps up;
-    * colours come from the theme palette only (docs/design/wernix-tokens.json).
+    * colours come from the theme palette only (docs/design/wernix-colors.css, read through data/themes/wernix_css.py).
 
 Format: lossless PNG with grain is 15-25 MB per picture (about 500 MB for all 28), so JPEG quality 80 (85 for the v3 styles), 4:4:4, is the
 default (about 2-3 MB each). Use --format png when you want the lossless files.
 
-Colours: every colour is read from docs/design/wernix-tokens.json (Colour System 6), nothing is hand-copied. Dark pictures start
-from the palette's lifted, tinted surfaces (Wernix: the steel "night" surfaces), light pictures from its paper neutrals; the
-accent ramp supplies the forms. Foundry (machine green, concrete) gets a small hazard-yellow accent from its warning colour.
+Colours: every colour is read from docs/design/wernix-colors.css (Colour System 7), nothing is hand-copied. Dark pictures start
+from the palette's Deep surfaces (near-black with a hint of the theme colour; Wernix: the steel "night" surfaces), light pictures
+from its paper neutrals; the accent ramp supplies the forms. `--tinted` also draws the lifted Tinted dark surfaces (`<style>-tinted.jpg`). Foundry (machine green, concrete) gets a small hazard-yellow accent from its warning colour.
 Themes: wernix, verdigris, multani, foundry, nightshade, jamun, graphite.
 """
 import argparse, json, pathlib, sys
@@ -55,26 +55,26 @@ def mix(a, b, t):
 
 LABELS = {"wernix": "Wernix", "verdigris": "Verdigris", "multani": "Multani", "foundry": "Foundry", "nightshade": "Nightshade",
           "jamun": "Jamun", "graphite": "Graphite"}
-TOKENS = json.load(open(ROOT / "docs/design/wernix-tokens.json"))          # Colour System 6: the single source of every colour here
+sys.path.insert(0, str(ROOT / "data/themes"))
+from wernix_css import Css                                                  # Colour System 7: the single source of every colour here
+CSS = Css.load()
 
 
-def palette(theme):
-    """Float RGB colours for one theme, all read from docs/design/wernix-tokens.json.
-    Dark side: bg, surface (a lifted raised surface), accent / accent2 / accent3 (the ramp's mid, deep and pale steps), text, hot.
+def palette(theme, variant="deep"):
+    """Float RGB colours for one theme, all read from docs/design/wernix-colors.css (the dark state `variant`, and the light state).
+    Dark side: bg, surface (a raised surface), accent / accent2 / accent3 (the ramp's mid, deep and pale steps), text, hot.
     Light side: lbg, l50 (page and paper), ltext. core_dark / core_light: the palette's brand accent in each mode (the logo's core)."""
-    pal = TOKENS["palettes"][theme]
-    A, N = pal["accent"], pal["neutral"]
-    night = TOKENS["overrides"].get(theme, {}).get("night_primitives")           # Wernix has its own steel dark surfaces
+    dk = CSS.resolve(palette=theme, theme="dark", variant=None if variant == "deep" else variant)
+    lt = CSS.resolve(palette=theme, theme="light")
     wx = theme == "wernix"
-    p = dict(bg=hexrgb(night["bg"] if night else N["950"]), surface=hexrgb(night["raised"] if night else N["800"]),
-             accent=hexrgb(A["400"] if wx else A["500"]), accent2=hexrgb(A["700"]), accent3=hexrgb(A["300"]),
-             text=hexrgb(night["text"] if night else N["100"]),
-             lbg=hexrgb(N["100"]), l50=hexrgb(N["50"]), ltext=hexrgb(N["900"]),
-             core_dark=hexrgb(A["300"] if wx else A["500"]), core_light=hexrgb(A["500"]))
+    p = dict(bg=hexrgb(dk["background-default"]), surface=hexrgb(dk["surface-raised"]),
+             accent=hexrgb(dk["accent-400"] if wx else dk["accent-500"]), accent2=hexrgb(dk["accent-700"]), accent3=hexrgb(dk["accent-300"]),
+             text=hexrgb(dk["text-primary"]),
+             lbg=hexrgb(lt["background-default"]), l50=hexrgb(lt["neutral-50"]), ltext=hexrgb(lt["neutral-900"]),
+             core_dark=hexrgb(dk["accent-300"] if wx else dk["accent-500"]), core_light=hexrgb(lt["accent-500"]))
     if theme == "foundry":                                                       # machine green and concrete, a small hazard-yellow accent
-        w = pal["status"]["warning"]
-        p["hot"] = hexrgb(w["500"]) * 0.50 + hexrgb(w["100"]) * 0.50             # the warning yellow, lifted so it reads on dark green
-        p["hot_light"] = hexrgb(w["500"])
+        p["hot"] = hexrgb(dk["warning-500"]) * 0.50 + hexrgb(dk["warning-100"]) * 0.50      # the warning yellow, lifted so it reads on dark green
+        p["hot_light"] = hexrgb(dk["warning-500"])
     else:
         p["hot"] = p["hot_light"] = p["accent"]
     return p
@@ -441,28 +441,31 @@ def main():
     ap.add_argument("--size", default="3840x2160")
     ap.add_argument("--format", choices=["jpg", "png", "webp"], default="jpg")
     ap.add_argument("--quality", type=int, default=None, help="default 80 for aurora and hexagon, 85 for the v3 styles")
+    ap.add_argument("--tinted", action="store_true", help="draw the Tinted dark pictures (<style>-tinted.jpg) instead of Deep and light; not shipped (about 10 MB more)")
     ap.add_argument("--out", default=str(HERE))
     a = ap.parse_args()
     w, h = (int(v) for v in a.size.lower().split("x"))
     themes = list(LABELS) if a.theme == "all" else [a.theme]
     styles = STYLES if a.style == "all" else [a.style]
     modes = ["dark", "light"] if a.mode == "both" else [a.mode]
+    if a.tinted: modes = ["dark"]
+    variant = "tinted" if a.tinted else "deep"
     cv, small = Canvas(w, h), None
     for t in themes:
-        p = palette(t)
+        p = palette(t, variant)
         (pathlib.Path(a.out) / t).mkdir(parents=True, exist_ok=True)
         for s in styles:
             rng = np.random.default_rng(sum(map(ord, t)) * 131 + sum(map(ord, s)) * 17)      # the same pictures every run
             if s in RENDER:
                 im = finish(np.clip(RENDER[s](cv, p, rng), 0, 1), rng)
-                save(im, pathlib.Path(a.out) / t / f"{s}.{a.format}", a.format, a.quality or 80, 0)
+                save(im, pathlib.Path(a.out) / t / f"{s}{'-tinted' if a.tinted else ''}.{a.format}", a.format, a.quality or 80, 0)
                 continue
             small = small or Canvas(w // 2, h // 2)
             for m in modes:
                 rng = np.random.default_rng(sum(map(ord, t)) * 131 + sum(map(ord, s)) * 17)
                 img = np.clip(RENDER3[s](small, p, m, rng), 0, 1).astype(np.float32)
                 im = finish(np.clip(upscale(img, w, h), 0, 1), rng, 2.2)
-                save(im, pathlib.Path(a.out) / t / f"{s}-{m}.{a.format}", a.format, a.quality or 85, 0)
+                save(im, pathlib.Path(a.out) / t / f"{s}-{'tinted' if a.tinted else m}.{a.format}", a.format, a.quality or 85, 0)
 
 
 if __name__ == "__main__":
