@@ -1,6 +1,5 @@
-// A small key cap for the hints at the bottom of Quick: a word ("Ctrl") or a Material icon.
+// A small key cap for the key hints at the bottom of Quick and the launcher: a word ("Ctrl") or a Material icon.
 import QtQuick
-import qs.components
 import qs.services
 
 Rectangle {

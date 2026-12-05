@@ -52,7 +52,7 @@ Rectangle {
         anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
         spacing: 8
         Label { visible: !row.selected && row.meta !== ""; anchors.verticalCenter: parent.verticalCenter; text: row.meta; color: Theme.textDim; font.pixelSize: 11; opacity: 0.85 }
-        QuickKey { visible: row.selected; anchors.verticalCenter: parent.verticalCenter; icon: "keyboard_return" }
+        KeyCap { visible: row.selected; anchors.verticalCenter: parent.verticalCenter; icon: "keyboard_return" }
     }
 
     MouseArea {

@@ -31,6 +31,7 @@ Scope {
         target: QuickState
         function onOpenChanged() {
             if (QuickState.open) {
+                LauncherState.open = false;                 // one popup at a time
                 Wernixd.ref();
                 Hyprland.refreshToplevels();
                 ClipboardHistory.refresh();

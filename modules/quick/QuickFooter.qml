@@ -19,25 +19,25 @@ Item {
         Row {
             visible: footer.item !== null && (footer.item.actions?.length ?? 0) > 0
             spacing: 6
-            QuickKey { icon: "keyboard_return"; anchors.verticalCenter: parent.verticalCenter }
+            KeyCap { icon: "keyboard_return"; anchors.verticalCenter: parent.verticalCenter }
             Label { anchors.verticalCenter: parent.verticalCenter; text: footer.item?.actions?.[0]?.label ?? ""; color: Theme.textDim; font.pixelSize: 12 }
         }
         Row {
             visible: (footer.item?.actions?.length ?? 0) > 1
             spacing: 6
-            QuickKey { text: "Ctrl"; anchors.verticalCenter: parent.verticalCenter }
-            QuickKey { icon: "keyboard_return"; anchors.verticalCenter: parent.verticalCenter }
+            KeyCap { text: "Ctrl"; anchors.verticalCenter: parent.verticalCenter }
+            KeyCap { icon: "keyboard_return"; anchors.verticalCenter: parent.verticalCenter }
             Label { anchors.verticalCenter: parent.verticalCenter; text: footer.item?.actions?.[1]?.label ?? ""; color: Theme.textDim; font.pixelSize: 12 }
         }
         Row {
             visible: (footer.item?.actions?.length ?? 0) > 1
             spacing: 6
-            QuickKey { icon: "keyboard_arrow_right"; anchors.verticalCenter: parent.verticalCenter }
+            KeyCap { icon: "keyboard_arrow_right"; anchors.verticalCenter: parent.verticalCenter }
             Label { anchors.verticalCenter: parent.verticalCenter; text: "More"; color: Theme.textDim; font.pixelSize: 12 }
         }
         Row {
             spacing: 6
-            QuickKey { icon: "keyboard_tab"; anchors.verticalCenter: parent.verticalCenter }
+            KeyCap { icon: "keyboard_tab"; anchors.verticalCenter: parent.verticalCenter }
             Label { anchors.verticalCenter: parent.verticalCenter; text: "Filter"; color: Theme.textDim; font.pixelSize: 12 }
         }
     }

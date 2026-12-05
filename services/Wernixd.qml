@@ -20,7 +20,7 @@ Singleton {
     property string resultsFor: ""              // the query those results answer
     property real tookUs: -1                    // how long the daemon took for them (microseconds)
     property bool searching: false              // a search is out and its answer has not arrived
-    property string note: ""                    // the last message from a request that failed (for example an unknown command)
+    property string reindexError: ""            // why the last "reindex" failed ("unknown command" on a wernixd that has no such command)
 
     property int lastId: 0
     property var kinds: ({})                    // request id -> what it was ("search", "status", "reindex")
@@ -55,7 +55,7 @@ Singleton {
 
     function opened(file) { if (connected) socket.write(JSON.stringify({ cmd: "opened", path: file }) + "\n"); }
     function refreshStatus() { if (connected) send("status", {}); }
-    function reindex() { if (connected) send("reindex", {}); }
+    function reindex() { if (connected) { reindexError = ""; send("reindex", {}); } }
 
     function send(cmd, fields) {
         const id = ++lastId;
@@ -70,7 +70,7 @@ Singleton {
         const kind = kinds[msg.id];
         delete kinds[msg.id];
         if (msg.ok === false) {
-            note = msg.error ?? "error";
+            if (kind === "reindex") reindexError = msg.error ?? "error";
             if (kind === "search" && msg.id === lastId) searching = false;
             return;
         }
@@ -84,7 +84,7 @@ Singleton {
         } else if (kind === "status") {
             status = { files: msg.files ?? 0, dirs: msg.dirs ?? 0, indexing: msg.indexing === true, watching: msg.watching ?? 0, version: msg.version ?? "" };
         } else if (kind === "reindex") {
-            note = "";
+            reindexError = "";
             refreshStatus();
         }
     }

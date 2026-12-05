@@ -53,13 +53,7 @@ Item {
         border { width: 1; color: Qt.alpha(Theme.c("shadow"), 0.35) }
         opacity: 0.5
     }
-    Rectangle {
-        id: shape
-        anchors.fill: parent
-        radius: Theme.radius(28)
-        color: Qt.alpha(Theme.themeMode === "light" ? Theme.surfaceLowest : Theme.surface, 0.96 * Theme.opacity)
-        border { width: 1; color: Qt.alpha(Theme.text, Theme.themeMode === "light" ? 0.14 : 0.12) }
-    }
+    FloatingSurface { id: shape; anchors.fill: parent }
     MouseArea { anchors.fill: parent; onClicked: island.menuFor = -1 }       // clicks inside never reach the window behind
 
     // ---- parts -----------------------------------------------------------------------------------------------------
@@ -85,6 +79,7 @@ Item {
         QuickFilters {
             id: filters
             y: 1; width: parent.width
+            visible: QuickState.openWith === null; height: visible ? 40 : 0
             filters: island.filterList
             current: island.filter
             onPicked: id => { QuickState.filter = id; field.focusInput(); }
@@ -215,8 +210,8 @@ Item {
         else if (e.key === Qt.Key_Tab) cycleFilter(1);
         else if (e.key === Qt.Key_Backtab) cycleFilter(-1);
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
-            if (ctrl) run(item?.actions?.[1]?.id ?? "");
-            else if (alt) run(item?.actions?.[2]?.id ?? "");
+            if (ctrl) { if (item?.actions?.[1]) run(item.actions[1].id); }        // a result without that action does nothing
+            else if (alt) { if (item?.actions?.[2]) run(item.actions[2].id); }
             else run("");
         }
         else if (e.key === Qt.Key_Right && field.cursorPosition >= field.text.length && item && (item.actions?.length ?? 0) > 1) {
