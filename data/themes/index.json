@@ -8,11 +8,18 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "161d21",
-     "242d32",
+     "0a0f12",
+     "191f23",
      "9eb9cb",
      "c0d4e2",
-     "97a2a8"
+     "9aa1a6"
+    ],
+    "swatchTinted": [
+     "051f2d",
+     "163141",
+     "9eb9cb",
+     "c0d4e2",
+     "9aa1a6"
     ]
    },
    {
@@ -27,6 +34,10 @@
      "595e62"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
@@ -38,8 +49,15 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "0a1d1d",
-     "1f3232",
+     "011414",
+     "142a29",
+     "337774",
+     "8dc0bb",
+     "a6a29c"
+    ],
+    "swatchTinted": [
+     "002323",
+     "133838",
      "337774",
      "8dc0bb",
      "a6a29c"
@@ -57,6 +75,10 @@
      "615d57"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
@@ -68,8 +90,15 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "131a25",
-     "272e3b",
+     "0a101d",
+     "1e2533",
+     "2b5edb",
+     "87b2ff",
+     "9fa3aa"
+    ],
+    "swatchTinted": [
+     "111c31",
+     "263247",
      "2b5edb",
      "87b2ff",
      "9fa3aa"
@@ -87,6 +116,10 @@
      "5a5e65"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
@@ -98,8 +131,15 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "141c14",
-     "293028",
+     "0b130b",
+     "1f281f",
+     "4f7647",
+     "9ebf97",
+     "a1a3a5"
+    ],
+    "swatchTinted": [
+     "132013",
+     "283628",
      "4f7647",
      "9ebf97",
      "a1a3a5"
@@ -117,6 +157,10 @@
      "5c5e60"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
@@ -128,8 +172,15 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "140f1c",
-     "272231",
+     "0f0a19",
+     "241e2f",
+     "8241c8",
+     "c79aff",
+     "a4a0ae"
+    ],
+    "swatchTinted": [
+     "1b112b",
+     "302641",
      "8241c8",
      "c79aff",
      "a4a0ae"
@@ -147,6 +198,10 @@
      "5f5b68"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
@@ -158,8 +213,15 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "22151c",
-     "372931",
+     "190b13",
+     "2f2028",
+     "984c79",
+     "df9dc2",
+     "a8a0a5"
+    ],
+    "swatchTinted": [
+     "28111e",
+     "3e2633",
      "984c79",
      "df9dc2",
      "a8a0a5"
@@ -177,6 +239,10 @@
      "635b60"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
@@ -188,8 +254,15 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "191919",
-     "2e2e2e",
+     "101010",
+     "252525",
+     "6a6a6a",
+     "b4b4b4",
+     "a2a2a2"
+    ],
+    "swatchTinted": [
+     "1c1c1c",
+     "313131",
      "6a6a6a",
      "b4b4b4",
      "a2a2a2"
@@ -207,6 +280,10 @@
      "5e5e5e"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {
