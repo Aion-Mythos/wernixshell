@@ -108,7 +108,7 @@ Scope {
                     if (lock.checking || lock.unlocking) return;
                     lock.checking = true; lock.notice = "";
                     pam.password = password;
-                    pam.start();
+                    if (!pam.start()) { lock.checking = false; pam.password = ""; lock.notice = "Could not check the password"; }
                 }
             }
         }
@@ -127,6 +127,11 @@ Scope {
             if (result === PamResult.Success) lock.unlock();
             else lock.notice = result === PamResult.Failed ? "Wrong password" : "Could not check the password";
         }
-        onError: { lock.checking = false; lock.notice = "Could not check the password"; }
+        onError: { lock.checking = false; pam.password = ""; lock.notice = "Could not check the password"; }
+    }
+    // If the check never finishes, give up on it so the password field comes back and you can try again.
+    Timer {
+        interval: 25000; running: lock.checking
+        onTriggered: { if (pam.active) pam.abort(); pam.password = ""; lock.checking = false; lock.notice = "Could not check the password"; }
     }
 }
