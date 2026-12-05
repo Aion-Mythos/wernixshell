@@ -21,7 +21,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 |---|---|
 | `quickshell` 0.3 or newer | the runtime (it must be built with the Hyprland, Wayland session-lock, PAM, UPower, PipeWire, MPRIS, Notifications, Bluetooth, Networking and SystemTray modules, which the Arch package is) |
 | `hyprland` 0.57 or newer, **Lua config** | the compositor; workspace clicks, screen-off and the global shortcuts use its Lua dispatchers |
-| `qt6-declarative` | QtQuick, Shapes, Effects (blur), folder lists |
+| `qt6-declarative` **6.9 or newer** | QtQuick, Shapes, Effects (blur), folder lists; the word clock and SDDM clock use `font.families`, which needs Qt 6.9 |
 | `qt6-multimedia-ffmpeg` | video wallpapers |
 
 ## Needed for one function each
