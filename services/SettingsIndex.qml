@@ -10,25 +10,26 @@ Singleton {
     readonly property var pages: [
         // Appearance
         { file: "WallpaperStyle",     name: "Wallpaper & style", icon: "palette",       about: "Wallpaper, fill, animations", category: "appearance" },
-        { file: "Fonts",              name: "Fonts",             icon: "font_download", about: "Main font, clock, icons", category: "appearance" },
         { file: "ThemeCenter",        name: "Theme Center",      icon: "format_paint",  about: "Colour themes, light and dark", category: "appearance" },
-        { file: "LockStudio",         name: "Lock Screen",       icon: "lock",          about: "Clock, widgets, privacy", category: "appearance" },
-        // Connectivity
-        { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and connections", category: "connectivity" },
-        { file: "Bluetooth",          name: "Bluetooth",         icon: "bluetooth",     about: "Pair and connect devices", category: "connectivity" },
-        { file: "Audio",              name: "Audio",             icon: "volume_up",     about: "Volume, devices, app volumes", category: "connectivity" },
-        { file: "Display",            name: "Display",           icon: "monitor",       about: "Brightness and monitors", category: "connectivity" },
-        // Shell
-        { file: "LauncherPage",       name: "Launcher",          icon: "apps",          about: "Views, favourites, hidden apps", category: "shell" },
-        { file: "NotificationsPage",  name: "Notifications",     icon: "notifications", about: "Popups, timeouts, history", category: "shell" },
-        { file: "Power",              name: "Power",             icon: "bolt",          about: "Screen off and sleep timers", category: "shell" },
-        { file: "Region",             name: "Language & region", icon: "globe",         about: "Weather location, units, clock", category: "shell" },
+        { file: "Fonts",              name: "Fonts",             icon: "font_download", about: "Main font, clock, icons", category: "appearance" },
+        // Desktop
+        { file: "LauncherPage",       name: "Launcher",          icon: "apps",          about: "Views, favourites, hidden apps", category: "desktop" },
+        { file: "NotificationsPage",  name: "Notifications",     icon: "notifications", about: "Popups, timeouts, history", category: "desktop" },
+        // System
+        { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and connections", category: "system" },
+        { file: "Bluetooth",          name: "Bluetooth",         icon: "bluetooth",     about: "Pair and connect devices", category: "system" },
+        { file: "Audio",              name: "Audio",             icon: "volume_up",     about: "Volume, devices, app volumes", category: "system" },
+        { file: "Display",            name: "Display",           icon: "monitor",       about: "Brightness and monitors", category: "system" },
+        { file: "Power",              name: "Power",             icon: "bolt",          about: "Screen off and sleep timers", category: "system" },
+        { file: "Region",             name: "Language & region", icon: "globe",         about: "Weather location, units, clock", category: "system" },
+        // Security
+        { file: "LockStudio",         name: "Lock Screen",       icon: "lock",          about: "Clock, widgets, privacy", category: "security" },
         // About
         { file: "About",              name: "About",             icon: "info",          about: "Version, licence, credits", category: "about" }
     ]
 
-    // Names for the breadcrumbs ("Appearance › Theme Center › Light or dark").
-    readonly property var categories: ({ appearance: "Appearance", connectivity: "Connectivity", shell: "Shell", about: "About" })
+    // Names for the breadcrumbs ("Theme Center › Light or dark").
+    readonly property var categories: ({ appearance: "Appearance", desktop: "Desktop", system: "System", security: "Security", about: "About" })
     readonly property var subNames: ({
         "pages/ThemeMode.qml": "Light or dark", "pages/ThemeDynamic.qml": "Dynamic theme", "pages/ThemeStyle.qml": "Style", "pages/ThemeApply.qml": "Apply to apps",
         "pages/DesktopPage.qml": "Desktop", "pages/BarPage.qml": "Bar", "pages/Wallpapers.qml": "Wallpapers", "pages/LiveWallpapers.qml": "Live wallpapers",
@@ -36,7 +37,7 @@ Singleton {
     })
     function crumbs(entry) {
         const pg = pageOf(entry.page);
-        return [categories[pg.category], pg.name, entry.sub ? subNames[entry.sub] ?? "" : ""].filter(x => x !== "");
+        return [pg.name, entry.sub ? subNames[entry.sub] ?? "" : ""].filter(x => x !== "");
     }
 
     readonly property var raw: [
@@ -180,7 +181,7 @@ Singleton {
         { id: "about.about",    page: "About", title: "About Wernix Shell", description: "Licence, credits and config files", keywords: "version gpl credits" }
     ]
     // Each entry also knows its page's display name, so you can search "sound mute" and find it.
-    readonly property var entries: raw.map(e => Object.assign({ pageName: pageOf(e.page).name, crumb: crumbs(e).join("  ›  ") }, e))
+    readonly property var entries: raw.map(e => Object.assign({ pageName: pageOf(e.page).name, crumb: crumbs(e).join(" › ") }, e))
 
     function pageOf(file) { return pages.find(p => p.file === file) ?? pages[0]; }
     function pageIndex(file) { return Math.max(0, pages.findIndex(p => p.file === file)); }
