@@ -13,11 +13,13 @@ Item {
     // An optional strip that stays in view while the sections below scroll (the Lock Screen pages keep their live preview there).
     property alias sticky: stickyBox.data
     property real stickyHeight: 0
+    property alias headerActions: header.actions        // small controls at the right end of the header
     readonly property real columnWidth: Math.min(740, width - 64)
     readonly property real columnX: (width - columnWidth) / 2
 
     PageHeader {
         id: header
+        z: 5                                              // above the scrolling column, so a tooltip from the header can overlap it
         x: page.columnX; width: page.columnWidth
         title: page.title
         crumb: page.isSubPage ? (SettingsIndex.pages[SettingsState.page]?.name ?? "") : ""

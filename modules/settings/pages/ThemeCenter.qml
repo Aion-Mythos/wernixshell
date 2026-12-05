@@ -10,6 +10,7 @@ import qs.services
 PageBase {
     id: page
     title: "Theme Center"
+    headerActions: TintSun {}
 
     ThemePreview { width: parent.width }
 
