@@ -1,5 +1,5 @@
-// Quick: the Alt+Space search popup. One transparent overlay window on the focused monitor that holds the island
-// (QuickPanel). Clicking outside closes it. Open it with the global shortcut `wernixshell:quick` or from a terminal:
+// Quick: the Alt+Space search bar. One transparent overlay window on the focused monitor that holds the island
+// (QuickIsland): a pill on the top edge that morphs into a KRunner-style bar. Clicking outside closes it. Open it with the global shortcut `wernixshell:quick` or from a terminal:
 //   qs -c wernixshell ipc call quick toggle | open | close | query "some text"
 import QtQuick
 import Quickshell
@@ -45,8 +45,8 @@ Scope {
             id: win
             required property var modelData
             screen: modelData
-            // Stay visible while the island shrinks and fades, so closing animates too.
-            visible: (QuickState.open || island.opacity > 0.01) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
+            // Stays up while the island retracts into the top edge, so closing animates too.
+            visible: (!away || island.y > -island.height + 0.5) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
             anchors { top: true; bottom: true; left: true; right: true }
             color: "transparent"
             WlrLayershell.namespace: "wernixshell-quick"         // the blur rule in SystemTheme matches this name
@@ -54,32 +54,28 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: QuickState.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-            // A very light veil (under the blur rule's threshold) so the island reads, and a click anywhere else closes.
-            Rectangle {
-                anchors.fill: parent
-                color: Qt.alpha(Theme.background, 0.16)
-                opacity: QuickState.open ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(180) } }
-            }
+            // `away` follows QuickState.open, a beat late when closing: the bar first morphs back into the pill, then the pill retracts.
+            property bool away: !QuickState.open
+            Timer { id: retract; onTriggered: win.away = true }
+
+            // No veil: Quick is a bar, not a modal. A click anywhere else just closes it.
             MouseArea { anchors.fill: parent; enabled: QuickState.open; onClicked: QuickState.open = false }
 
-            onVisibleChanged: if (visible && QuickState.open) island.reset()
             Connections {
                 target: QuickState
-                function onOpenChanged() { if (QuickState.open) island.reset(); }
+                function onOpenChanged() {
+                    if (QuickState.open) { retract.stop(); win.away = false; island.reset(); }
+                    else { retract.interval = island.curHeight > island.pillHeight + 4 ? Theme.dur(330) : 0; retract.restart(); }
+                }
             }
 
-            QuickPanel {
+            // Attached to the top edge, top centre; slides down out of the edge when summoned and back into it when closed.
+            QuickIsland {
                 id: island
                 screenWidth: win.width
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: Theme.barTop + 72 + (QuickState.open ? 0 : -10)
-                transformOrigin: Item.Top
-                opacity: QuickState.open ? 1 : 0
-                scale: QuickState.open ? 1 : 0.94
+                y: win.away ? -(pillHeight + 2) : 0
                 Behavior on y { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
             }
         }
     }
