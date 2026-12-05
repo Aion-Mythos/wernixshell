@@ -1,17 +1,17 @@
-// The sources Quick searches, in their default order. `filter: false` marks the ones that are not worth a filter chip.
-// The order and which are on live in Settings (quick.sources).
+// The sources Quick searches. There is no Apps source on purpose: apps belong to the launcher (tap Super). Which sources are
+// on lives in Settings (quick.sources); the order they are listed in here only breaks exact ties (see QuickRank.js).
+// `prefix` is the character that restricts Quick to that source, if it has one.
 .pragma library
 
 const all = [
-    { id: "calc",      name: "Calculator",         icon: "calculate",     about: "Maths and unit conversions: 12*7, 5 km in mi, 70f to c", filter: false },
-    { id: "apps",      name: "Apps",               icon: "apps",          about: "Installed applications", filter: true },
-    { id: "windows",   name: "Open windows",       icon: "select_window", about: "Switch to a window that is already open", filter: true },
-    { id: "files",     name: "Files and folders",  icon: "folder",        about: "Found by the wernixd daemon", filter: true },
-    { id: "settings",  name: "Settings",           icon: "settings",      about: "Settings pages and options", filter: true },
-    { id: "clipboard", name: "Clipboard history",  icon: "content_paste", about: "Things you copied", filter: true },
-    { id: "commands",  name: "Commands",           icon: "terminal",      about: "Type > then a command to run it in a terminal", filter: false },
-    { id: "web",       name: "Web search",         icon: "travel_explore", about: "Search the web for what you typed", filter: false },
-    { id: "emoji",     name: "Emoji",              icon: "mood",          about: "Type : then a name", filter: true }
+    { id: "calc",      name: "Calculator and units", icon: "calculate",      about: "Maths and conversions, no prefix needed: 12*7, 20% of 150, 5 km in mi, 70f to c" },
+    { id: "windows",   name: "Open windows",         icon: "select_window",  about: "Switch to or close a window that is already open" },
+    { id: "files",     name: "Files and folders",    icon: "folder",         about: "Found by the wernixd daemon" },
+    { id: "settings",  name: "Settings",             icon: "settings",       about: "Settings pages and options" },
+    { id: "clipboard", name: "Clipboard history",    icon: "content_paste",  about: "Things you copied (needs cliphist)" },
+    { id: "commands",  name: "Commands",             icon: "terminal",       about: "Type > then a command to run it in a terminal", prefix: ">" },
+    { id: "web",       name: "Web search",           icon: "travel_explore", about: "The last row is always a web search; ? searches only the web", prefix: "?" },
+    { id: "emoji",     name: "Emoji",                icon: "mood",           about: "Type : then a name", prefix: ":" }
 ];
 
 function byId(id) { return all.find(s => s.id === id) ?? null; }

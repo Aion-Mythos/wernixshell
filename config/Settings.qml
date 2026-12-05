@@ -35,13 +35,12 @@ Singleton {
             targets: { hyprland: false, gtk: false, qt: false, terminals: false }   // which other things follow the theme (applied in a later update)
         },
         launcher: { maxShown: 7, enableDangerousActions: false, view: "grid", hidden: [] },
-        quick: {                                                    // Quick, the Alt+Space search popup (Settings > Quick)
-            sources: ["calc", "apps", "windows", "files", "settings", "clipboard", "commands", "web", "emoji"],   // the sources that are ON, in the order their groups appear; a source missing from the list is off
+        quick: {                                                    // Quick, the Alt+Space search bar (Settings > Quick)
+            sources: ["calc", "windows", "files", "settings", "clipboard", "commands", "web", "emoji"],   // the sources that are ON (the order does not matter, results are ranked together); a source missing from the list is off. No apps: they belong to the launcher
             engine: "duckduckgo",                                   // web search: "duckduckgo" | "google" | "brave" | "startpage" | "bing" | "wikipedia" | "custom"
             customEngine: "https://duckduckgo.com/?q=%s",           // used when engine is "custom"; %s is replaced by what you typed
             terminal: "auto",                                       // terminal for ">" commands: "auto" (first one found) or a command such as "kitty", "foot" or "alacritty -e"
-            preview: true,                                          // a preview pane on the right when the screen is wide enough
-            timing: true                                            // show how long the file search took (e.g. "0.9 ms")
+            timing: true                                            // a tiny "0.9 ms · 1,234 files" at the right of the search line while file results show
         },
         wallpaper: {
             dir: "~/Pictures/Wallpapers",
@@ -140,11 +139,10 @@ Singleton {
         readonly property var hidden: root.get("launcher", "hidden")           // app ids you hid from the launcher
     }
     readonly property QtObject quick: QtObject {
-        readonly property var sources: root.get("quick", "sources")             // ids of the sources that are on, in order (see QuickSources.qml)
+        readonly property var sources: root.get("quick", "sources")             // ids of the sources that are on (see utils/QuickSources.js)
         readonly property string engine: root.get("quick", "engine")
         readonly property string customEngine: root.get("quick", "customEngine")
         readonly property string terminal: root.get("quick", "terminal")
-        readonly property bool preview: root.get("quick", "preview")
         readonly property bool timing: root.get("quick", "timing")
         function on(id) { return sources.includes(id); }
     }
