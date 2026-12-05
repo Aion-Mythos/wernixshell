@@ -52,6 +52,7 @@ Singleton {
         target: "settings"
         function toggle(): void { SettingsState.toggle(); }
         function openPage(index: int): void { SettingsState.page = index; SettingsState.open = true; }
+        function search(text: string): void { SettingsState.query = text; }                // type into the search box (for testing)
         function push(source: string): void { SettingsState.pushPage(source); }          // e.g. "pages/Wallpapers.qml"
         function scrollBy(dy: int): void { SettingsState.currentPage?.scrollBy(dy); }                // scroll the page (for testing)
         function activate(id: string): void { SettingsState.rows[id]?.activated?.(); }           // press an action row by its settingId (for testing)

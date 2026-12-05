@@ -34,8 +34,8 @@ Singleton {
         "pages/ThemeMode.qml": "Light or dark", "pages/ThemeDynamic.qml": "Dynamic theme", "pages/ThemeStyle.qml": "Style", "pages/ThemeApply.qml": "Apply to apps",
         "pages/DesktopPage.qml": "Desktop", "pages/BarPage.qml": "Bar", "pages/Wallpapers.qml": "Wallpapers", "pages/LiveWallpapers.qml": "Live wallpapers",
         "pages/AnimationsPage.qml": "Animations",
-        "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Advanced", "pages/LauncherAdvanced.qml": "Advanced",
-        "pages/RegionAdvanced.qml": "Advanced", "pages/LiveAdvanced.qml": "Advanced", "pages/AboutAdvanced.qml": "Advanced",
+        "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Desktop › Advanced", "pages/LauncherAdvanced.qml": "Advanced",
+        "pages/RegionAdvanced.qml": "Advanced", "pages/LiveAdvanced.qml": "Live wallpapers › Advanced", "pages/AboutAdvanced.qml": "Advanced",
         "pages/LockClock.qml": "Clock", "pages/LockBackground.qml": "Background", "pages/LockWidgets.qml": "Widgets", "pages/LockSecurity.qml": "Password & Security", "pages/LockAnimations.qml": "Animations", "pages/LockMonitors.qml": "Monitors", "pages/LockPresets.qml": "Presets"
     })
     function crumbs(entry) {
