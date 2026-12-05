@@ -1,4 +1,5 @@
-// The launcher panel: search field, category chips, and the results (grid or list), plus the right-click menu.
+// The launcher panel: search field, category chips, and the results (grid or list), plus the right-click menu, in the
+// same flat floating surface as Quick and the Settings window.
 // Keys: arrows move, Enter launches, Tab changes category, Esc clears then closes,
 //       Menu key opens the app menu, Ctrl+F favourite, Ctrl+H hide, Ctrl+O open file location.
 import QtQuick
@@ -8,11 +9,9 @@ import qs.services
 import "../../utils/Rows.js" as Rows
 import "../../utils/Categories.js" as Categories
 
-Glass {
+FloatingSurface {
     id: panel
-    width: 720
-    radius: Theme.radius(30)
-    tone: Theme.background; glassLevel: 0.88
+    width: 760
 
     property string category: "All"
     property int current: 0                              // selected result (flat index)
@@ -24,10 +23,10 @@ Glass {
     readonly property int columns: isApps && Settings.launcher.view === "grid" ? 6 : 1
     readonly property var layout: Rows.build(found.sections, columns)
     readonly property var chipList: Categories.present(Apps.entries)
-    readonly property real resultsMax: Math.max(Settings.launcher.maxShown * 52, 372)
+    readonly property real resultsMax: Math.max(Settings.launcher.maxShown * 52 + 8, 380)
 
-    height: results.y + results.height + (results.count > 0 ? 10 : 0)
-    Behavior on height { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } }
+    height: footer.y + footer.height
+    Behavior on height { NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutQuint } }
 
     onLayoutChanged: { current = 0; menuIndex = -1; }
 
@@ -98,10 +97,11 @@ Glass {
         }
     }
 
+    Rectangle { id: rule; y: search.height; width: parent.width; height: 1; color: Theme.outline }
     CategoryChips {
         id: chips
         visible: panel.isApps && panel.chipList.length > 1
-        x: 18; y: search.height; width: parent.width - 36
+        x: 14; y: search.height + 1; width: parent.width - 28
         height: visible ? implicitHeight : 0
         categories: panel.chipList
         current: panel.category
@@ -111,9 +111,9 @@ Glass {
     ResultsView {
         id: results
         x: 10
-        y: search.height + (chips.visible ? chips.height + 10 : 4)
+        y: search.height + 1 + (chips.visible ? chips.height + 6 : 6)
         width: parent.width - 20
-        height: Math.min(contentHeight, panel.resultsMax)
+        height: Math.min(contentHeight + 2, panel.resultsMax)
         rows: panel.layout.rows
         columns: panel.columns
         current: panel.current
@@ -134,9 +134,26 @@ Glass {
 
     Label {   // nothing found
         visible: results.count === 0
-        x: 18; y: search.height + (chips.visible ? chips.height + 10 : 4) + 4
+        x: 0; width: parent.width; horizontalAlignment: Text.AlignHCenter
+        y: search.height + 1 + (chips.visible ? chips.height + 6 : 6) + 18
         text: panel.isApps ? "No apps found" : "Nothing here"
-        color: Theme.textDim
+        color: Theme.textDim; font.pixelSize: 14
+    }
+
+    // The quiet strip of key hints at the bottom.
+    Item {
+        id: footer
+        y: results.y + results.height + 6
+        width: parent.width; height: 38
+        Rectangle { width: parent.width; height: 1; color: Theme.outline }
+        Row {
+            x: 16; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 1
+            spacing: 16
+            Row { spacing: 6; KeyCap { icon: "keyboard_return"; anchors.verticalCenter: parent.verticalCenter } Label { anchors.verticalCenter: parent.verticalCenter; text: "Open"; color: Theme.textDim; font.pixelSize: 12 } }
+            Row { spacing: 6; KeyCap { icon: "keyboard_tab"; anchors.verticalCenter: parent.verticalCenter } Label { anchors.verticalCenter: parent.verticalCenter; text: panel.isApps ? "Category" : "Back"; color: Theme.textDim; font.pixelSize: 12 } }
+            Row { spacing: 6; KeyCap { text: "Ctrl+F"; anchors.verticalCenter: parent.verticalCenter } Label { anchors.verticalCenter: parent.verticalCenter; text: "Favourite"; color: Theme.textDim; font.pixelSize: 12 } }
+            Row { spacing: 6; KeyCap { text: ">"; anchors.verticalCenter: parent.verticalCenter } Label { anchors.verticalCenter: parent.verticalCenter; text: "Actions"; color: Theme.textDim; font.pixelSize: 12 } }
+        }
     }
 
     // Closes the menu when you click anywhere else.

@@ -12,9 +12,9 @@ Rectangle {
     signal contextRequested(real x, real y)
 
     height: 104
-    radius: Theme.radius(20)
-    color: selected ? Theme.c("primaryContainer") : "transparent"          // the selected one is a tonal tile
-    border { width: selected ? 1 : 0; color: Qt.alpha(Theme.text, 0.10) }
+    radius: Theme.radius(14)
+    color: selected ? Qt.alpha(Theme.text, 0.09) : "transparent"          // the selected one is a soft neutral wash, like Settings rows
+    Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
 
     Column {
         anchors.centerIn: parent
