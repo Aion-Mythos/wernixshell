@@ -5,6 +5,8 @@ only these keys: `background`, `surfaceContainer`, `surfaceContainerHigh`, `onSu
 `primary`, `onPrimary`, `outlineVariant` and `error`. The other Material-style keys are filled in for consistency.
 Anything a file leaves out comes from the Wernix colour system (`data/themes/wernixos`).
 
+The seven native themes (Wernix, Verdigris, Multani, Foundry, Nightshade, Jamun, Graphite) are generated, not written by hand: see `docs/design/colour-system.md` and `data/themes/build_native.py`.
+
 Mapping used for Catppuccin, Rosé Pine, Gruvbox, One Dark and One Light:
 
 | Role | Taken from |
