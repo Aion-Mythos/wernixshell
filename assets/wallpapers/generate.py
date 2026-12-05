@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Wernix Shell wallpapers: four styles for each theme, drawn from palettes, 3840 x 2160.
+"""Wernix Shell wallpapers: six styles for each theme, drawn from palettes, 3840 x 2160.
 
-    python3 assets/wallpapers/generate.py                      # everything (needs numpy and Pillow)
+    python3 assets/wallpapers/generate.py                      # everything (needs numpy, scipy and Pillow)
     python3 assets/wallpapers/generate.py --theme wernix --style aurora
     python3 assets/wallpapers/generate.py --size 1920x1080     # quick test render
     python3 assets/wallpapers/generate.py --format png         # lossless (large files, see below)
 
-Output: assets/wallpapers/<theme>/<style>.<jpg|png|webp>
+Output: assets/wallpapers/<theme>/<style>.<jpg|png|webp> for aurora and hexagon (dark only),
+        and <style>-dark / <style>-light for bloom, dunes, waves and shapes.
 
 Styles
     aurora    soft ribbons of light along the lower part of the screen
     hexagon   nested hexagons twisting inward like the Vortex logo, off to one side
-    frost     faceted ice: crystal cells with sharp bright edges and fine frost grain
-    minimal   near-black with one faint glow, a hairline and a tiny Vortex mark
+    bloom     one folded, twisted six-fold form (the Vortex as fabric), low right, glowing from inside
+    dunes     layered smooth hills with atmospheric depth, a low sun and soft rays
+    waves     flowing ribbons across the lower half, lit softly from the upper left
+    shapes    large overlapping rounded shapes with soft shadows, two hues and an accent
 
 Design rules (from looking at how macOS, iOS, Pixel and GNOME wallpapers work behind a clock):
     * a calm area where the clock sits: every style multiplies its detail by a "calm" mask around the upper middle of
@@ -22,7 +25,7 @@ Design rules (from looking at how macOS, iOS, Pixel and GNOME wallpapers work be
       with triangular dither plus a little grain (about one level), which breaks the steps up;
     * colours come from the theme palette only (data/themes/<theme>/dark.json, or the palettes below).
 
-Format: lossless PNG with grain is 15-25 MB per picture (about 500 MB for all 28), so JPEG quality 80, 4:4:4, is the
+Format: lossless PNG with grain is 15-25 MB per picture (about 500 MB for all 28), so JPEG quality 80 (85 for the v3 styles), 4:4:4, is the
 default (about 2-3 MB each). Use --format png when you want the lossless files.
 
 Themes: "wernix" reads data/themes/wernixos/dark.json (and cools its near-black slightly, to the chilly side of the brand
@@ -33,10 +36,13 @@ they evoke, so the pictures exist when the themes do.
 import argparse, json, pathlib, sys
 import numpy as np
 from PIL import Image
+from scipy.ndimage import gaussian_filter
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-STYLES = ["aurora", "hexagon", "frost", "minimal"]
+V2 = ["aurora", "hexagon"]                                   # dark only, drawn at full size
+V3 = ["bloom", "dunes", "waves", "shapes"]                    # dark and light, drawn at half size
+STYLES = V2 + V3
 
 
 def hexrgb(h):
@@ -185,69 +191,194 @@ def hexagon(cv, p, rng):
     return img
 
 
-def frost(cv, p, rng):
-    """Ice: angular crystal facets lit from different sides, bright edges on some, frost speckle, dark calm centre."""
-    h, w = cv.h, cv.w
-    gx, gy = 17, 10
-    idx = np.arange(gx * gy)
-    seeds = np.zeros((gx * gy, 2), np.float32)
-    seeds[:, 0] = (idx // gy + 0.1 + 0.8 * rng.random(len(idx))) / gx * cv.aspect
-    seeds[:, 1] = (idx % gy + 0.1 + 0.8 * rng.random(len(idx))) / gy
-    tone = rng.random(len(idx)).astype(np.float32)
-    ang = rng.random(len(idx)).astype(np.float32) * 2 * np.pi
-    pair = rng.random((len(idx), len(idx))).astype(np.float32); pair = np.maximum(pair, pair.T)   # one random value per touching pair
-    f1 = np.full((h, w), 9.0, np.float32); f2 = np.full((h, w), 9.0, np.float32)
-    shade = np.zeros((h, w), np.float32); lit = np.zeros((h, w), np.float32)
-    for k in range(0, h, 90):
-        sl = slice(k, min(h, k + 90))
-        d = np.sqrt((cv.x[sl][..., None] - seeds[:, 0]) ** 2 + (cv.y[sl][..., None] - seeds[:, 1]) ** 2)
-        order = np.argsort(d, axis=2)[:, :, :2]
-        a = np.take_along_axis(d, order[:, :, :1], 2)[..., 0]; b = np.take_along_axis(d, order[:, :, 1:2], 2)[..., 0]
-        f1[sl], f2[sl] = a, b
-        near, second = order[:, :, 0], order[:, :, 1]
-        shade[sl] = tone[near]
-        lit[sl] = pair[near, second]
-        along = (cv.x[sl] - seeds[near, 0]) * np.cos(ang[near]) + (cv.y[sl] - seeds[near, 1]) * np.sin(ang[near])
-        shade[sl] += along * 6.0                                                     # a gradient across each facet
-    gap = (f2 - f1)
-    edge = np.clip(1 - gap / 0.0030, 0, 1)
-    glint = edge * np.clip((lit - 0.62) / 0.38, 0, 1)                                # only some edges catch the light
-    calm = cv.calm(0.5, 0.40, 0.34, 0.30)
-    depth = np.clip(((cv.x / cv.aspect - 0.5) ** 2 * 2.0 + (cv.y - 0.42) ** 2 * 1.4) * 1.8, 0, 1)   # brighter toward the edges
-    fine = smooth_field(rng, w, h, 70, 2)
-    base = vertical_base(cv, p, 0.03, 0.35)
-    ice = mix(p["accent2"], p["accent3"], 0.55)
-    facets = np.clip(shade, -0.6, 1.6) - 0.5
-    img = base + (facets * (0.06 + 0.45 * depth) * (0.25 + 0.75 * calm))[..., None] * ice * 0.55
-    img = img + ((edge * 0.30 + glint * 1.30) * (0.03 + 0.97 * calm) * (0.3 + 0.7 * depth))[..., None] * mix(ice, p["text"], 0.5) * 0.55
-    # frost speckle: tiny bright grains, thicker toward cracks and the edges
-    r = rng.random((h, w)).astype(np.float32)
-    grains = (r > 1 - (0.0025 + 0.012 * np.clip(1 - gap / 0.05, 0, 1))).astype(np.float32) * (0.4 + 0.6 * rng.random((h, w)).astype(np.float32))
-    img = img + (grains * (0.15 + 0.85 * calm) * (0.25 + 0.75 * depth))[..., None] * p["text"] * 0.45
-    img = img + (np.clip(fine - 0.5, 0, 1) * 0.10 * (0.2 + 0.8 * depth))[..., None] * ice
-    img = img + np.exp(-((cv.y - 1.0) / 0.40) ** 2)[..., None] * p["hot"] * (0.06 if p["hot"] is p["accent"] else 0.10)
+# ----------------------------------------------------------------------------------------------------------------------
+# v3 "OS-grade" styles. Each exists as a dark and a light variant, is computed at half size (1920x1080) because every
+# feature is large and soft, then enlarged to 3840x2160 and dithered. Shading is real: height fields and signed
+# distance fields give normals, which feed a soft half-Lambert light, ambient occlusion, rim light and inner glow.
+WHITE = np.ones(3, np.float32)
+LIGHT_DIR = np.array([-0.45, -0.55, 0.70], np.float32); LIGHT_DIR /= np.linalg.norm(LIGHT_DIR)
+
+
+def blur(a, sigma):
+    return gaussian_filter(a, sigma, mode="nearest")
+
+
+def tones(p, mode):
+    """Colours for one theme and one variant. sky_*: background; dk/mid/lt: the ramp forms are shaded with."""
+    a1, a2, a3 = p["accent"], p["accent2"], p["accent3"]
+    if mode == "dark":
+        return dict(sky_top=mix(p["bg"], p["surface"], 0.45) * 1.15, sky_bot=mix(p["surface"], a2, 0.32) * 0.95,
+                    dk=mix(p["bg"], a2, 0.22), mid=mix(a2, a1, 0.35) * 0.80, lt=mix(a1, a3, 0.40) * 0.90,
+                    glow=a1, spark=p["hot"], shadow=p["bg"] * 0.4, gain=1.0, sh=0.55)
+    return dict(sky_top=mix(WHITE, a3, 0.30) * 0.90, sky_bot=mix(WHITE, a1, 0.24) * 0.86,
+                dk=a2 * 0.72, mid=mix(a2, a1, 0.5) * 0.96, lt=mix(a3, WHITE, 0.55),
+                glow=mix(a3, WHITE, 0.4), spark=p["hot"], shadow=mix(a2, p["bg"], 0.6) * 0.5, gain=0.97, sh=0.30)
+
+
+def sky(cv, t, top=0.0, bottom=1.0):
+    f = np.clip((cv.y - top) / (bottom - top), 0, 1)[..., None]
+    f = f * f * (3 - 2 * f)
+    return mix(t["sky_top"], t["sky_bot"], f)
+
+
+def over(img, col, cover):
+    return img * (1 - cover[..., None]) + col * cover[..., None]
+
+
+def drop_shadow(img, cover, t, dx, dy, sigma, strength):
+    """Darkens img under a blurred, shifted copy of cover. dx, dy in pixels."""
+    sh = blur(np.roll(np.roll(cover, int(dy), 0), int(dx), 1), sigma)
+    return img * (1 - (strength * t["sh"] / 0.55 * sh)[..., None]) + (t["shadow"] * strength * 0.25 * sh[..., None])
+
+
+def aa(cv, px=1.3):
+    return px / cv.h
+
+
+def ao_from_height(z, strength, sigma):
+    return np.clip(1 - strength * (blur(z, sigma) - z), 0.30, 1.0)
+
+
+def shade(cv, n, t, dkc, mdc, ltc):
+    """Half-Lambert ramp colour for unit normals n (h, w, 3)."""
+    d = np.clip(0.5 + 0.5 * (n @ LIGHT_DIR), 0, 1)
+    k = np.clip((d - 0.30) / 0.62, 0, 1); k = k * k * (3 - 2 * k)
+    lo = mix(dkc, mdc, np.clip(k * 2, 0, 1)[..., None]); hi = mix(mdc, ltc, np.clip(k * 2 - 1, 0, 1)[..., None])
+    return np.where((k < 0.5)[..., None], lo, hi)
+
+
+def bloom(cv, p, mode, rng):
+    """One folded, twisted, six-fold form (the Vortex, as a flower of fabric), low right, glowing from inside."""
+    t = tones(p, mode)
+    img = sky(cv, t, 0.0, 1.1)
+    cx, cy, R0 = 0.67 * cv.aspect, 0.55, 0.39
+    dx, dy = cv.x - cx, cv.y - cy
+    r = np.hypot(dx, dy); th = np.arctan2(dy, dx)
+    img = img + np.exp(-(r / (R0 * 1.5)) ** 2)[..., None] * t["glow"] * (0.16 if mode == "dark" else 0.10)
+    layers = [(1.00, 0.0, 0.0), (0.78, 0.55, 0.3), (0.56, 1.1, 0.6), (0.36, 1.7, 0.9)]
+    for k, (sc, ph, tint) in enumerate(layers):
+        u = 0.5 + 0.5 * np.cos(6 * th + ph + 3.2 * (r / R0))                          # six petals, twisting outward
+        Rk = R0 * sc * (0.60 + 0.40 * u ** 0.9)
+        tt = np.clip(r / Rk, 0, 1.2)
+        cover = np.clip((Rk - r) / aa(cv, 1.6) + 0.5, 0, 1)
+        tc = np.clip(tt, 0, 1)
+        z = 0.13 * sc * (0.30 + 0.70 * u) * np.clip(np.sin(np.pi * tc ** 0.8), 0, 1) ** 1.1
+        gy, gx = np.gradient(z, 1.0 / cv.h)
+        n = np.stack([-gx * 1.15, -gy * 1.15, np.ones_like(z)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+        col = shade(cv, n, t, t["dk"], mix(t["mid"], t["dk"], 0.10 * k), mix(t["lt"], t["mid"], 0.07 * k))
+        ao = ao_from_height(z * cover, 11.0, 0.016 * cv.h)[..., None]
+        col = col * ao * (0.68 if mode == "dark" else 0.93)
+        rim = (np.clip(1 - n[..., 2], 0, 1) ** 1.6 * np.clip(-(gx * LIGHT_DIR[0] + gy * LIGHT_DIR[1]) * 2, 0, 1))[..., None]
+        col = col + rim * t["lt"] * 0.35
+        col = col + ((1 - tc) ** 2.2 * u * 0.55)[..., None] * t["glow"] * (0.45 if mode == "dark" else 0.30)     # glow from within
+        img = drop_shadow(img, cover, t, 0.008 * cv.h, 0.014 * cv.h, 0.014 * cv.h, 0.9)
+        img = over(img, col, cover)
+    img = img + np.exp(-(r / (0.07 * R0 * 3)) ** 2)[..., None] * t["glow"] * 0.55
     return img
 
 
-def minimal(cv, p, rng):
-    img = vertical_base(cv, p, 0.05, 0.35)
-    x, y = cv.x, cv.y
-    img = img + np.exp(-(((x - 0.74 * cv.aspect) / 0.60) ** 2 + ((y - 0.72) / 0.42) ** 2))[..., None] * p["hot"] * (0.13 if p["hot"] is p["accent"] else 0.10)      # off-centre glow, lower right
-    img = img + np.exp(-(((x - 0.15 * cv.aspect) / 0.50) ** 2 + ((y - 0.15) / 0.35) ** 2))[..., None] * p["accent2"] * 0.06     # cooler echo, upper left
-    vig = np.clip(((x / cv.aspect - 0.5) ** 2 + (y - 0.5) ** 2) * 1.6, 0, 1)[..., None]
-    img = img * (1 - 0.30 * vig)
-    # a hairline near the bottom and a very small Vortex mark in the middle of it
-    line = np.clip(1 - np.abs(y - 0.925) / (1.2 / 1080), 0, 1) * np.clip(1 - np.abs(x / cv.aspect - 0.5) / 0.42, 0, 1) ** 0.6
-    img = img + (line * 0.10)[..., None] * p["text"]
-    mx, my = x - 0.5 * cv.aspect, y - 0.925
-    for r, ang in [(0.020, 0.0), (0.014, 0.26), (0.008, 0.52)]:
-        d = hex_sdf(mx, my, ang)
-        ring = np.clip(1 - np.abs(d - r) / (1.5 / 1080), 0, 1)
-        img = img + (ring * 0.35)[..., None] * p["text"] * 0.8
+def ridge_curve(rng, xs, base, amp, waves=3, slope=0.0):
+    y = np.zeros_like(xs)
+    for j in range(waves):
+        f = (0.55 + 0.75 * j) * (0.8 + 0.4 * rng.random())
+        y += np.sin(2 * np.pi * (f * xs + rng.random())) * amp / (1 + 0.8 * j)
+    return base - y + slope * (xs - 0.5)
+
+
+def dunes(cv, p, mode, rng):
+    """Layered hills with atmospheric depth, a low sun and soft light rays; calm sky above."""
+    t = tones(p, mode)
+    img = sky(cv, t, 0.0, 0.62)
+    sx, sy = (0.64 + 0.10 * (rng.random() - 0.5)) * cv.aspect, 0.55
+    d = np.hypot(cv.x - sx, (cv.y - sy) * 1.25)
+    gl = (0.55 if mode == "dark" else 0.35)
+    img = img + np.exp(-(d / 0.34) ** 2)[..., None] * t["glow"] * gl * 0.45 + np.exp(-(d / 0.09) ** 2)[..., None] * mix(t["glow"], WHITE, 0.4) * gl * 0.35
+    ang = np.arctan2(cv.x - sx, sy - cv.y + 1e-3)
+    rays = (0.5 + 0.5 * np.sin(ang * 11 + 3 * smooth_field(rng, cv.w, cv.h, 3))) ** 3
+    img = img + (rays * np.exp(-d / 0.55) * np.clip((sy + 0.15 - cv.y) * 3, 0, 1))[..., None] * t["glow"] * (0.10 if mode == "dark" else 0.07)
+    xs = cv.x / cv.aspect
+    n = 5
+    for k in range(n):
+        f = k / (n - 1)
+        yk = ridge_curve(rng, xs[0], 0.60 + 0.085 * k, 0.020 + 0.016 * k, 3, slope=(0.05 if k % 2 else -0.05))[None, :]
+        slope = np.gradient(yk, 1.0 / cv.h, axis=1)
+        cover = np.clip((cv.y - yk) / aa(cv, 1.8) + 0.5, 0, 1)
+        haze = mix(t["sky_bot"], t["glow"], 0.12)
+        top = mix(haze, t["mid"], f ** 0.9 * 0.85 + 0.05); bot = mix(top, t["dk"], 0.55 + 0.35 * f)
+        v = np.clip((cv.y - yk) / (0.24 - 0.05 * f), 0, 1)[..., None]
+        col = mix(top, bot, v * v * (3 - 2 * v))
+        lit = np.tanh(slope * 7.0)[..., None]                                          # the slope toward the sun catches light
+        col = col * (1 + 0.28 * lit * (1.0 - 0.4 * f)) + np.exp(-((cv.y - yk) / 0.0035) ** 2)[..., None] * t["glow"] * (0.22 - 0.12 * f)
+        img = over(img, col, cover)
+    vig = np.clip(((xs - 0.5) ** 2 + (cv.y - 0.5) ** 2) * 1.2, 0, 1)[..., None]
+    return img * (1 - 0.18 * vig)
+
+
+def waves(cv, p, mode, rng):
+    """Flowing, twisting ribbons crossing the lower half, lit softly from the upper left; the top third stays open."""
+    t = tones(p, mode)
+    img = sky(cv, t, 0.0, 1.0)
+    img = img + np.exp(-(((cv.x - 0.30 * cv.aspect) / 0.9) ** 2 + ((cv.y - 0.95) / 0.35) ** 2))[..., None] * t["glow"] * (0.12 if mode == "dark" else 0.08)
+    xs = cv.x / cv.aspect
+    # base y, amplitude, slope, ribbon half width, twist count, colour index, phase
+    spec = [(0.90, 0.060, -0.26, 0.15, 0.7, 0, 0.3), (1.02, 0.050, -0.14, 0.16, 0.5, 1, 1.9),
+            (0.76, 0.055, -0.34, 0.095, 0.9, 2, 4.0), (0.62, 0.040, -0.38, 0.045, 1.2, 3, 5.2)]
+    ramps = [(t["dk"], t["mid"], t["lt"]), (mix(t["dk"], t["mid"], 0.3), t["lt"], mix(t["lt"], WHITE, 0.25)),
+             (t["dk"], mix(t["mid"], t["lt"], 0.3), t["lt"]), (t["dk"] * 0.8, t["spark"] * 0.55 + t["mid"] * 0.3, mix(t["spark"], t["lt"], 0.45))]
+    for (base, amp, sl, w0, tw, ci, ph) in spec:
+        yc = base + amp * np.sin(2 * np.pi * (0.55 * xs + ph)) + 0.5 * amp * np.sin(2 * np.pi * (1.3 * xs + 2 * ph)) + sl * (xs - 0.5)
+        yc = yc[0][None, :] if yc.ndim == 2 else yc[None, :]
+        c = np.cos(2 * np.pi * (tw * xs[0] * 0.5 + ph))[None, :]
+        w = w0 * (0.55 + 0.45 * np.abs(c)); face = c
+        v = (cv.y - yc) / np.maximum(w, 1e-3)
+        cover = np.clip((1 - np.abs(v)) * np.maximum(w, 1e-3) / aa(cv, 1.6) + 0.5, 0, 1)
+        vv = np.clip(v, -1, 1)
+        nz = np.sqrt(np.clip(1 - vv * vv, 0, 1))
+        dyc = np.gradient(yc, 1.0 / cv.h, axis=1)
+        n = np.stack([-dyc * nz * 0.6, vv * face, nz], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True) + 1e-6
+        col = shade(cv, n, t, *ramps[ci])
+        col = col * (0.84 + 0.16 * face)[..., None] * (0.72 + 0.28 * nz)[..., None]
+        col = col + (np.clip(1 - nz, 0, 1) ** 2.2 * 0.18)[..., None] * ramps[ci][2]
+        img = drop_shadow(img, cover, t, 0.006 * cv.h, 0.030 * cv.h, 0.026 * cv.h, 0.9)
+        img = over(img, col, cover)
     return img
 
 
-RENDER = {"aurora": aurora, "hexagon": hexagon, "frost": frost, "minimal": minimal}
+def sd_round_box(x, y, hx, hy, r):
+    qx, qy = np.abs(x) - hx + r, np.abs(y) - hy + r
+    return np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+
+
+def shapes(cv, p, mode, rng):
+    """Large overlapping rounded shapes (pills, a rounded hexagon, a disc, an arc) with soft shadows; matte, two hues and an accent."""
+    t = tones(p, mode)
+    img = sky(cv, t, 0.0, 1.0)
+    A = cv.aspect
+    def rot(cx, cy, ang):
+        c, s = np.cos(ang), np.sin(ang); x, y = cv.x - cx * A, cv.y - cy
+        return x * c + y * s, -x * s + y * c
+    ramp_a = (t["dk"], t["mid"]); ramp_b = (mix(t["dk"], t["mid"], 0.4), t["lt"]); ramp_c = (t["mid"] * 0.9, t["spark"] * 0.6 + t["lt"] * 0.4)
+    items = []
+    x, y = rot(0.90, 0.78, 0.0); items.append((np.hypot(x, y) - 0.52, ramp_a))                                # big disc, bleeds off the right
+    x, y = rot(0.46, 1.02, -0.30); items.append((sd_round_box(x, y, 0.70, 0.150, 0.150), ramp_b))              # long pill along the bottom
+    x, y = rot(0.70, 0.66, 0.0); items.append((hex_sdf(x, y, 0.2) * 0.866 - 0.150, ramp_c))                   # rounded hexagon, the accent
+    x, y = rot(0.14, 0.90, 0.0); items.append((np.hypot(x, y) - 0.20, ramp_a))
+    px = 1.0 / cv.h
+    for i, (d, (c_lo, c_hi)) in enumerate(items):
+        if i == 2: d = d - 0.050                                                    # round the hexagon's corners
+        gy, gx = np.gradient(d, px)
+        cover = np.clip(0.5 - d / aa(cv, 1.5), 0, 1)
+        grad = np.clip(cv.x / A * -0.35 + cv.y * 0.65 + 0.2, 0, 1)[..., None]
+        col = mix(c_hi, c_lo, grad)
+        edge = np.exp(-np.maximum(-d, 0) / 0.022) * np.clip(-(gx * LIGHT_DIR[0] + gy * LIGHT_DIR[1]) * 1.6, 0, 1)      # light catching the lit edge
+        col = col + edge[..., None] * t["lt"] * 0.22
+        img = drop_shadow(img, cover, t, 0.010 * cv.h, 0.026 * cv.h, 0.024 * cv.h, 0.95)
+        img = over(img, col, cover)
+    return img
+
+
+RENDER = {"aurora": aurora, "hexagon": hexagon}
+RENDER3 = {"bloom": bloom, "dunes": dunes, "waves": waves, "shapes": shapes}
 
 
 def finish(img, rng, grain=1.1):
@@ -262,31 +393,49 @@ def finish(img, rng, grain=1.1):
     return Image.fromarray(out, "RGB")
 
 
+def upscale(img, w, h):
+    """Smooth enlargement of a float RGB picture (everything in v3 pictures is soft, so bicubic is enough)."""
+    chans = [np.asarray(Image.fromarray(np.ascontiguousarray(img[..., c]), "F").resize((w, h), Image.BICUBIC)) for c in range(3)]
+    return np.stack(chans, -1)
+
+
+def save(im, dest, fmt, quality, subsampling):
+    if fmt == "png": im.save(dest, optimize=True)
+    elif fmt == "webp": im.save(dest, quality=quality, method=6)
+    else: im.save(dest, quality=quality, subsampling=subsampling, optimize=True, progressive=True)
+    print(f"{dest.parent.name}/{dest.name}  {dest.stat().st_size / 1e6:.2f} MB", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--theme", choices=list(LABELS) + ["all"], default="all")
     ap.add_argument("--style", choices=STYLES + ["all"], default="all")
+    ap.add_argument("--mode", choices=["dark", "light", "both"], default="both", help="v3 styles only")
     ap.add_argument("--size", default="3840x2160")
     ap.add_argument("--format", choices=["jpg", "png", "webp"], default="jpg")
-    ap.add_argument("--quality", type=int, default=80)
+    ap.add_argument("--quality", type=int, default=None, help="default 80 for aurora and hexagon, 85 for the v3 styles")
     ap.add_argument("--out", default=str(HERE))
     a = ap.parse_args()
     w, h = (int(v) for v in a.size.lower().split("x"))
     themes = list(LABELS) if a.theme == "all" else [a.theme]
     styles = STYLES if a.style == "all" else [a.style]
-    cv = Canvas(w, h)
+    modes = ["dark", "light"] if a.mode == "both" else [a.mode]
+    cv, small = Canvas(w, h), None
     for t in themes:
         p = palette(t)
         (pathlib.Path(a.out) / t).mkdir(parents=True, exist_ok=True)
         for s in styles:
             rng = np.random.default_rng(sum(map(ord, t)) * 131 + sum(map(ord, s)) * 17)      # the same pictures every run
-            img = RENDER[s](cv, p, rng)
-            im = finish(np.clip(img, 0, 1), rng)
-            dest = pathlib.Path(a.out) / t / f"{s}.{a.format}"
-            if a.format == "png": im.save(dest, optimize=True)
-            elif a.format == "webp": im.save(dest, quality=a.quality, method=6)
-            else: im.save(dest, quality=a.quality, subsampling=0, optimize=True, progressive=True)
-            print(f"{dest.relative_to(pathlib.Path(a.out))}  {dest.stat().st_size / 1e6:.1f} MB", flush=True)
+            if s in RENDER:
+                im = finish(np.clip(RENDER[s](cv, p, rng), 0, 1), rng)
+                save(im, pathlib.Path(a.out) / t / f"{s}.{a.format}", a.format, a.quality or 80, 0)
+                continue
+            small = small or Canvas(w // 2, h // 2)
+            for m in modes:
+                rng = np.random.default_rng(sum(map(ord, t)) * 131 + sum(map(ord, s)) * 17)
+                img = np.clip(RENDER3[s](small, p, m, rng), 0, 1).astype(np.float32)
+                im = finish(np.clip(upscale(img, w, h), 0, 1), rng, 2.2)
+                save(im, pathlib.Path(a.out) / t / f"{s}-{m}.{a.format}", a.format, a.quality or 85, 0)
 
 
 if __name__ == "__main__":
