@@ -157,7 +157,7 @@ ok(NR("rep", "annual-report.pdf") >= 0.62 && NR("rep", "annual-report.pdf") < 0.
 ok(NR("ffx", "Firefox") > 0.1 && NR("ffx", "Firefox") <= 0.35 && NR("xyz", "Firefox") === 0 && NR("", "x") === 0, "relevance: letters in order are weak, no match is 0");
 ok(NR("annual pdf", "annual-report.pdf") >= 0.4 && NR("annual pdf", "annual-report.pdf") < 0.5, "relevance: every word of the query");
 ok(NR("rep", "report") > NR("rep", "reportxxxxxxxx") && NR("fire", "firefox") > NR("fire", "firefox-developer-edition"), "relevance: shorter text scores higher in a class");
-ok(QR.fileRelevance("rep", "report.pdf", 134, 134) > QR.fileRelevance("rep", "report.pdf", 60, 134) && QR.fileRelevance("rep", "x.txt", 134, 134) === 0.25 && QR.fileRelevance("rep", "report", 1, 0) < 0.7, "file relevance: name first, daemon score scaled by the best of the answer");
+ok(QR.fileRelevance("rep", "report.pdf", 134, 134) === NR("rep", "report.pdf") && QR.fileRelevance("rep", "report.pdf", 0, 134) === 0.8 * NR("rep", "report.pdf") && QR.fileRelevance("rep", "x.txt", 134, 134) === 0.25 && QR.fileRelevance("rep", "report", 1, 0) < QR.fileRelevance("rep", "report", 134, 134), "file relevance: the best-scored file is worth its name match, a low daemon score costs at most a fifth, a folder-only hit stays weak");
 ok(JSON.stringify(QR.parseMode("> ls -la")) === '{"mode":"commands","text":"ls -la"}' && QR.parseMode("?cats").mode === "web" && QR.parseMode(":fire").text === "fire" && QR.parseMode("12*7").mode === "all", "prefix modes");
 const item = (key, source, title, rel, more) => Object.assign({ key, source, title, rel }, more);
 const mixed = [

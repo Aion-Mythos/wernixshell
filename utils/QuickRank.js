@@ -50,13 +50,15 @@ function nameRelevance(query, text) {
 }
 
 // A wernixd result. Its own score already holds its frecency (what you open, and how recently) and the file's age, but
-// it is only comparable inside one answer, so it is scaled by the best score of that answer. The name decides most:
-// a file that only matched through its folder name stays weak.
-//   relevance = 0.7 * nameRelevance + 0.3 * score / bestScore        (0.25 * score / bestScore without a name hit)
+// it is only comparable inside one answer, so it is scaled by the best score of that answer. The name decides: a file
+// that is the best of its answer is worth exactly its name match, one that scored much lower (rarely opened, old, deep
+// in the tree) loses up to a fifth of it, and a file that only matched through its folder name stays weak. So a file
+// never gets an advantage over another source just for being a file.
+//   relevance = nameRelevance * (0.8 + 0.2 * score / bestScore)      (0.25 * score / bestScore without a name hit)
 function fileRelevance(query, name, score, bestScore) {
     const nameRel = nameRelevance(query, name);
     const scaled = bestScore > 0 ? Math.max(0, Math.min(1, score / bestScore)) : 0;
-    return nameRel > 0 ? 0.7 * nameRel + 0.3 * scaled : 0.25 * scaled;
+    return nameRel > 0 ? nameRel * (0.8 + 0.2 * scaled) : 0.25 * scaled;
 }
 
 // 0 = pinned on top (an exact calculator or conversion result, the command you typed), 1 = ranked, 2 = the web fallback.
