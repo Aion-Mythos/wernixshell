@@ -14,6 +14,7 @@ Singleton {
         { file: "Fonts",              name: "Fonts",             icon: "font_download", about: "Main font, clock, icons", category: "appearance" },
         // Desktop
         { file: "LauncherPage",       name: "Launcher",          icon: "apps",          about: "Views, favourites, hidden apps", category: "desktop" },
+        { file: "QuickPage",          name: "Quick",             icon: "manage_search",          about: "Search popup, sources, file search", category: "desktop" },
         { file: "NotificationsPage",  name: "Notifications",     icon: "notifications", about: "Popups, timeouts, history", category: "desktop" },
         // System
         { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and connections", category: "system" },
@@ -34,7 +35,7 @@ Singleton {
         "pages/ThemeMode.qml": "Light or dark", "pages/ThemeDynamic.qml": "Dynamic theme", "pages/ThemeStyle.qml": "Style", "pages/ThemeApply.qml": "Apply to apps",
         "pages/DesktopPage.qml": "Desktop", "pages/BarPage.qml": "Bar", "pages/Wallpapers.qml": "Wallpapers", "pages/LiveWallpapers.qml": "Live wallpapers",
         "pages/AnimationsPage.qml": "Animations",
-        "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Desktop › Advanced", "pages/LauncherAdvanced.qml": "Advanced",
+        "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Desktop › Advanced", "pages/LauncherAdvanced.qml": "Advanced", "pages/QuickSources.qml": "Sources",
         "pages/RegionAdvanced.qml": "Advanced", "pages/LiveAdvanced.qml": "Live wallpapers › Advanced", "pages/AboutAdvanced.qml": "Advanced",
         "pages/LockClock.qml": "Clock", "pages/LockBackground.qml": "Background", "pages/LockWidgets.qml": "Widgets", "pages/LockSecurity.qml": "Password & Security", "pages/LockAnimations.qml": "Animations", "pages/LockMonitors.qml": "Monitors", "pages/LockPresets.qml": "Presets"
     })
@@ -114,6 +115,16 @@ Singleton {
         { id: "lau.danger",     page: "LauncherPage", sub: "pages/LauncherAdvanced.qml", title: "Dangerous actions", description: "Show Log out, Reboot and Shut down under >", keywords: "power reboot shutdown logout" },
         { id: "lau.hidden",     page: "LauncherPage", sub: "pages/LauncherAdvanced.qml", title: "Hidden apps", description: "Apps you hid from the launcher", keywords: "unhide show" },
         { id: "lau.favs",       page: "LauncherPage", sub: "pages/LauncherAdvanced.qml", title: "Favourites", description: "Apps pinned at the top of the launcher", keywords: "pinned" },
+        { id: "quick.sources", page: "QuickPage", title: "Quick sources", description: "What the search popup looks through, and in which order", keywords: "alt space search popup files apps windows clipboard emoji calculator commands" },
+        { id: "quick.sourceList", page: "QuickPage", sub: "pages/QuickSources.qml", title: "Quick source order", description: "Switch sources on or off and move them up or down", keywords: "reorder enable disable" },
+        { id: "quick.engine", page: "QuickPage", title: "Web search engine", description: "Where “Search the web for…” goes", keywords: "duckduckgo google brave bing startpage wikipedia browser quick" },
+        { id: "quick.customEngine", page: "QuickPage", title: "Custom search address", description: "Your own web search address, %s is what you typed", keywords: "url engine quick" },
+        { id: "quick.terminal", page: "QuickPage", title: "Terminal for commands", description: "The terminal that runs what you type after > in Quick", keywords: "kitty foot alacritty ghostty shell command quick" },
+        { id: "quick.preview", page: "QuickPage", title: "Quick preview pane", description: "A preview of the selected result on the right", keywords: "thumbnail image text quick wide" },
+        { id: "quick.timing", page: "QuickPage", title: "Show file search time", description: "How long the file search took", keywords: "speed milliseconds quick wernixd" },
+        { id: "quick.status", page: "QuickPage", title: "wernixd status", description: "Whether the file-search daemon is running, and how many files it knows", keywords: "files index daemon search quick running" },
+        { id: "quick.reindex", page: "QuickPage", title: "Reindex files", description: "Make wernixd read all your files again", keywords: "wernixd rebuild index files quick" },
+        { id: "quick.keybind", page: "QuickPage", title: "Quick shortcut", description: "Alt + Space opens Quick; tap Super for the launcher", keywords: "keybind hotkey shortcut alt space super launcher" },
         { id: "not.dnd",        page: "NotificationsPage", title: "Do Not Disturb", description: "Hide popups, keep them in the history", keywords: "dnd quiet silence" },
         { id: "not.time",       page: "NotificationsPage", title: "Popup time", description: "How long a popup stays on screen", keywords: "timeout duration" },
         { id: "not.history",    page: "NotificationsPage", title: "History", description: "Saved notifications", keywords: "clear delete" },
