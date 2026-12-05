@@ -14,9 +14,9 @@ Rectangle {
     focus: true
 
     // Colours and options from theme.conf (sync-sddm.sh keeps them in step with the shell), with the dark defaults.
-    readonly property color bg: config.background || "#161D21"
+    readonly property color bg: config.background || "#0A0F12"
     readonly property color accent: config.accent || "#9EB9CB"
-    readonly property color ink: config.text || "#E4EAEE"
+    readonly property color ink: config.text || "#E6EAED"
     readonly property string timeFormat: config.timeFormat || "HH:mm"
     readonly property bool is12: timeFormat.indexOf("AP") >= 0
     readonly property real s: Math.max(0.45, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080

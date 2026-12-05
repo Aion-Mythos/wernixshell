@@ -1,8 +1,8 @@
 # Wernix OS boot splash: the mark's three rings turn around the accent core, a thin line fills as the boot goes on.
-# Plymouth "script" module. Drawn on the same dark tone as the shell, the rings in the text colour, the core in the accent.
+# Plymouth "script" module. Drawn on Wernix Deep (#0a0f12), the rings in the text colour (#e6eaed), the core in the accent (#9eb9cb).
 
-Window.SetBackgroundTopColor(0.086, 0.114, 0.129);
-Window.SetBackgroundBottomColor(0.086, 0.114, 0.129);
+Window.SetBackgroundTopColor(0.039, 0.059, 0.071);
+Window.SetBackgroundBottomColor(0.039, 0.059, 0.071);
 
 W = Window.GetWidth();
 H = Window.GetHeight();

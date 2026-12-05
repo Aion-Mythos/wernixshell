@@ -10,9 +10,11 @@ Seven themes (Wernix, Multani, Foundry, Nightshade, Jamun, Graphite, Verdigris),
 | shapes | `shapes-dark.jpg`, `shapes-light.jpg` | Overlapping rounded shapes with soft shadows |
 | glass | `glass-dark.jpg`, `glass-light.jpg` | Frosted glass panes with refraction, bright edges and soft caustics |
 
-Everything is drawn by `generate.py` (numpy, scipy, Pillow) from the Colour System 6 palettes in `docs/design/wernix-tokens.json` (dark pictures use the lifted, tinted dark surfaces, never black), so the pictures are original and
+Everything is drawn by `generate.py` (numpy, scipy, Pillow) from the Colour System 7 palettes in `docs/design/wernix-colors.css` (dark pictures start from the Deep surfaces, near-black with a hint of the theme colour, never pure black), so the pictures are original and
 reproducible. They are GPL-3.0-only like the rest of the repository. In the pickers only the variant that matches the
 current theme mode (dark or light) is listed, and switching the mode swaps a bundled `-dark`/`-light` wallpaper for its twin.
+
+**Tinted.** The Tinted dark variant (an Easter egg in Theme Center, see `docs/themes.md`) uses the `-dark` pictures: near-black pictures sit fine on the lifted surfaces, and `-tinted` twins would add about 10 MB (the folder is 19 MB). `python3 assets/wallpapers/generate.py --tinted` draws them (`<style>-tinted.jpg`) if you want to experiment; the shell has no swap for them, so they are not shipped.
 
 ## Design principles
 

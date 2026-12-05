@@ -12,6 +12,8 @@ Item {
     property string hoverId: ""                        // variant under the mouse, previewed while hovering
     readonly property string shown: hoverId !== "" ? hoverId : active ? Settings.theme.flavour : theme.flavours[0].id
     readonly property var flavour: theme.flavours.find(f => f.id === shown) ?? theme.flavours[0]
+    // The dark tile shows the Tinted colours while Tinted is on.
+    readonly property var swatch: Settings.theme.themeVariant === "tinted" && flavour.swatchTinted ? flavour.swatchTinted : flavour.swatch
 
     height: tile.height + 8 + name.height + (theme.flavours.length > 1 ? chips.height + 6 : 0)
 
@@ -19,7 +21,7 @@ Item {
         id: tile
         width: parent.width; height: Math.round(width * 0.6)
         radius: Theme.radius(16)
-        color: "#" + card.flavour.swatch[0]            // the theme's own background colour
+        color: "#" + card.swatch[0]            // the theme's own background colour
         Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
 
         // The accent strip along the bottom: primary, secondary, tertiary and a surface tone.
@@ -31,7 +33,7 @@ Item {
                 Rectangle {
                     required property int modelData
                     width: (tile.width - 20 - 12) / 4; height: 14; radius: Theme.radius(7)
-                    color: "#" + card.flavour.swatch[modelData]
+                    color: "#" + card.swatch[modelData]
                     Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
                 }
             }

@@ -1,45 +1,45 @@
 #!/usr/bin/env python3
-"""Builds the seven native Wernix themes (Colour System 6) from docs/design/wernix-tokens.json.
+"""Builds the seven native Wernix themes (Colour System 7) from docs/design/wernix-colors.css.
 
     python3 data/themes/build_native.py
 
-Writes data/themes/<id>/{dark,light}.json in the shell's Material-style roles. Nothing is hand-copied: every hex
-comes from the token file. Only the 16 terminal slots (term0..15) blend a status colour toward its light or dark
-anchor, because a terminal needs brighter and dimmer variants than the UI's status tokens provide.
-The theme index (index.json) is edited by hand; swatches are printed at the end for it.
+The CSS file is the one source of truth. wernix_css.py resolves it the way a browser would (cascade, var(), color-mix), and
+this script writes, for every palette:
+    data/themes/<id>/dark.json          Wernix Deep (the default dark look)
+    data/themes/<id>/dark-tinted.json   the Tinted dark variant (the Easter egg in Theme Center)
+    data/themes/<id>/light.json
+in the shell's Material-style roles (docs/design/colour-system.md has the mapping), plus docs/design/wernix-tokens.json, the
+resolved export of the same CSS for other code (the wallpaper generator reads it through wernix_css.py directly), and it
+refreshes the native entries of data/themes/index.json (swatches, `variants`). Nothing is hand-copied: every hex comes from
+the CSS. Only the 16 terminal slots (term0..15) blend a status colour toward its light or dark anchor, because a terminal
+needs brighter and dimmer variants than the UI's status tokens provide.
 """
-import json, re
+import json, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-TOK = json.load(open(HERE.parent.parent / "docs/design/wernix-tokens.json"))
+sys.path.insert(0, str(HERE))
+from wernix_css import Css, PALETTES
 
-# theme folder -> palette id in the token file. "wernixos" keeps its old id (it is the default theme and the base layer).
+ROOT = HERE.parent.parent
+CSS = Css.load()
+
+# theme folder -> palette id in the CSS. "wernixos" keeps its old id (it is the default theme and the base layer).
 THEMES = {"wernixos": "wernix", "verdigris": "verdigris", "multani": "multani", "foundry": "foundry",
           "nightshade": "nightshade", "jamun": "jamun", "graphite": "graphite"}
+LABELS = {"wernixos": "Wernix", "verdigris": "Verdigris", "multani": "Multani", "foundry": "Foundry",
+          "nightshade": "Nightshade", "jamun": "Jamun", "graphite": "Graphite"}
+# file name -> (data-theme, data-variant, mode written into the file)
+STATES = {"dark": ("dark", None, "dark"), "dark-tinted": ("dark", "tinted", "dark"), "light": ("light", None, "light")}
+PRIMITIVE = re.compile(r"^(accent|neutral|success|warning|error|info)-\d+$")
 
 
-def resolve(pid, mode):
-    """Every semantic and component token of one palette in one mode, as plain hex (or rgba for scrim)."""
-    p = TOK["palettes"][pid]
-    prim = {}
-    for ramp in ("accent", "neutral"):
-        for k, v in p[ramp].items(): prim[f"{ramp}-{k}"] = v
-    for fam, steps in p["status"].items():
-        for k, v in steps.items(): prim[f"{fam}-{k}"] = v
-    sem = dict(TOK["semantic"][mode])
-    ov = TOK["overrides"].get(pid)
-    if ov and mode == "dark":
-        for k, v in ov["night_primitives"].items(): prim["night-" + k] = v
-        for k, v in ov["dark"].items(): sem[k] = f"var(--{v})"          # "night-bg" / "accent-300" are primitives
-    def get(name, depth=0):
-        if depth > 8: raise RuntimeError("token loop at " + name)
-        if name in prim: return prim[name]
-        v = sem[name]
-        m = re.fullmatch(r"var\(--([a-z0-9-]+)\)", v)
-        return get(m.group(1), depth + 1) if m else v
-    out = {k: get(k) for k in sem}
-    out["scrim"] = sem["scrim"] if pid != "wernix" or mode == "light" else "rgba(2,6,10,0.72)"
+def resolve(pid, state):
+    """Every semantic and component token of one palette in one state, as plain hex (or rgba for scrim), plus its primitives."""
+    theme, variant, _ = STATES[state]
+    all_ = CSS.resolve(palette=pid, theme=theme, variant=variant)
+    prim = {k: v for k, v in all_.items() if PRIMITIVE.match(k)}
+    out = {k: v for k, v in all_.items() if not PRIMITIVE.match(k) and not k.startswith("night-")}
     out["_prim"] = prim
     return out
 
@@ -49,11 +49,12 @@ def rgb(x): x = h(x); return [int(x[i:i + 2], 16) for i in (0, 2, 4)]
 def mix(a, b, t): return "".join(f"{round(p + (q - p) * t):02x}" for p, q in zip(rgb(a), rgb(b)))
 
 
-def build(tid, pid, mode):
-    t = resolve(pid, mode)
-    P = t["_prim"]
-    other = resolve(pid, "light" if mode == "dark" else "dark")
+def build(tid, pid, state):
+    t = resolve(pid, state)
+    mode = STATES[state][2]
     dark = mode == "dark"
+    P = resolve(pid, "dark" if dark else "light")["_prim"]       # fixed roles and key colours use the ramps as written (deep), so they are the same in every variant
+    other = resolve(pid, "light" if dark else "dark")
     # Elevation ladder. In dark mode raised/overlay/hover often share a value, so the top step falls back to border-default.
     lowest, low = t["surface-sunken"], t["background-default"]
     if dark:
@@ -91,6 +92,7 @@ def build(tid, pid, mode):
         "primary_paletteKeyColor": P["accent-500"], "secondary_paletteKeyColor": P["accent-400"],
         "tertiary_paletteKeyColor": P["neutral-500"], "neutral_paletteKeyColor": P["neutral-500"],
         "neutral_variant_paletteKeyColor": P["neutral-600"],
+        "surfaceHover": t["surface-hover"], "errorHover": t["error-solid-hover"],     # the hover steps (dark: neutral-750, or Wernix's own night hover)
         "scrim": "".join(f"{int(v):02x}" for v in re.findall(r"[\d.]+", t["scrim"])[:3]), "shadow": "000000",
     }
     # Terminal colours: status 500 blended toward its 100 (dark) or 900 (light) anchor; brights go further.
@@ -108,14 +110,48 @@ def build(tid, pid, mode):
         "term14": st("info", b), "term15": t["text-primary"],
     })
     c = {k: h(v) for k, v in sorted(c.items(), key=lambda kv: kv[0].lower())}
-    return {"name": tid, "flavour": mode, "mode": mode, "colours": c}
+    return {"name": tid, "flavour": state, "mode": mode, "colours": c}
+
+
+def export_tokens():
+    """docs/design/wernix-tokens.json: the CSS resolved for every palette and state (semantic + component tokens, and the primitives)."""
+    out = {"name": "Wernix OS colour system", "source": "docs/design/wernix-colors.css (generated by data/themes/build_native.py; never edit by hand)",
+           "default": {"palette": "wernix", "theme": "dark", "variant": "deep"}, "palettes": {}}
+    for pid in PALETTES:
+        entry = {"states": {}}
+        for state in STATES:
+            t = resolve(pid, state)
+            prim = t.pop("_prim")
+            night = {k: v for k, v in CSS.resolve(palette=pid, theme=STATES[state][0], variant=STATES[state][1]).items() if k.startswith("night-")} if pid == "wernix" else {}
+            entry["states"][state] = {"primitives": prim, **({"night": night} if night else {}), "tokens": t}
+        out["palettes"][pid] = entry
+    json.dump(out, open(ROOT / "docs/design/wernix-tokens.json", "w"), indent=1); open(ROOT / "docs/design/wernix-tokens.json", "a").write("\n")
+
+
+def update_index(swatches):
+    """Native themes: refresh each flavour's swatch and mark the theme as having Deep and Tinted dark."""
+    path = HERE / "index.json"
+    index = json.load(open(path))
+    for entry in index:
+        tid = entry["id"]
+        if tid not in THEMES: continue
+        entry["variants"] = ["deep", "tinted"]
+        for f in entry["flavours"]:
+            f["swatch"] = swatches[tid][f["id"]]
+            if f["id"] == "dark": f["swatchTinted"] = swatches[tid]["dark-tinted"]
+    open(path, "w").write(json.dumps(index, indent=1, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
+    swatches = {}
     for tid, pid in THEMES.items():
         (HERE / tid).mkdir(exist_ok=True)
-        for mode in ("dark", "light"):
-            theme = build(tid, pid, mode)
-            json.dump(theme, open(HERE / tid / f"{mode}.json", "w"), indent=2); open(HERE / tid / f"{mode}.json", "a").write("\n")
+        swatches[tid] = {}
+        for state in STATES:
+            theme = build(tid, pid, state)
+            json.dump(theme, open(HERE / tid / f"{state}.json", "w"), indent=2); open(HERE / tid / f"{state}.json", "a").write("\n")
             c = theme["colours"]
-            print(tid, mode, "swatch", [c[k] for k in ("background", "surfaceContainerHigh", "primary", "secondary", "tertiary")])
+            swatches[tid][state] = [c[k] for k in ("background", "surfaceContainerHigh", "primary", "secondary", "tertiary")]
+            print(tid, state, "swatch", swatches[tid][state])
+    export_tokens()
+    update_index(swatches)

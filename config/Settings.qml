@@ -24,6 +24,7 @@ Singleton {
     readonly property var defaults: ({
         theme: {
             name: "wernixos", flavour: "dark",                      // a theme folder + variant; "dynamic" = colours from the wallpaper; "custom:<id>" = yours
+            themeVariant: "deep",                                   // dark look of the seven Wernix palettes: "deep" (near-black) | "tinted" (lifted, coloured); a small secret in Theme Center
             mode: "dark",                                           // the mode in use right now: "dark" | "light"
             modeSource: "manual",                                   // who picks the mode: "manual" | "system" | "time" | "sunset"
             darkFrom: "19:00", darkUntil: "07:00",                  // the dark hours for modeSource "time"
@@ -113,6 +114,7 @@ Singleton {
     readonly property QtObject theme: QtObject {
         readonly property string name: root.get("theme", "name")
         readonly property string flavour: root.get("theme", "flavour")   // file name, e.g. "mocha-dark"
+        readonly property string themeVariant: root.get("theme", "themeVariant")   // "deep" | "tinted" (only dark Wernix palettes show it)
         readonly property string mode: root.get("theme", "mode")
         readonly property string modeSource: root.get("theme", "modeSource")
         readonly property string darkFrom: root.get("theme", "darkFrom")
@@ -264,10 +266,10 @@ Singleton {
     // ---- reset and undo (used by the Settings window) ---------------------------------------------------------------
     // The last change is remembered with the values it replaced, so Settings can offer "Undo". Changes made in a quick
     // burst (dragging a slider) count as one. Things the shell changes by itself (dragging a widget, the automatic dark
-    // mode) are not remembered.
+    // mode, the tint sun in Theme Center, which has its own toast) are not remembered.
     property var lastChange: null                // { group, keys, before: { key: oldValue }, time }
     property bool undoing: false
-    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "theme.mode"]
+    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "theme.mode", "theme.themeVariant"]
     function defaultOf(group, key) { return defaults[group]?.[key]; }
     function isDefault(group, key) { return JSON.stringify(get(group, key)) === JSON.stringify(defaultOf(group, key)); }
     function reset(group, key) { setMany(group, { [key]: undefined }); }       // an undefined value is left out of the file: the default applies
