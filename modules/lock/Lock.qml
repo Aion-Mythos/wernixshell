@@ -17,6 +17,7 @@ Scope {
     id: lock
     property string notice: ""                       // what the screen tells you: "Wrong password", ...
     property bool checking: false
+    property bool testMode: false                    // set only by testLock: the one lock that may unlock by itself
     property bool unlocking: false                   // the password was right; the unlock animation plays, then the session unlocks
 
     // The monitor that gets the full lock UI when Settings > Lock Screen > Monitors is "primary": the focused one when
@@ -68,6 +69,7 @@ Scope {
 
     function lockNow() {
         if (!Settings.lock.enabled) return;          // the master switch
+        testMode = false; autoUnlock.stop();         // a real lock never unlocks by itself
         notice = ""; checking = false; unlocking = false;
         primaryName = pickPrimary();
         startFingerprint();
@@ -79,7 +81,7 @@ Scope {
         unlocking = true;
         unlockDelay.restart();
     }
-    function finishUnlock() { unlocking = false; stopFingerprint(); session.locked = false; }
+    function finishUnlock() { testMode = false; autoUnlock.stop(); unlocking = false; stopFingerprint(); session.locked = false; }
     Timer { id: unlockDelay; interval: 420; onTriggered: lock.finishUnlock() }
 
     GlobalShortcut { appid: "wernixshell"; name: "lock"; description: "Lock the screen"; onPressed: lock.lockNow() }
@@ -87,9 +89,15 @@ Scope {
         target: "lock"
         function lock(): void { lock.lockNow(); }
         // For testing: locks, then unlocks by itself after `seconds` (no password needed), so a mistake can't trap you.
-        function testLock(seconds: int): void { if (!Settings.lock.enabled) return; lock.lockNow(); autoUnlock.interval = Math.max(5, seconds) * 1000; autoUnlock.restart(); }
+        // It does nothing while the screen is already locked, so it can never be used to unlock a real lock.
+        function testLock(seconds: int): void {
+            if (!Settings.lock.enabled || session.locked) return;
+            lock.lockNow();
+            lock.testMode = true;                    // after lockNow(), which clears it
+            autoUnlock.interval = Math.max(5, seconds) * 1000; autoUnlock.restart();
+        }
     }
-    Timer { id: autoUnlock; onTriggered: lock.finishUnlock() }
+    Timer { id: autoUnlock; onTriggered: { if (lock.testMode) lock.finishUnlock(); } }
 
     WlSessionLock {
         id: session
