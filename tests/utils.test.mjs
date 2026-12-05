@@ -131,3 +131,22 @@ const known = new Set(rawIds.map(m => m[1]));
 const missing = used.filter(id => !known.has(id));
 ok(missing.length === 0, "settings index: rows without a search entry: " + missing.join(", "));
 console.log("ok settings index");
+
+// Themes: every native theme ships Deep (dark), Tinted (dark-tinted) and light, with the same keys; the tinted look is a secret,
+// so it must not be in the Settings search; the setting defaults to "deep".
+import { existsSync } from "node:fs";
+const themeIndex = JSON.parse(readFileSync("data/themes/index.json", "utf8"));
+const native = themeIndex.filter(t => (t.variants ?? []).includes("tinted"));
+ok(native.length === 7, "themes: seven native themes have variants");
+for (const t of native) {
+    const files = ["dark", "dark-tinted", "light"].map(n => JSON.parse(readFileSync(`data/themes/${t.id}/${n}.json`, "utf8")));
+    ok(files[1].mode === "dark" && files[1].flavour === "dark-tinted" && files[2].mode === "light", `themes: ${t.id} modes`);
+    ok(JSON.stringify(Object.keys(files[0].colours)) === JSON.stringify(Object.keys(files[1].colours)), `themes: ${t.id} tinted has the same keys as dark`);
+    ok(files[0].colours.background !== files[1].colours.background, `themes: ${t.id} tinted differs from deep`);
+    const dark = t.flavours.find(f => f.id === "dark");
+    ok(dark.swatch[0] === files[0].colours.background && dark.swatchTinted[0] === files[1].colours.background, `themes: ${t.id} index swatches match the files`);
+}
+ok(themeIndex.filter(t => !native.includes(t)).every(t => !existsSync(`data/themes/${t.id}/dark-tinted.json`)), "themes: community themes have no variants");
+ok(!/themeVariant|tint/i.test(idx), "settings index: the tint sun is a secret, not searchable");
+ok(/themeVariant: "deep"/.test(readFileSync("config/Settings.qml", "utf8")), "settings: themeVariant defaults to deep");
+console.log("ok themes");
