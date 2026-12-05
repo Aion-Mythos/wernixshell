@@ -14,9 +14,9 @@ Rectangle {
     focus: true
 
     // Colours and options from theme.conf (sync-sddm.sh keeps them in step with the shell), with the dark defaults.
-    readonly property color bg: config.background || "#0B0F0F"
-    readonly property color accent: config.accent || "#63A19C"
-    readonly property color ink: config.text || "#F2F0EC"
+    readonly property color bg: config.background || "#161D21"
+    readonly property color accent: config.accent || "#9EB9CB"
+    readonly property color ink: config.text || "#E4EAEE"
     readonly property string timeFormat: config.timeFormat || "HH:mm"
     readonly property bool is12: timeFormat.indexOf("AP") >= 0
     readonly property real s: Math.max(0.45, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080
@@ -199,7 +199,7 @@ Rectangle {
                     width: (input.text.length > 0 || root.busy ? 360 : 300) * root.s
                     Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
                     color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.10)
-                    border.width: root.notice !== "" ? 2 : 0; border.color: "#E5736F"
+                    border.width: root.notice !== "" ? 2 : 0; border.color: "#BB4844"
                     SequentialAnimation { id: shake
                         NumberAnimation { target: field; property: "rotation"; to: 6; duration: 70 }
                         NumberAnimation { target: field; property: "rotation"; to: -5; duration: 90 }
@@ -237,7 +237,7 @@ Rectangle {
             }
             Text { anchors.horizontalCenter: parent.horizontalCenter; height: 16 * root.s
                    text: root.notice !== "" ? root.notice : keyboard.capsLock ? "Caps Lock is on" : ""
-                   color: root.notice !== "" ? "#E5736F" : root.accent; font.family: fSub.name; font.pixelSize: 12 * root.s; font.letterSpacing: 1 }
+                   color: root.notice !== "" ? "#FFE2DF" : root.accent; font.family: fSub.name; font.pixelSize: 12 * root.s; font.letterSpacing: 1 }
         }
 
         // Right: a line of text and the session.

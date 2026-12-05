@@ -1,8 +1,8 @@
 # Wernix OS boot splash: the mark's three rings turn around the accent core, a thin line fills as the boot goes on.
 # Plymouth "script" module. Drawn on the same dark tone as the shell, the rings in the text colour, the core in the accent.
 
-Window.SetBackgroundTopColor(0.043, 0.059, 0.059);
-Window.SetBackgroundBottomColor(0.043, 0.059, 0.059);
+Window.SetBackgroundTopColor(0.086, 0.114, 0.129);
+Window.SetBackgroundBottomColor(0.086, 0.114, 0.129);
 
 W = Window.GetWidth();
 H = Window.GetHeight();
@@ -82,7 +82,7 @@ pw_sprite = Sprite();
 fun password(prompt, bullets) {
     s = "";
     for (i = 0; i < bullets; i++) s = s + "*";
-    img = Image.Text(s, 0.95, 0.94, 0.93, 1, "Sans 20");
+    img = Image.Text(s, 0.894, 0.918, 0.933, 1, "Sans 20");
     pw_sprite.SetImage(img);
     pw_sprite.SetX(CX - img.GetWidth() / 2);
     pw_sprite.SetY(BAR_Y + S * 0.35);
@@ -94,7 +94,7 @@ Plymouth.SetDisplayNormalFunction(normal);
 # A message from the boot ("Checking disks...") in small text under the line.
 msg_sprite = Sprite();
 fun message(text) {
-    img = Image.Text(text, 0.95, 0.94, 0.93, 0.6, "Sans 11");
+    img = Image.Text(text, 0.894, 0.918, 0.933, 0.6, "Sans 11");
     msg_sprite.SetImage(img);
     msg_sprite.SetX(CX - img.GetWidth() / 2);
     msg_sprite.SetY(BAR_Y + S * 0.35);

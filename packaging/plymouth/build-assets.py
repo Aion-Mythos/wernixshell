@@ -5,7 +5,7 @@ import os, subprocess, pathlib
 from PIL import Image, ImageDraw, ImageFont
 
 out = pathlib.Path(__file__).parent / "wernix"
-RING, ACCENT = "#F2F0EC", "#63A19C"
+RING, ACCENT = "#E4EAEE", "#9EB9CB"
 RINGS = [
     [(0, -100), (86.6, -50), (86.6, 50), (0, 100), (-86.6, 50), (-86.6, -50)],
     [(12.16, -68.94), (65.78, -23.94), (53.62, 45), (-12.16, 68.94), (-65.78, 23.94), (-53.62, -45)],
@@ -30,7 +30,7 @@ png("core.png", poly(CORE, fill=ACCENT, stroke=ACCENT, stroke_width=2))
 Image.new("RGBA", (1, 1), (255, 255, 255, 255)).save(out / "px.png")
 
 # A plain dark tile for the background; install-boot-themes.sh swaps in your blurred wallpaper.
-Image.new("RGB", (2, 2), (11, 15, 15)).save(out / "bg.png")
+Image.new("RGB", (2, 2), (22, 29, 33)).save(out / "bg.png")
 
 # The wordmark: spaced capitals under the mark.
 font = next((p for p in ["/usr/share/fonts/noto/NotoSans-Medium.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf"] if os.path.exists(p)), None)
@@ -40,6 +40,6 @@ w = sum(f.getlength(c) + gap for c in text) - gap
 img = Image.new("RGBA", (int(w) + 8, 44), (0, 0, 0, 0))
 d, x = ImageDraw.Draw(img), 4
 for c in text:
-    d.text((x, 4), c, font=f, fill=(242, 240, 236, 255)); x += f.getlength(c) + gap
+    d.text((x, 4), c, font=f, fill=(228, 234, 238, 255)); x += f.getlength(c) + gap
 img.save(out / "wordmark.png")
 print("wrote", sorted(p.name for p in out.glob("*.png")))

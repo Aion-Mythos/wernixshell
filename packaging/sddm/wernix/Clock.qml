@@ -9,8 +9,8 @@ Item {
     id: clock
     property string style: "poster"            // digital | stacked | analogMinimal | analogClassic | analogNumbered | wordEn | wordUr | posterSolid | posterOutline | posterSerif | poster (the old default)
     property date date: new Date()
-    property color ink: "#F2F0EC"
-    property color accent: "#63A19C"
+    property color ink: "#E4EAEE"
+    property color accent: "#9EB9CB"
     property bool is12: false
     property bool showDate: true
     property string sub: "Montserrat"          // the fonts the theme loads

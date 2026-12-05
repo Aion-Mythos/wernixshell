@@ -4,7 +4,7 @@ import QtQuick
 Item {
     id: wm
     property real size: 200
-    property color line: "#F2F0EC"
+    property color line: "#E4EAEE"
     width: size * 0.866 + 4; height: size + 4
     Repeater {
         model: 3
