@@ -23,7 +23,8 @@ Singleton {
     property string reindexError: ""            // why the last "reindex" failed ("unknown command" on a wernixd that has no such command)
 
     property int lastId: 0
-    property var kinds: ({})                    // request id -> what it was ("search", "status", "reindex")
+    property int lastSearchId: 0                // the newest search: only its answer counts (status polls and "opened" don't count)
+    property var kinds: ({})                    // request id -> what it was ("search", "status", "reindex", "opened")
     property string wantedQuery: ""
     property string sentQuery: ""
 
@@ -50,10 +51,11 @@ Singleton {
         if (!connected) return;
         searching = true;
         sentQuery = wantedQuery;
-        send("search", { query: wantedQuery, limit: 24, kind: "any" });
+        lastSearchId = send("search", { query: wantedQuery, limit: 24, kind: "any" });
     }
 
-    function opened(file) { if (connected) socket.write(JSON.stringify({ cmd: "opened", path: file }) + "\n"); }
+    // wernixd rejects a request without an id, so "opened" goes through send() like everything else.
+    function opened(file) { if (connected) send("opened", { path: file }); }
     function refreshStatus() { if (connected) send("status", {}); }
     function reindex() { if (connected) { reindexError = ""; send("reindex", {}); } }
 
@@ -62,6 +64,7 @@ Singleton {
         kinds[id] = cmd;
         socket.write(JSON.stringify(Object.assign({ id: id, cmd: cmd }, fields)) + "\n");
         socket.flush();
+        return id;
     }
 
     function handle(line) {
@@ -71,12 +74,12 @@ Singleton {
         delete kinds[msg.id];
         if (msg.ok === false) {
             if (kind === "reindex") reindexError = msg.error ?? "error";
-            if (kind === "search" && msg.id === lastId) searching = false;
+            if (kind === "search" && msg.id === lastSearchId) searching = false;
             return;
         }
         if (kind === "search") {
             // Only the answer to the newest question counts; a slow older one is dropped.
-            if (msg.id !== lastId) return;
+            if (msg.id !== lastSearchId) return;
             results = msg.results ?? [];
             resultsFor = sentQuery;
             tookUs = msg.took_us ?? -1;
