@@ -97,7 +97,8 @@ Singleton {
         path: daemon.path
         parser: SplitParser { onRead: line => daemon.handle(line) }
         onConnectedChanged: {
-            if (connected) { daemon.triedAndFailed = false; daemon.refreshStatus(); if (daemon.wantedQuery !== "") daemon.sendSearch(); }
+            // `daemon.connected` follows this property a moment later, so ask for the status and any waiting search after it has.
+            if (connected) { daemon.triedAndFailed = false; Qt.callLater(() => { daemon.refreshStatus(); if (daemon.wantedQuery !== "") daemon.sendSearch(); }); }
             else daemon.status = null;
         }
         onError: daemon.triedAndFailed = true
