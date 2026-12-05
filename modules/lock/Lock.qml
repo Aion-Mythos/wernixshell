@@ -107,7 +107,7 @@ Scope {
             color: Theme.background
             LockSurface {
                 anchors.fill: parent
-                secondary: Settings.lock.monitors === "primary" && lock.primaryExists && lockSurface.screen?.name !== lock.primaryName
+                secondaryRequested: Settings.lock.monitors === "primary" && lock.primaryExists && lockSurface.screen?.name !== lock.primaryName
                 notice: lock.notice
                 checking: lock.checking
                 unlocking: lock.unlocking

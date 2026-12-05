@@ -18,7 +18,9 @@ Item {
     property string hint: ""                   // a quiet line under the password field (the fingerprint prompt)
     property bool checking: false
     property bool preview: false
-    property bool secondary: false             // another monitor when only the main one gets the full screen: the clock and nothing else
+    property bool secondaryRequested: false    // another monitor when only the main one gets the full screen: the clock and nothing else
+    property bool promoted: false              // a key or click on a secondary monitor makes it a full one, so typing there always works
+    readonly property bool secondary: secondaryRequested && !promoted
     property bool previewSaver: false          // preview only: show the idle screensaver
     property bool previewOpen: true            // preview only: show the password state or the welcome state
     property bool unlocking: false             // Lock.qml sets it when the password was right: play the unlock animation
@@ -26,7 +28,7 @@ Item {
     property real leave: 0                     // 0..1 while it unlocks
     signal submitted(string password)
 
-    focus: !preview && !secondary
+    focus: !preview
     readonly property real s: Math.max(0.2, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080
     readonly property bool is12: Settings.timeFormat.indexOf("AP") >= 0
     readonly property bool card: Settings.lock.layout === "card"
@@ -56,12 +58,14 @@ Item {
     }
 
     Keys.onPressed: event => {
-        if (preview || secondary) return;
+        if (preview) return;
+        if (secondary) { promote(); event.accepted = true; return; }
         if (saver) { wake(); event.accepted = true; return; }
         saverTimer.restart();
         if (!open) { open = true; focusPassword(); event.accepted = true; }
         else if (event.key === Qt.Key_Escape) { open = false; surface.forceActiveFocus(); event.accepted = true; }
     }
+    function promote() { if (preview || !secondary) return; promoted = true; open = true; wake(); surface.forceActiveFocus(); focusPassword(); }
     function focusPassword() { if (secondary) return; if (card) cardLayout.focusInput(); else password.focusInput(); }
     function goBack() { open = false; surface.forceActiveFocus(); }
 
@@ -198,6 +202,11 @@ Item {
 
     }
 
+    Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 48 * surface.s }
+            visible: surface.secondary && !surface.preview; opacity: 0.45 * surface.enter
+            text: "Press any key to unlock here"; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 2 }
+    MouseArea { anchors.fill: parent; z: 100; enabled: surface.secondary && !surface.preview; onPressed: surface.promote() }
+
     LockScreensaver { anchors.fill: parent; active: surface.saverOn; s: surface.s; date: clock.date }
 
     // A wrong password opens the screen (if it was closed), shakes the field and refocuses the input.
@@ -206,7 +215,7 @@ Item {
         if (card) cardLayout.shake(); else password.shake();
         focusPassword();
     }
-    Component.onCompleted: { if (!preview && !secondary) surface.forceActiveFocus(); playEnter(); }
+    Component.onCompleted: { if (!preview) surface.forceActiveFocus(); playEnter(); }
 
     // ---- lock-in and unlock animations (they honour Settings > Animations: reduced motion = instant) ---------------
     NumberAnimation { id: enterAnim; target: surface; property: "enter"; from: 0; to: 1; duration: Theme.dur(900); easing.type: Easing.OutCubic }
