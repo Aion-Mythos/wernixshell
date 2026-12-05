@@ -71,13 +71,13 @@ Item {
         // the hint, the checking spinner and the typed characters: placed per style
         Label { visible: pw.count === 0
                 anchors { horizontalCenter: pw.style === "pill" ? undefined : parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: pw.style === "underline" ? -6 * pw.s : 0
-                          left: pw.style === "pill" ? parent.left : undefined; leftMargin: (parent.width - 360 * pw.s) / 2 + 46 * pw.s }
+                          left: pw.style === "pill" ? parent.left : undefined; leftMargin: field.x + 46 * pw.s }
                 text: pw.checking ? "Checking…" : pw.style === "dots" ? "Type to unlock" : "Enter your password"
                 color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 14 * pw.s }
         Row {
             id: dots
             anchors { verticalCenter: parent.verticalCenter; verticalCenterOffset: pw.style === "underline" ? -8 * pw.s : 0 }
-            x: pw.style === "pill" ? (parent.width - 360 * pw.s) / 2 + 46 * pw.s : (parent.width - width) / 2
+            x: pw.style === "pill" ? field.x + 46 * pw.s : (parent.width - width) / 2
             spacing: 5 * pw.s
             Repeater { model: pw.count
                        Hex { size: (pw.style === "dots" ? 18 : 14) * pw.s; scale: 0; Component.onCompleted: scale = 1
