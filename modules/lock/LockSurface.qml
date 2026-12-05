@@ -42,7 +42,18 @@ Item {
     function wake() { saver = false; saverTimer.restart(); }
     Timer { id: saverTimer; interval: Math.max(1, Settings.lock.screensaverMinutes) * 60000
             running: Settings.lock.screensaver && !surface.preview && !surface.saver && !surface.unlocking; onTriggered: surface.saver = true }
-    HoverHandler { enabled: !surface.preview; onPointChanged: surface.wake() }
+    // Wake only when the pointer really moved: the handler also reports the same position again whenever something under
+    // it animates, which used to restart the timer ~20 times a second so the screensaver never started.
+    HoverHandler {
+        enabled: !surface.preview
+        property point last: Qt.point(-100, -100)
+        onPointChanged: {
+            const p = point.scenePosition;
+            if (Math.abs(p.x - last.x) + Math.abs(p.y - last.y) < 3) return;
+            last = p;
+            surface.wake();
+        }
+    }
 
     Keys.onPressed: event => {
         if (preview || secondary) return;
