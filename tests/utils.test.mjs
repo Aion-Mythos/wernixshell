@@ -149,6 +149,39 @@ ok(QM.took(850) === "0.9 ms" && QM.size(1234567) === "1.2 MB" && QM.tidy("/home/
 ok(QM.asUrl("example.com/x") === "https://example.com/x" && QM.asUrl("hello world") === "" && QM.risky("sudo pacman -Syu") && !QM.risky("ls -la"), "urls and risky commands");
 console.log("ok quick utils");
 
+// Quick ranking: relevance classes, the unified order, determinism.
+const QR = await load("utils/QuickRank.js", "parseMode, nameRelevance, fileRelevance, rank");
+const NR = QR.nameRelevance;
+ok(NR("report", "report") === 1 && NR("report", "report.pdf") === 0.96 && NR("rep", "report.pdf") > 0.8 && NR("rep", "report.pdf") < 0.95, "relevance: exact, stem, prefix");
+ok(NR("rep", "annual-report.pdf") >= 0.62 && NR("rep", "annual-report.pdf") < 0.8 && NR("port", "annual-report.pdf") < 0.6 && NR("port", "annual-report.pdf") >= 0.42, "relevance: word start beats substring");
+ok(NR("ffx", "Firefox") > 0.1 && NR("ffx", "Firefox") <= 0.35 && NR("xyz", "Firefox") === 0 && NR("", "x") === 0, "relevance: letters in order are weak, no match is 0");
+ok(NR("annual pdf", "annual-report.pdf") >= 0.4 && NR("annual pdf", "annual-report.pdf") < 0.5, "relevance: every word of the query");
+ok(NR("rep", "report") > NR("rep", "reportxxxxxxxx") && NR("fire", "firefox") > NR("fire", "firefox-developer-edition"), "relevance: shorter text scores higher in a class");
+ok(QR.fileRelevance("rep", "report.pdf", 134, 134) > QR.fileRelevance("rep", "report.pdf", 60, 134) && QR.fileRelevance("rep", "x.txt", 134, 134) === 0.25 && QR.fileRelevance("rep", "report", 1, 0) < 0.7, "file relevance: name first, daemon score scaled by the best of the answer");
+ok(JSON.stringify(QR.parseMode("> ls -la")) === '{"mode":"commands","text":"ls -la"}' && QR.parseMode("?cats").mode === "web" && QR.parseMode(":fire").text === "fire" && QR.parseMode("12*7").mode === "all", "prefix modes");
+const item = (key, source, title, rel, more) => Object.assign({ key, source, title, rel }, more);
+const mixed = [
+    item("web", "web", "Search the web for rep", 0, { fallback: true }),
+    item("s1", "settings", "Reports", 0.5),
+    item("f1", "files", "report.pdf", 0.86),
+    item("w1", "windows", "Report draft", 0.80),
+    item("f2", "files", "x-report-y.txt", 0.45),
+    item("c1", "clipboard", "reports and more", 0.45),
+    item("calc", "calc", "84", 1, { first: true }),
+    item("weak", "files", "r-e-p.txt", 0.05),
+    item("hint", "files", "File search is off", 0, { hint: true })
+];
+const order = QR.rank(mixed).map(i => i.key);
+ok(order[0] === "calc" && order[order.length - 1] === "web", "ranking: exact calculator first, web search last");
+ok(order.indexOf("f1") < order.indexOf("w1") && order.indexOf("w1") < order.indexOf("s1"), "ranking: strong matches beat weak ones whatever the source");
+ok(!order.includes("weak") && order.indexOf("hint") === order.length - 2, "ranking: too-weak matches dropped, the wernixd hint sits just above the web row");
+ok(order.indexOf("f2") < order.indexOf("c1"), "ranking: equal relevance goes to the source bonus (files before clipboard)");
+ok(JSON.stringify(QR.rank(mixed.slice().reverse()).map(i => i.key)) === JSON.stringify(order), "ranking: independent of the input order");
+ok(QR.rank([item("b", "files", "bb", 0.6), item("a", "files", "aa", 0.6), item("c", "files", "c", 0.6)]).map(i => i.key).join("") === "cab", "ranking: ties go to the shorter, then the alphabetical title");
+ok(QR.rank([item("w", "web", "Search", 0, { fallback: true }), ...Array.from({ length: 50 }, (_, i) => item("i" + i, "files", "n" + i, 0.9 - i / 100))], 5).length === 6, "ranking: the cap counts ranked rows, the web row always stays");
+ok(QR.rank([item("calc", "calc", "4", 1, { first: true }), item("cmd", "commands", "ls", 1, { first: true })]).map(i => i.key).join() === "calc,cmd", "ranking: pinned rows keep the source order");
+console.log("ok quick ranking");
+
 // Themes: every native theme ships Deep (dark), Tinted (dark-tinted) and light, with the same keys; the tinted look is a secret,
 // so it must not be in the Settings search; the setting defaults to "deep".
 import { existsSync } from "node:fs";
