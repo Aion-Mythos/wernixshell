@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Wernix Shell wallpapers: six styles for each theme, drawn from palettes, 3840 x 2160.
+"""Wernix Shell wallpapers: five styles for each theme, drawn from palettes, 3840 x 2160.
 
     python3 assets/wallpapers/generate.py                      # everything (needs numpy, scipy and Pillow)
     python3 assets/wallpapers/generate.py --theme wernix --style aurora
     python3 assets/wallpapers/generate.py --size 1920x1080     # quick test render
     python3 assets/wallpapers/generate.py --format png         # lossless (large files, see below)
 
-Output: assets/wallpapers/<theme>/<style>.<jpg|png|webp> for aurora and hexagon (dark only),
-        and <style>-dark / <style>-light for bloom, dunes, waves and shapes.
+Output: assets/wallpapers/<theme>/<style>.<jpg|png|webp> for aurora (dark only),
+        and <style>-dark / <style>-light for hexagon, waves, shapes and glass.
 
 Styles
     aurora    soft ribbons of light along the lower part of the screen
-    hexagon   nested hexagons twisting inward like the Vortex logo, off to one side
-    bloom     one folded, twisted six-fold form (the Vortex as fabric), low right, glowing from inside
-    dunes     layered smooth hills with atmospheric depth, a low sun and soft rays
+    hexagon   the Wernix logo (three outlined hexagons and a solid core, the exact polygons of assets/logo), right third
+    glass     frosted glass panes with refraction, bright edges and soft caustics
     waves     flowing ribbons across the lower half, lit softly from the upper left
     shapes    large overlapping rounded shapes with soft shadows, two hues and an accent
 
@@ -36,12 +35,12 @@ they evoke, so the pictures exist when the themes do.
 import argparse, json, pathlib, sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, map_coordinates
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-V2 = ["aurora", "hexagon"]                                   # dark only, drawn at full size
-V3 = ["bloom", "dunes", "waves", "shapes"]                    # dark and light, drawn at half size
+V2 = ["aurora"]                                               # dark only, drawn at full size
+V3 = ["hexagon", "waves", "shapes", "glass"]                  # dark and light, drawn at half size
 STYLES = V2 + V3
 
 
@@ -168,29 +167,6 @@ def hex_sdf(x, y, ang):
     return k.max(0) / 0.8660254
 
 
-def hexagon(cv, p, rng):
-    """The Vortex: nested regular hexagons, each turned a little more, around a solid core; right third of the picture."""
-    img = vertical_base(cv, p, 0.0, 0.30)
-    cx, cy, R = 0.795 * cv.aspect, 0.52, 0.36
-    x, y = cv.x - cx, cv.y - cy
-    calm = cv.calm(0.45, 0.40, 0.30, 0.30)
-    px = 1.6 / 1080                                                                  # line half-width: about 1.6 px at 1080p
-    img = img + np.exp(-(x * x + y * y) / (2 * 0.30 ** 2))[..., None] * mix(p["accent"], p["accent2"], 0.5) * 0.10   # soft glow behind it
-    lines = np.zeros_like(cv.x); n = 10
-    for i in range(n):
-        r = R * (1 - i / (n + 1.2)) ** 1.15                                        # circumradius, rings get closer together inward
-        d = hex_sdf(x, y, i * 0.050) * 0.8660254                                    # distance in real units
-        line = np.clip(1 - np.abs(d - r * 0.8660254) / (px * 1.2), 0, 1)
-        lines = np.maximum(lines, line * (0.95 - 0.35 * i / n))
-    ring_col = mix(p["accent"], p["accent3"], 0.35)
-    img = img + (lines * (0.12 + 0.88 * calm))[..., None] * ring_col * 0.85
-    core_r = R * 0.12
-    core = np.clip((core_r * 0.8660254 - hex_sdf(x, y, n * 0.050) * 0.8660254) / (px * 1.5), 0, 1)
-    img = img + (core * 0.55)[..., None] * mix(p["hot"], p["accent3"], 0.5 if p["hot"] is p["accent"] else 0.15)
-    img = img + np.exp(-(x * x + y * y) / (2 * 0.05 ** 2))[..., None] * mix(p["hot"], p["accent3"], 0.5) * 0.14
-    return img
-
-
 # ----------------------------------------------------------------------------------------------------------------------
 # v3 "OS-grade" styles. Each exists as a dark and a light variant, is computed at half size (1920x1080) because every
 # feature is large and soft, then enlarged to 3840x2160 and dithered. Shading is real: height fields and signed
@@ -255,71 +231,112 @@ def shade(cv, n, t, dkc, mdc, ltc):
     return np.where((k < 0.5)[..., None], lo, hi)
 
 
-def bloom(cv, p, mode, rng):
-    """One folded, twisted, six-fold form (the Vortex, as a flower of fabric), low right, glowing from inside."""
+LOGO = [  # assets/logo/wernix-logo.svg, viewBox -114..114: three outlined hexagons (stroke 10) and the solid core
+    [(0.00, -100.00), (86.60, -50.00), (86.60, 50.00), (0.00, 100.00), (-86.60, 50.00), (-86.60, -50.00)],
+    [(12.16, -68.94), (65.78, -23.94), (53.62, 45.00), (-12.16, 68.94), (-65.78, 23.94), (-53.62, -45.00)],
+    [(15.05, -41.35), (43.33, -7.64), (28.28, 33.71), (-15.05, 41.35), (-43.33, 7.64), (-28.28, -33.71)],
+    [(12.00, -20.78), (24.00, 0.00), (12.00, 20.78), (-12.00, 20.78), (-24.00, 0.00), (-12.00, -20.78)]]
+
+
+def seg_dist(x, y, a, b):
+    vx, vy = b[0] - a[0], b[1] - a[1]
+    u = np.clip(((x - a[0]) * vx + (y - a[1]) * vy) / (vx * vx + vy * vy), 0, 1)
+    return np.hypot(x - (a[0] + u * vx), y - (a[1] + u * vy))
+
+
+def poly_dist(x, y, pts):
+    """Distance to the outline of a closed polygon."""
+    d = np.full_like(x, 1e9)
+    for i in range(len(pts)):
+        d = np.minimum(d, seg_dist(x, y, pts[i], pts[(i + 1) % len(pts)]))
+    return d
+
+
+def poly_inside(x, y, pts):
+    """Positive inside a convex polygon: distance to the nearest edge line."""
+    d = np.full_like(x, 1e9)
+    for i in range(len(pts)):
+        a, b = pts[i], pts[(i + 1) % len(pts)]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        d = np.minimum(d, -((x - a[0]) * ey - (y - a[1]) * ex) / np.hypot(ex, ey))
+    return d
+
+
+def hexagon(cv, p, mode, rng):
+    """The Wernix logo drawn from its own polygons, scaled up, on the right third. Stroke-to-size ratio as in the SVG."""
     t = tones(p, mode)
-    img = sky(cv, t, 0.0, 1.1)
-    cx, cy, R0 = 0.67 * cv.aspect, 0.55, 0.39
-    dx, dy = cv.x - cx, cv.y - cy
-    r = np.hypot(dx, dy); th = np.arctan2(dy, dx)
-    img = img + np.exp(-(r / (R0 * 1.5)) ** 2)[..., None] * t["glow"] * (0.16 if mode == "dark" else 0.10)
-    layers = [(1.00, 0.0, 0.0), (0.78, 0.55, 0.3), (0.56, 1.1, 0.6), (0.36, 1.7, 0.9)]
-    for k, (sc, ph, tint) in enumerate(layers):
-        u = 0.5 + 0.5 * np.cos(6 * th + ph + 3.2 * (r / R0))                          # six petals, twisting outward
-        Rk = R0 * sc * (0.60 + 0.40 * u ** 0.9)
-        tt = np.clip(r / Rk, 0, 1.2)
-        cover = np.clip((Rk - r) / aa(cv, 1.6) + 0.5, 0, 1)
-        tc = np.clip(tt, 0, 1)
-        z = 0.13 * sc * (0.30 + 0.70 * u) * np.clip(np.sin(np.pi * tc ** 0.8), 0, 1) ** 1.1
-        gy, gx = np.gradient(z, 1.0 / cv.h)
-        n = np.stack([-gx * 1.15, -gy * 1.15, np.ones_like(z)], -1); n /= np.linalg.norm(n, axis=-1, keepdims=True)
-        col = shade(cv, n, t, t["dk"], mix(t["mid"], t["dk"], 0.10 * k), mix(t["lt"], t["mid"], 0.07 * k))
-        ao = ao_from_height(z * cover, 11.0, 0.016 * cv.h)[..., None]
-        col = col * ao * (0.68 if mode == "dark" else 0.93)
-        rim = (np.clip(1 - n[..., 2], 0, 1) ** 1.6 * np.clip(-(gx * LIGHT_DIR[0] + gy * LIGHT_DIR[1]) * 2, 0, 1))[..., None]
-        col = col + rim * t["lt"] * 0.35
-        col = col + ((1 - tc) ** 2.2 * u * 0.55)[..., None] * t["glow"] * (0.45 if mode == "dark" else 0.30)     # glow from within
-        img = drop_shadow(img, cover, t, 0.008 * cv.h, 0.014 * cv.h, 0.014 * cv.h, 0.9)
-        img = over(img, col, cover)
-    img = img + np.exp(-(r / (0.07 * R0 * 3)) ** 2)[..., None] * t["glow"] * 0.55
-    return img
+    img = sky(cv, t, 0.0, 1.0)
+    S = 0.335 / 100.0                                                           # logo units to picture height
+    cx, cy = 0.775 * cv.aspect, 0.52
+    x, y = (cv.x - cx) / S, (cv.y - cy) / S                                      # in logo units, y down as in the SVG
+    img = img + np.exp(-((cv.x - cx) ** 2 + (cv.y - cy) ** 2) / (2 * 0.30 ** 2))[..., None] * t["glow"] * (0.10 if mode == "dark" else 0.07)
+    if mode == "dark":
+        ink, core = mix(p["text"], p["accent3"], 0.30) * 0.66, p["accent"]
+    else:
+        ink, core = mix(p["bg"], p["accent2"], 0.25) * 0.9, p["accent"] * 0.62
+    px = 1.0 / (cv.h * S)                                                        # one pixel in logo units
+    for pts in LOGO[:3]:
+        img = over(img, ink, np.clip((5.0 - poly_dist(x, y, pts)) / (1.3 * px) + 0.5, 0, 1) * 0.92)   # stroke 10: half width 5
+    pts = LOGO[3]
+    cover = np.maximum(np.clip(poly_inside(x, y, pts) / (1.3 * px) + 0.5, 0, 1), np.clip((1.0 - poly_dist(x, y, pts)) / (1.3 * px) + 0.5, 0, 1))
+    img = over(img, core, cover)
+    return img + np.exp(-(x * x + y * y) / (2 * 40.0 ** 2))[..., None] * core * (0.18 if mode == "dark" else 0.07)
 
 
-def ridge_curve(rng, xs, base, amp, waves=3, slope=0.0):
-    y = np.zeros_like(xs)
-    for j in range(waves):
-        f = (0.55 + 0.75 * j) * (0.8 + 0.4 * rng.random())
-        y += np.sin(2 * np.pi * (f * xs + rng.random())) * amp / (1 + 0.8 * j)
-    return base - y + slope * (xs - 0.5)
+def refract(chan, dxp, dyp):
+    """One channel sampled at displaced positions (displacements in pixels)."""
+    h, w = chan.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    return map_coordinates(chan, [yy + dyp, xx + dxp], order=1, mode="nearest")
 
 
-def dunes(cv, p, mode, rng):
-    """Layered hills with atmospheric depth, a low sun and soft light rays; calm sky above."""
+def glass(cv, p, mode, rng):
+    """Frosted glass panes over soft coloured light: refraction from the pane's edge profile, blur behind, bright edges."""
     t = tones(p, mode)
-    img = sky(cv, t, 0.0, 0.62)
-    sx, sy = (0.64 + 0.10 * (rng.random() - 0.5)) * cv.aspect, 0.55
-    d = np.hypot(cv.x - sx, (cv.y - sy) * 1.25)
-    gl = (0.55 if mode == "dark" else 0.35)
-    img = img + np.exp(-(d / 0.34) ** 2)[..., None] * t["glow"] * gl * 0.45 + np.exp(-(d / 0.09) ** 2)[..., None] * mix(t["glow"], WHITE, 0.4) * gl * 0.35
-    ang = np.arctan2(cv.x - sx, sy - cv.y + 1e-3)
-    rays = (0.5 + 0.5 * np.sin(ang * 11 + 3 * smooth_field(rng, cv.w, cv.h, 3))) ** 3
-    img = img + (rays * np.exp(-d / 0.55) * np.clip((sy + 0.15 - cv.y) * 3, 0, 1))[..., None] * t["glow"] * (0.10 if mode == "dark" else 0.07)
-    xs = cv.x / cv.aspect
-    n = 5
-    for k in range(n):
-        f = k / (n - 1)
-        yk = ridge_curve(rng, xs[0], 0.60 + 0.085 * k, 0.020 + 0.016 * k, 3, slope=(0.05 if k % 2 else -0.05))[None, :]
-        slope = np.gradient(yk, 1.0 / cv.h, axis=1)
-        cover = np.clip((cv.y - yk) / aa(cv, 1.8) + 0.5, 0, 1)
-        haze = mix(t["sky_bot"], t["glow"], 0.12)
-        top = mix(haze, t["mid"], f ** 0.9 * 0.85 + 0.05); bot = mix(top, t["dk"], 0.55 + 0.35 * f)
-        v = np.clip((cv.y - yk) / (0.24 - 0.05 * f), 0, 1)[..., None]
-        col = mix(top, bot, v * v * (3 - 2 * v))
-        lit = np.tanh(slope * 7.0)[..., None]                                          # the slope toward the sun catches light
-        col = col * (1 + 0.28 * lit * (1.0 - 0.4 * f)) + np.exp(-((cv.y - yk) / 0.0035) ** 2)[..., None] * t["glow"] * (0.22 - 0.12 * f)
-        img = over(img, col, cover)
-    vig = np.clip(((xs - 0.5) ** 2 + (cv.y - 0.5) ** 2) * 1.2, 0, 1)[..., None]
-    return img * (1 - 0.18 * vig)
+    A, H = cv.aspect, cv.h
+    img = sky(cv, t, 0.0, 1.0)
+    v = int(rng.integers(0, 3))
+    orbs = [((0.66, 0.74), 0.26, t["glow"], 0.85), ((0.46, 0.88), 0.22, mix(t["mid"], t["lt"], 0.4), 0.70),
+            ((0.86, 0.90), 0.17, t["spark"], 0.60), ((0.80, 0.50), 0.18, mix(t["glow"], t["lt"], 0.5), 0.45)]
+    if v == 1: orbs = [((1.10 - o[0][0], o[0][1]), o[1], o[2], o[3]) for o in orbs]
+    gain = 0.85 if mode == "dark" else 0.30
+    for (ox, oy), r, col, k in orbs:
+        img = img + np.exp(-(((cv.x - ox * A) ** 2 + (cv.y - oy) ** 2) / (2 * (r * 0.62) ** 2)))[..., None] * col * k * gain
+    def rot(cx, cy, ang):
+        c, s = np.cos(ang), np.sin(ang); xx, yy = cv.x - cx * A, cv.y - cy
+        return xx * c + yy * s, -xx * s + yy * c
+    mirror = -1 if v == 1 else 1
+    panes = []
+    x, y = rot(0.66 if v != 1 else 0.40, 0.86, -0.16 * mirror); panes.append(sd_round_box(x, y, 0.50, 0.25, 0.10))
+    x, y = rot(0.28 if v != 1 else 0.72, 0.96, 0.10 * mirror); panes.append(sd_round_box(x, y, 0.26, 0.20, 0.10))
+    x, y = rot(0.80 if v != 1 else 0.22, 0.58, 0.20 * mirror); panes.append(hex_sdf(x, y, 0.2) * 0.866 - 0.17 - 0.05)
+    bevel = 0.035
+    for d in panes:
+        m = np.clip(0.5 - d / aa(cv, 1.6), 0, 1)
+        h = np.clip(-d / bevel, 0, 1); h = h * h * (3 - 2 * h)                       # profile of the glass: rises from the edge
+        gy, gx = np.gradient(h * bevel, 1.0 / H)                                       # slope of the glass surface, about -1..1 at the edge
+        disp = 0.040 * H
+        frosted = blur(img, (0.012 * H, 0.012 * H, 0))
+        out = np.empty_like(img)
+        for c, k in enumerate((1.0, 1.06, 1.12)):                                    # a little dispersion: each colour bends a bit differently
+            out[..., c] = refract(frosted[..., c], gx * disp * k, gy * disp * k)
+        tint = mix(t["lt"], WHITE, 0.4)
+        pane = out * (0.90 if mode == "dark" else 0.94) + tint * (0.035 if mode == "dark" else 0.045) * (0.6 + 0.4 * (1 - h)[..., None])
+        sheen = np.clip(1 - np.abs((cv.x / A * 0.9 + cv.y * 0.7) - 1.05) / 0.30, 0, 1) ** 2                  # a broad soft reflection across the pane
+        pane = pane + (sheen * 0.07)[..., None] * tint * (1 if mode == "dark" else 0.7)
+        gxd, gyd = np.gradient(d, 1.0 / H, axis=1), np.gradient(d, 1.0 / H, axis=0)
+        facing = np.clip(-(gxd * LIGHT_DIR[0] + gyd * LIGHT_DIR[1]), 0, 1)
+        e1 = np.exp(-np.maximum(-d, 0) / 0.0035) * (d < 0)                                                  # bright thin rim, strongest where it faces the light
+        e2 = np.exp(-np.abs(d + 0.016) / 0.0030)                                                            # a second faint line just inside: the glass's thickness
+        warm = mix(t["spark"], WHITE, 0.35)
+        pane = pane + (e1 * (0.18 + 0.82 * facing))[..., None] * mix(tint, WHITE, 0.5) * (0.75 if mode == "dark" else 0.55)
+        pane = pane + (e1 * (1 - facing) * 0.25)[..., None] * warm * 0.35                                   # dispersion: the far rim turns slightly warm
+        pane = pane + (e2 * 0.12)[..., None] * tint
+        img = drop_shadow(img, m, t, 0.004 * H, 0.020 * H, 0.030 * H, 0.55)
+        cau = blur(shift(m, int(-0.010 * H * mirror), int(0.045 * H)), 0.030 * H) * (1 - m)     # light that passed through lands below
+        img = img + cau[..., None] * t["glow"] * (0.10 if mode == "dark" else 0.06)
+        img = over(img, pane, m)
+    return img * (1 - 0.14 * np.clip(((cv.x / A - 0.5) ** 2 + (cv.y - 0.5) ** 2) * 1.5, 0, 1))[..., None]
 
 
 def waves(cv, p, mode, rng):
@@ -390,8 +407,10 @@ def shapes(cv, p, mode, rng):
     return img
 
 
-RENDER = {"aurora": aurora, "hexagon": hexagon}
-RENDER3 = {"bloom": bloom, "dunes": dunes, "waves": waves, "shapes": shapes}
+
+
+RENDER = {"aurora": aurora}
+RENDER3 = {"hexagon": hexagon, "waves": waves, "shapes": shapes, "glass": glass}
 
 
 def finish(img, rng, grain=1.1):

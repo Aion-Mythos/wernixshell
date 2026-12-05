@@ -1,15 +1,14 @@
 # Bundled wallpapers
 
-Seven themes (Wernix, Multani, Foundry, Nightshade, Jamun, Graphite, Verdigris), six styles each, 3840x2160 JPEG:
+Seven themes (Wernix, Multani, Foundry, Nightshade, Jamun, Graphite, Verdigris), five styles each, 3840x2160 JPEG:
 
 | Style | Files | Look |
 |---|---|---|
 | aurora | `aurora.jpg` | Ribbons of light along the lower part, dark only |
-| hexagon | `hexagon.jpg` | Nested hexagons twisting inward like the Vortex logo, dark only |
-| bloom | `bloom-dark.jpg`, `bloom-light.jpg` | One folded, twisted six-fold form, glowing from inside |
-| dunes | `dunes-dark.jpg`, `dunes-light.jpg` | Layered hills, a low sun, soft rays |
+| hexagon | `hexagon-dark.jpg`, `hexagon-light.jpg` | The Wernix logo itself (three outlined hexagons and a solid core, the exact polygons of `assets/logo/wernix-logo.svg`) on the right third |
 | waves | `waves-dark.jpg`, `waves-light.jpg` | Flowing ribbons across the lower half |
 | shapes | `shapes-dark.jpg`, `shapes-light.jpg` | Overlapping rounded shapes with soft shadows |
+| glass | `glass-dark.jpg`, `glass-light.jpg` | Frosted glass panes with refraction, bright edges and soft caustics |
 
 Everything is drawn by `generate.py` (numpy, scipy, Pillow) from the theme palettes, so the pictures are original and
 reproducible. They are GPL-3.0-only like the rest of the repository. In the pickers only the variant that matches the
@@ -28,8 +27,8 @@ These come from how the big desktops make their defaults (KDE Plasma's wallpaper
   the main shape must still read as a shape.
 - **Dark and light as a pair**, both given the same care. The dark ones are deep but never crushed black, the light ones are
   not blinding.
-- **Real shading** for the 3D styles: normals from height fields and signed distance fields, soft half-Lambert light,
-  ambient occlusion, rim light and an inner glow, all in numpy.
+- **Real shading** for the 3D styles: normals from signed distance fields, soft half-Lambert light, rim light and drop
+  shadows; the glass panes refract and blur what is behind them, all in numpy and scipy.
 - **No banding.** Everything is computed in float and quantised once with dither plus a little grain, and saved as 4:4:4 JPEG
   so the grain survives compression.
 - **Original work.** Nothing is copied or traced from Apple, Microsoft, KDE or GNOME images; only the principles above are used.

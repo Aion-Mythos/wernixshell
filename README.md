@@ -15,7 +15,7 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in
   English and Urdu, poster), animations, blurred or album-art backgrounds, widgets, password styles, presets, an
   optional fingerprint and screensaver. Matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
-- **Wallpapers**: 70 bundled, generated pictures (aurora, hexagon, bloom, dunes, waves, shapes; dark and light) in seven theme palettes, plus a first-run welcome tour.
+- **Wallpapers**: 63 bundled, generated pictures (aurora, the Wernix hexagon logo, waves, shapes, glass; dark and light) in seven theme palettes, plus a first-run welcome tour.
 - **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
   Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,
   fonts, network, Bluetooth, sound, display, power and more.

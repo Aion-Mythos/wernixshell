@@ -13,13 +13,13 @@ Singleton {
     readonly property string mode: Theme.themeMode === "light" ? "light" : "dark"
     readonly property var files: all.filter(f => !/-(dark|light)\.\w+$/.test(f) || f.indexOf("-" + mode + ".") >= 0)
     readonly property string dir: Quickshell.shellPath("assets/wallpapers")
-    // "Wernix · Bloom" from ".../wernix/bloom-dark.jpg"
+    // "Wernix · Waves" from ".../wernix/waves-dark.jpg"
     function label(path) {
         const parts = path.split("/");
         const style = parts.pop().replace(/(-(dark|light))?\.\w+$/, ""), theme = parts.pop();
         return theme.charAt(0).toUpperCase() + theme.slice(1) + " · " + style.charAt(0).toUpperCase() + style.slice(1);
     }
-    // The other variant of a bundled picture ("bloom-dark.jpg" for "bloom-light.jpg"), or the path itself when it has none.
+    // The other variant of a bundled picture ("waves-dark.jpg" for "waves-light.jpg"), or the path itself when it has none.
     function variant(path, wanted) {
         const m = /-(dark|light)(\.\w+)$/.exec(path);
         if (!m || m[1] === wanted) return path;
