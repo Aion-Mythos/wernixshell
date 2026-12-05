@@ -225,9 +225,17 @@ def over(img, col, cover):
     return img * (1 - cover[..., None]) + col * cover[..., None]
 
 
+def shift(a, dx, dy):
+    """a moved by (dx, dy) pixels, filled with zeros: nothing wraps around the frame (np.roll would carry the bottom edge to the top)."""
+    out = np.zeros_like(a)
+    h, w = a.shape
+    out[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = a[max(-dy, 0):h + min(-dy, 0), max(-dx, 0):w + min(-dx, 0)]
+    return out
+
+
 def drop_shadow(img, cover, t, dx, dy, sigma, strength):
     """Darkens img under a blurred, shifted copy of cover. dx, dy in pixels."""
-    sh = blur(np.roll(np.roll(cover, int(dy), 0), int(dx), 1), sigma)
+    sh = blur(shift(cover, int(dx), int(dy)), sigma)
     return img * (1 - (strength * t["sh"] / 0.55 * sh)[..., None]) + (t["shadow"] * strength * 0.25 * sh[..., None])
 
 
@@ -358,11 +366,16 @@ def shapes(cv, p, mode, rng):
         c, s = np.cos(ang), np.sin(ang); x, y = cv.x - cx * A, cv.y - cy
         return x * c + y * s, -x * s + y * c
     ramp_a = (t["dk"], t["mid"]); ramp_b = (mix(t["dk"], t["mid"], 0.4), t["lt"]); ramp_c = (t["mid"] * 0.9, t["spark"] * 0.6 + t["lt"] * 0.4)
+    v = int(rng.integers(0, 3)); j = lambda: 0.03 * (rng.random() - 0.5)                                        # a layout per theme, nudged
+    disc = [(0.90, 0.78, 0.52), (0.10, 0.80, 0.50), (0.84, 0.86, 0.46)][v]
+    pill = [(0.46, 1.02, -0.30), (0.60, 1.02, 0.30), (0.40, 1.00, -0.18)][v]
+    hexa = [(0.70, 0.66), (0.30, 0.68), (0.62, 0.58)][v]
+    ball = [(0.14, 0.90, 0.20), (0.90, 0.92, 0.19), (0.94, 0.55, 0.15)][v]
     items = []
-    x, y = rot(0.90, 0.78, 0.0); items.append((np.hypot(x, y) - 0.52, ramp_a))                                # big disc, bleeds off the right
-    x, y = rot(0.46, 1.02, -0.30); items.append((sd_round_box(x, y, 0.70, 0.150, 0.150), ramp_b))              # long pill along the bottom
-    x, y = rot(0.70, 0.66, 0.0); items.append((hex_sdf(x, y, 0.2) * 0.866 - 0.150, ramp_c))                   # rounded hexagon, the accent
-    x, y = rot(0.14, 0.90, 0.0); items.append((np.hypot(x, y) - 0.20, ramp_a))
+    x, y = rot(disc[0] + j(), disc[1] + j(), 0.0); items.append((np.hypot(x, y) - disc[2], ramp_a))                 # big disc, bleeds off a side
+    x, y = rot(pill[0] + j(), pill[1], pill[2]); items.append((sd_round_box(x, y, 0.70, 0.150, 0.150), ramp_b))     # long pill along the bottom
+    x, y = rot(hexa[0] + j(), hexa[1] + j(), 0.0); items.append((hex_sdf(x, y, 0.2) * 0.866 - 0.150, ramp_c))      # rounded hexagon, the accent
+    x, y = rot(ball[0], ball[1], 0.0); items.append((np.hypot(x, y) - ball[2], ramp_a))
     px = 1.0 / cv.h
     for i, (d, (c_lo, c_hi)) in enumerate(items):
         if i == 2: d = d - 0.050                                                    # round the hexagon's corners
