@@ -21,7 +21,7 @@ Every palette is checked against WCAG 2.1 AA in light, Deep dark and Tinted dark
 | Role | Measured | Requirement |
 |---|---|---|
 | `border-control` on background and surface | 3.28–4.59:1 in Deep, 3.83–4.47:1 in Tinted, 3.67–3.97:1 in light | 3:1 |
-| `border-control` on raised and overlay | 3.0–3.8:1 Deep, 3.2–3.5:1 Tinted, 4.0:1 light; one exception: Wernix Deep on overlay is 2.85:1 (`--night-border-strong` is Wernix's own value and was left as it is; not part of the required set) | 3:1 where a control sits there |
+| `border-control` on raised and overlay | 3.0–3.8:1 Deep, 3.2–3.5:1 Tinted, 4.0:1 light (Wernix Deep `--night-border-strong` lifted from #626a6f to #6b7378: 3.26:1 on overlay) | 3:1 where a control sits there |
 | `accent-indicator` on `surface-selected` | 6.0–6.5:1 dark (Deep and Tinted), 4.2–4.6:1 light | 3:1 |
 | `border-default` / `border-subtle` | decorative only | none |
 | `surface-selected` vs surface | 1.29–1.36:1 Deep, 1.20–1.25:1 Tinted, 1.17–1.22:1 light | none: faint on purpose, paired with an indicator |

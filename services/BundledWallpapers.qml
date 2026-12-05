@@ -6,6 +6,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs.config
 
 Singleton {
     id: root
@@ -25,6 +26,29 @@ Singleton {
         if (!m || m[1] === wanted) return path;
         const twin = path.replace(/-(dark|light)(\.\w+)$/, "-" + wanted + "$2");
         return all.includes(twin) ? twin : path;
+    }
+    // The wallpaper folder of a native palette ("wernixos" keeps its pictures in "wernix"); "" for themes without pictures.
+    function folderFor(themeName) {
+        const f = themeName === "wernixos" ? "wernix" : themeName;
+        return all.some(p => p.indexOf("/" + f + "/") >= 0) ? f : "";
+    }
+    // The same style in another palette's folder (".../wernix/glass-dark.jpg" -> ".../multani/glass-dark.jpg"), in the
+    // current mode, or the path itself when that palette has no such picture.
+    function inPalette(path, folder) {
+        if (folder === "" || !all.includes(path)) return path;
+        const parts = path.split("/");
+        const file = parts.pop();
+        parts.pop();
+        const moved = variant(parts.join("/") + "/" + folder + "/" + file, mode);
+        return all.includes(moved) ? moved : path;
+    }
+    // When you switch to another native palette and the wallpaper is one of the bundled pictures, move it to the same
+    // style in the new palette. Your own pictures, and switches to community themes, leave the wallpaper alone.
+    readonly property string themeName: Settings.theme.name
+    onThemeNameChanged: {
+        const cur = Wallpapers.current;
+        const moved = inPalette(cur, folderFor(themeName));
+        if (moved !== cur) Wallpapers.set(moved);
     }
     // When the theme mode changes and the wallpaper is a bundled dark/light picture, use its twin.
     onModeChanged: {
