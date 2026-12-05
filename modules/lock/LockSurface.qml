@@ -139,7 +139,7 @@ Item {
                                checking: surface.checking; notice: surface.notice; preview: surface.preview
                                onSubmitted: p => surface.submitted(p); onEscaped: surface.goBack(); onActivity: surface.wake() }
                 Row { visible: surface.hint !== "" && surface.notice === ""; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8 * surface.s
-                      Icon { text: "scan"; size: 18 * surface.s; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                      Icon { text: "fingerprint"; size: 18 * surface.s; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
                       Label { text: surface.hint; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1; anchors.verticalCenter: parent.verticalCenter } }
                 Label { anchors.horizontalCenter: parent.horizontalCenter; height: 16 * surface.s; text: surface.notice; color: Theme.error
                         font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1 }

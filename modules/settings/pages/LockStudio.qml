@@ -60,7 +60,7 @@ PageBase {
             Flow {
                 width: parent.width; spacing: 8
                 Repeater {
-                    model: [{ id: "lock", icon: "lock", text: "Replay lock-in" }, { id: "unlock", icon: "key", text: "Play unlock" }, { id: "wrong", icon: "error", text: "Wrong password" }]
+                    model: [{ id: "lock", icon: "lock", text: "Replay lock-in" }, { id: "unlock", icon: "lock_open", text: "Play unlock" }, { id: "wrong", icon: "error", text: "Wrong password" }]
                     Pill {
                         required property var modelData
                         implicitHeight: 34; padding: 14; color: Theme.surfaceHigh
@@ -221,7 +221,7 @@ PageBase {
         SliderRow {
             settingPath: "lock.bgBlur"
             settingId: "lock.bgBlur"
-            icon: "opacity"; label: "Blur"
+            icon: "blur_on"; label: "Blur"
             valueLabel: page.pct(Settings.lock.bgBlur)
             value: Settings.lock.bgBlur
             onMoved: v => page.set("bgBlur", Math.round(v * 20) / 20)
@@ -237,7 +237,7 @@ PageBase {
         SliderRow {
             settingPath: "lock.bgGrain"
             settingId: "lock.bgGrain"
-            icon: "stars"; label: "Grain"
+            icon: "grain"; label: "Grain"
             valueLabel: page.pct(Settings.lock.bgGrain / 0.3)
             to: 0.3; value: Settings.lock.bgGrain
             onMoved: v => page.set("bgGrain", Math.round(v * 100) / 100)
