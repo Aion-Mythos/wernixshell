@@ -131,3 +131,20 @@ const known = new Set(rawIds.map(m => m[1]));
 const missing = used.filter(id => !known.has(id));
 ok(missing.length === 0, "settings index: rows without a search entry: " + missing.join(", "));
 console.log("ok settings index");
+
+// Quick: calculator, conversions, emoji, match helpers.
+const QC = await load("utils/QuickCalc.js", "evaluate"), Cv = await load("utils/Convert.js", "convert");
+ok(QC.evaluate("12*7") === "84" && QC.evaluate("20% of 150") === "30" && QC.evaluate("sqrt(16)") === "4", "quick calc: maths, percent of, functions");
+ok(QC.evaluate("pi*2").startsWith("6.28318") && QC.evaluate("2^10") === "1024", "quick calc: constants and powers");
+ok(QC.evaluate("e") === null && QC.evaluate("hello") === null && QC.evaluate("5") === null && QC.evaluate("process.exit()") === null && QC.evaluate("(1+") === null, "quick calc: not a calculation");
+ok(Cv.convert("5 km in mi").text.startsWith("3.1068") && Cv.convert("70f to c").text.startsWith("21.11") && Cv.convert("1 lb in oz").text === "16 oz", "convert: length, temperature, mass");
+ok(Cv.convert("5 km to kg") === null && Cv.convert("hello to world") === null && Cv.convert("10 m/s to km/h").text === "36 km/h", "convert: mismatched kinds, junk, speed");
+const EM = await load("utils/Emoji.js", "search, popular");
+ok(EM.search("fire")[0].char === "🔥" && EM.search("zzzzqq").length === 0 && EM.popular().length === 24, "emoji search");
+const QM = await load("utils/QuickMatch.js", "ranges, markup, quality, took, size, asUrl, risky, tidy");
+ok(JSON.stringify(QM.ranges("rep", "annual-report.pdf")) === "[[7,10]]" && JSON.stringify(QM.ranges("ffx", "Firefox")) === "[[0,1],[4,5],[6,7]]", "match ranges: substring, then letters in order");
+ok(QM.markup("a<b>c", [[1, 2]], "red") === 'a<font color="red"><b>&lt;</b></font>b&gt;c', "markup escapes text");
+ok(QM.quality("fire", "Firefox") === 2 && QM.quality("fox", "Firefox") === 0 && QM.quality("dev", "my-dev notes") === 1 && QM.quality("a", "a") === 3, "match quality classes");
+ok(QM.took(850) === "0.9 ms" && QM.size(1234567) === "1.2 MB" && QM.tidy("/home/a/b", "/home/a") === "~/b", "formatting");
+ok(QM.asUrl("example.com/x") === "https://example.com/x" && QM.asUrl("hello world") === "" && QM.risky("sudo pacman -Syu") && !QM.risky("ls -la"), "urls and risky commands");
+console.log("ok quick utils");
