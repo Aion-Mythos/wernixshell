@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.modules.bar
 import qs.modules.launcher
+import qs.modules.quick
 import qs.modules.notifications
 import qs.modules.wallpaper
 import qs.modules.settings
@@ -90,6 +91,7 @@ ShellRoot {
 
     Background {}
     Launcher {}
+    Quick {}
     Picker {}
     SettingsWindow {}
     Onboarding {}                          // the first-run wizard (also: Settings > About > Welcome tour)

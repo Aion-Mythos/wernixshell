@@ -46,6 +46,9 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Delete a wallpaper to the trash | `glib2` (`gio`) | the file is not deleted |
 | Dark/light mode for GTK apps | `glib2` (`gsettings`) | only the shell changes mode |
 | App icons in the launcher and notifications | `papirus-icon-theme` (any icon theme works) | generic icons |
+| File search in Quick (Alt+Space) | `wernixd`, the file-index daemon (see [quick.md](quick.md)) | Quick shows a hint and every other source keeps working |
+| Emoji in Quick (`:fire`) | `noto-fonts-emoji` (any colour emoji font) | empty boxes instead of emoji |
+| `>` commands in Quick | a terminal: `kitty`, `foot`, `ghostty`, `alacritty`... | the command does not run |
 
 ## Optional
 

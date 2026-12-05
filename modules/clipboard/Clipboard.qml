@@ -11,53 +11,12 @@ import qs.components
 import qs.services
 
 Scope {
-    id: history
-    // NOTE: this id is not `clip`: inside the ListView and its children `clip` means their own Item.clip property, which hid this object.
-    property var entries: []                       // [{ id, text, isImage, thumb }]
-    property string query: ""
-    readonly property string thumbDir: Paths.cache + "/clipboard"
-    readonly property var matching: entries.filter(e => query === "" || e.text.toLowerCase().includes(query.toLowerCase()))
 
     GlobalShortcut { appid: "wernixshell"; name: "clipboard"; description: "Open the clipboard history"; onPressed: ClipboardState.toggle() }
     IpcHandler { target: "clipboard"; function toggle(): void { ClipboardState.toggle(); } }
 
     // Read the history each time the panel opens.
-    Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { history.query = ""; list.running = true; } } }
-    Process {
-        id: list
-        command: ["cliphist", "list"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const out = [];
-                for (const line of text.split("\n")) {
-                    const m = line.match(/^(\d+)\t(.*)$/);
-                    if (!m) continue;
-                    const img = m[2].match(/^\[\[ binary data (.*) \]\]$/);
-                    out.push({ id: m[1], text: img ? "Picture: " + img[1] : m[2], isImage: img !== null, thumb: img ? history.thumbDir + "/" + m[1] + ".png" : "" });
-                    if (out.length >= 80) break;
-                }
-                history.entries = out;
-                // Make a small file for each picture so it can be shown.
-                const ids = out.filter(e => e.isImage).slice(0, 16).map(e => e.id);
-                if (ids.length) {
-                    thumbs.command = ["sh", "-c", 'd="$1"; shift; mkdir -p "$d"; for id in "$@"; do [ -s "$d/$id.png" ] || cliphist decode "$id" > "$d/$id.png"; done', "sh", history.thumbDir].concat(ids);
-                    thumbs.running = true;
-                }
-            }
-        }
-    }
-    Process { id: thumbs; onExited: history.thumbsReady++ }
-    property int thumbsReady: 0
-
-    function copy(id) {
-        Quickshell.execDetached(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", id]);
-        ClipboardState.open = false;
-    }
-    function remove(id) {
-        Quickshell.execDetached(["sh", "-c", 'cliphist list | grep -P "^$1\t" | cliphist delete', "sh", id]);
-        entries = entries.filter(e => e.id !== id);
-    }
-    function wipe() { Quickshell.execDetached(["cliphist", "wipe"]); entries = []; }
+    Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { ClipboardHistory.query = ""; ClipboardHistory.refresh(); } } }
 
     Variants {
         model: Quickshell.screens
@@ -97,19 +56,19 @@ Scope {
                         id: search
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 150 - 12 - 104 - 12
-                        onTextChanged: history.query = text
+                        onTextChanged: ClipboardHistory.query = text
                         Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { search.text = ""; search.focusInput(); } } }
                     }
                     Rectangle { width: 104; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
                         Label { anchors.centerIn: parent; text: "Clear all"; font.pixelSize: 13 }
-                        TapHandler { onTapped: history.wipe() } }
+                        TapHandler { onTapped: ClipboardHistory.wipe() } }
                 }
                 ListView {
                     id: view
                     anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: 16; topMargin: 14 }
                     clip: true
                     spacing: 8
-                    model: ScriptModel { values: history.matching; objectProp: "id" }
+                    model: ScriptModel { values: ClipboardHistory.matching; objectProp: "id" }
                     delegate: Glass {
                         id: row
                         required property var modelData
@@ -117,11 +76,11 @@ Scope {
                         height: modelData.isImage ? 132 : Math.min(96, Math.max(52, label.implicitHeight + 24))
                         radius: Theme.radius(20); tone: hover.hovered ? Theme.c("primaryContainer") : Theme.surface; glassLevel: 0.8
                         HoverHandler { id: hover }
-                        TapHandler { onTapped: history.copy(row.modelData.id) }
+                        TapHandler { onTapped: { ClipboardHistory.copy(row.modelData.id); ClipboardState.open = false; } }
                         Image {
                             visible: row.modelData.isImage
                             x: 12; y: 12; width: parent.width - 72; height: parent.height - 24
-                            source: row.modelData.isImage ? "file://" + row.modelData.thumb + "?" + history.thumbsReady : ""
+                            source: row.modelData.isImage ? "file://" + row.modelData.thumb + "?" + ClipboardHistory.thumbsReady : ""
                             fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; cache: false
                         }
                         Label {
@@ -135,11 +94,11 @@ Scope {
                             color: Qt.alpha(Theme.text, delHover.hovered ? 0.16 : 0.08)
                             Icon { anchors.centerIn: parent; text: "close"; size: 16 }
                             HoverHandler { id: delHover }
-                            TapHandler { onTapped: history.remove(row.modelData.id) }
+                            TapHandler { onTapped: ClipboardHistory.remove(row.modelData.id) }
                         }
                     }
-                    Label { anchors.centerIn: parent; visible: history.matching.length === 0; color: Theme.textDim; font.pixelSize: 15
-                            text: history.entries.length === 0 ? "Nothing copied yet." : "Nothing matches." }
+                    Label { anchors.centerIn: parent; visible: ClipboardHistory.matching.length === 0; color: Theme.textDim; font.pixelSize: 15
+                            text: ClipboardHistory.entries.length === 0 ? "Nothing copied yet." : "Nothing matches." }
                 }
             }
         }

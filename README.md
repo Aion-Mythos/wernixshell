@@ -8,8 +8,14 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 - **Bar**: top, bottom, left or right, in a dozen styles (islands, pill, glass, floating, outline, neon, tabs, notch,
   dock...), with workspaces, clock, tray, volume, network, battery and notifications.
 - **Dashboard**: weather, profile, calendar, system rings, a media player, performance and weather tabs.
-- **Launcher**: fuzzy app search, calculator, power actions, most-used apps first. **Clipboard history**, **session
-  menu**, **shortcut cheat sheet**, **volume/brightness OSD**, **notifications** with a history panel and Do Not Disturb.
+- **Launcher** (tap Super): a clean grid or list of apps with categories, favourites, fuzzy search, calculator, power
+  actions, most-used apps first.
+- **Quick** (Alt+Space): a KRunner-style search that starts as a dynamic-island pill on the top edge and morphs into a slim
+  bar as you type. One ranked list of files and folders (from the `wernixd` file index), settings, calculator and unit
+  conversions (no prefix needed), clipboard history, open windows, `>` commands, `?` web and `:` emoji, with action buttons
+  on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
+- **Clipboard history**, **session menu**, **shortcut cheat sheet**, **volume/brightness OSD**, **notifications** with a
+  history panel and Do Not Disturb.
 - **Desktop**: wallpapers (images with crossfade, videos), a poster clock, a mini music player (both draggable), a
   music visualiser.
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in

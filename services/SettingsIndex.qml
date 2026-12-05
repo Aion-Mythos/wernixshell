@@ -14,6 +14,7 @@ Singleton {
         { file: "Fonts",              name: "Fonts",             icon: "font_download", about: "Main font, clock, icons", category: "appearance" },
         // Desktop
         { file: "LauncherPage",       name: "Launcher",          icon: "apps",          about: "Views, favourites, hidden apps", category: "desktop" },
+        { file: "QuickPage",          name: "Quick",             icon: "manage_search",          about: "Search popup, sources, file search", category: "desktop" },
         { file: "NotificationsPage",  name: "Notifications",     icon: "notifications", about: "Popups, timeouts, history", category: "desktop" },
         // System
         { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and connections", category: "system" },
@@ -114,6 +115,14 @@ Singleton {
         { id: "lau.danger",     page: "LauncherPage", sub: "pages/LauncherAdvanced.qml", title: "Dangerous actions", description: "Show Log out, Reboot and Shut down under >", keywords: "power reboot shutdown logout" },
         { id: "lau.hidden",     page: "LauncherPage", sub: "pages/LauncherAdvanced.qml", title: "Hidden apps", description: "Apps you hid from the launcher", keywords: "unhide show" },
         { id: "lau.favs",       page: "LauncherPage", sub: "pages/LauncherAdvanced.qml", title: "Favourites", description: "Apps pinned at the top of the launcher", keywords: "pinned" },
+        { id: "quick.sources", page: "QuickPage", title: "Quick sources", description: "What the Alt + Space search looks through: files, settings, calculator, windows, clipboard, commands, web, emoji", keywords: "alt space search bar files windows clipboard emoji calculator commands switch on off" },
+        { id: "quick.engine", page: "QuickPage", title: "Web search engine", description: "Where “Search the web for…” goes", keywords: "duckduckgo google brave bing startpage wikipedia browser quick" },
+        { id: "quick.customEngine", page: "QuickPage", title: "Custom search address", description: "Your own web search address, %s is what you typed", keywords: "url engine quick" },
+        { id: "quick.terminal", page: "QuickPage", title: "Terminal for commands", description: "The terminal that runs what you type after > in Quick", keywords: "kitty foot alacritty ghostty shell command quick" },
+        { id: "quick.timing", page: "QuickPage", title: "Show file search time", description: "A tiny search time and file count at the right of the Quick search line", keywords: "speed milliseconds quick wernixd" },
+        { id: "quick.status", page: "QuickPage", title: "wernixd status", description: "Whether the file-search daemon is running, and how many files it knows", keywords: "files index daemon search quick running" },
+        { id: "quick.reindex", page: "QuickPage", title: "Reindex files", description: "Make wernixd read all your files again", keywords: "wernixd rebuild index files quick" },
+        { id: "quick.keybind", page: "QuickPage", title: "Quick shortcut and prefixes", description: "Alt + Space opens Quick; > command, ? web, : emoji", keywords: "keybind hotkey shortcut alt space prefix krunner command web emoji" },
         { id: "not.dnd",        page: "NotificationsPage", title: "Do Not Disturb", description: "Hide popups, keep them in the history", keywords: "dnd quiet silence" },
         { id: "not.time",       page: "NotificationsPage", title: "Popup time", description: "How long a popup stays on screen", keywords: "timeout duration" },
         { id: "not.history",    page: "NotificationsPage", title: "History", description: "Saved notifications", keywords: "clear delete" },

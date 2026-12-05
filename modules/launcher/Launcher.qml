@@ -8,13 +8,14 @@ import Quickshell.Wayland
 import qs.services
 
 Scope {
-    // Lets Hyprland keybinds toggle us. Lua config example:
-    //   hl.bind("SUPER + space", hl.dsp.global("wernixshell:launcher"))
+    // Lets Hyprland keybinds toggle us. Tapping Super on its own opens the launcher (a release bind, so Super + key
+    // combos keep working); the Hyprland Lua config for it:
+    //   hl.bind("SUPER + Super_L", hl.dsp.global("wernixshell:launcher"), { release = true })
     GlobalShortcut {
         appid: "wernixshell"             // the shortcut is named "<appid>:<name>"; the default appid would be "quickshell"
         name: "launcher"
         description: "Toggle the app launcher"
-        // Your Super-tap bind fires when the key is RELEASED, so that is the event we get. If it is ever bound as a normal
+        // The Super-tap bind fires when the key is RELEASED, so that is the event we get. If it is ever bound as a normal
         // key press instead, we get a press and then a release: the press toggles and the release must not toggle again.
         property bool sawPress: false
         onPressed: { sawPress = true; LauncherState.toggle(); }
@@ -25,6 +26,11 @@ Scope {
     IpcHandler {
         target: "launcher"
         function toggle(): void { LauncherState.toggle(); }
+    }
+
+    Connections {
+        target: LauncherState
+        function onOpenChanged() { if (LauncherState.open) QuickState.open = false; }       // one popup at a time
     }
 
     Variants {
@@ -45,9 +51,9 @@ Scope {
             // this area takes every click, so the desktop underneath can't be used while the launcher is open.
             Rectangle {
                 anchors.fill: parent
-                color: Qt.alpha(Theme.background, 0.45)
+                color: Qt.alpha(Theme.background, 0.40)
                 opacity: LauncherState.open ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(150) } }
+                Behavior on opacity { NumberAnimation { duration: Theme.dur(180) } }
             }
             MouseArea { anchors.fill: parent; enabled: LauncherState.open; onClicked: LauncherState.open = false }
 
@@ -61,12 +67,13 @@ Scope {
             Panel {
                 id: panel
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.18
+                y: parent.height * 0.16 + (LauncherState.open ? 0 : 14)       // slides up a little as it opens
                 transformOrigin: Item.Top
                 opacity: LauncherState.open ? 1 : 0
-                scale: LauncherState.open ? 1 : 0.95
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: Theme.dur(180); easing.type: Easing.OutCubic } }
+                scale: LauncherState.open ? 1 : 0.96
+                Behavior on y { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
+                Behavior on opacity { NumberAnimation { duration: Theme.dur(170); easing.type: Easing.OutCubic } }
+                Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
             }
         }
     }

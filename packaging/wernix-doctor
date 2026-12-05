@@ -48,6 +48,11 @@ need_bin gsettings "dark/light mode for GTK apps" glib2
 [[ -d /usr/share/icons/Papirus ]] && ok "icon theme (Papirus)" || bad "icon theme" "app icons in launcher and notifications" papirus-icon-theme
 
 section "Optional"
+if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/wernixd.sock" ]]; then ok "wernixd running (file search in Quick)"
+elif bin wernixd; then warn "wernixd is installed but not running: systemctl --user enable --now wernixd (file search in Quick)"
+else warn "wernixd: only needed for file search in Quick (Alt+Space); everything else in Quick works without it"; fi
+fc-list 2>/dev/null | grep -qi "emoji" && ok "colour emoji font (Quick, :fire)" || warn "noto-fonts-emoji: only needed to show emoji in Quick"
+for t in kitty foot ghostty alacritty wezterm konsole; do bin "$t" && { ok "terminal for Quick commands ($t)"; break; }; done || warn "a terminal (kitty, foot...): only needed for > commands in Quick"
 bin kitty || bin ghostty && ok "terminal that follows the theme (kitty or ghostty)" || warn "kitty or ghostty: only needed for terminal theming"
 bin lspci && ok "lspci (GPU on the About page)" || warn "pciutils: shows the GPU on the About page"
 bin sddm && ok "SDDM (login screen: packaging/install-boot-themes.sh sddm)" || warn "sddm: only for the Wernix login screen"
