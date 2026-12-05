@@ -25,7 +25,7 @@ Singleton {
     function toggle() { open = !open; }
     function pushPage(source) { subPages = [...subPages, source]; }
     function popPage() { subPages = subPages.slice(0, -1); }
-    function goto(entry) {             // open the page of a search result and flash its tile
+    function openEntry(entry) {             // open the page of a search result and flash its tile
         query = "";
         page = SettingsIndex.pageIndex(entry.page);
         if (entry.sub) pushPage(entry.sub);       // some settings live on a sub-page of their page

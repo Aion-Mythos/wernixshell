@@ -7,7 +7,7 @@ import qs.services
 Item {
     id: results
     readonly property var found: SettingsIndex.search(SettingsState.query)
-    function openFirst() { if (found.length) SettingsState.goto(found[0]); }
+    function openFirst() { if (found.length) SettingsState.openEntry(found[0]); }
 
     Label { id: title; text: "Search results"; font.pixelSize: 26; font.weight: Font.DemiBold }
     Label {
@@ -33,7 +33,7 @@ Item {
             interactive: true
             first: index === 0
             last: index === results.found.length - 1
-            onClicked: SettingsState.goto(hit.modelData)
+            onClicked: SettingsState.openEntry(hit.modelData)
 
             Row {
                 anchors { fill: parent; leftMargin: 14 }
