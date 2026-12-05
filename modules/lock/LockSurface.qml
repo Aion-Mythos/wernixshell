@@ -91,12 +91,24 @@ Item {
                 is12: surface.is12
                 showSeconds: Settings.lock.showSeconds
                 showDate: Settings.lock.showDate
-                // As big as you chose, but never so big that it runs into the password field or off the screen.
-                scale: Math.min(Settings.lock.clockScale * surface.s, 0.6 * surface.height / Math.max(1, implicitHeight), 0.92 * surface.width / Math.max(1, implicitWidth))
+                // As big as you chose, but never so big that it runs into the password field or off the screen. While the
+                // password is open the clock only gets the band between the logo and the face, so a tall clock (stacked,
+                // poster) shrinks and stays clear of both instead of drawing over them.
+                readonly property real bandTop: 100 * surface.s
+                readonly property real bandBottom: Math.max(bandTop + 1, login.y - 16 * surface.s)
                 readonly property var at: LockStyles.anchorFor(Settings.lock.clockPosition)
+                readonly property real baseScale: Math.min(Settings.lock.clockScale * surface.s, 0.6 * surface.height / Math.max(1, implicitHeight), 0.92 * surface.width / Math.max(1, implicitWidth))
+                // Only a clock that sits above the face (not one in a corner) has to make room for it.
+                readonly property bool aboveLogin: Math.abs(at[0] * surface.width - surface.width / 2) < (implicitWidth * baseScale + 380 * surface.s) / 2
+                readonly property real avoid: aboveLogin ? surface.reveal : 0
+                readonly property real maxHeight: (0.6 * surface.height) + (bandBottom - bandTop - 0.6 * surface.height) * avoid
+                scale: Math.min(baseScale, maxHeight / Math.max(1, implicitHeight))
                 x: at[0] * surface.width - width / 2
-                // When the password field opens, a clock in the middle or at the bottom moves up out of its way.
-            y: at[1] * surface.height - height / 2 - (Settings.lock.clockPosition.startsWith("top") ? 0 : 0.12 * surface.height * surface.reveal)
+                // When the password field opens, a clock in the middle or at the bottom moves up out of its way, and is then
+                // kept inside the band above.
+                readonly property real wantedY: at[1] * surface.height - (Settings.lock.clockPosition.startsWith("top") ? 0 : 0.12 * surface.height * surface.reveal)
+                readonly property real fittedY: Math.max(bandTop + implicitHeight * scale / 2, Math.min(bandBottom - implicitHeight * scale / 2, wantedY))
+                y: wantedY + (fittedY - wantedY) * avoid - height / 2
                 Behavior on x { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
                 Behavior on y { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
             }
