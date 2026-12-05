@@ -6,7 +6,7 @@
     python3 assets/wallpapers/generate.py --size 1920x1080     # quick test render
     python3 assets/wallpapers/generate.py --format png         # lossless (large files, see below)
 
-Output: assets/wallpapers/<theme>/<style>.<jpg|png|webp> for aurora (dark only),
+Output: assets/wallpapers/<theme>/<style>.<jpg|png|webp> for aurora (dark only; a glowing-light style has no light twin),
         and <style>-dark / <style>-light for hexagon, waves, shapes and glass.
 
 Styles
@@ -22,15 +22,15 @@ Design rules (from looking at how macOS, iOS, Pixel and GNOME wallpapers work be
     * low contrast overall: the brightest feature stays well under the text colour, so white text keeps its contrast;
     * no banding: dark smooth gradients show steps in 8 bits, so everything is computed in float and quantised once
       with triangular dither plus a little grain (about one level), which breaks the steps up;
-    * colours come from the theme palette only (data/themes/<theme>/dark.json, or the palettes below).
+    * colours come from the theme palette only (docs/design/wernix-tokens.json).
 
 Format: lossless PNG with grain is 15-25 MB per picture (about 500 MB for all 28), so JPEG quality 80 (85 for the v3 styles), 4:4:4, is the
 default (about 2-3 MB each). Use --format png when you want the lossless files.
 
-Themes: "wernix" reads data/themes/wernixos/dark.json (and cools its near-black slightly, to the chilly side of the brand
-palette), "verdigris" is the brand primary scale from docs/design/wernix-tokens.json. multani, foundry, nightshade,
-jamun and graphite have no theme folder in data/themes yet: their palettes are defined here (PALETTES), named for what
-they evoke, so the pictures exist when the themes do.
+Colours: every colour is read from docs/design/wernix-tokens.json (Colour System 6), nothing is hand-copied. Dark pictures start
+from the palette's lifted, tinted surfaces (Wernix: the steel "night" surfaces), light pictures from its paper neutrals; the
+accent ramp supplies the forms. Foundry (machine green, concrete) gets a small hazard-yellow accent from its warning colour.
+Themes: wernix, verdigris, multani, foundry, nightshade, jamun, graphite.
 """
 import argparse, json, pathlib, sys
 import numpy as np
@@ -53,36 +53,30 @@ def mix(a, b, t):
     return a * (1 - t) + b * t
 
 
-# name: (background, surface, accent, accent2, accent3, text)
-PALETTES = {
-    "multani":    ("05070e", "0d1220", "2f5bff", "1b3bb5", "9cc4ff", "e6efff"),     # electric cobalt
-    "foundry":    ("090b0d", "151a1f", "8d9eac", "56646f", "c4cfd8", "e8edf0"),     # cool steel; the molten orange is HOT below
-    "nightshade": ("07060d", "12101c", "8b7bd8", "5d4fb0", "b39ddb", "e8e6f2"),
-    "jamun":      ("0a0610", "150c1d", "9b4a9e", "6a2d7c", "c78ac9", "efe4f0"),
-    "graphite":   ("08090a", "141618", "a9b4bf", "7d8892", "cfd6dc", "e9ecef"),
-}
-HOT = {"foundry": "ff6a1f"}                              # a sparing hot glow on top of the palette
-LABELS = {"wernix": "Wernix", "multani": "Multani", "foundry": "Foundry", "nightshade": "Nightshade",
-          "jamun": "Jamun", "graphite": "Graphite", "verdigris": "Verdigris"}
+LABELS = {"wernix": "Wernix", "verdigris": "Verdigris", "multani": "Multani", "foundry": "Foundry", "nightshade": "Nightshade",
+          "jamun": "Jamun", "graphite": "Graphite"}
+TOKENS = json.load(open(ROOT / "docs/design/wernix-tokens.json"))          # Colour System 6: the single source of every colour here
 
 
 def palette(theme):
-    """Returns a dict of float RGB colours: bg, surface, accent, accent2, accent3, text."""
-    if theme == "wernix":
-        c = json.load(open(ROOT / "data/themes/wernixos/dark.json"))["colours"]
-        cool = hexrgb("04070a")                          # the chilly side of near-black
-        p = dict(bg=mix(hexrgb(c["background"]), cool, 0.6), surface=mix(hexrgb(c["surfaceContainer"]), cool, 0.4),
-                 accent=hexrgb(c["primary"]), accent2=hexrgb(c["secondary"]), accent3=mix(hexrgb(c["secondary"]), hexrgb("ffffff"), 0.55),
-                 text=hexrgb(c["onSurface"]))
-    elif theme == "verdigris":
-        tokens = {t["name"]: t["value"] for t in json.load(open(ROOT / "docs/design/wernix-tokens.json"))["color"]["tokens"]}
-        p = dict(bg=mix(hexrgb(tokens["verdigris-900"]), hexrgb("000000"), 0.7), surface=mix(hexrgb(tokens["verdigris-900"]), hexrgb("000000"), 0.35),
-                 accent=hexrgb(tokens["verdigris-500"]), accent2=hexrgb(tokens["verdigris-300"]), accent3=hexrgb(tokens["verdigris-200"]),
-                 text=hexrgb(tokens["verdigris-50"]))
+    """Float RGB colours for one theme, all read from docs/design/wernix-tokens.json.
+    Dark side: bg, surface (a lifted raised surface), accent / accent2 / accent3 (the ramp's mid, deep and pale steps), text, hot.
+    Light side: lbg, l50 (page and paper), ltext. core_dark / core_light: the palette's brand accent in each mode (the logo's core)."""
+    pal = TOKENS["palettes"][theme]
+    A, N = pal["accent"], pal["neutral"]
+    night = TOKENS["overrides"].get(theme, {}).get("night_primitives")           # Wernix has its own steel dark surfaces
+    wx = theme == "wernix"
+    p = dict(bg=hexrgb(night["bg"] if night else N["950"]), surface=hexrgb(night["raised"] if night else N["800"]),
+             accent=hexrgb(A["400"] if wx else A["500"]), accent2=hexrgb(A["700"]), accent3=hexrgb(A["300"]),
+             text=hexrgb(night["text"] if night else N["100"]),
+             lbg=hexrgb(N["100"]), l50=hexrgb(N["50"]), ltext=hexrgb(N["900"]),
+             core_dark=hexrgb(A["300"] if wx else A["500"]), core_light=hexrgb(A["500"]))
+    if theme == "foundry":                                                       # machine green and concrete, a small hazard-yellow accent
+        w = pal["status"]["warning"]
+        p["hot"] = hexrgb(w["500"]) * 0.50 + hexrgb(w["100"]) * 0.50             # the warning yellow, lifted so it reads on dark green
+        p["hot_light"] = hexrgb(w["500"])
     else:
-        bg, sf, a1, a2, a3, tx = PALETTES[theme]
-        p = dict(bg=hexrgb(bg), surface=hexrgb(sf), accent=hexrgb(a1), accent2=hexrgb(a2), accent3=hexrgb(a3), text=hexrgb(tx))
-    p["hot"] = hexrgb(HOT[theme]) if theme in HOT else p["accent"]
+        p["hot"] = p["hot_light"] = p["accent"]
     return p
 
 
@@ -186,9 +180,10 @@ def tones(p, mode):
         return dict(sky_top=mix(p["bg"], p["surface"], 0.45) * 1.15, sky_bot=mix(p["surface"], a2, 0.32) * 0.95,
                     dk=mix(p["bg"], a2, 0.22), mid=mix(a2, a1, 0.35) * 0.80, lt=mix(a1, a3, 0.40) * 0.90,
                     glow=a1, spark=p["hot"], shadow=p["bg"] * 0.4, gain=1.0, sh=0.55)
-    return dict(sky_top=mix(WHITE, a3, 0.30) * 0.90, sky_bot=mix(WHITE, a1, 0.24) * 0.86,
-                dk=a2 * 0.72, mid=mix(a2, a1, 0.5) * 0.96, lt=mix(a3, WHITE, 0.55),
-                glow=mix(a3, WHITE, 0.4), spark=p["hot"], shadow=mix(a2, p["bg"], 0.6) * 0.5, gain=0.97, sh=0.30)
+    page = p["lbg"]                                                            # the light sky starts from the palette's own paper colour
+    return dict(sky_top=mix(page, a3, 0.28) * 0.97, sky_bot=mix(page, a1, 0.26) * 0.90,
+                dk=a2 * 0.80, mid=mix(a2, a1, 0.5) * 0.96, lt=mix(a3, p["l50"], 0.55),
+                glow=mix(a3, p["l50"], 0.4), spark=p["hot_light"], shadow=mix(a2, p["bg"], 0.6) * 0.5, gain=0.97, sh=0.30)
 
 
 def sky(cv, t, top=0.0, bottom=1.0):
@@ -271,9 +266,9 @@ def hexagon(cv, p, mode, rng):
     x, y = (cv.x - cx) / S, (cv.y - cy) / S                                      # in logo units, y down as in the SVG
     img = img + np.exp(-((cv.x - cx) ** 2 + (cv.y - cy) ** 2) / (2 * 0.30 ** 2))[..., None] * t["glow"] * (0.10 if mode == "dark" else 0.07)
     if mode == "dark":
-        ink, core = mix(p["text"], p["accent3"], 0.30) * 0.66, p["accent"]
+        ink, core = mix(p["text"], p["accent3"], 0.30) * 0.66, p["core_dark"]
     else:
-        ink, core = mix(p["bg"], p["accent2"], 0.25) * 0.9, p["accent"] * 0.62
+        ink, core = mix(p["ltext"], p["accent2"], 0.25), p["core_light"]
     px = 1.0 / (cv.h * S)                                                        # one pixel in logo units
     for pts in LOGO[:3]:
         img = over(img, ink, np.clip((5.0 - poly_dist(x, y, pts)) / (1.3 * px) + 0.5, 0, 1) * 0.92)   # stroke 10: half width 5
