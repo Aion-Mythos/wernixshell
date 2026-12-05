@@ -5,7 +5,7 @@ import QtQuick.Shapes
 
 Item {
     id: mark
-    property color ring: "#E4EAEE"
+    property color ring: "#E6EAED"
     property color core: "#9EB9CB"
     property real size: 96
     property bool spinning: true

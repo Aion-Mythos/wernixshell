@@ -6,7 +6,7 @@ Rectangle {
     id: btn
     property string kind: "power"           // "power" | "reboot"
     property bool allowed: true
-    property color ink: "#E4EAEE"
+    property color ink: "#E6EAED"
     property color accent: "#9EB9CB"
     signal clicked()
     radius: width * 0.28

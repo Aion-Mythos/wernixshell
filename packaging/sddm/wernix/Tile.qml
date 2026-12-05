@@ -4,7 +4,7 @@ import QtQuick
 
 Rectangle {
     id: tile
-    property color ink: "#E4EAEE"
+    property color ink: "#E6EAED"
     property color tint: "#9EB9CB"
     property real tintAmount: 0.22
     property bool watermark: false
