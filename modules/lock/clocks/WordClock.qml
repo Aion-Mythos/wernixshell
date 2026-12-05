@@ -18,6 +18,14 @@ Column {
     readonly property bool urdu: lang === "ur"
     readonly property string phrase: Words.phrase(date, lang)
     readonly property var words: phrase.split(" ")
+    // QML fonts have no `families` list (Qt 6.12 does not know font.families), so the first installed Arabic-script
+    // font is chosen by hand; anything else falls back through fontconfig.
+    readonly property string urduFamily: {
+        const have = Qt.fontFamilies();
+        for (const f of ["Noto Nastaliq Urdu", "Noto Naskh Arabic", "Noto Sans Arabic"])
+            if (have.indexOf(f) >= 0) return f;
+        return "Noto Sans";
+    }
 
     spacing: 22
     width: 900
@@ -30,8 +38,7 @@ Column {
         textFormat: Text.RichText
         lineHeight: clock.urdu ? 1.35 : 1.0
         text: clock.words.map((w, i) => "<span style=\"color:" + (i === clock.words.length - 1 && !clock.urdu ? clock.accentColor : clock.ink) + "\">" + w + "</span>").join(" ")
-        font.family: clock.urdu ? "Noto Nastaliq Urdu" : (clock.fontFamily === "auto" ? Theme.fontSerif : clock.fontFamily)
-        font.families: clock.urdu ? ["Noto Nastaliq Urdu", "Noto Naskh Arabic", "Noto Sans Arabic", "Noto Sans"] : []
+        font.family: clock.urdu ? clock.urduFamily : (clock.fontFamily === "auto" ? Theme.fontSerif : clock.fontFamily)
         font.pixelSize: clock.urdu ? 104 : 116
         font.weight: Font.Normal
         font.italic: !clock.urdu && clock.fontFamily === "auto"

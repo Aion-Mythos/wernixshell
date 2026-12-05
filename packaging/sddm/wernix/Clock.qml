@@ -15,6 +15,13 @@ Item {
     property bool showDate: true
     property string sub: "Montserrat"          // the fonts the theme loads
     property string serif: "Instrument Serif"
+    // QML fonts have no `families` list (not even in Qt 6.12): pick the first installed Arabic-script font by hand
+    readonly property string urduFamily: {
+        const have = Qt.fontFamilies();
+        for (const f of ["Noto Nastaliq Urdu", "Noto Naskh Arabic", "Noto Sans Arabic"])
+            if (have.indexOf(f) >= 0) return f;
+        return "Noto Sans";
+    }
     property string poster: "Syncopate"
 
     readonly property string hh: is12 ? Qt.formatTime(date, "h AP").split(" ")[0] : Qt.formatTime(date, "HH")
@@ -82,8 +89,7 @@ Item {
         Column { id: wordCol; visible: clock.words; width: parent.width; anchors.centerIn: parent; spacing: 22
             Text { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: clock.ink
                    text: Words.phrase(clock.date, clock.style === "wordUr" ? "ur" : "en")
-                   font.family: clock.style === "wordUr" ? "Noto Nastaliq Urdu" : clock.serif
-                   font.families: clock.style === "wordUr" ? ["Noto Nastaliq Urdu", "Noto Naskh Arabic", "Noto Sans Arabic", "Noto Sans"] : []
+                   font.family: clock.style === "wordUr" ? clock.urduFamily : clock.serif
                    font.italic: clock.style !== "wordUr"; font.pixelSize: clock.style === "wordUr" ? 104 : 116
                    lineHeight: clock.style === "wordUr" ? 1.35 : 1.0 }
             Text { visible: clock.showDate; anchors.horizontalCenter: parent.horizontalCenter; text: clock.dateText; color: clock.ink; opacity: 0.75; font.family: clock.sub; font.pixelSize: 30; font.letterSpacing: 3 } }
