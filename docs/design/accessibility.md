@@ -1,150 +1,62 @@
-# Accessibility report
+# Accessibility
 
-WCAG 2.1 AA. Ratio = (L1 + 0.05) / (L2 + 0.05), using the sRGB relative luminance of the exact HEX values below, rounded to two decimals. Normal text needs 4.5:1, while icons, focus rings and control borders need 3:1. Disabled controls are exempt under WCAG, and their ratio is shown for information only.
+Every palette is checked against WCAG 2.1 AA in light, Deep dark and Tinted dark: text 4.5:1, UI parts (control borders, focus rings, icons, buttons against the page) 3:1. `python3 docs/design/test_colours.py` runs the whole set against `docs/design/wernix-colors.css` and exits non-zero on any failure, so it can gate CI.
 
-## Dark theme (55/55 pass)
+## Contrast
 
-| Pair | Foreground | Background | Ratio | Required | Result |
-|---|---|---|---|---|---|
-| Primary text / background | `text-primary` `#f2f0ec` | `background-default` `#070504` | 17.87:1 | 4.5:1 | Pass |
-| Primary text / surface | `text-primary` `#f2f0ec` | `surface-default` `#13100d` | 16.66:1 | 4.5:1 | Pass |
-| Primary text / raised surface | `text-primary` `#f2f0ec` | `surface-raised` `#25221f` | 13.90:1 | 4.5:1 | Pass |
-| Secondary text / background | `text-secondary` `#cfccc6` | `background-default` `#070504` | 12.69:1 | 4.5:1 | Pass |
-| Secondary text / raised surface | `text-secondary` `#cfccc6` | `surface-raised` `#25221f` | 9.87:1 | 4.5:1 | Pass |
-| Tertiary text / background | `text-tertiary` `#a6a29c` | `background-default` `#070504` | 8.01:1 | 4.5:1 | Pass |
-| Tertiary text / raised surface | `text-tertiary` `#a6a29c` | `surface-raised` `#25221f` | 6.23:1 | 4.5:1 | Pass |
-| Link / surface | `text-link` `#8dc0bb` | `surface-default` `#13100d` | 9.38:1 | 4.5:1 | Pass |
-| Link / background | `text-link` `#8dc0bb` | `background-default` `#070504` | 10.06:1 | 4.5:1 | Pass |
-| Button label / accent | `accent-foreground` `#faf9f6` | `accent-default` `#337774` | 4.95:1 | 4.5:1 | Pass |
-| Button label / accent hover | `accent-foreground` `#faf9f6` | `accent-hover` `#206060` | 6.87:1 | 4.5:1 | Pass |
-| Button label / accent active | `accent-foreground` `#faf9f6` | `accent-active` `#144c4c` | 9.20:1 | 4.5:1 | Pass |
-| Accent (graphic) / surface | `accent-default` `#337774` | `surface-default` `#13100d` | 3.64:1 | 3.0:1 | Pass |
-| Accent (graphic) / background | `accent-default` `#337774` | `background-default` `#070504` | 3.90:1 | 3.0:1 | Pass |
-| Selected text / selected bg | `text-on-selected` `#b4dad6` | `surface-selected` `#052223` | 11.07:1 | 4.5:1 | Pass |
-| Subtle-accent text / subtle accent | `accent-subtle-foreground` `#b4dad6` | `accent-subtle` `#052223` | 11.07:1 | 4.5:1 | Pass |
-| Emphasis label / emphasis fill | `accent-emphasis-foreground` `#070504` | `accent-emphasis` `#63a19c` | 6.88:1 | 4.5:1 | Pass |
-| Emphasis label / emphasis hover | `accent-emphasis-foreground` `#070504` | `accent-emphasis-hover` `#8dc0bb` | 10.06:1 | 4.5:1 | Pass |
-| Emphasis (graphic) / surface | `accent-emphasis` `#63a19c` | `surface-default` `#13100d` | 6.42:1 | 3.0:1 | Pass |
-| Emphasis (graphic) / background | `accent-emphasis` `#63a19c` | `background-default` `#070504` | 6.88:1 | 3.0:1 | Pass |
-| Focus ring / surface | `focus-ring` `#8dc0bb` | `surface-default` `#13100d` | 9.38:1 | 3.0:1 | Pass |
-| Focus ring / background | `focus-ring` `#8dc0bb` | `background-default` `#070504` | 10.06:1 | 3.0:1 | Pass |
-| Control border / surface | `border-strong` `#7f7b75` | `surface-default` `#13100d` | 4.51:1 | 3.0:1 | Pass |
-| Control border / raised surface | `border-strong` `#7f7b75` | `surface-raised` `#25221f` | 3.76:1 | 3.0:1 | Pass |
-| Primary icon / surface | `icon-primary` `#e4e2dc` | `surface-default` `#13100d` | 14.64:1 | 3.0:1 | Pass |
-| Secondary icon / surface | `icon-secondary` `#a6a29c` | `surface-default` `#13100d` | 7.47:1 | 3.0:1 | Pass |
-| Secondary icon / raised surface | `icon-secondary` `#a6a29c` | `surface-raised` `#25221f` | 6.23:1 | 3.0:1 | Pass |
-| Danger button label / danger | `error-solid-foreground` `#faf9f6` | `error-solid` `#bb4844` | 4.84:1 | 4.5:1 | Pass |
-| Danger button label / danger hover | `error-solid-foreground` `#faf9f6` | `error-solid-hover` `#9c3533` | 6.71:1 | 4.5:1 | Pass |
-| Nav text / hover row | `text-secondary` `#cfccc6` | `surface-hover` `#25221f` | 9.87:1 | 4.5:1 | Pass |
-| Disabled label / disabled fill (exempt, info only) | `disabled-fg` `#7f7b75` | `disabled-bg` `#25221f` | 3.76:1 | exempt | Pass |
-| Success text / success bg | `success-text` `#e0efda` | `success-bg` `#1c3d05` | 10.20:1 | 4.5:1 | Pass |
-| Success text / success subtle bg | `success-text` `#e0efda` | `success-bg-subtle` `#112a02` | 12.93:1 | 4.5:1 | Pass |
-| Success text / success hover bg | `success-text` `#e0efda` | `success-bg-hover` `#28520c` | 7.61:1 | 4.5:1 | Pass |
-| Success icon / success bg | `success-icon` `#78a464` | `success-bg` `#1c3d05` | 4.24:1 | 3.0:1 | Pass |
-| Success icon / surface | `success-icon` `#78a464` | `surface-default` `#13100d` | 6.58:1 | 3.0:1 | Pass |
-| Success strong text / surface | `success-strong` `#a0c391` | `surface-default` `#13100d` | 9.67:1 | 4.5:1 | Pass |
-| Warning text / warning bg | `warning-text` `#f7e7d3` | `warning-bg` `#502a00` | 10.36:1 | 4.5:1 | Pass |
-| Warning text / warning subtle bg | `warning-text` `#f7e7d3` | `warning-bg-subtle` `#381a01` | 13.16:1 | 4.5:1 | Pass |
-| Warning text / warning hover bg | `warning-text` `#f7e7d3` | `warning-bg-hover` `#683c01` | 7.75:1 | 4.5:1 | Pass |
-| Warning icon / warning bg | `warning-icon` `#ba9057` | `warning-bg` `#502a00` | 4.31:1 | 3.0:1 | Pass |
-| Warning icon / surface | `warning-icon` `#ba9057` | `surface-default` `#13100d` | 6.51:1 | 3.0:1 | Pass |
-| Warning strong text / surface | `warning-strong` `#d4b286` | `surface-default` `#13100d` | 9.49:1 | 4.5:1 | Pass |
-| Error text / error bg | `error-text` `#ffe2df` | `error-bg` `#601818` | 10.48:1 | 4.5:1 | Pass |
-| Error text / error subtle bg | `error-text` `#ffe2df` | `error-bg-subtle` `#420c0d` | 13.33:1 | 4.5:1 | Pass |
-| Error text / error hover bg | `error-text` `#ffe2df` | `error-bg-hover` `#802626` | 7.74:1 | 4.5:1 | Pass |
-| Error icon / error bg | `error-icon` `#d97d76` | `error-bg` `#601818` | 4.35:1 | 3.0:1 | Pass |
-| Error icon / surface | `error-icon` `#d97d76` | `surface-default` `#13100d` | 6.45:1 | 3.0:1 | Pass |
-| Error strong text / surface | `error-strong` `#eda59e` | `surface-default` `#13100d` | 9.46:1 | 4.5:1 | Pass |
-| Info text / info bg | `info-text` `#d9ecfe` | `info-bg` `#0f3755` | 10.24:1 | 4.5:1 | Pass |
-| Info text / info subtle bg | `info-text` `#d9ecfe` | `info-bg-subtle` `#07253b` | 13.00:1 | 4.5:1 | Pass |
-| Info text / info hover bg | `info-text` `#d9ecfe` | `info-bg-hover` `#194b70` | 7.62:1 | 4.5:1 | Pass |
-| Info icon / info bg | `info-icon` `#6c9cc5` | `info-bg` `#0f3755` | 4.24:1 | 3.0:1 | Pass |
-| Info icon / surface | `info-icon` `#6c9cc5` | `surface-default` `#13100d` | 6.50:1 | 3.0:1 | Pass |
-| Info strong text / surface | `info-strong` `#96bcde` | `surface-default` `#13100d` | 9.52:1 | 4.5:1 | Pass |
+38 pairs per palette and mode (text-primary, -secondary and -tertiary on background, surface, raised, overlay and selected; text-on-selected; accent-subtle-foreground; accent-foreground on accent-default; error-solid-foreground on error-solid and on its hover; every status text and strong on both status fills; border-control on background and surface), so 114 per palette over light, Deep and Tinted.
 
-## Light theme (55/55 pass)
+| Palette | Pairs checked | Failing | Tightest pair |
+|---|---|---|---|
+| Wernix | 114 | 0 | Tinted: text-tertiary on surface-selected → 4.72:1 |
+| Verdigris | 114 | 0 | light: error-solid-foreground on error-solid → 4.84:1 |
+| Multani | 114 | 0 | light: error-solid-foreground on error-solid → 4.83:1 |
+| Foundry | 114 | 0 | light: error-solid-foreground on error-solid → 4.83:1 |
+| Nightshade | 114 | 0 | light: error-solid-foreground on error-solid → 4.83:1 |
+| Jamun | 114 | 0 | light: error-solid-foreground on error-solid → 4.81:1 |
+| Graphite | 114 | 0 | light: error-solid-foreground on error-solid → 4.84:1 |
 
-| Pair | Foreground | Background | Ratio | Required | Result |
-|---|---|---|---|---|---|
-| Primary text / background | `text-primary` `#13100d` | `background-default` `#f2f0ec` | 16.66:1 | 4.5:1 | Pass |
-| Primary text / surface | `text-primary` `#13100d` | `surface-default` `#faf9f6` | 18.01:1 | 4.5:1 | Pass |
-| Primary text / raised surface | `text-primary` `#13100d` | `surface-raised` `#fefdfc` | 18.66:1 | 4.5:1 | Pass |
-| Secondary text / background | `text-secondary` `#44403c` | `background-default` `#f2f0ec` | 9.03:1 | 4.5:1 | Pass |
-| Secondary text / raised surface | `text-secondary` `#44403c` | `surface-raised` `#fefdfc` | 10.11:1 | 4.5:1 | Pass |
-| Tertiary text / background | `text-tertiary` `#615d57` | `background-default` `#f2f0ec` | 5.74:1 | 4.5:1 | Pass |
-| Tertiary text / raised surface | `text-tertiary` `#615d57` | `surface-raised` `#fefdfc` | 6.44:1 | 4.5:1 | Pass |
-| Link / surface | `text-link` `#206060` | `surface-default` `#faf9f6` | 6.87:1 | 4.5:1 | Pass |
-| Link / background | `text-link` `#206060` | `background-default` `#f2f0ec` | 6.35:1 | 4.5:1 | Pass |
-| Button label / accent | `accent-foreground` `#faf9f6` | `accent-default` `#337774` | 4.95:1 | 4.5:1 | Pass |
-| Button label / accent hover | `accent-foreground` `#faf9f6` | `accent-hover` `#206060` | 6.87:1 | 4.5:1 | Pass |
-| Button label / accent active | `accent-foreground` `#faf9f6` | `accent-active` `#144c4c` | 9.20:1 | 4.5:1 | Pass |
-| Accent (graphic) / surface | `accent-default` `#337774` | `surface-default` `#faf9f6` | 4.95:1 | 3.0:1 | Pass |
-| Accent (graphic) / background | `accent-default` `#337774` | `background-default` `#f2f0ec` | 4.58:1 | 3.0:1 | Pass |
-| Selected text / selected bg | `text-on-selected` `#0a3637` | `surface-selected` `#d5ece9` | 10.66:1 | 4.5:1 | Pass |
-| Subtle-accent text / subtle accent | `accent-subtle-foreground` `#0a3637` | `accent-subtle` `#d5ece9` | 10.66:1 | 4.5:1 | Pass |
-| Emphasis label / emphasis fill | `accent-emphasis-foreground` `#faf9f6` | `accent-emphasis` `#206060` | 6.87:1 | 4.5:1 | Pass |
-| Emphasis label / emphasis hover | `accent-emphasis-foreground` `#faf9f6` | `accent-emphasis-hover` `#144c4c` | 9.20:1 | 4.5:1 | Pass |
-| Emphasis (graphic) / surface | `accent-emphasis` `#206060` | `surface-default` `#faf9f6` | 6.87:1 | 3.0:1 | Pass |
-| Emphasis (graphic) / background | `accent-emphasis` `#206060` | `background-default` `#f2f0ec` | 6.35:1 | 3.0:1 | Pass |
-| Focus ring / surface | `focus-ring` `#206060` | `surface-default` `#faf9f6` | 6.87:1 | 3.0:1 | Pass |
-| Focus ring / background | `focus-ring` `#206060` | `background-default` `#f2f0ec` | 6.35:1 | 3.0:1 | Pass |
-| Control border / surface | `border-strong` `#7f7b75` | `surface-default` `#faf9f6` | 4.00:1 | 3.0:1 | Pass |
-| Control border / raised surface | `border-strong` `#7f7b75` | `surface-raised` `#fefdfc` | 4.14:1 | 3.0:1 | Pass |
-| Primary icon / surface | `icon-primary` `#25221f` | `surface-default` `#faf9f6` | 15.03:1 | 3.0:1 | Pass |
-| Secondary icon / surface | `icon-secondary` `#615d57` | `surface-default` `#faf9f6` | 6.21:1 | 3.0:1 | Pass |
-| Secondary icon / raised surface | `icon-secondary` `#615d57` | `surface-raised` `#fefdfc` | 6.44:1 | 3.0:1 | Pass |
-| Danger button label / danger | `error-solid-foreground` `#faf9f6` | `error-solid` `#bb4844` | 4.84:1 | 4.5:1 | Pass |
-| Danger button label / danger hover | `error-solid-foreground` `#faf9f6` | `error-solid-hover` `#9c3533` | 6.71:1 | 4.5:1 | Pass |
-| Nav text / hover row | `text-secondary` `#44403c` | `surface-hover` `#e4e2dc` | 7.93:1 | 4.5:1 | Pass |
-| Disabled label / disabled fill (exempt, info only) | `disabled-fg` `#7f7b75` | `disabled-bg` `#e4e2dc` | 3.25:1 | exempt | Pass |
-| Success text / success bg | `success-text` `#112a02` | `success-bg` `#e0efda` | 12.93:1 | 4.5:1 | Pass |
-| Success text / success subtle bg | `success-text` `#112a02` | `success-bg-subtle` `#eef6eb` | 14.03:1 | 4.5:1 | Pass |
-| Success text / success hover bg | `success-text` `#112a02` | `success-bg-hover` `#c3ddb9` | 10.59:1 | 4.5:1 | Pass |
-| Success icon / success bg | `success-icon` `#356516` | `success-bg` `#e0efda` | 5.80:1 | 3.0:1 | Pass |
-| Success icon / surface | `success-icon` `#356516` | `surface-default` `#faf9f6` | 6.59:1 | 3.0:1 | Pass |
-| Success strong text / surface | `success-strong` `#28520c` | `surface-default` `#faf9f6` | 8.66:1 | 4.5:1 | Pass |
-| Warning text / warning bg | `warning-text` `#381a01` | `warning-bg` `#f7e7d3` | 13.16:1 | 4.5:1 | Pass |
-| Warning text / warning subtle bg | `warning-text` `#381a01` | `warning-bg-subtle` `#faf2e8` | 14.38:1 | 4.5:1 | Pass |
-| Warning text / warning hover bg | `warning-text` `#381a01` | `warning-bg-hover` `#e9d0b0` | 10.72:1 | 4.5:1 | Pass |
-| Warning icon / warning bg | `warning-icon` `#7e4e01` | `warning-bg` `#f7e7d3` | 5.82:1 | 3.0:1 | Pass |
-| Warning icon / surface | `warning-icon` `#7e4e01` | `surface-default` `#faf9f6` | 6.70:1 | 3.0:1 | Pass |
-| Warning strong text / surface | `warning-strong` `#683c01` | `surface-default` `#faf9f6` | 8.92:1 | 4.5:1 | Pass |
-| Error text / error bg | `error-text` `#420c0d` | `error-bg` `#ffe2df` | 13.33:1 | 4.5:1 | Pass |
-| Error text / error subtle bg | `error-text` `#420c0d` | `error-bg-subtle` `#feefee` | 14.57:1 | 4.5:1 | Pass |
-| Error text / error hover bg | `error-text` `#420c0d` | `error-bg-hover` `#fbc7c2` | 10.89:1 | 4.5:1 | Pass |
-| Error icon / error bg | `error-icon` `#9c3533` | `error-bg` `#ffe2df` | 5.79:1 | 3.0:1 | Pass |
-| Error icon / surface | `error-icon` `#9c3533` | `surface-default` `#faf9f6` | 6.71:1 | 3.0:1 | Pass |
-| Error strong text / surface | `error-strong` `#802626` | `surface-default` `#faf9f6` | 8.97:1 | 4.5:1 | Pass |
-| Info text / info bg | `info-text` `#07253b` | `info-bg` `#d9ecfe` | 13.00:1 | 4.5:1 | Pass |
-| Info text / info subtle bg | `info-text` `#07253b` | `info-bg-subtle` `#ebf4fe` | 14.14:1 | 4.5:1 | Pass |
-| Info text / info hover bg | `info-text` `#07253b` | `info-bg-hover` `#bbd8f2` | 10.64:1 | 4.5:1 | Pass |
-| Info icon / info bg | `info-icon` `#245d88` | `info-bg` `#d9ecfe` | 5.80:1 | 3.0:1 | Pass |
-| Info icon / surface | `info-icon` `#245d88` | `surface-default` `#faf9f6` | 6.66:1 | 3.0:1 | Pass |
-| Info strong text / surface | `info-strong` `#194b70` | `surface-default` `#faf9f6` | 8.74:1 | 4.5:1 | Pass |
+(The tightest pair is the one closest to its own limit, 4.5 or 3.) Worst text pair in each state: light 5.13:1, Deep 5.07:1 (Wernix, text-tertiary on the selected row), Tinted 4.72:1. Danger hover: white text is 6.6–6.7:1 on `error-600` in both modes. Wernix Deep: body text 15.9:1, button text 9.4:1, links 12.6:1; Wernix Tinted: 14.0:1, 8.3:1 and 11.1:1.
 
-Lowest passing text pairs: dark Danger button label / danger 4.84:1, light Danger button label / danger 4.84:1, dark Button label / accent 4.95:1.
+| Role | Measured | Requirement |
+|---|---|---|
+| `border-control` on background and surface | 3.28–4.59:1 in Deep, 3.83–4.47:1 in Tinted, 3.67–3.97:1 in light | 3:1 |
+| `border-control` on raised and overlay | 3.0–3.8:1 Deep, 3.2–3.5:1 Tinted, 4.0:1 light; one exception: Wernix Deep on overlay is 2.85:1 (`--night-border-strong` is Wernix's own value and was left as it is; not part of the required set) | 3:1 where a control sits there |
+| `accent-indicator` on `surface-selected` | 6.0–6.5:1 dark (Deep and Tinted), 4.2–4.6:1 light | 3:1 |
+| `border-default` / `border-subtle` | decorative only | none |
+| `surface-selected` vs surface | 1.29–1.36:1 Deep, 1.20–1.25:1 Tinted, 1.17–1.22:1 light | none: faint on purpose, paired with an indicator |
+| `surface-hover` vs raised | 1.13–1.18:1 (dark) | none: visible but quiet |
 
-## Terminal colours
+## OKLCH ramp tests
 
-Each ANSI colour against `terminal-background`. Coloured text needs 4.5:1. `black` and the light theme's `white` and `bright-white` are fills TUIs paint with, so they are listed for information. The shipped Ghostty and Kitty themes turn on the terminal's contrast guard (`minimum-contrast = 4.5`, `text_fg_override_threshold 4.5 ratio`), so if an app does print one of them as text, the terminal lifts it to 4.5:1 against that cell's background.
+The ramp part of `test_colours.py` (adapted from `test_ramps.py` of Colour System 6; needs `pip install coloraide`) checks every accent ramp, every Deep neutral ramp and every Tinted neutral ramp (Wernix has none: it reads `--night-*`). The derived 750 and 775 steps are not ramp steps; the test checks that they sit strictly between 800 and 700 and match `derive_steps.py`. Each ramp must:
 
-| Colour | Dark | Ratio | Light | Ratio |
-|---|---|---|---|---|
-| `terminal-foreground` | `#f2f0ec` | 17.87:1 | `#13100d` | 18.01:1 |
-| `terminal-cursor` | `#8dc0bb` | 10.06:1 | `#206060` | 6.87:1 |
-| `ansi-black` | `#25221f` | 1.29:1 | `#13100d` | 18.01:1 |
-| `ansi-red` | `#d97d76` | 6.92:1 | `#9c3533` | 6.71:1 |
-| `ansi-green` | `#78a464` | 7.06:1 | `#356516` | 6.59:1 |
-| `ansi-yellow` | `#ba9057` | 6.99:1 | `#7e4e01` | 6.70:1 |
-| `ansi-blue` | `#6c9cc5` | 6.97:1 | `#245d88` | 6.66:1 |
-| `ansi-magenta` | `#bd829c` | 6.62:1 | `#7e425e` | 7.05:1 |
-| `ansi-cyan` | `#63a19c` | 6.88:1 | `#206060` | 6.87:1 |
-| `ansi-white` | `#cfccc6` | 12.69:1 | `#7f7b75` | 4.00:1 |
-| `ansi-bright-black` | `#7f7b75` | 4.84:1 | `#615d57` | 6.21:1 |
-| `ansi-bright-red` | `#eda59e` | 10.15:1 | `#802626` | 8.97:1 |
-| `ansi-bright-green` | `#a0c391` | 10.37:1 | `#28520c` | 8.66:1 |
-| `ansi-bright-yellow` | `#d4b286` | 10.18:1 | `#683c01` | 8.92:1 |
-| `ansi-bright-blue` | `#96bcde` | 10.21:1 | `#194b70` | 8.74:1 |
-| `ansi-bright-magenta` | `#d8a7bb` | 9.84:1 | `#68334c` | 9.21:1 |
-| `ansi-bright-cyan` | `#8dc0bb` | 10.06:1 | `#144c4c` | 9.20:1 |
-| `ansi-bright-white` | `#faf9f6` | 19.32:1 | `#a6a29c` | 2.41:1 |
+1. Get darker at every step, from 50 to 900/950.
+2. Have no kinks: no step more than 1.6× its larger neighbour, none under 0.02 L. The light end is packed tighter on purpose, like Tailwind and Radix, so equal steps are not required.
+3. Hold its hue: drift ≤ 12° where chroma > 0.03.
+4. Stay inside the sRGB gamut.
+
+```
+wernix     accent          L 0.97->0.23  steps 0.042-0.141  peak C 0.050  PASS
+wernix     neutral deep    L 0.98->0.18  steps 0.028-0.130  peak C 0.018  PASS
+verdigris  accent          L 0.97->0.23  steps 0.041-0.141  peak C 0.069  PASS
+verdigris  neutral deep    L 0.98->0.17  steps 0.026-0.132  peak C 0.030  PASS
+verdigris  neutral tinted  L 0.98->0.23  steps 0.026-0.132  peak C 0.045  PASS
+multani    accent          L 0.96->0.23  steps 0.040-0.135  peak C 0.199  PASS
+multani    neutral deep    L 0.98->0.17  steps 0.025-0.132  peak C 0.030  PASS
+multani    neutral tinted  L 0.98->0.23  steps 0.025-0.132  peak C 0.047  PASS
+foundry    accent          L 0.97->0.23  steps 0.040-0.141  peak C 0.084  PASS
+foundry    neutral deep    L 0.98->0.18  steps 0.027-0.132  peak C 0.022  PASS
+foundry    neutral tinted  L 0.98->0.23  steps 0.027-0.132  peak C 0.032  PASS
+nightshade accent          L 0.96->0.23  steps 0.043-0.138  peak C 0.200  PASS
+nightshade neutral deep    L 0.98->0.16  steps 0.026-0.135  peak C 0.034  PASS
+nightshade neutral tinted  L 0.98->0.21  steps 0.026-0.133  peak C 0.052  PASS
+jamun      accent          L 0.97->0.23  steps 0.039-0.141  peak C 0.116  PASS
+jamun      neutral deep    L 0.98->0.17  steps 0.026-0.131  peak C 0.028  PASS
+jamun      neutral tinted  L 0.98->0.22  steps 0.026-0.131  peak C 0.046  PASS
+graphite   accent          L 0.97->0.23  steps 0.042-0.142  peak C 0.000  PASS
+graphite   neutral deep    L 0.98->0.17  steps 0.027-0.133  peak C 0.000  PASS
+graphite   neutral tinted  L 0.98->0.23  steps 0.027-0.133  peak C 0.000  PASS
+```
+
+Run against a deliberately broken ramp, the test caught all three faults: a lightness reversal, kinks and a 115° hue jump.

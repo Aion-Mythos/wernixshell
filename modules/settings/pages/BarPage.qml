@@ -8,10 +8,19 @@ import qs.services
 
 PageBase {
     title: "Bar"
+    stickyHeight: 216
+
+    sticky: Item {
+        anchors.fill: parent
+        BarPreview { anchors { left: parent.left; top: parent.top } width: 384; height: 216 }
+        Label { anchors { left: parent.left; leftMargin: 404; right: parent.right; top: parent.top } wrapMode: Text.WordWrap
+                color: Theme.textDim; font.pixelSize: 12; text: "A small picture of the bar: position, style and size." }
+    }
 
     SectionHeader { text: "Position and look" }
     RowGroup {
         SelectRow {
+            settingPath: "bar.position"
             settingId: "bar.position"
             label: "Bar position"; subtext: "Screen edge."
             options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }, { value: "left", label: "Left (vertical)" }, { value: "right", label: "Right (vertical)" }]
@@ -19,6 +28,7 @@ PageBase {
             onPicked: v => Settings.set("bar", "position", v)
         }
         SelectRow {
+            settingPath: "bar.style"
             settingId: "bar.style"
             label: "Bar style"
             options: [{ value: "islands", label: "Islands" }, { value: "pill", label: "Pill" }, { value: "glass", label: "Glass pill" }, { value: "floating", label: "Floating slab" }, { value: "outline", label: "Outline" }, { value: "neon", label: "Neon outline" }, { value: "tabs", label: "Edge tabs" }, { value: "notch", label: "Centre notch" }, { value: "straight", label: "Straight" }, { value: "fade", label: "Fade" }, { value: "line", label: "Line" }, { value: "dock", label: "Dock" }, { value: "transparent", label: "Transparent" }]
@@ -26,6 +36,7 @@ PageBase {
             onPicked: v => Settings.set("bar", "style", v)
         }
         SelectRow {
+            settingPath: "bar.height"
             settingId: "bar.size"
             label: "Bar size"
             options: [{ value: 30, label: "Small" }, { value: 36, label: "Normal" }, { value: 44, label: "Large" }, { value: 52, label: "Extra large" }]

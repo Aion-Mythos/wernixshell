@@ -1,5 +1,5 @@
-// One page in the sidebar: a round icon badge, the page name and a one-line description. Items of the same group
-// are joined (big corners at the start and end of the group); the selected one is fully rounded and coloured.
+// One page in the sidebar: a monochrome line icon and the page name. Only the selected one is highlighted: a soft
+// rounded pill in the "selected" surface with a small accent indicator, like GNOME 47. Tab focuses it, Enter opens it.
 import QtQuick
 import qs.components
 import qs.services
@@ -9,54 +9,28 @@ Rectangle {
     required property var page                // an entry of SettingsIndex.pages
     required property int index
     property bool current: false
-    property bool groupStart: false
-    property bool groupEnd: false
     signal clicked()
 
-    readonly property int big: 22
-    readonly property int small: 4
-    readonly property int radiusTop: tap.pressed ? 10 : current ? 24 : groupStart ? big : small
-    readonly property int radiusBottom: tap.pressed ? 10 : current ? 24 : groupEnd ? big : small
+    height: 36
+    radius: Theme.radius(10)
+    color: current ? Theme.secondaryContainer : Qt.alpha(Theme.text, tap.pressed ? 0.10 : hover.hovered ? 0.06 : 0)
+    Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+    activeFocusOnTab: true
+    Keys.onReturnPressed: item.clicked()
+    Keys.onSpacePressed: item.clicked()
 
-    height: 56
-    color: current ? Theme.c("primaryContainer") : Qt.alpha(Theme.surface, 0.85 * Theme.opacity)
-    border { width: 1; color: Qt.alpha(Theme.text, 0.10) }          // the glass rim
-    topLeftRadius: radiusTop; topRightRadius: radiusTop
-    bottomLeftRadius: radiusBottom; bottomRightRadius: radiusBottom
-    Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
-    Behavior on topLeftRadius { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-    Behavior on topRightRadius { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-
-    Rectangle {   // hover / press wash
-        anchors.fill: parent
-        topLeftRadius: item.topLeftRadius; topRightRadius: item.topRightRadius
-        bottomLeftRadius: item.bottomLeftRadius; bottomRightRadius: item.bottomRightRadius
-        color: Qt.alpha(Theme.text, tap.pressed ? 0.12 : hover.hovered && !item.current ? 0.06 : 0)
-        Behavior on color { ColorAnimation { duration: Theme.dur(100) } }
+    Rectangle {      // the accent indicator
+        x: 5; anchors.verticalCenter: parent.verticalCenter
+        width: 3; height: item.current ? 18 : 0; radius: 1.5
+        color: Theme.accent
+        Behavior on height { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutCubic } }
     }
+    Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; text: item.page.icon; size: 20
+           color: item.current ? Theme.text : Theme.textDim }
+    Label { x: 48; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 48 - 10
+            text: item.page.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: item.current ? Font.DemiBold : Font.Normal
+            color: Theme.text }
+    FocusRing { active: item.activeFocus; inset: 0; radius: item.radius }
     HoverHandler { id: hover }
     TapHandler { id: tap; onTapped: item.clicked() }
-
-    Row {
-        anchors { fill: parent; leftMargin: 12 }
-        spacing: 12
-        Rectangle {
-            width: 38; height: 38; radius: 19
-            anchors.verticalCenter: parent.verticalCenter
-            color: item.current ? Theme.accent : Theme.secondaryContainer
-            Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
-            Icon { anchors.centerIn: parent; text: item.page.icon; size: 22
-                   color: item.current ? Theme.onAccent : Theme.c("onPrimaryContainer") }
-        }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 40 - 12 - 12
-            Label { text: item.page.name; width: parent.width; elide: Text.ElideRight; font.pixelSize: 14
-                    color: item.current ? Theme.c("onPrimaryContainer") : Theme.text }
-            Label { text: item.page.about; width: parent.width; elide: Text.ElideRight; font.pixelSize: 11
-                    color: item.current ? Theme.c("onPrimaryContainer") : Theme.textDim }
-        }
-    }
 }

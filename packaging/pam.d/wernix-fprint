@@ -1,0 +1,5 @@
+#%PAM-1.0
+# Fingerprint check for the Wernix Shell lock screen (a separate PAM service, so the password check never changes).
+# Needs fprintd and an enrolled finger (fprintd-enroll). A match unlocks; anything else fails and the password stays.
+auth      sufficient   pam_fprintd.so
+auth      required     pam_deny.so

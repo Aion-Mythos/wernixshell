@@ -13,6 +13,7 @@ PageBase {
     SectionHeader { text: "Weather" }
     RowGroup {
         SelectRow {
+            settingPath: "weather.mode"
             settingId: "reg.weather"
             label: "Location"; subtext: "Automatic guesses from your IP."
             options: [{ value: "auto", label: "Automatic" }, { value: "manual", label: "A city I choose" }]
@@ -20,9 +21,10 @@ PageBase {
             onPicked: v => Settings.set("weather", "mode", v)
         }
         TextFieldRow {
+            settingId: "reg.city"
             visible: Settings.weather.mode === "manual"
             label: "City"
-            subtext: Weather.error !== "" ? Weather.error : Settings.weather.city !== "" ? "Showing " + Settings.weather.city + ". Type another name and press Enter." : "Type a city name and press Enter."
+            subtext: Weather.error !== "" ? Weather.error : Settings.weather.city !== "" ? "Showing " + Settings.weather.city + ". Type another, then Enter." : "Type a city, then Enter."
             text: Settings.weather.city
             onAccepted: t => Weather.findCity(t)
         }
@@ -35,29 +37,29 @@ PageBase {
     SectionHeader { text: "Units" }
     RowGroup {
         SelectRow {
+            settingPath: "weather.units"
             settingId: "reg.temp"
             label: "Temperature"; subtext: "For weather."
             options: [{ value: "metric", label: "°C" }, { value: "imperial", label: "°F" }]
             current: Settings.weather.units
             onPicked: v => Settings.set("weather", "units", v)
         }
-        SelectRow {
-            settingId: "reg.data"
-            label: "Data sizes"; subtext: "For network speeds."
-            options: [{ value: "binary", label: "Binary (KiB, MiB)" }, { value: "decimal", label: "Decimal (KB, MB)" }]
-            current: Settings.region.dataUnits
-            onPicked: v => Settings.set("region", "dataUnits", v)
-        }
     }
 
     SectionHeader { text: "Time" }
     RowGroup {
         SelectRow {
+            settingPath: "region.clock"
             settingId: "reg.clock"
             label: "Clock format"
             options: [{ value: "24", label: "24-hour" }, { value: "12", label: "12-hour" }]
             current: Settings.region.clock
             onPicked: v => Settings.set("region", "clock", v)
         }
+    }
+
+    SectionHeader { text: "More" }
+    RowGroup {
+        NavRow { label: "Advanced"; subtext: "How data sizes are written"; page: "pages/RegionAdvanced.qml" }
     }
 }

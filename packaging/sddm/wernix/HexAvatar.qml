@@ -6,7 +6,7 @@ Item {
     id: av
     property url source
     property real size: 220
-    property color accent: "#63A19C"
+    property color accent: "#9EB9CB"
     width: size * 0.866 + 8; height: size + 8
     visible: img.status === Image.Ready
     Image { id: img; anchors.fill: parent; source: av.source; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(512, 512); visible: false }

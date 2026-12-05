@@ -104,7 +104,7 @@ PanelWindow {
         Island {
             anchors.right: parent.right; anchors.rightMargin: 8
             y: barArea.iy
-            Tray { bar: bar }
+            Tray {}
             BatteryIndicator { flat: true }
             NotifButton { flat: true }
             SettingsButton {}
@@ -124,7 +124,7 @@ PanelWindow {
                 WallpaperButton { flat: true }
                 Workspaces { anchors.verticalCenter: parent.verticalCenter }
                 Clock { anchors.verticalCenter: parent.verticalCenter }
-                Tray { bar: bar }
+                Tray {}
                 BatteryIndicator { flat: true }
                 NotifButton { flat: true }
                 SettingsButton {}
@@ -157,7 +157,7 @@ PanelWindow {
             }
             VGroup {         // bottom: tray, battery, notifications, settings
                 x: 2; y: parent.height - height - 4
-                Tray { bar: bar; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
+                Tray { vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
                 BatteryIndicator { flat: true; compact: true; anchors.horizontalCenter: parent.horizontalCenter }
                 NotifButton { flat: true; compact: true; anchors.horizontalCenter: parent.horizontalCenter }
                 SettingsButton { anchors.horizontalCenter: parent.horizontalCenter }

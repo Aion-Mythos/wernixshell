@@ -14,7 +14,7 @@ Singleton {
     id: root
 
     // ---------- the catalogue ----------
-    // An entry: { id, label, custom, flavours: [{ id, label, mode, swatch: [5 hex colours] }] }
+    // An entry: { id, label, custom, variants?, flavours: [{ id, label, mode, swatch: [5 hex colours], swatchTinted? }] }
     property var builtin: []
     property var custom: []
     readonly property string customDir: Paths.config + "/themes"
@@ -27,6 +27,8 @@ Singleton {
     }
 
     function find(id) { return all.find(t => t.id === id) ?? null; }
+    // The seven Wernix palettes come in two dark looks (Deep and Tinted, see docs/design/colour-system.md); community and custom themes do not.
+    function hasVariants(id) { return (find(id)?.variants ?? []).includes("tinted"); }
     function isFavourite(id) { return Settings.theme.favourites.includes(id); }
     function isHidden(id) { return Settings.theme.hidden.includes(id); }
     function toggleFavourite(id) { Settings.set("theme", "favourites", toggled(Settings.theme.favourites, id)); }

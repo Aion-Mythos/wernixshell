@@ -88,3 +88,65 @@ const parsed = KB.parse(sample);
 ok(parsed.length === 2 && parsed[0].section === "Window Actions" && parsed[0].title === "Window fullscreen", "keybind sections and titles");
 ok(parsed[0].combos[0].join("+") === "Super+F" && parsed[1].combos.length === 2 && parsed[1].combos[1].join(" ") === "Super PgDn", "keybind combos");
 console.log("ok keybinds");
+
+const WC = await load("utils/WordClock.js", "phrase");
+const at = (h, m) => new Date(2026, 0, 1, h, m);
+ok(WC.phrase(at(11, 0), "en") === "eleven o'clock", "word clock: on the hour");
+ok(WC.phrase(at(11, 20), "en") === "twenty past eleven", "word clock: past");
+ok(WC.phrase(at(11, 30), "en") === "half past eleven", "word clock: half");
+ok(WC.phrase(at(11, 40), "en") === "twenty to twelve", "word clock: to, next hour");
+ok(WC.phrase(at(23, 58), "en") === "twelve o'clock", "word clock: rounds up across the hour and midnight");
+ok(WC.phrase(at(13, 7), "en") === "five past one", "word clock: rounds to five");
+ok(WC.phrase(at(11, 30), "ur") === "ساڑھے گیارہ بجے", "urdu: half past eleven");
+ok(WC.phrase(at(1, 30), "ur") === "ڈیڑھ بجے" && WC.phrase(at(14, 30), "ur") === "ڈھائی بجے", "urdu: dedh and dhai");
+ok(WC.phrase(at(11, 15), "ur") === "سوا گیارہ بجے" && WC.phrase(at(11, 45), "ur") === "پونے بارہ بجے", "urdu: sawa and paune");
+ok(WC.phrase(at(11, 5), "ur") === "گیارہ بج کر پانچ منٹ", "urdu: minutes past");
+ok(WC.phrase(at(11, 35), "ur") === "بارہ بجنے میں پچیس منٹ", "urdu: minutes to");
+console.log("ok word clock");
+
+const LP = await load("utils/LockPresets.js", "BUILTIN, capture, sanitise, parse, toJson, slug");
+const cur = { clockStyle: "digital", clockScale: 1, showDate: true, bgBlur: 0.6, enabled: false };
+ok(LP.BUILTIN.length === 4, "four built-in presets");
+ok(LP.capture(cur).clockStyle === "digital" && LP.capture(cur).enabled === undefined, "capture keeps preset keys only");
+const rt = LP.parse(LP.toJson("Mine", { clockStyle: "wordUr", clockScale: 1.2, enabled: true, bogus: 1 }), cur);
+ok(rt.ok && rt.name === "Mine" && rt.values.clockStyle === "wordUr" && rt.values.clockScale === 1.2, "export then import");
+ok(rt.values.enabled === undefined && rt.values.bogus === undefined, "import drops unknown and non-preset keys");
+ok(LP.parse("{nope", cur).ok === false && LP.parse("{}", cur).ok === false, "import rejects junk");
+ok(LP.sanitise({ clockStyle: 5, showDate: false }, cur).clockStyle === undefined, "import drops values of the wrong kind");
+ok(LP.slug("My Calm Look!") === "my-calm-look", "slug");
+console.log("ok lock presets");
+
+// Settings search: every row with a settingId must have an entry in services/SettingsIndex.qml, ids must be unique and
+// every entry must point at a real page file.
+import { readdirSync as ls } from "node:fs";
+const idx = readFileSync("services/SettingsIndex.qml", "utf8");
+const rawIds = [...idx.matchAll(/\{\s*id:\s*"([^"]+)",\s*page\s*:\s*"(\w+)"/g)];
+ok(new Set(rawIds.map(m => m[1])).size === rawIds.length, "settings index: ids are unique");
+const pageFiles = new Set([...idx.matchAll(/\{ file: "(\w+)"/g)].map(m => m[1]));
+ok(rawIds.every(m => pageFiles.has(m[2])), "settings index: every entry points at a page in `pages`");
+ok([...pageFiles].every(f => ls("modules/settings/pages").includes(f + ".qml")), "settings index: every page file exists");
+const used = [];
+for (const f of ls("modules/settings/pages")) for (const m of readFileSync("modules/settings/pages/" + f, "utf8").matchAll(/settingId:\s*"([^"]+)"/g)) used.push(m[1]);
+const known = new Set(rawIds.map(m => m[1]));
+const missing = used.filter(id => !known.has(id));
+ok(missing.length === 0, "settings index: rows without a search entry: " + missing.join(", "));
+console.log("ok settings index");
+
+// Themes: every native theme ships Deep (dark), Tinted (dark-tinted) and light, with the same keys; the tinted look is a secret,
+// so it must not be in the Settings search; the setting defaults to "deep".
+import { existsSync } from "node:fs";
+const themeIndex = JSON.parse(readFileSync("data/themes/index.json", "utf8"));
+const native = themeIndex.filter(t => (t.variants ?? []).includes("tinted"));
+ok(native.length === 7, "themes: seven native themes have variants");
+for (const t of native) {
+    const files = ["dark", "dark-tinted", "light"].map(n => JSON.parse(readFileSync(`data/themes/${t.id}/${n}.json`, "utf8")));
+    ok(files[1].mode === "dark" && files[1].flavour === "dark-tinted" && files[2].mode === "light", `themes: ${t.id} modes`);
+    ok(JSON.stringify(Object.keys(files[0].colours)) === JSON.stringify(Object.keys(files[1].colours)), `themes: ${t.id} tinted has the same keys as dark`);
+    ok(files[0].colours.background !== files[1].colours.background, `themes: ${t.id} tinted differs from deep`);
+    const dark = t.flavours.find(f => f.id === "dark");
+    ok(dark.swatch[0] === files[0].colours.background && dark.swatchTinted[0] === files[1].colours.background, `themes: ${t.id} index swatches match the files`);
+}
+ok(themeIndex.filter(t => !native.includes(t)).every(t => !existsSync(`data/themes/${t.id}/dark-tinted.json`)), "themes: community themes have no variants");
+ok(!/themeVariant|tint/i.test(idx), "settings index: the tint sun is a secret, not searchable");
+ok(/themeVariant: "deep"/.test(readFileSync("config/Settings.qml", "utf8")), "settings: themeVariant defaults to deep");
+console.log("ok themes");

@@ -11,7 +11,8 @@ import qs.components
 import qs.services
 
 Scope {
-    id: clip
+    id: history
+    // NOTE: this id is not `clip`: inside the ListView and its children `clip` means their own Item.clip property, which hid this object.
     property var entries: []                       // [{ id, text, isImage, thumb }]
     property string query: ""
     readonly property string thumbDir: Paths.cache + "/clipboard"
@@ -21,7 +22,7 @@ Scope {
     IpcHandler { target: "clipboard"; function toggle(): void { ClipboardState.toggle(); } }
 
     // Read the history each time the panel opens.
-    Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { clip.query = ""; list.running = true; } } }
+    Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { history.query = ""; list.running = true; } } }
     Process {
         id: list
         command: ["cliphist", "list"]
@@ -32,20 +33,20 @@ Scope {
                     const m = line.match(/^(\d+)\t(.*)$/);
                     if (!m) continue;
                     const img = m[2].match(/^\[\[ binary data (.*) \]\]$/);
-                    out.push({ id: m[1], text: img ? "Picture: " + img[1] : m[2], isImage: img !== null, thumb: img ? clip.thumbDir + "/" + m[1] + ".png" : "" });
+                    out.push({ id: m[1], text: img ? "Picture: " + img[1] : m[2], isImage: img !== null, thumb: img ? history.thumbDir + "/" + m[1] + ".png" : "" });
                     if (out.length >= 80) break;
                 }
-                clip.entries = out;
+                history.entries = out;
                 // Make a small file for each picture so it can be shown.
                 const ids = out.filter(e => e.isImage).slice(0, 16).map(e => e.id);
                 if (ids.length) {
-                    thumbs.command = ["sh", "-c", 'd="$1"; shift; mkdir -p "$d"; for id in "$@"; do [ -s "$d/$id.png" ] || cliphist decode "$id" > "$d/$id.png"; done', "sh", clip.thumbDir].concat(ids);
+                    thumbs.command = ["sh", "-c", 'd="$1"; shift; mkdir -p "$d"; for id in "$@"; do [ -s "$d/$id.png" ] || cliphist decode "$id" > "$d/$id.png"; done', "sh", history.thumbDir].concat(ids);
                     thumbs.running = true;
                 }
             }
         }
     }
-    Process { id: thumbs; onExited: clip.thumbsReady++ }
+    Process { id: thumbs; onExited: history.thumbsReady++ }
     property int thumbsReady: 0
 
     function copy(id) {
@@ -96,19 +97,19 @@ Scope {
                         id: search
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - 150 - 12 - 104 - 12
-                        onTextChanged: clip.query = text
+                        onTextChanged: history.query = text
                         Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { search.text = ""; search.focusInput(); } } }
                     }
                     Rectangle { width: 104; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
                         Label { anchors.centerIn: parent; text: "Clear all"; font.pixelSize: 13 }
-                        TapHandler { onTapped: clip.wipe() } }
+                        TapHandler { onTapped: history.wipe() } }
                 }
                 ListView {
                     id: view
                     anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: 16; topMargin: 14 }
                     clip: true
                     spacing: 8
-                    model: ScriptModel { values: clip.matching; objectProp: "id" }
+                    model: ScriptModel { values: history.matching; objectProp: "id" }
                     delegate: Glass {
                         id: row
                         required property var modelData
@@ -116,11 +117,11 @@ Scope {
                         height: modelData.isImage ? 132 : Math.min(96, Math.max(52, label.implicitHeight + 24))
                         radius: Theme.radius(20); tone: hover.hovered ? Theme.c("primaryContainer") : Theme.surface; glassLevel: 0.8
                         HoverHandler { id: hover }
-                        TapHandler { onTapped: clip.copy(row.modelData.id) }
+                        TapHandler { onTapped: history.copy(row.modelData.id) }
                         Image {
                             visible: row.modelData.isImage
                             x: 12; y: 12; width: parent.width - 72; height: parent.height - 24
-                            source: row.modelData.isImage ? "file://" + row.modelData.thumb + "?" + clip.thumbsReady : ""
+                            source: row.modelData.isImage ? "file://" + row.modelData.thumb + "?" + history.thumbsReady : ""
                             fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; cache: false
                         }
                         Label {
@@ -134,11 +135,11 @@ Scope {
                             color: Qt.alpha(Theme.text, delHover.hovered ? 0.16 : 0.08)
                             Icon { anchors.centerIn: parent; text: "close"; size: 16 }
                             HoverHandler { id: delHover }
-                            TapHandler { onTapped: clip.remove(row.modelData.id) }
+                            TapHandler { onTapped: history.remove(row.modelData.id) }
                         }
                     }
-                    Label { anchors.centerIn: parent; visible: (clip.matching?.length ?? 0) === 0; color: Theme.textDim; font.pixelSize: 15
-                            text: (clip.entries?.length ?? 0) === 0 ? "Nothing copied yet." : "Nothing matches." }
+                    Label { anchors.centerIn: parent; visible: history.matching.length === 0; color: Theme.textDim; font.pixelSize: 15
+                            text: history.entries.length === 0 ? "Nothing copied yet." : "Nothing matches." }
                 }
             }
         }

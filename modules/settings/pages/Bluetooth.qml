@@ -24,10 +24,21 @@ PageBase {
              : icon.includes("phone") ? "smartphone" : icon.includes("audio") ? "speaker" : "bluetooth";
     }
 
+    StatusPage {
+        visible: page.adapter === null
+        icon: "bluetooth_disabled"; title: "No Bluetooth adapter"
+        description: "Plug in or enable a Bluetooth adapter to pair devices."
+    }
+    StatusPage {
+        visible: page.adapter !== null && !page.adapter.enabled
+        icon: "bluetooth_disabled"; title: "Bluetooth is off"
+        description: "Turn Bluetooth on to connect headphones, keyboards and more."
+    }
     RowGroup {
+        visible: page.adapter !== null
         ToggleRow {
             settingId: "bt.power"
-            text: "Bluetooth"; subtext: page.adapter ? "Turn the adapter on or off." : "No Bluetooth adapter found."
+            text: "Bluetooth"; subtext: ""
             checked: page.adapter?.enabled ?? false
             onToggled: v => { if (page.adapter) page.adapter.enabled = v; }
         }
@@ -40,7 +51,11 @@ PageBase {
         }
     }
 
-    SectionHeader { visible: page.adapter?.enabled ?? false; text: page.devices.length ? "Devices" : "No devices yet. Turn on scanning to find some." }
+    SectionHeader { visible: (page.adapter?.enabled ?? false) && page.devices.length > 0; text: "Devices" }
+    StatusPage {
+        visible: (page.adapter?.enabled ?? false) && page.devices.length === 0
+        icon: "bluetooth"; title: "No devices yet"; description: "Turn on scanning, with the device in pairing mode, to find some."
+    }
     RowGroup {
         visible: page.adapter?.enabled ?? false
         Repeater {
@@ -51,7 +66,6 @@ PageBase {
                 required property int index
                 settingId: index === 0 ? "bt.devices" : ""
                 width: parent.width; height: 60
-                color: modelData.connected ? Theme.secondaryContainer : Theme.surface
 
                 Row {
                     x: 16; height: parent.height; spacing: 14
@@ -69,23 +83,19 @@ PageBase {
                 Row {
                     anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                     spacing: 6
-                    Pill {
+                    SettingsButton {
                         visible: row.modelData.connected
-                        implicitHeight: 34
-                        Label { text: "Disconnect" }
+                        text: "Disconnect"
                         onClicked: row.modelData.disconnect()
                     }
-                    Pill {
+                    SettingsButton {
                         visible: row.modelData.paired && !row.modelData.connected
-                        implicitHeight: 34
-                        Label { text: "Forget" }
+                        text: "Forget"
                         onClicked: row.modelData.forget()
                     }
-                    Pill {
+                    SettingsButton {
                         visible: !row.modelData.connected
-                        implicitHeight: 34
-                        color: Theme.accent
-                        Label { text: row.modelData.paired ? "Connect" : "Pair"; color: Theme.onAccent }
+                        text: row.modelData.paired ? "Connect" : "Pair"
                         onClicked: row.modelData.paired ? row.modelData.connect() : row.modelData.pair()
                     }
                 }

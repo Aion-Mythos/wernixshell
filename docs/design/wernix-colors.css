@@ -1,0 +1,605 @@
+/* Wernix OS colour system: master file (7 palettes x light/dark, dark in two variants)
+ * Usage: <html data-palette="nightshade" data-theme="dark" data-variant="tinted">
+ * Palettes: wernix, verdigris, multani, foundry, nightshade, jamun, graphite  (default: wernix, dark, deep)
+ * Wernix (default) has its own dark mode: steel polar-night surfaces (--night-*) + the same silver accent ramp as light mode (see override block).
+ * Dark-mode variants (data-variant only matters in dark; in light it changes nothing):
+ *   deep   (default)  near-black with a hint of the theme colour: the ramps below as written.
+ *   tinted            lifted, clearly coloured surfaces, Catppuccin-style: neutral-500...950 are re-declared per palette
+ *                     (Wernix: its own tinted --night-* set), selected rows use accent-775.
+ * Derived steps (computed in OKLCH by docs/design/derive_steps.py, never picked by eye): --neutral-750 (dark hover),
+ *   --accent-775 (tinted selected row), --error-600 (danger hover), tinted --neutral-500/600.
+ * Contrast: every text pair (text-primary/-secondary/-tertiary on background, surface, raised, overlay and selected;
+ *   accent-foreground on accent-default; error-solid-foreground on error-solid and its hover) is >= 4.5:1, and
+ *   border-control is >= 3:1 on background and surface, for all 7 palettes in light, deep and tinted (docs/design/test_colours.py).
+ *   Every palette therefore passes WCAG AA in every mode and variant. */
+
+/* Level 1: palette primitives */
+
+/* Wernix (dark-first): Rime frost by day; steel polar night with the same silver after dark (default, the face of Wernix OS) */
+:root, [data-palette="wernix"] {
+  --accent-50: #eef5fa;
+  --accent-100: #dce8f1;
+  --accent-200: #c0d4e2;
+  --accent-300: #9eb9cb;
+  --accent-400: #7999ae;
+  --accent-500: #4f6f84;
+  --accent-600: #3c596c;
+  --accent-700: #2d4656;
+  --accent-775: #223744;
+  --accent-800: #1e323e;
+  --accent-900: #121f28;
+  --neutral-50: #f6fafc;
+  --neutral-100: #ebf1f6;
+  --neutral-200: #dde3e7;
+  --neutral-300: #c7cdd2;
+  --neutral-400: #9ea4a8;
+  --neutral-500: #777d80;
+  --neutral-600: #595e62;
+  --neutral-700: #363e43;
+  --neutral-750: #293237;
+  --neutral-800: #1d272c;
+  --neutral-900: #101a1f;
+  --neutral-950: #091217;
+  --success-100: #e0efda;
+  --success-500: #457b25;
+  --success-900: #112a02;
+  --warning-100: #f7e7d3;
+  --warning-500: #966303;
+  --warning-900: #381a01;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d2f0f4;
+  --info-500: #007d89;
+  --info-900: #002a2f;
+}
+/* Wernix tinted: no neutral override here on purpose. Wernix dark reads only the --night-* tokens (see "Wernix dark" below), so its tinted look lives there. */
+
+/* Verdigris (dark-first): Copper patina on aged copper and bronze */
+[data-palette="verdigris"] {
+  --accent-50: #eaf7f5;
+  --accent-100: #d5ece9;
+  --accent-200: #b4dad6;
+  --accent-300: #8dc0bb;
+  --accent-400: #63a19c;
+  --accent-500: #337774;
+  --accent-600: #206060;
+  --accent-700: #144c4c;
+  --accent-775: #0c3b3c;
+  --accent-800: #0a3637;
+  --accent-900: #052223;
+  --neutral-50: #faf9f6;
+  --neutral-100: #f2f0ec;
+  --neutral-200: #e4e2dc;
+  --neutral-300: #cfccc6;
+  --neutral-400: #a6a29c;
+  --neutral-500: #7f7b75;
+  --neutral-600: #615d57;
+  --neutral-700: #304141;
+  --neutral-750: #223535;
+  --neutral-800: #142a29;
+  --neutral-900: #051d1d;
+  --neutral-950: #011414;
+  --success-100: #e0efda;
+  --success-500: #457b25;
+  --success-900: #112a02;
+  --warning-100: #f7e7d3;
+  --warning-500: #966303;
+  --warning-900: #381a01;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d9ecfe;
+  --info-500: #3472a3;
+  --info-900: #07253b;
+}
+[data-palette="verdigris"][data-variant="tinted"]:not([data-theme="light"]) {
+  --neutral-500: #847f78;
+  --neutral-600: #6a645c;
+  --neutral-700: #314e4d;
+  --neutral-750: #224342;
+  --neutral-800: #133838;
+  --neutral-900: #002b2b;
+  --neutral-950: #002323;
+}
+
+/* Multani (dark-first): Multan blue pottery: wet cobalt glaze straight out of the kiln */
+[data-palette="multani"] {
+  --accent-50: #e7f4ff;
+  --accent-100: #d3e7ff;
+  --accent-200: #b3d1ff;
+  --accent-300: #87b2ff;
+  --accent-400: #578cff;
+  --accent-500: #2b5edb;
+  --accent-600: #1c48ba;
+  --accent-700: #123798;
+  --accent-775: #0b2a7b;
+  --accent-800: #092671;
+  --accent-900: #04174b;
+  --neutral-50: #f7f9fe;
+  --neutral-100: #ecf1f9;
+  --neutral-200: #dee2ea;
+  --neutral-300: #c8cdd4;
+  --neutral-400: #9fa3aa;
+  --neutral-500: #787c83;
+  --neutral-600: #5a5e65;
+  --neutral-700: #373d49;
+  --neutral-750: #2a313e;
+  --neutral-800: #1e2533;
+  --neutral-900: #111826;
+  --neutral-950: #0a101d;
+  --success-100: #e0efda;
+  --success-500: #457b25;
+  --success-900: #112a02;
+  --warning-100: #f7e7d3;
+  --warning-500: #966303;
+  --warning-900: #381a01;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d2f1ef;
+  --info-500: #007f7a;
+  --info-900: #002b28;
+}
+[data-palette="multani"][data-variant="tinted"]:not([data-theme="light"]) {
+  --neutral-500: #7c8089;
+  --neutral-600: #60666f;
+  --neutral-700: #3e485a;
+  --neutral-750: #323d50;
+  --neutral-800: #263247;
+  --neutral-900: #18243b;
+  --neutral-950: #111c31;
+}
+
+/* Foundry (dark-first): Industrial control rooms: machine-green paint, concrete, hazard yellow */
+[data-palette="foundry"] {
+  --accent-50: #eef7ec;
+  --accent-100: #dcecd9;
+  --accent-200: #c0dabb;
+  --accent-300: #9ebf97;
+  --accent-400: #7aa071;
+  --accent-500: #4f7647;
+  --accent-600: #3c6035;
+  --accent-700: #2e4c27;
+  --accent-775: #233b1d;
+  --accent-800: #1f361a;
+  --accent-900: #12220e;
+  --neutral-50: #f8f9fa;
+  --neutral-100: #eef0f3;
+  --neutral-200: #e0e2e5;
+  --neutral-300: #cacdcf;
+  --neutral-400: #a1a3a5;
+  --neutral-500: #7a7c7e;
+  --neutral-600: #5c5e60;
+  --neutral-700: #383f38;
+  --neutral-750: #2b332b;
+  --neutral-800: #1f281f;
+  --neutral-900: #121b12;
+  --neutral-950: #0b130b;
+  --success-100: #d3f1eb;
+  --success-500: #007f6f;
+  --success-900: #002c24;
+  --warning-100: #efead3;
+  --warning-500: #806f00;
+  --warning-900: #311f00;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d9ecfe;
+  --info-500: #3472a3;
+  --info-900: #07253b;
+}
+[data-palette="foundry"][data-variant="tinted"]:not([data-theme="light"]) {
+  --neutral-500: #7e8083;
+  --neutral-600: #636668;
+  --neutral-700: #404b40;
+  --neutral-750: #344034;
+  --neutral-800: #283628;
+  --neutral-900: #1b291b;
+  --neutral-950: #132013;
+}
+
+/* Nightshade (dark-first): Belladonna berries: glossy purple-black fruit with violet sheen */
+[data-palette="nightshade"] {
+  --accent-50: #f9eeff;
+  --accent-100: #eedcff;
+  --accent-200: #dec0ff;
+  --accent-300: #c79aff;
+  --accent-400: #aa71f2;
+  --accent-500: #8241c8;
+  --accent-600: #6a2da8;
+  --accent-700: #551f89;
+  --accent-775: #43166e;
+  --accent-800: #3d1365;
+  --accent-900: #270a43;
+  --neutral-50: #faf8ff;
+  --neutral-100: #f2eefc;
+  --neutral-200: #e3e0ee;
+  --neutral-300: #cecad8;
+  --neutral-400: #a4a0ae;
+  --neutral-500: #7d7986;
+  --neutral-600: #5f5b68;
+  --neutral-700: #3b3645;
+  --neutral-750: #2f2a3a;
+  --neutral-800: #241e2f;
+  --neutral-900: #171122;
+  --neutral-950: #0f0a19;
+  --success-100: #e0efda;
+  --success-500: #457b25;
+  --success-900: #112a02;
+  --warning-100: #f7e7d3;
+  --warning-500: #966303;
+  --warning-900: #381a01;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d9ecfe;
+  --info-500: #3472a3;
+  --info-900: #07253b;
+}
+[data-palette="nightshade"][data-variant="tinted"]:not([data-theme="light"]) {
+  --neutral-500: #817c8b;
+  --neutral-600: #666071;
+  --neutral-700: #453d54;
+  --neutral-750: #3a314a;
+  --neutral-800: #302641;
+  --neutral-900: #231934;
+  --neutral-950: #1b112b;
+}
+
+/* Jamun (dark-first): Jamun (Java plum): purple-black skin, magenta juice stain */
+[data-palette="jamun"] {
+  --accent-50: #ffeef7;
+  --accent-100: #fcdced;
+  --accent-200: #f2c0db;
+  --accent-300: #df9dc2;
+  --accent-400: #c378a3;
+  --accent-500: #984c79;
+  --accent-600: #7d3a62;
+  --accent-700: #652b4e;
+  --accent-775: #50203d;
+  --accent-800: #491d38;
+  --accent-900: #2f1023;
+  --neutral-50: #fcf7fa;
+  --neutral-100: #f6edf3;
+  --neutral-200: #e8dfe5;
+  --neutral-300: #d2c9cf;
+  --neutral-400: #a8a0a5;
+  --neutral-500: #81797e;
+  --neutral-600: #635b60;
+  --neutral-700: #463940;
+  --neutral-750: #3a2c34;
+  --neutral-800: #2f2028;
+  --neutral-900: #22131b;
+  --neutral-950: #190b13;
+  --success-100: #e0efda;
+  --success-500: #457b25;
+  --success-900: #112a02;
+  --warning-100: #f7e7d3;
+  --warning-500: #966303;
+  --warning-900: #381a01;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d9ecfe;
+  --info-500: #3472a3;
+  --info-900: #07253b;
+}
+[data-palette="jamun"][data-variant="tinted"]:not([data-theme="light"]) {
+  --neutral-500: #857b81;
+  --neutral-600: #6a5f66;
+  --neutral-700: #523d49;
+  --neutral-750: #48313e;
+  --neutral-800: #3e2633;
+  --neutral-900: #311827;
+  --neutral-950: #28111e;
+}
+
+/* Graphite (dark-first): Pencil lead on paper: pure grey, no hue */
+[data-palette="graphite"] {
+  --accent-50: #f4f4f4;
+  --accent-100: #e6e6e6;
+  --accent-200: #d1d1d1;
+  --accent-300: #b4b4b4;
+  --accent-400: #949494;
+  --accent-500: #6a6a6a;
+  --accent-600: #555555;
+  --accent-700: #434343;
+  --accent-775: #343434;
+  --accent-800: #2f2f2f;
+  --accent-900: #1d1d1d;
+  --neutral-50: #f9f9f9;
+  --neutral-100: #f0f0f0;
+  --neutral-200: #e2e2e2;
+  --neutral-300: #cccccc;
+  --neutral-400: #a2a2a2;
+  --neutral-500: #7b7b7b;
+  --neutral-600: #5e5e5e;
+  --neutral-700: #3d3d3d;
+  --neutral-750: #313131;
+  --neutral-800: #252525;
+  --neutral-900: #181818;
+  --neutral-950: #101010;
+  --success-100: #e0efda;
+  --success-500: #457b25;
+  --success-900: #112a02;
+  --warning-100: #f7e7d3;
+  --warning-500: #966303;
+  --warning-900: #381a01;
+  --error-100: #ffe2df;
+  --error-500: #bb4844;
+  --error-600: #9d3533;
+  --error-900: #420c0d;
+  --info-100: #d9ecfe;
+  --info-500: #3472a3;
+  --info-900: #07253b;
+}
+[data-palette="graphite"][data-variant="tinted"]:not([data-theme="light"]) {
+  --neutral-500: #808080;
+  --neutral-600: #666666;
+  --neutral-700: #484848;
+  --neutral-750: #3c3c3c;
+  --neutral-800: #313131;
+  --neutral-900: #242424;
+  --neutral-950: #1c1c1c;
+}
+
+/* Level 2: semantic, dark (default) */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --accent-indicator: var(--accent-300);
+  --background-default: var(--neutral-950);
+  --background-subtle: color-mix(in oklab, var(--neutral-950) 65%, #000);   /* recessed: darker than background-default, like Wernix's --night-bg-sunken and light's neutral-200 */
+  --surface-default: var(--neutral-900);
+  --surface-raised: var(--neutral-800);
+  --surface-sunken: var(--neutral-950);
+  --surface-overlay: var(--neutral-800);
+  --surface-hover: var(--neutral-750);   /* raised and overlay are neutral-800, so hover is the derived step between 800 and 700 */
+  --surface-selected: var(--accent-800);   /* faint but above surface-default: 1.29-1.36:1 (accent-900 was only 1.04-1.08:1) */
+  --text-primary: var(--neutral-100);
+  --text-secondary: var(--neutral-300);
+  --text-tertiary: var(--neutral-400);
+  --text-disabled: var(--neutral-600);
+  --text-link: var(--accent-300);
+  --text-link-hover: var(--accent-200);
+  --text-on-selected: var(--accent-200);
+  --border-default: var(--neutral-700);
+  --border-subtle: var(--neutral-800);
+  --border-strong: var(--neutral-500);
+  --border-control: var(--border-strong);
+  --icon-primary: var(--neutral-200);
+  --icon-secondary: var(--neutral-400);
+  --accent-default: var(--accent-500);
+  --accent-hover: var(--accent-600);
+  --accent-active: var(--accent-700);
+  --accent-foreground: var(--neutral-50);
+  --accent-subtle: var(--accent-800);
+  --accent-subtle-foreground: var(--accent-200);
+  --focus-ring: var(--accent-300);
+  /* status: -bg is the banner fill, -bg-subtle a quieter fill (14% of the 500 step mixed into surface-default), -text body copy on -bg,
+     -strong titles on -bg (-text pushed 55% toward white), so none of them repeats another */
+  --success-bg: var(--success-900);
+  --success-bg-subtle: color-mix(in oklab, var(--success-500) 14%, var(--surface-default));
+  --success-border: var(--success-500);
+  --success-icon: var(--success-500);
+  --success-text: var(--success-100);
+  --success-strong: color-mix(in oklab, var(--success-text) 55%, var(--neutral-50));
+  --warning-bg: var(--warning-900);
+  --warning-bg-subtle: color-mix(in oklab, var(--warning-500) 14%, var(--surface-default));
+  --warning-border: var(--warning-500);
+  --warning-icon: var(--warning-500);
+  --warning-text: var(--warning-100);
+  --warning-strong: color-mix(in oklab, var(--warning-text) 55%, var(--neutral-50));
+  --error-bg: var(--error-900);
+  --error-bg-subtle: color-mix(in oklab, var(--error-500) 14%, var(--surface-default));
+  --error-border: var(--error-500);
+  --error-icon: var(--error-500);
+  --error-text: var(--error-100);
+  --error-strong: color-mix(in oklab, var(--error-text) 55%, var(--neutral-50));
+  --info-bg: var(--info-900);
+  --info-bg-subtle: color-mix(in oklab, var(--info-500) 14%, var(--surface-default));
+  --info-border: var(--info-500);
+  --info-icon: var(--info-500);
+  --info-text: var(--info-100);
+  --info-strong: color-mix(in oklab, var(--info-text) 55%, var(--neutral-50));
+  --error-solid: var(--error-500);
+  --error-solid-hover: var(--error-600);
+  --error-solid-foreground: var(--neutral-50);
+  --skeleton: var(--neutral-800);
+  --disabled-bg: var(--neutral-800);
+  --disabled-border: var(--neutral-700);
+  --disabled-fg: var(--neutral-500);
+  --scrim: color-mix(in srgb, var(--neutral-950) 72%, transparent);   /* each palette's own neutral-950 */
+}
+
+/* Level 2: semantic, dark tinted. The lifted neutrals sit above accent-800, so selected rows use the derived accent-775 (about 1.2:1 on surface-default). Wernix sets the same in its own tinted block below. */
+[data-variant="tinted"]:not([data-theme="light"]) {
+  --surface-selected: var(--accent-775);
+  --accent-subtle: var(--accent-775);
+}
+
+/* Level 2: semantic, light */
+[data-theme="light"] {
+  color-scheme: light;
+  --accent-indicator: var(--accent-default);
+  --background-default: var(--neutral-100);
+  --background-subtle: var(--neutral-200);
+  --surface-default: var(--neutral-50);
+  --surface-raised: var(--neutral-50);   /* light: surface, raised and overlay are the same neutral-50 on purpose; cards separate from the page by --card-border and a shadow, not by fill */
+  --surface-sunken: var(--neutral-200);
+  --surface-overlay: var(--neutral-50);
+  --surface-hover: var(--neutral-200);
+  --surface-selected: var(--accent-100);
+  --text-primary: var(--neutral-900);
+  --text-secondary: var(--neutral-700);
+  --text-tertiary: var(--neutral-600);
+  --text-disabled: var(--neutral-500);
+  --text-link: var(--accent-600);
+  --text-link-hover: var(--accent-700);
+  --text-on-selected: var(--accent-800);
+  --border-default: var(--neutral-300);
+  --border-subtle: var(--neutral-200);
+  --border-strong: var(--neutral-500);
+  --border-control: var(--border-strong);
+  --icon-primary: var(--neutral-800);
+  --icon-secondary: var(--neutral-600);
+  --accent-default: var(--accent-500);
+  --accent-hover: var(--accent-600);
+  --accent-active: var(--accent-700);
+  --accent-foreground: var(--neutral-50);
+  --accent-subtle: var(--accent-100);
+  --accent-subtle-foreground: var(--accent-800);
+  --focus-ring: var(--accent-600);
+  /* status in light: -bg-subtle is 10% of the 500 step in surface-default, -strong is -text pushed 55% toward neutral-950 */
+  --success-bg: var(--success-100);
+  --success-bg-subtle: color-mix(in oklab, var(--success-500) 10%, var(--surface-default));
+  --success-border: var(--success-500);
+  --success-icon: var(--success-500);
+  --success-text: var(--success-900);
+  --success-strong: color-mix(in oklab, var(--success-text) 55%, var(--neutral-950));
+  --warning-bg: var(--warning-100);
+  --warning-bg-subtle: color-mix(in oklab, var(--warning-500) 10%, var(--surface-default));
+  --warning-border: var(--warning-500);
+  --warning-icon: var(--warning-500);
+  --warning-text: var(--warning-900);
+  --warning-strong: color-mix(in oklab, var(--warning-text) 55%, var(--neutral-950));
+  --error-bg: var(--error-100);
+  --error-bg-subtle: color-mix(in oklab, var(--error-500) 10%, var(--surface-default));
+  --error-border: var(--error-500);
+  --error-icon: var(--error-500);
+  --error-text: var(--error-900);
+  --error-strong: color-mix(in oklab, var(--error-text) 55%, var(--neutral-950));
+  --info-bg: var(--info-100);
+  --info-bg-subtle: color-mix(in oklab, var(--info-500) 10%, var(--surface-default));
+  --info-border: var(--info-500);
+  --info-icon: var(--info-500);
+  --info-text: var(--info-900);
+  --info-strong: color-mix(in oklab, var(--info-text) 55%, var(--neutral-950));
+  --error-solid: var(--error-500);
+  --error-solid-hover: var(--error-600);
+  --error-solid-foreground: var(--neutral-50);
+  --skeleton: var(--neutral-200);
+  --disabled-bg: var(--neutral-200);
+  --disabled-border: var(--neutral-300);
+  --disabled-fg: var(--neutral-500);
+  --scrim: color-mix(in srgb, var(--neutral-950) 48%, transparent);
+}
+
+
+/* Wernix dark mode: chilly polar night. Silver-steel surfaces, frost-white text, silver buttons from the same accent ramp as light mode, with dark text */
+:root, [data-palette="wernix"] {
+  --night-bg-sunken: #05090b;
+  --night-bg: #0a0f12;
+  --night-surface: #11171a;
+  --night-raised: #191f23;
+  --night-overlay: #1d2428;
+  --night-hover: #22292d;
+  --night-border-subtle: #21272b;
+  --night-border: #30363a;
+  --night-border-strong: #626a6f;
+  --night-text: #e6eaed;
+  --night-text-2: #bdc4c8;
+  --night-text-3: #9aa1a6;
+  --night-text-disabled: #595f63;
+}
+:root:not([data-palette]):not([data-theme="light"]),
+[data-palette="wernix"]:not([data-theme="light"]) {
+  --background-default: var(--night-bg);
+  --background-subtle: var(--night-bg-sunken);
+  --surface-default: var(--night-surface);
+  --surface-raised: var(--night-raised);
+  --surface-sunken: var(--night-bg-sunken);
+  --surface-overlay: var(--night-overlay);
+  --surface-hover: var(--night-hover);
+  --surface-selected: var(--accent-800);
+  --text-primary: var(--night-text);
+  --text-secondary: var(--night-text-2);
+  --text-tertiary: var(--night-text-3);
+  --text-disabled: var(--night-text-disabled);
+  --text-link: var(--accent-200);
+  --text-link-hover: var(--accent-100);
+  --text-on-selected: var(--accent-200);
+  --border-default: var(--night-border);
+  --border-subtle: var(--night-border-subtle);
+  --border-strong: var(--night-border-strong);
+  --icon-primary: var(--night-text);
+  --icon-secondary: var(--night-text-3);
+  --accent-default: var(--accent-300);
+  --accent-hover: var(--accent-200);
+  --accent-active: var(--accent-400);
+  --accent-foreground: var(--night-bg);
+  --accent-subtle: var(--accent-800);
+  --accent-subtle-foreground: var(--accent-200);
+  --focus-ring: var(--accent-300);
+  --skeleton: var(--night-raised);
+  --disabled-bg: var(--night-raised);
+  --disabled-border: var(--night-border);
+  --disabled-fg: var(--night-text-disabled);
+  --scrim: rgba(2,6,10,0.72);
+}
+/* Wernix dark, tinted variant: lifted steel-blue surfaces */
+:root:not([data-palette])[data-variant="tinted"]:not([data-theme="light"]),
+[data-palette="wernix"][data-variant="tinted"]:not([data-theme="light"]) {
+  --night-bg-sunken: #031723;
+  --night-bg: #051f2d;
+  --night-surface: #0c2837;
+  --night-raised: #163141;
+  --night-overlay: #1b3646;
+  --night-hover: #213b4b;
+  --night-border-subtle: #213a49;
+  --night-border: #364c5a;
+  --night-border-strong: #708390;
+  --surface-selected: var(--accent-775);
+  --accent-subtle: var(--accent-775);
+}
+
+/* Level 3: component */
+:root {
+  --button-primary-bg: var(--accent-default);
+  --button-primary-bg-hover: var(--accent-hover);
+  --button-primary-bg-active: var(--accent-active);
+  --button-primary-fg: var(--accent-foreground);
+  --button-secondary-bg: var(--surface-default);
+  --button-secondary-bg-hover: var(--surface-hover);
+  --button-secondary-border: var(--border-control);
+  --button-secondary-fg: var(--text-primary);
+  --button-ghost-bg-hover: var(--surface-hover);
+  --button-ghost-fg: var(--text-secondary);
+  --button-danger-bg: var(--error-solid);
+  --button-danger-bg-hover: var(--error-solid-hover);
+  --button-danger-fg: var(--error-solid-foreground);
+  --button-disabled-bg: var(--disabled-bg);
+  --button-disabled-fg: var(--disabled-fg);
+  --input-bg: var(--surface-default);
+  --input-border: var(--border-control);
+  --input-border-hover: var(--text-tertiary);
+  --input-border-focus: var(--accent-default);
+  --input-border-error: var(--error-icon);
+  --input-fg: var(--text-primary);
+  --input-placeholder: var(--text-tertiary);
+  --control-border: var(--border-control);
+  --control-checked-bg: var(--accent-default);
+  --control-checked-fg: var(--accent-foreground);
+  --control-thumb: var(--surface-default);
+  --nav-item-fg: var(--text-secondary);
+  --nav-item-bg-hover: var(--surface-hover);
+  --nav-item-bg-active: var(--surface-selected);
+  --nav-item-fg-active: var(--text-on-selected);
+  --nav-indicator: var(--accent-indicator);
+  --card-bg: var(--surface-raised);
+  --card-border: var(--border-subtle);
+  --card-border-hover: var(--border-default);
+  --card-border-selected: var(--accent-indicator);
+  --dropdown-bg: var(--surface-overlay);
+  --dropdown-border: var(--border-default);
+  --dropdown-item-bg-hover: var(--surface-hover);
+  --dropdown-item-bg-selected: var(--surface-selected);
+  --link-fg: var(--text-link);
+  --link-fg-hover: var(--text-link-hover);
+}

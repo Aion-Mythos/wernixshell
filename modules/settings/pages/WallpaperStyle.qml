@@ -28,15 +28,15 @@ PageBase {
 
     SectionHeader { text: "Wallpaper" }
     RowGroup {
-        NavRow { icon: "wallpaper"; label: "Wallpapers"; subtext: "Images, slideshow"; page: "pages/Wallpapers.qml" }
-        NavRow { icon: "motion_photos_on"; label: "Live wallpapers"; subtext: "Videos, playback"; page: "pages/LiveWallpapers.qml" }
+        NavRow { label: "Wallpapers"; subtext: "Images, slideshow"; page: "pages/Wallpapers.qml" }
+        NavRow { label: "Live wallpapers"; subtext: "Videos, playback"; page: "pages/LiveWallpapers.qml" }
         ActionRow { settingId: "wall.picker"; label: "Wallpaper picker"; buttonText: "Open"; onActivated: Wallpapers.pickerOpen = true }
     }
 
     SectionHeader { text: "Style" }
     RowGroup {
-        NavRow { icon: "schedule"; label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
-        NavRow { icon: "dock_to_bottom"; label: "Bar"; subtext: "Position, style, size"; page: "pages/BarPage.qml" }
-        NavRow { icon: "animation"; label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }
+        NavRow { label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
+        NavRow { label: "Bar"; subtext: "Position, style, size"; page: "pages/BarPage.qml" }
+        NavRow { label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }
     }
 }

@@ -5,10 +5,16 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 what="${1:-all}"
+state="$HOME/.local/state/wernixshell"
+
+# The picture the lock screen uses (the shell writes its path to sddm-wallpaper.txt), else the desktop wallpaper.
+pick_wallpaper() {
+  if [[ -f $state/sddm-wallpaper.txt ]]; then head -n1 "$state/sddm-wallpaper.txt"; else cat "$state/wallpaper/path.txt" 2>/dev/null || true; fi
+}
 
 if [[ $what == sddm || $what == all ]]; then
   # The greeter runs as the sddm user and cannot read your home, so the wallpaper is copied (and shrunk) into the theme.
-  wp="$(cat "$HOME/.local/state/wernixshell/wallpaper/path.txt" 2>/dev/null || true)"
+  wp="$(pick_wallpaper)"
   tmp="$(mktemp -d)"; cp -rL "$here/sddm/wernix" "$tmp/wernix"
   if [[ -f $wp ]] && python3 -c "import PIL" 2>/dev/null; then
     python3 - "$wp" "$tmp/wernix/background.jpg" <<'PY'
@@ -27,8 +33,21 @@ PY
 fi
 
 if [[ $what == plymouth || $what == all ]]; then
+  # The splash sits on the same picture as the lock screen and login screen, blurred and dimmed (bg.png). Without a
+  # picture (or without Pillow) the theme keeps its plain dark bg.png.
+  ptmp="$(mktemp -d)"; cp -r "$here/plymouth/wernix" "$ptmp/wernix"
+  pwp="$(pick_wallpaper)"
+  if [[ -f $pwp && $pwp =~ \.(jpe?g|png|webp)$ ]] && python3 -c "import PIL" 2>/dev/null; then
+    python3 - "$pwp" "$ptmp/wernix/bg.png" <<'PY' || true
+import sys
+from PIL import Image, ImageFilter, ImageEnhance
+im = Image.open(sys.argv[1]).convert("RGB"); im.thumbnail((960, 540))
+im = ImageEnhance.Brightness(im.filter(ImageFilter.GaussianBlur(14))).enhance(0.4); im.save(sys.argv[2], optimize=True)
+PY
+  fi
   sudo rm -rf /usr/share/plymouth/themes/wernix
-  sudo cp -r "$here/plymouth/wernix" /usr/share/plymouth/themes/wernix
+  sudo cp -r "$ptmp/wernix" /usr/share/plymouth/themes/wernix
+  rm -rf "$ptmp"
   # -R rebuilds the initramfs, which is what puts the splash into the boot (the "plymouth" hook is already in mkinitcpio.conf).
   sudo plymouth-set-default-theme -R wernix
   echo "Plymouth theme installed. It shows on the next boot."
@@ -37,7 +56,6 @@ fi
 # autosync: runs sync-sddm.sh by itself when the shell writes new login colours or you change the wallpaper.
 if [[ $what == autosync ]]; then
   sudo install -m 755 "$here/sync-sddm.sh" /usr/local/bin/wernix-sddm-sync
-  state="$HOME/.local/state/wernixshell"
   sudo tee /etc/systemd/system/wernix-sddm-sync.service >/dev/null <<UNIT
 [Unit]
 Description=Sync the Wernix login screen with the shell theme
@@ -51,6 +69,7 @@ Description=Watch the Wernix shell theme and wallpaper
 [Path]
 PathChanged=$state/sddm-theme.conf
 PathChanged=$state/wallpaper/path.txt
+PathChanged=$state/sddm-wallpaper.txt
 [Install]
 WantedBy=multi-user.target
 UNIT

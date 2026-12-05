@@ -14,12 +14,25 @@ Rectangle {
     focus: true
 
     // Colours and options from theme.conf (sync-sddm.sh keeps them in step with the shell), with the dark defaults.
-    readonly property color bg: config.background || "#0B0F0F"
-    readonly property color accent: config.accent || "#63A19C"
-    readonly property color ink: config.text || "#F2F0EC"
+    readonly property color bg: config.background || "#0A0F12"
+    readonly property color accent: config.accent || "#9EB9CB"
+    readonly property color ink: config.text || "#E6EAED"
     readonly property string timeFormat: config.timeFormat || "HH:mm"
     readonly property bool is12: timeFormat.indexOf("AP") >= 0
     readonly property real s: Math.max(0.45, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080
+    // The lock screen's look, mirrored (sync-sddm.sh copies these from the shell): clock style, colour, size, position and
+    // the wallpaper's blur, dim and grain. Without them (an older shell) the original poster look is used.
+    readonly property string clockStyle: config.clockStyle || "poster"
+    readonly property color clockInk: config.clockInk || ink
+    readonly property real clockScale: config.clockScale ? Number(config.clockScale) : 1
+    readonly property string clockPosition: config.clockPosition || "centre"
+    readonly property bool showDate: config.showDate !== "false"
+    readonly property bool customBg: config.bgBlur !== undefined && String(config.bgBlur) !== ""
+    readonly property real blurK: customBg ? Number(config.bgBlur) : 1
+    readonly property real dimK: config.bgDim !== undefined && String(config.bgDim) !== "" ? Number(config.bgDim) : 0.35
+    readonly property real grain: config.bgGrain ? Number(config.bgGrain) : 0
+    readonly property real clockX: clockPosition.indexOf("Left") >= 0 ? 0.22 : clockPosition.indexOf("Right") >= 0 ? 0.78 : 0.5
+    readonly property real clockY: clockPosition.indexOf("top") === 0 ? 0.26 : clockPosition.indexOf("bottom") === 0 ? 0.68 : 0.40
 
     property bool open: false
     property real reveal: open ? 1 : 0
@@ -50,9 +63,12 @@ Rectangle {
     }
     MultiEffect {                 // the blur eases in when the card opens
         anchors.fill: parent; source: wall; visible: wall.status === Image.Ready
-        blurEnabled: true; blurMax: Number(config.blur || 64); blur: root.reveal
+        blurEnabled: true; blurMax: Number(config.blur || 64); blur: root.customBg ? Math.min(1, root.blurK * (0.4 + 0.6 * root.reveal)) : root.reveal
     }
-    Rectangle { anchors.fill: parent; color: root.bg; opacity: wall.status === Image.Ready ? 0.25 + 0.3 * root.reveal : 1 }
+    Rectangle { anchors.fill: parent; color: root.bg; opacity: wall.status !== Image.Ready ? 1 : root.customBg ? root.dimK * (0.6 + 0.4 * root.reveal) : 0.25 + 0.3 * root.reveal }
+    Image {                       // film grain: also hides banding
+        anchors.fill: parent; visible: root.grain > 0.001; source: "grain.png"; fillMode: Image.Tile; opacity: root.grain; smooth: false
+    }
     Rectangle {                   // darker toward the edges
         anchors.fill: parent
         gradient: Gradient {
@@ -66,7 +82,17 @@ Rectangle {
     Item {
         anchors.fill: parent
         opacity: 1 - root.reveal; visible: opacity > 0.01
+        Mark { visible: root.clockStyle !== "poster"; anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 40 * root.s }
+               size: 44 * root.s; ring: root.ink; core: root.accent }
+        Clock {                    // the lock screen's clock style, at its position
+            visible: root.clockStyle !== "poster"
+            style: root.clockStyle; date: root.now; ink: root.clockInk; accent: root.accent; is12: root.is12; showDate: root.showDate
+            sub: fSub.name; serif: fSerif.name; poster: fPoster.name
+            scale: Math.min(root.clockScale * root.s, 0.6 * root.height / Math.max(1, implicitHeight), 0.92 * root.width / Math.max(1, implicitWidth))
+            x: root.clockX * root.width - width / 2; y: root.clockY * root.height - height / 2
+        }
         Column {
+            visible: root.clockStyle === "poster"
             anchors.centerIn: parent
             spacing: 26 * root.s
             Mark { anchors.horizontalCenter: parent.horizontalCenter; size: 96 * root.s; ring: root.ink; core: root.accent }
@@ -173,7 +199,7 @@ Rectangle {
                     width: (input.text.length > 0 || root.busy ? 360 : 300) * root.s
                     Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
                     color: Qt.rgba(root.ink.r, root.ink.g, root.ink.b, 0.10)
-                    border.width: root.notice !== "" ? 2 : 0; border.color: "#E5736F"
+                    border.width: root.notice !== "" ? 2 : 0; border.color: "#BB4844"
                     SequentialAnimation { id: shake
                         NumberAnimation { target: field; property: "rotation"; to: 6; duration: 70 }
                         NumberAnimation { target: field; property: "rotation"; to: -5; duration: 90 }
@@ -211,7 +237,7 @@ Rectangle {
             }
             Text { anchors.horizontalCenter: parent.horizontalCenter; height: 16 * root.s
                    text: root.notice !== "" ? root.notice : keyboard.capsLock ? "Caps Lock is on" : ""
-                   color: root.notice !== "" ? "#E5736F" : root.accent; font.family: fSub.name; font.pixelSize: 12 * root.s; font.letterSpacing: 1 }
+                   color: root.notice !== "" ? "#FFE2DF" : root.accent; font.family: fSub.name; font.pixelSize: 12 * root.s; font.letterSpacing: 1 }
         }
 
         // Right: a line of text and the session.

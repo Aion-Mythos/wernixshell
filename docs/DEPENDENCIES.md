@@ -10,6 +10,11 @@ CaskaydiaCove NF, Rubik, Hack, Noto Sans, Adwaita Sans, Material Symbols, IBM Pl
 Licences are in `licenses/`. Only Anurati (the poster clock's weekday) is not bundled; its free file is for personal use,
 so install it yourself if you want it.
 
+Urdu word clock (lock screen and desktop): Urdu is Arabic script, which none of the bundled Latin subsets cover. Qt falls
+back to a system font: install `noto-fonts` (Noto Naskh Arabic, Noto Sans Arabic) and, for the traditional hanging
+look, `noto-fonts-extra` or any package that ships "Noto Nastaliq Urdu". Without one the Urdu clock shows empty boxes;
+the other clock styles are unaffected. (Package names are Arch's and may differ.)
+
 ## Must have (the shell does not start without these)
 
 | Package | Why |

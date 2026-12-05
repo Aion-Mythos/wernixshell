@@ -10,15 +10,16 @@ import qs.services
 PageBase {
     id: page
     title: "Theme Center"
+    headerActions: TintSun {}
 
     ThemePreview { width: parent.width }
 
     SectionHeader { text: "Customise" }
     RowGroup {
-        NavRow { icon: "contrast"; label: "Light & dark"; subtext: "Light, dark, schedule"; page: "pages/ThemeMode.qml" }
-        NavRow { icon: "wallpaper"; label: "Dynamic colours"; subtext: "Wallpaper colours"; page: "pages/ThemeDynamic.qml" }
-        NavRow { icon: "apps"; label: "Apply to apps"; subtext: "Apps, terminals, borders"; page: "pages/ThemeApply.qml" }
-        NavRow { icon: "rounded_corner"; label: "Panel style"; subtext: "Transparency, corners"; page: "pages/ThemeStyle.qml" }
+        NavRow { label: "Light & dark"; subtext: "Light, dark, schedule"; page: "pages/ThemeMode.qml" }
+        NavRow { label: "Dynamic colours"; subtext: "Wallpaper colours"; page: "pages/ThemeDynamic.qml" }
+        NavRow { label: "Apply to apps"; subtext: "Apps, terminals, borders"; page: "pages/ThemeApply.qml" }
+        NavRow { label: "Panel style"; subtext: "Transparency, corners"; page: "pages/ThemeStyle.qml" }
     }
 
     SectionHeader { text: "Themes" }
@@ -42,22 +43,8 @@ PageBase {
         }
         Label { visible: Themes.catalogue.length === 0; text: "No themes in data/themes."; color: Theme.textDim }
     }
+    SectionHeader { text: "More" }
     RowGroup {
-        ToggleRow {
-            visible: Themes.hiddenCount > 0 || Settings.theme.showHidden
-            text: "Show hidden themes"; subtext: Themes.hiddenCount + " hidden"
-            checked: Settings.theme.showHidden
-            onToggled: v => Settings.set("theme", "showHidden", v)
-        }
-        TextFieldRow {
-            settingId: "theme.import"
-            label: "Import a theme"; subtext: Themes.importMessage !== "" ? Themes.importMessage : "Type the path of a theme .json file and press Enter."
-            onAccepted: t => { if (t.trim() !== "") Themes.importFile(t); }
-        }
-        ActionRow {
-            label: "Reset theme"; subtext: "Back to Wernix dark. Your themes stay."
-            buttonText: "Reset"
-            onActivated: Themes.reset()
-        }
+        NavRow { label: "Advanced"; subtext: "Import a theme, hidden themes, reset"; page: "pages/ThemeAdvanced.qml" }
     }
 }

@@ -14,8 +14,12 @@ Singleton {
 
     property var themeColours: ({})      // colours of the selected theme (file or matugen)
     property string themeMode: "dark"    // "dark" | "light", decides which Wernix base layer is used
-    property var wernixDark: ({})        // base layer, loaded from data/themes/wernixos/dark.json
+    property var wernixDark: ({})        // base layer, loaded from data/themes/wernixos/dark.json (dark-tinted.json while Tinted is on)
     property var wernixLight: ({})       // base layer, loaded from data/themes/wernixos/light.json
+
+    // The Tinted dark variant: only for the seven Wernix palettes, only in their dark flavour; everything else is Deep.
+    // The choice itself (Settings.theme.themeVariant) is remembered for dark mode even while the theme is light.
+    readonly property bool tinted: Settings.theme.themeVariant === "tinted" && Settings.theme.flavour === "dark" && Themes.hasVariants(Settings.theme.name)
 
     // Base layer first, the theme's own values on top. Theme files store hex without '#'.
     readonly property var tokens: Object.assign({}, themeMode === "light" ? wernixLight : wernixDark, themeColours)
@@ -101,13 +105,14 @@ Singleton {
         const name = Settings.theme.name;
         filePath = dynamic ? ""
             : name.startsWith("custom:") ? Paths.config + "/themes/" + name.slice(7) + ".json"
-            : Quickshell.shellPath("data/themes/" + name + "/" + Settings.theme.flavour + ".json");
+            : Quickshell.shellPath("data/themes/" + name + "/" + (tinted ? "dark-tinted" : Settings.theme.flavour) + ".json");
     }
     Connections {
         target: Settings.theme
         function onNameChanged() { Qt.callLater(theme.updatePath); }
         function onFlavourChanged() { Qt.callLater(theme.updatePath); }
     }
+    onTintedChanged: Qt.callLater(updatePath)        // Deep <-> Tinted (the setting itself, or a theme with or without variants)
 
     // Run matugen on the source wallpaper with the chosen scheme type and contrast. A locked palette skips this.
     function regenerate() {
@@ -198,7 +203,7 @@ Singleton {
 
     // The two Wernix base files (see the top of this file).
     FileView {
-        path: Quickshell.shellPath("data/themes/wernixos/dark.json")
+        path: Quickshell.shellPath("data/themes/wernixos/" + (theme.tinted ? "dark-tinted" : "dark") + ".json")
         onLoaded: theme.wernixDark = JSON.parse(text()).colours
     }
     FileView {

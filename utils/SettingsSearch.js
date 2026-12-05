@@ -8,7 +8,7 @@ function search(entries, query) {
     const scored = [];
     for (const e of entries) {
         const title = e.title.toLowerCase();
-        const hay = [title, (e.description || "").toLowerCase(), (e.keywords || "").toLowerCase(), e.pageName.toLowerCase()].join(" ");
+        const hay = [title, (e.description || "").toLowerCase(), (e.keywords || "").toLowerCase(), e.pageName.toLowerCase(), (e.crumb || "").toLowerCase()].join(" ");
         if (!words.every(w => hay.includes(w))) continue;
         let score = 0;
         for (const w of words) {

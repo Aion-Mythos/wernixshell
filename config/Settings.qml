@@ -24,6 +24,7 @@ Singleton {
     readonly property var defaults: ({
         theme: {
             name: "wernixos", flavour: "dark",                      // a theme folder + variant; "dynamic" = colours from the wallpaper; "custom:<id>" = yours
+            themeVariant: "deep",                                   // dark look of the seven Wernix palettes: "deep" (near-black) | "tinted" (lifted, coloured); a small secret in Theme Center
             mode: "dark",                                           // the mode in use right now: "dark" | "light"
             modeSource: "manual",                                   // who picks the mode: "manual" | "system" | "time" | "sunset"
             darkFrom: "19:00", darkUntil: "07:00",                  // the dark hours for modeSource "time"
@@ -47,7 +48,41 @@ Singleton {
         },
         notifications: { timeout: 5 },                              // seconds
         desktop: { clock: true, clockPosition: "topCentre", clockStyle: "poster", clockScale: 1.0, clockColor: "onSurface", clockFont: "auto", player: true, playerPosition: "bottomLeft", clockX: -1, clockY: -1, playerX: -1, playerY: -1 },   // a clock on the wallpaper (Settings > Wallpaper & style)
-        lock: { enabled: false },                                   // the lock screen is off until you turn it on (Settings > Power)
+        lock: {                                                     // the lock screen (Settings > Lock Screen)
+            enabled: false,                                         // off until you turn it on
+            // clock
+            clockStyle: "digital",                                  // see utils/LockStyles.js: digital | stacked | analogMinimal | analogClassic | analogNumbered | wordEn | wordUr | posterSolid | posterOutline | posterSerif
+            clockFont: "auto", clockScale: 1.0, clockColor: "onSurface",   // "auto" = the style's own font; scale 0.5..1.6; a theme colour role
+            clockPosition: "centre", showSeconds: false, showDate: true,   // topLeft | topCentre | topRight | centre | bottomLeft | bottomCentre | bottomRight
+            layout: "centred",    // "centred" | "card": the original glass card look
+            enterAnim: "blur",    // "blur" | "fade" | "none": how the screen comes in when you lock
+            unlockAnim: "slide",    // "slide" | "dissolve" | "zoom" | "none": how it goes away when the password is right
+            bgSource: "wallpaper",    // "wallpaper" (the desktop one) | "image" (bgImage) | "colour" (the theme colour)
+            bgImage: "",    // path of your own picture for bgSource "image"
+            bgBlur: 0.6,    // 0..1: how blurred the picture gets
+            bgDim: 0.35,    // 0..0.8: how much it is darkened
+            bgGrain: 0.05,    // 0..0.3: film grain (also hides banding)
+            widgetMedia: true,    // the now-playing card
+            widgetWeather: true,
+            widgetBattery: true,
+            widgetDate: false,
+            widgetNotifs: true,
+            notifPrivacy: "count",    // "hidden" | "count" | "previews": what the lock screen shows of your notifications (never the message text)
+            passwordStyle: "pill",    // "pill" | "underline" | "dots"
+            capsWarning: true,    // warn when Caps Lock seems to be on
+            showProfile: true,    // your face, greeting and name above the password
+            greeting: true,    // "Good evening," above the name
+            displayName: "",    // name to show; empty = your user name
+            message: "",    // a line of your own text under the name
+            monitors: "primary",    // "primary" (full screen on the main monitor, clock only on the others) | "all"
+            preset: "",    // id of the preset you applied last ("" = your own look)
+            customPresets: [],    // your saved looks: [{ id, name, values }]
+            mediaArtBackground: false,    // the cover of what is playing replaces the background picture
+            quickToggles: false,    // Wi-Fi, Bluetooth, Do Not Disturb and volume buttons on the lock screen
+            fingerprint: false,    // also unlock with a fingerprint (needs fprintd and packaging/install-fprint.sh; the password always works)
+            screensaver: false,    // after a few minutes locked, the screen goes dark with a dim drifting clock
+            screensaverMinutes: 5,    // minutes of no input before the screensaver
+        },
         idle: { screenOff: 0, suspend: 0, lock: 0 },                         // minutes, 0 = never
         appearance: {
             animations: true, animationSpeed: 1,
@@ -71,6 +106,7 @@ Singleton {
     readonly property QtObject theme: QtObject {
         readonly property string name: root.get("theme", "name")
         readonly property string flavour: root.get("theme", "flavour")   // file name, e.g. "mocha-dark"
+        readonly property string themeVariant: root.get("theme", "themeVariant")   // "deep" | "tinted" (only dark Wernix palettes show it)
         readonly property string mode: root.get("theme", "mode")
         readonly property string modeSource: root.get("theme", "modeSource")
         readonly property string darkFrom: root.get("theme", "darkFrom")
@@ -164,10 +200,45 @@ Singleton {
         readonly property bool player: root.get("desktop", "player")                     // the mini music player
         readonly property string playerPosition: root.get("desktop", "playerPosition")   // same positions as the clock
         readonly property string clockFont: root.get("desktop", "clockFont")             // "auto" or a family name
-        readonly property string clockStyle: root.get("desktop", "clockStyle")           // poster | greeting | big | stacked | minimal
+        readonly property string clockStyle: root.get("desktop", "clockStyle")           // poster | greeting | big | stacked | minimal, or a lock clock style (utils/LockStyles.js)
     }
     readonly property QtObject lock: QtObject {
         readonly property bool enabled: root.get("lock", "enabled")
+        readonly property string clockStyle: root.get("lock", "clockStyle")
+        readonly property string clockFont: root.get("lock", "clockFont")
+        readonly property real clockScale: root.get("lock", "clockScale")
+        readonly property string clockColor: root.get("lock", "clockColor")
+        readonly property string clockPosition: root.get("lock", "clockPosition")
+        readonly property bool showSeconds: root.get("lock", "showSeconds")
+        readonly property bool showDate: root.get("lock", "showDate")
+        readonly property string layout: root.get("lock", "layout")   // "centred" | "card": the original glass card look
+        readonly property string enterAnim: root.get("lock", "enterAnim")   // "blur" | "fade" | "none": how the screen comes in when you lock
+        readonly property string unlockAnim: root.get("lock", "unlockAnim")   // "slide" | "dissolve" | "zoom" | "none": how it goes away when the password is right
+        readonly property string bgSource: root.get("lock", "bgSource")   // "wallpaper" (the desktop one) | "image" (bgImage) | "colour" (the theme colour)
+        readonly property string bgImage: root.get("lock", "bgImage")   // path of your own picture for bgSource "image"
+        readonly property real bgBlur: root.get("lock", "bgBlur")   // 0..1: how blurred the picture gets
+        readonly property real bgDim: root.get("lock", "bgDim")   // 0..0.8: how much it is darkened
+        readonly property real bgGrain: root.get("lock", "bgGrain")   // 0..0.3: film grain (also hides banding)
+        readonly property bool widgetMedia: root.get("lock", "widgetMedia")   // the now-playing card
+        readonly property bool widgetWeather: root.get("lock", "widgetWeather")
+        readonly property bool widgetBattery: root.get("lock", "widgetBattery")
+        readonly property bool widgetDate: root.get("lock", "widgetDate")
+        readonly property bool widgetNotifs: root.get("lock", "widgetNotifs")
+        readonly property string notifPrivacy: root.get("lock", "notifPrivacy")   // "hidden" | "count" | "previews": what the lock screen shows of your notifications (never the message text)
+        readonly property string passwordStyle: root.get("lock", "passwordStyle")   // "pill" | "underline" | "dots"
+        readonly property bool capsWarning: root.get("lock", "capsWarning")   // warn when Caps Lock seems to be on
+        readonly property bool showProfile: root.get("lock", "showProfile")   // your face, greeting and name above the password
+        readonly property bool greeting: root.get("lock", "greeting")   // "Good evening," above the name
+        readonly property string displayName: root.get("lock", "displayName")   // name to show; empty = your user name
+        readonly property string message: root.get("lock", "message")   // a line of your own text under the name
+        readonly property string monitors: root.get("lock", "monitors")   // "primary" (full screen on the main monitor, clock only on the others) | "all"
+        readonly property string preset: root.get("lock", "preset")   // id of the preset you applied last ("" = your own look)
+        readonly property var customPresets: root.get("lock", "customPresets")   // your saved looks: [{ id, name, values }]
+        readonly property bool mediaArtBackground: root.get("lock", "mediaArtBackground")   // the cover of what is playing replaces the background picture
+        readonly property bool quickToggles: root.get("lock", "quickToggles")   // Wi-Fi, Bluetooth, Do Not Disturb and volume buttons on the lock screen
+        readonly property bool fingerprint: root.get("lock", "fingerprint")   // also unlock with a fingerprint (needs fprintd and packaging/install-fprint.sh; the password always works)
+        readonly property bool screensaver: root.get("lock", "screensaver")   // after a few minutes locked, the screen goes dark with a dim drifting clock
+        readonly property int screensaverMinutes: root.get("lock", "screensaverMinutes")   // minutes of no input before the screensaver
     }
     readonly property QtObject idle: QtObject {
         readonly property int screenOff: root.get("idle", "screenOff")
@@ -175,10 +246,39 @@ Singleton {
         readonly property int lock: root.get("idle", "lock")             // minutes of no input before locking, 0 = never
     }
 
+    // ---- reset and undo (used by the Settings window) ---------------------------------------------------------------
+    // The last change is remembered with the values it replaced, so Settings can offer "Undo". Changes made in a quick
+    // burst (dragging a slider) count as one. Things the shell changes by itself (dragging a widget, the automatic dark
+    // mode, the tint sun in Theme Center, which has its own toast) are not remembered.
+    property var lastChange: null                // { group, keys, before: { key: oldValue }, time }
+    property bool undoing: false
+    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "theme.mode", "theme.themeVariant"]
+    function defaultOf(group, key) { return defaults[group]?.[key]; }
+    function isDefault(group, key) { return JSON.stringify(get(group, key)) === JSON.stringify(defaultOf(group, key)); }
+    function reset(group, key) { setMany(group, { [key]: undefined }); }       // an undefined value is left out of the file: the default applies
+    function undo() {
+        const c = lastChange;
+        if (!c) return;
+        undoing = true;
+        setMany(c.group, c.before);
+        undoing = false;
+        lastChange = null;
+    }
+    function remember(group, values) {
+        const keys = Object.keys(values);
+        if (undoing || keys.some(k => untracked.includes(group + "." + k))) return;
+        const now = Date.now(), lc = lastChange;
+        if (lc && lc.group === group && lc.keys.join() === keys.join() && now - lc.time < 1500) { lastChange = { group, keys, before: lc.before, time: now }; return; }
+        const before = {};
+        for (const k of keys) before[k] = data[group]?.[k];
+        lastChange = { group, keys, before, time: now };
+    }
+
     // Change one value, or several in one write so nothing sees a half-applied state.
     function set(group, key, value) { setMany(group, { [key]: value }); }
     function setMany(group, values) {
         if (broken || !ready) { console.warn("shell.json is not loaded or has a syntax error; change not saved"); return; }
+        remember(group, values);
         const next = JSON.parse(JSON.stringify(data));        // copy, so bindings see a new object
         next[group] = next[group] ?? {};
         for (const key in values) next[group][key] = values[key];

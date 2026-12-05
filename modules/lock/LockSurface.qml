@@ -1,204 +1,239 @@
-// What you see on a locked screen, in two states (the same look as the login screen in packaging/sddm):
-//   welcome: the wallpaper, the poster clock and the Wernix mark; press any key
-//   card:    the wallpaper blurs and a glass card opens: greeting, identity and power on the left, clock, hexagon face
-//            and password in the middle, a line of text and the date on the right.
-// Escape goes back to the welcome state.
+// What you see on a locked screen. Two layouts (Settings > Lock Screen > Layout):
+//   centred: the wallpaper, a clock of your choice and, after a key press, your face and the password field
+//   card:    the original look: the wallpaper blurs and a glass card opens (LockCard.qml)
+// Both start in a "welcome" state (press any key); Escape goes back to it. In `preview` mode (the Settings page) it
+// takes no input, shows made-up data and never touches PAM or power: it is the same surface, just inert.
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import qs.components
 import qs.config
+import qs.modules.dashboard
 import qs.services
+import "../../utils/LockStyles.js" as LockStyles
 import "../../utils/Quotes.js" as Quotes
 
 Item {
     id: surface
     property string notice: ""
+    property string hint: ""                   // a quiet line under the password field (the fingerprint prompt)
     property bool checking: false
+    property bool preview: false
+    property bool secondaryRequested: false    // another monitor when only the main one gets the full screen: the clock and nothing else
+    property bool promoted: false              // a key or click on a secondary monitor makes it a full one, so typing there always works
+    readonly property bool secondary: secondaryRequested && !promoted
+    property bool previewSaver: false          // preview only: show the idle screensaver
+    property bool previewOpen: true            // preview only: show the password state or the welcome state
+    property bool unlocking: false             // Lock.qml sets it when the password was right: play the unlock animation
+    property real enter: preview ? 1 : 0       // 0..1 while the screen locks in (blur and dim come in, the clock scales up)
+    property real leave: 0                     // 0..1 while it unlocks
     signal submitted(string password)
 
-    focus: true
-    readonly property real s: Math.max(0.45, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080
+    focus: !preview
+    readonly property real s: Math.max(0.2, Math.min(width / 1920, height / 1080))      // 1 at 1920 x 1080
     readonly property bool is12: Settings.timeFormat.indexOf("AP") >= 0
+    readonly property bool card: Settings.lock.layout === "card"
     property bool open: false
-    property real reveal: open ? 1 : 0
-    Behavior on reveal { NumberAnimation { duration: 450; easing.type: Easing.OutCubic } }
+    readonly property bool shown: secondary ? false : preview ? previewOpen : open
+    property real reveal: shown ? 1 : 0
+    Behavior on reveal { NumberAnimation { duration: Theme.dur(450); easing.type: Easing.OutCubic } }
     readonly property var quote: Quotes.random()      // [text, author]
 
+    // ---- idle screensaver: after a while without a key or mouse move the screen goes dark (any input wakes it) --------
+    property bool saver: false
+    readonly property bool saverOn: preview ? previewSaver : saver
+    function wake() { saver = false; saverTimer.restart(); }
+    Timer { id: saverTimer; interval: Math.max(1, Settings.lock.screensaverMinutes) * 60000
+            running: Settings.lock.screensaver && !surface.preview && !surface.saver && !surface.unlocking; onTriggered: surface.saver = true }
+    // Wake only when the pointer really moved: the handler also reports the same position again whenever something under
+    // it animates, which used to restart the timer ~20 times a second so the screensaver never started.
+    HoverHandler {
+        enabled: !surface.preview
+        property point last: Qt.point(-100, -100)
+        onPointChanged: {
+            const p = point.scenePosition;
+            if (Math.abs(p.x - last.x) + Math.abs(p.y - last.y) < 3) return;
+            last = p;
+            surface.wake();
+        }
+    }
+
     Keys.onPressed: event => {
-        if (!open) { open = true; input.forceActiveFocus(); event.accepted = true; }
+        if (preview) return;
+        if (secondary) { promote(); event.accepted = true; return; }
+        if (saver) { wake(); event.accepted = true; return; }
+        saverTimer.restart();
+        if (!open) { open = true; focusPassword(); event.accepted = true; }
         else if (event.key === Qt.Key_Escape) { open = false; surface.forceActiveFocus(); event.accepted = true; }
     }
+    function promote() { if (preview || !secondary) return; promoted = true; open = true; wake(); surface.forceActiveFocus(); focusPassword(); }
+    function focusPassword() { if (secondary) return; if (card) cardLayout.focusInput(); else password.focusInput(); }
+    function goBack() { open = false; surface.forceActiveFocus(); }
 
     // ---- background ---------------------------------------------------------------------------------------------
-    Image {
-        id: wall
-        anchors.fill: parent
-        source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? "file://" + Wallpapers.current : ""
-        fillMode: Image.PreserveAspectCrop
-        sourceSize: Qt.size(1920, 1080)
-        asynchronous: true
-        visible: false
-    }
-    MultiEffect { anchors.fill: parent; source: wall; visible: wall.status === Image.Ready; blurEnabled: true; blurMax: 64; blur: surface.reveal }
-    Rectangle { anchors.fill: parent; color: Theme.background; opacity: wall.status === Image.Ready ? 0.25 + 0.3 * surface.reveal : 1 }
-    Rectangle {                                                                       // darker toward the edges
-        anchors.fill: parent
-        gradient: Gradient {
-            GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.35) }
-            GradientStop { position: 0.5; color: "transparent" }
-            GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.45) }
-        }
+    // With "Album art as background" on, the cover of what is playing replaces the picture (blurred by LockBackground).
+    Song { id: artSong }
+    LockBackground {
+        anchors.fill: parent; reveal: surface.reveal; enter: surface.enter; leave: surface.leave
+        artUrl: Settings.lock.mediaArtBackground && !surface.preview ? artSong.player?.trackArtUrl ?? "" : ""
     }
 
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    SystemClock { id: clock; precision: Settings.lock.showSeconds || Settings.lock.clockStyle === "analogClassic" ? SystemClock.Seconds : SystemClock.Minutes }
 
-    // ---- welcome ------------------------------------------------------------------------------------------------
+    // ---- everything on top of the wallpaper: it fades, scales and slides for the lock-in and unlock animations --------
     Item {
+        id: stage
         anchors.fill: parent
-        opacity: 1 - surface.reveal; visible: opacity > 0.01
-        Column {
-            anchors.centerIn: parent
-            spacing: 26 * surface.s
-            WernixMark { anchors.horizontalCenter: parent.horizontalCenter; size: 96 * surface.s; spinning: true }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "dddd"); font.capitalization: Font.AllUppercase
-                    font.family: Theme.fontPoster; font.weight: Theme.hasAnurati ? Font.Normal : Font.Bold; font.pixelSize: 72 * surface.s; font.letterSpacing: 28 * surface.s
-                    color: Qt.alpha(Theme.text, 0.92) }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "d MMMM, yyyy"); font.capitalization: Font.AllUppercase
-                    font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 22 * surface.s; font.letterSpacing: 7 * surface.s; color: Qt.alpha(Theme.text, 0.78) }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: "-  " + Qt.formatTime(clock.date, Settings.timeFormat) + "  -"
-                    font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 30 * surface.s; font.letterSpacing: 5 * surface.s; color: Theme.accent }
-        }
-        Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 48 * surface.s }
-                text: "Press any key"; font.capitalization: Font.AllUppercase; font.family: Theme.fontSub; font.pixelSize: 13 * surface.s; font.letterSpacing: 4 * surface.s
-                SequentialAnimation on opacity { loops: Animation.Infinite
-                    NumberAnimation { from: 0.35; to: 0.85; duration: 1400; easing.type: Easing.InOutSine }
-                    NumberAnimation { from: 0.85; to: 0.35; duration: 1400; easing.type: Easing.InOutSine } } }
-    }
+        readonly property string unlockStyle: Settings.lock.unlockAnim
+        opacity: (Settings.lock.enterAnim === "none" ? 1 : surface.enter) * (1 - surface.leave)
+        scale: (Settings.lock.enterAnim === "blur" ? 0.94 + 0.06 * surface.enter : 1) * (unlockStyle === "zoom" ? 1 + 0.2 * surface.leave : 1)
+        y: unlockStyle === "slide" ? -surface.leave * surface.height * 0.18 : 0
 
-    // ---- the card -----------------------------------------------------------------------------------------------
-    Rectangle {
-        id: card
-        anchors.centerIn: parent
-        width: 1350 * surface.s; height: 750 * surface.s
-        radius: 70 * surface.s
-        color: Qt.alpha(Theme.background, 0.55)
-        border { width: 1; color: Qt.alpha(Theme.text, 0.10) }
-        opacity: surface.reveal; scale: 0.85 + 0.15 * surface.reveal; visible: opacity > 0.01
+        // ---- the centred layout ---------------------------------------------------------------------------------------
+        Item {
+            anchors.fill: parent
+            visible: !surface.card
 
-        readonly property real pad: 30 * surface.s
-        readonly property real gap: 30 * surface.s
-        readonly property real colW: (width - 2 * pad - 2 * gap) / 3
-        readonly property real colH: height - 2 * pad
-        readonly property real tileR: 44 * surface.s
+            WernixMark { anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 40 * surface.s }
+                         size: 44 * surface.s; spinning: surface.checking }
 
-        // Left: greeting, identity, power.
-        Column {
-            x: card.pad; y: card.pad; width: card.colW; spacing: card.gap
-            LockTile { width: parent.width; height: 190 * surface.s; radius: card.tileR; tintAmount: 0.30; watermark: true
-                Column { anchors { left: parent.left; leftMargin: 34 * surface.s; verticalCenter: parent.verticalCenter } spacing: 8 * surface.s
-                    Label { text: { const h = clock.date.getHours(); return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
-                            color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 15 * surface.s; font.letterSpacing: 4 * surface.s; font.capitalization: Font.AllUppercase }
-                    Label { text: Quickshell.env("USER"); font.family: Theme.fontSub; font.pixelSize: 38 * surface.s } } }
-            LockTile { width: parent.width; height: card.colH - 380 * surface.s - 2 * card.gap; radius: card.tileR; tintAmount: 0.16
-                WernixMark { anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -22 * surface.s }
-                             size: Math.min(parent.width, parent.height) * 0.5; spinning: surface.checking || surface.notice === "" }
-                Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 34 * surface.s }
-                        text: "WERNIX OS"; opacity: 0.7; font.family: Theme.fontSub; font.pixelSize: 14 * surface.s; font.letterSpacing: 5 * surface.s } }
-            Row { width: parent.width; height: 190 * surface.s; spacing: card.gap
-                LockPower { width: (parent.width - card.gap) / 2; height: parent.height; kind: "power" }
-                LockPower { width: (parent.width - card.gap) / 2; height: parent.height; kind: "reboot" } }
-        }
-
-        // Middle: date, clock, face, password.
-        Column {
-            x: card.pad + card.colW + card.gap; y: card.pad; width: card.colW; height: card.colH
-            spacing: 14 * surface.s
-            Item { width: 1; height: 6 * surface.s }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "ddd  •  d MMM").toUpperCase()
-                    font.family: Theme.fontSub; font.weight: Font.Bold; font.pixelSize: 19 * surface.s; font.letterSpacing: 3 * surface.s }
-            Row { anchors.horizontalCenter: parent.horizontalCenter; spacing: 8 * surface.s
-                Label { id: hh; text: surface.is12 ? Qt.formatTime(clock.date, "h AP").split(" ")[0] : Qt.formatTime(clock.date, "HH")   /* "h" alone is 24-hour: it needs AP in the format to be 12-hour */; color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 150 * surface.s }
-                Label { text: ":"; color: Qt.alpha(Theme.text, 0.45); font.family: Theme.fontSub; font.pixelSize: 110 * surface.s; anchors.verticalCenter: hh.verticalCenter; anchors.verticalCenterOffset: -8 * surface.s }
-                Label { text: Qt.formatTime(clock.date, "mm"); font.family: Theme.fontSub; font.pixelSize: 150 * surface.s }
-                Label { visible: surface.is12; text: Qt.formatTime(clock.date, "AP"); opacity: 0.7; font.family: Theme.fontSub; font.pixelSize: 24 * surface.s
-                        anchors.bottom: hh.bottom; anchors.bottomMargin: 30 * surface.s } }
-            Item { width: 1; height: 4 * surface.s }
-            HexAvatar { anchors.horizontalCenter: parent.horizontalCenter; size: 200 * surface.s; source: "file://" + Paths.home + "/.face" }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; text: Quickshell.env("USER"); opacity: 0.85; font.family: Theme.fontSub; font.pixelSize: 18 * surface.s; font.letterSpacing: 2 * surface.s }
-
-            // The password pill: it widens on the first key, each typed character is a small hexagon.
-            Item {
-                anchors.horizontalCenter: parent.horizontalCenter
-                width: parent.width; height: 48 * surface.s
-                Rectangle {
-                    id: field
-                    anchors.centerIn: parent
-                    height: 46 * surface.s; radius: height / 2
-                    width: (input.text.length > 0 || surface.checking ? 360 : 300) * surface.s
-                    Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutBack } }
-                    color: Qt.alpha(Theme.text, 0.10)
-                    border { width: surface.notice !== "" ? 2 : 0; color: Theme.error }
-                    SequentialAnimation { id: shake                                    // a wrong password shakes the pill
-                        NumberAnimation { target: field; property: "rotation"; to: 6; duration: 70 }
-                        NumberAnimation { target: field; property: "rotation"; to: -5; duration: 90 }
-                        NumberAnimation { target: field; property: "rotation"; to: 3; duration: 80 }
-                        NumberAnimation { target: field; property: "rotation"; to: 0; duration: 70 } }
-                    MouseArea { anchors.fill: parent; onClicked: input.forceActiveFocus() }
-                    Hex { anchors { left: parent.left; leftMargin: 16 * surface.s; verticalCenter: parent.verticalCenter }
-                          size: 18 * surface.s; fill: "transparent"; line: surface.checking ? Theme.accent : Qt.alpha(Theme.text, 0.6); lineWidth: 2
-                          RotationAnimation on rotation { from: 0; to: 360; duration: 1600; loops: Animation.Infinite; running: surface.checking } }
-                    Label { visible: input.text === ""; anchors { left: parent.left; leftMargin: 46 * surface.s; verticalCenter: parent.verticalCenter }
-                            text: surface.checking ? "Checking…" : "Enter your password"; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 14 * surface.s }
-                    Row {
-                        anchors { left: parent.left; leftMargin: 46 * surface.s; verticalCenter: parent.verticalCenter }
-                        spacing: 5 * surface.s
-                        Repeater { model: input.text.length
-                                   Hex { size: 14 * surface.s; scale: 0; Component.onCompleted: scale = 1; Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } } } }
-                    }
-                    TextInput {         // the real input: kept invisible, the hexagons above stand for the characters
-                        id: input
-                        width: 1; height: 1; opacity: 0
-                        echoMode: TextInput.Password
-                        enabled: !surface.checking
-                        onAccepted: { if (text !== "") { surface.submitted(text); text = ""; } }
-                        Keys.onEscapePressed: { surface.open = false; surface.forceActiveFocus(); }
-                    }
-                    Rectangle {         // the submit button
-                        anchors { right: parent.right; rightMargin: 4 * surface.s; verticalCenter: parent.verticalCenter }
-                        width: 38 * surface.s; height: width; radius: width / 2
-                        color: Theme.accent; opacity: input.text.length > 0 ? 1 : 0.35
-                        Label { anchors.centerIn: parent; text: "→"; color: Theme.background; font.pixelSize: 20 * surface.s }
-                        MouseArea { anchors.fill: parent; onClicked: input.accepted() }
-                    }
-                }
+            LockClock {
+                id: lockClock
+                style: Settings.lock.clockStyle
+                date: clock.date
+                ink: Theme.c(Settings.lock.clockColor)
+                accentColor: Theme.accent
+                fontFamily: Settings.lock.clockFont
+                is12: surface.is12
+                showSeconds: Settings.lock.showSeconds
+                showDate: Settings.lock.showDate
+                // As big as you chose, but never so big that it runs into the password field or off the screen. While the
+                // password is open the clock only gets the band between the logo and the face, so a tall clock (stacked,
+                // poster) shrinks and stays clear of both instead of drawing over them.
+                readonly property real bandTop: 100 * surface.s
+                readonly property real bandBottom: Math.max(bandTop + 1, login.y - 16 * surface.s)
+                readonly property var at: LockStyles.anchorFor(Settings.lock.clockPosition)
+                readonly property real baseScale: Math.min(Settings.lock.clockScale * surface.s, 0.6 * surface.height / Math.max(1, implicitHeight), 0.92 * surface.width / Math.max(1, implicitWidth))
+                // Only a clock that sits above the face (not one in a corner) has to make room for it.
+                readonly property bool aboveLogin: Math.abs(at[0] * surface.width - surface.width / 2) < (implicitWidth * baseScale + 380 * surface.s) / 2
+                readonly property real avoid: aboveLogin ? surface.reveal : 0
+                readonly property real maxHeight: (0.6 * surface.height) + (bandBottom - bandTop - 0.6 * surface.height) * avoid
+                scale: Math.min(baseScale, maxHeight / Math.max(1, implicitHeight))
+                x: at[0] * surface.width - width / 2
+                // When the password field opens, a clock in the middle or at the bottom moves up out of its way, and is then
+                // kept inside the band above.
+                readonly property real wantedY: at[1] * surface.height - (Settings.lock.clockPosition.startsWith("top") ? 0 : 0.12 * surface.height * surface.reveal)
+                readonly property real fittedY: Math.max(bandTop + implicitHeight * scale / 2, Math.min(bandBottom - implicitHeight * scale / 2, wantedY))
+                y: wantedY + (fittedY - wantedY) * avoid - height / 2
+                Behavior on x { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
+                Behavior on y { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
             }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; height: 16 * surface.s; text: surface.notice; color: Theme.error
-                    font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1 }
+
+            Column {
+                id: login
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 210 * surface.s }
+                spacing: 18 * surface.s
+                opacity: surface.reveal; visible: opacity > 0.01
+                transform: Translate { y: (1 - surface.reveal) * 24 * surface.s }
+                LockProfile { anchors.horizontalCenter: parent.horizontalCenter; s: surface.s; date: clock.date }
+                LockPassword { id: password; anchors.horizontalCenter: parent.horizontalCenter; width: 380 * surface.s; s: surface.s
+                               checking: surface.checking; notice: surface.notice; preview: surface.preview
+                               onSubmitted: p => surface.submitted(p); onEscaped: surface.goBack(); onActivity: surface.wake() }
+                Row { visible: surface.hint !== "" && surface.notice === ""; anchors.horizontalCenter: parent.horizontalCenter; spacing: 8 * surface.s
+                      Icon { text: "fingerprint"; size: 18 * surface.s; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
+                      Label { text: surface.hint; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1; anchors.verticalCenter: parent.verticalCenter } }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; height: 16 * surface.s; text: surface.notice; color: Theme.error
+                        font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 1 }
+            }
+
+            LockToggles {
+                anchors { top: parent.top; topMargin: 36 * surface.s; right: parent.right; rightMargin: 48 * surface.s }
+                scale: surface.s; transformOrigin: Item.TopRight
+                preview: surface.preview; visible: Settings.lock.quickToggles && !surface.secondary
+            }
+            LockWidgets {
+                id: widgets
+                anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 56 * surface.s }
+                scale: Math.min(surface.s, 0.94 * surface.width / Math.max(1, implicitWidth)); transformOrigin: Item.Bottom
+                preview: surface.preview; date: clock.date
+                visible: !surface.secondary
+            }
+
+            Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 210 * surface.s }
+                    visible: !surface.shown && !surface.secondary; opacity: 0.6 * (1 - surface.reveal)
+                    text: "Press any key"; font.capitalization: Font.AllUppercase; font.family: Theme.fontSub; font.pixelSize: 13 * surface.s; font.letterSpacing: 4 * surface.s }
         }
 
-        // Right: a line of text and the date.
-        Column {
-            x: card.pad + 2 * (card.colW + card.gap); y: card.pad; width: card.colW; spacing: card.gap
-            LockTile { width: parent.width; height: (card.colH - card.gap) / 2; radius: card.tileR; tintAmount: 0.28
-                Label { x: 30 * surface.s; y: -6 * surface.s; text: "“"; color: Qt.alpha(Theme.accent, 0.55); font.family: Theme.fontSerif; font.pixelSize: 170 * surface.s }
-                Column { anchors { left: parent.left; right: parent.right; leftMargin: 38 * surface.s; rightMargin: 36 * surface.s; verticalCenter: parent.verticalCenter; verticalCenterOffset: 26 * surface.s } spacing: 20 * surface.s
-                    Label { width: parent.width; wrapMode: Text.WordWrap; text: surface.quote[0]; font.family: Theme.fontSerif; font.italic: true
-                            font.pixelSize: (surface.quote[0].length > 80 ? 27 : 33) * surface.s; lineHeight: 1.1 }
-                    Row { spacing: 12 * surface.s
-                        Rectangle { width: 34 * surface.s; height: 2; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
-                        Label { text: surface.quote[1].toUpperCase(); color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 3 * surface.s } } } }
-            LockTile { width: parent.width; height: (card.colH - card.gap) / 2; radius: card.tileR; tintAmount: 0.14
-                Label { anchors { right: parent.right; bottom: parent.bottom; rightMargin: 26 * surface.s; bottomMargin: 4 * surface.s }       // the day of the month, big and faint
-                        text: Qt.formatDate(clock.date, "d"); color: Qt.alpha(Theme.accent, 0.13); font.family: Theme.fontPoster; font.weight: Font.Bold; font.pixelSize: 190 * surface.s }
-                Column { anchors { left: parent.left; leftMargin: 36 * surface.s; right: parent.right; rightMargin: 36 * surface.s; verticalCenter: parent.verticalCenter } spacing: 10 * surface.s
-                    Label { text: "LOCKED"; color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 13 * surface.s; font.letterSpacing: 4 * surface.s }
-                    Label { width: parent.width; elide: Text.ElideRight; text: Qt.formatDate(clock.date, "dddd"); font.family: Theme.fontSub; font.pixelSize: 32 * surface.s }
-                    Label { text: Qt.formatDate(clock.date, "d MMMM yyyy"); opacity: 0.6; font.family: Theme.fontSub; font.pixelSize: 14 * surface.s } } }
+        // ---- the card layout ------------------------------------------------------------------------------------------
+        Item {
+            anchors.fill: parent
+            visible: surface.card
+            // welcome state of the card layout: the poster clock
+            Item {
+                anchors.fill: parent
+                opacity: 1 - surface.reveal; visible: opacity > 0.01
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 26 * surface.s
+                    WernixMark { anchors.horizontalCenter: parent.horizontalCenter; size: 96 * surface.s; spinning: true }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "dddd"); font.capitalization: Font.AllUppercase
+                            font.family: Theme.fontPoster; font.weight: Theme.hasAnurati ? Font.Normal : Font.Bold; font.pixelSize: 72 * surface.s; font.letterSpacing: 28 * surface.s
+                            color: Qt.alpha(Theme.text, 0.92) }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "d MMMM, yyyy"); font.capitalization: Font.AllUppercase
+                            font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 22 * surface.s; font.letterSpacing: 7 * surface.s; color: Qt.alpha(Theme.text, 0.78) }
+                    Label { anchors.horizontalCenter: parent.horizontalCenter; text: "-  " + Qt.formatTime(clock.date, Settings.timeFormat) + "  -"
+                            font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 30 * surface.s; font.letterSpacing: 5 * surface.s; color: Theme.accent }
+                }
+                Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 48 * surface.s }
+                        text: "Press any key"; font.capitalization: Font.AllUppercase; font.family: Theme.fontSub; font.pixelSize: 13 * surface.s; font.letterSpacing: 4 * surface.s
+                        SequentialAnimation on opacity { loops: Animation.Infinite
+                            NumberAnimation { from: 0.35; to: 0.85; duration: 1400; easing.type: Easing.InOutSine }
+                            NumberAnimation { from: 0.85; to: 0.35; duration: 1400; easing.type: Easing.InOutSine } } }
+            }
+            LockCard {
+                id: cardLayout
+                anchors.fill: parent
+                s: surface.s; reveal: surface.reveal; checking: surface.checking; notice: surface.notice; preview: surface.preview
+                date: clock.date; is12: surface.is12; quote: surface.quote
+                onSubmitted: p => surface.submitted(p)
+                onEscaped: surface.goBack()
+                onActivity: surface.wake()
+            }
         }
+
     }
 
-    // A wrong password opens the card (if it was closed), shakes the pill and refocuses the input.
-    onNoticeChanged: if (notice !== "") { open = true; shake.restart(); input.forceActiveFocus(); }
-    Component.onCompleted: surface.forceActiveFocus()
+    Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 48 * surface.s }
+            visible: surface.secondary && !surface.preview; opacity: 0.45 * surface.enter
+            text: "Press any key to unlock here"; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 12 * surface.s; font.letterSpacing: 2 }
+    MouseArea { anchors.fill: parent; z: 100; enabled: surface.secondary && !surface.preview; onPressed: surface.promote() }
+
+    LockScreensaver { anchors.fill: parent; active: surface.saverOn; s: surface.s; date: clock.date }
+
+    // A wrong password opens the screen (if it was closed), shakes the field and refocuses the input.
+    onNoticeChanged: if (notice !== "" && !secondary) {
+        open = true;
+        if (card) cardLayout.shake(); else password.shake();
+        focusPassword();
+    }
+    Component.onCompleted: { if (!preview) surface.forceActiveFocus(); playEnter(); }
+
+    // ---- lock-in and unlock animations (they honour Settings > Animations: reduced motion = instant) ---------------
+    NumberAnimation { id: enterAnim; target: surface; property: "enter"; from: 0; to: 1; duration: Theme.dur(900); easing.type: Easing.OutCubic }
+    function playEnter() {
+        if (preview && !enterDemo) { enter = 1; return; }
+        if (Settings.lock.enterAnim === "none" || Theme.dur(900) === 0) { enter = 1; return; }
+        enter = 0; enterAnim.restart();
+    }
+    property bool enterDemo: false             // the Settings page replays the lock-in on request
+    NumberAnimation { id: leaveAnim; target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Easing.InCubic }
+    onUnlockingChanged: if (unlocking) { if (Settings.lock.unlockAnim === "none" || Theme.dur(380) === 0) leave = 1; else leaveAnim.restart(); }
+    // The Settings page: show the unlock animation once, then come back.
+    SequentialAnimation {
+        id: unlockDemo
+        NumberAnimation { target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Easing.InCubic }
+        PauseAnimation { duration: 500 }
+        PropertyAction { target: surface; property: "leave"; value: 0 }
+    }
+    function playUnlockDemo() { if (Settings.lock.unlockAnim === "none" || Theme.dur(380) === 0) return; unlockDemo.restart(); }
+    function playEnterDemo() { enterDemo = true; playEnter(); }
 }

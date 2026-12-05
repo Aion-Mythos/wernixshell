@@ -1,4 +1,5 @@
-// A tile with a title and a button on the right. `accent: true` makes the button the main action.
+// A row with a title and a button on the right. `accent: true` makes it the primary action (use it once per view);
+// `destructive: true` draws the button text in the error colour.
 import QtQuick
 import qs.components
 import qs.modules.settings
@@ -10,18 +11,18 @@ ConnectedRect {
     property string subtext
     property string buttonText
     property bool accent: false
+    property bool destructive: false
     signal activated()
 
     width: parent?.width ?? 400
-    height: Math.max(56, labels.implicitHeight + 24)
+    height: Math.max(52, labels.implicitHeight + 20)
 
     RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - button.width - 12; title: row.label; subtext: row.subtext }
-    Pill {
+    SettingsButton {
         id: button
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-        implicitHeight: 34
-        color: row.accent ? Theme.accent : Theme.surfaceHigh
-        Label { text: row.buttonText; color: row.accent ? Theme.onAccent : Theme.text; font.pixelSize: 13 }
+        text: row.buttonText
+        kind: row.accent ? "primary" : row.destructive ? "destructive" : "normal"
         onClicked: row.activated()
     }
 }

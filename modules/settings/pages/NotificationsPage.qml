@@ -18,6 +18,7 @@ PageBase {
             onToggled: v => Notifs.dnd = v
         }
         SelectRow {
+            settingPath: "notifications.timeout"
             settingId: "not.time"
             label: "Popup time"
             options: [3, 5, 10, 15].map(n => ({ value: n, label: n + " seconds" }))
@@ -29,6 +30,7 @@ PageBase {
     SectionHeader { text: "History" }
     RowGroup {
         ActionRow {
+            destructive: true
             settingId: "not.history"
             label: "Saved notifications"; subtext: Notifs.history.length + " saved"
             buttonText: "Clear"

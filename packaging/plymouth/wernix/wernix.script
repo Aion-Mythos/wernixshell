@@ -1,14 +1,21 @@
 # Wernix OS boot splash: the mark's three rings turn around the accent core, a thin line fills as the boot goes on.
-# Plymouth "script" module. Drawn on the same dark tone as the shell, the rings in the text colour, the core in the accent.
+# Plymouth "script" module. Drawn on Wernix Deep (#0a0f12), the rings in the text colour (#e6eaed), the core in the accent (#9eb9cb).
 
-Window.SetBackgroundTopColor(0.043, 0.059, 0.059);
-Window.SetBackgroundBottomColor(0.043, 0.059, 0.059);
+Window.SetBackgroundTopColor(0.039, 0.059, 0.071);
+Window.SetBackgroundBottomColor(0.039, 0.059, 0.071);
 
 W = Window.GetWidth();
 H = Window.GetHeight();
 S = Math.Min(W, H) * 0.20;                 # mark size on screen
 CX = W / 2;
 CY = H / 2 - S * 0.25;
+
+# The picture behind everything (the lock screen's wallpaper, blurred and dimmed, made by install-boot-themes.sh;
+# a plain dark tile when there is none).
+bg = Image("bg.png");
+bg_sprite = Sprite(bg.Scale(W, H));
+bg_sprite.SetZ(-100);
+bg_sprite.SetOpacity(0);
 
 ring[1].img = Image("ring1.png");
 ring[2].img = Image("ring2.png");
@@ -54,6 +61,7 @@ fun refresh() {
     ring[1].sprite.SetImage(ring[1].base.Rotate(t * 0.24));
     ring[2].sprite.SetImage(ring[2].base.Rotate(-t * 0.35));
     ring[3].sprite.SetImage(ring[3].base.Rotate(t * 0.52));
+    bg_sprite.SetOpacity(fade);
     for (i = 1; i <= 3; i++) ring[i].sprite.SetOpacity(fade);
     core_sprite.SetOpacity(fade * (0.75 + 0.25 * Math.Sin(t * 2.2)));       # the core breathes
     word_sprite.SetOpacity(fade * 0.9);
@@ -74,7 +82,7 @@ pw_sprite = Sprite();
 fun password(prompt, bullets) {
     s = "";
     for (i = 0; i < bullets; i++) s = s + "*";
-    img = Image.Text(s, 0.95, 0.94, 0.93, 1, "Sans 20");
+    img = Image.Text(s, 0.894, 0.918, 0.933, 1, "Sans 20");
     pw_sprite.SetImage(img);
     pw_sprite.SetX(CX - img.GetWidth() / 2);
     pw_sprite.SetY(BAR_Y + S * 0.35);
@@ -86,7 +94,7 @@ Plymouth.SetDisplayNormalFunction(normal);
 # A message from the boot ("Checking disks...") in small text under the line.
 msg_sprite = Sprite();
 fun message(text) {
-    img = Image.Text(text, 0.95, 0.94, 0.93, 0.6, "Sans 11");
+    img = Image.Text(text, 0.894, 0.918, 0.933, 0.6, "Sans 11");
     msg_sprite.SetImage(img);
     msg_sprite.SetX(CX - img.GetWidth() / 2);
     msg_sprite.SetY(BAR_Y + S * 0.35);
