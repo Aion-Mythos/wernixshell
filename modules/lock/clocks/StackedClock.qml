@@ -20,8 +20,8 @@ Column {
             font.family: clock.family; font.weight: Font.Medium; font.pixelSize: 250; color: Qt.alpha(clock.accentColor, 0.95) }
     Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatTime(clock.date, "mm")
             font.family: clock.family; font.weight: Font.Medium; font.pixelSize: 250; color: clock.ink }
-    Item { width: 1; height: 44
-        Rectangle { anchors.centerIn: parent; width: 120; height: 2; color: Qt.alpha(clock.accentColor, 0.7) } }
+    Item { anchors.horizontalCenter: parent.horizontalCenter; width: 120; height: 44
+        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 120; height: 2; color: Qt.alpha(clock.accentColor, 0.7) } }
     Label { visible: clock.showDate; anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDate(clock.date, "ddd d MMM").toUpperCase() + (clock.is12 ? "  " + Qt.formatTime(clock.date, "AP") : "")
             font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 26; font.letterSpacing: 6; color: Qt.alpha(clock.ink, 0.75) }

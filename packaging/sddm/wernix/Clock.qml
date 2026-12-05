@@ -46,7 +46,7 @@ Item {
         Column { id: stack; visible: clock.style === "stacked"; anchors.centerIn: parent; spacing: -28
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: clock.hh; color: clock.accent; font.family: clock.sub; font.weight: Font.Medium; font.pixelSize: 250 }
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: clock.mm; color: clock.ink; font.family: clock.sub; font.weight: Font.Medium; font.pixelSize: 250 }
-            Item { width: 1; height: 44; Rectangle { anchors.centerIn: parent; width: 120; height: 2; color: clock.accent } }
+            Item { anchors.horizontalCenter: parent.horizontalCenter; width: 120; height: 44; Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: -2; width: 120; height: 2; color: clock.accent } }
             Text { visible: clock.showDate; anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "ddd d MMM").toUpperCase(); color: clock.ink; opacity: 0.75; font.family: clock.sub; font.pixelSize: 26; font.letterSpacing: 6 } }
         Column { id: big; visible: !(clock.analog || clock.words || clock.posters || clock.style === "digital" || clock.style === "stacked"); anchors.centerIn: parent; spacing: 26
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "dddd").toUpperCase(); color: clock.ink; opacity: 0.92; font.family: clock.poster; font.bold: true; font.pixelSize: 72; font.letterSpacing: 28 }
