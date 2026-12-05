@@ -34,6 +34,14 @@ Singleton {
             targets: { hyprland: false, gtk: false, qt: false, terminals: false }   // which other things follow the theme (applied in a later update)
         },
         launcher: { maxShown: 7, enableDangerousActions: false, view: "grid", hidden: [] },
+        quick: {                                                    // Quick, the Alt+Space search popup (Settings > Quick)
+            sources: ["calc", "apps", "windows", "files", "settings", "clipboard", "commands", "web", "emoji"],   // the sources that are ON, in the order their groups appear; a source missing from the list is off
+            engine: "duckduckgo",                                   // web search: "duckduckgo" | "google" | "brave" | "startpage" | "bing" | "wikipedia" | "custom"
+            customEngine: "https://duckduckgo.com/?q=%s",           // used when engine is "custom"; %s is replaced by what you typed
+            terminal: "auto",                                       // terminal for ">" commands: "auto" (first one found) or a command such as "kitty", "foot" or "alacritty -e"
+            preview: true,                                          // a preview pane on the right when the screen is wide enough
+            timing: true                                            // show how long the file search took (e.g. "0.9 ms")
+        },
         wallpaper: {
             dir: "~/Pictures/Wallpapers",
             visualiser: true,                                       // bars at the bottom of the desktop that move with the music
@@ -128,6 +136,15 @@ Singleton {
         // Favourites start from the old fork's key (favouriteApps) until you change them here.
         readonly property var favourites: root.data.launcher?.favourites ?? root.data.launcher?.favouriteApps ?? []
         readonly property var hidden: root.get("launcher", "hidden")           // app ids you hid from the launcher
+    }
+    readonly property QtObject quick: QtObject {
+        readonly property var sources: root.get("quick", "sources")             // ids of the sources that are on, in order (see QuickSources.qml)
+        readonly property string engine: root.get("quick", "engine")
+        readonly property string customEngine: root.get("quick", "customEngine")
+        readonly property string terminal: root.get("quick", "terminal")
+        readonly property bool preview: root.get("quick", "preview")
+        readonly property bool timing: root.get("quick", "timing")
+        function on(id) { return sources.includes(id); }
     }
     readonly property QtObject wallpaper: QtObject {
         readonly property string dir: root.get("wallpaper", "dir")
