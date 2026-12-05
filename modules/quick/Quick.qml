@@ -9,6 +9,7 @@ import Quickshell.Wayland
 import qs.services
 
 Scope {
+    id: scope
     // Bind it in hyprland.lua:  hl.bind("ALT + Space", hl.dsp.global("wernixshell:quick"))
     GlobalShortcut {
         appid: "wernixshell"
@@ -26,16 +27,23 @@ Scope {
         function state(): string { return QuickState.open ? "open" : "closed"; }
     }
 
-    // The file search daemon is only wanted while Quick is open.
+    // The file search daemon is only wanted while Quick is open (plus a moment, so the results do not change while the bar closes).
+    property bool holdingDaemon: false
+    Timer {
+        id: releaseDaemon
+        interval: 600
+        onTriggered: { if (!QuickState.open && scope.holdingDaemon) { scope.holdingDaemon = false; Wernixd.unref(); } }
+    }
     Connections {
         target: QuickState
         function onOpenChanged() {
             if (QuickState.open) {
                 LauncherState.open = false;                 // one popup at a time
-                Wernixd.ref();
+                releaseDaemon.stop();
+                if (!scope.holdingDaemon) { scope.holdingDaemon = true; Wernixd.ref(); }
                 Hyprland.refreshToplevels();
                 ClipboardHistory.refresh();
-            } else Wernixd.unref();
+            } else releaseDaemon.restart();
         }
     }
 

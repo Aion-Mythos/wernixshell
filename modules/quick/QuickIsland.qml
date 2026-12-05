@@ -70,8 +70,9 @@ Item {
         if (expanded) { shrink.stop(); grow.restart(); }
         else { grow.stop(); shrink.restart(); }
     }
-    onBarHeightChanged: if (expanded && settled) follow.restart()
-    onBarWidthChanged: { if (!expanded) return; if (settled) curWidth = barWidth; else if (grow.running) grow.restart(); }
+    // (Later, so the animations' own `to` bindings have caught up with the new size. The window is 0 wide on the very first open.)
+    onBarHeightChanged: Qt.callLater(() => { if (expanded && settled) follow.restart(); })
+    onBarWidthChanged: Qt.callLater(() => { if (!expanded) return; if (settled) curWidth = barWidth; else if (grow.running) grow.restart(); })
 
     // ---- the shape: flat against the screen edge, rounded below ---------------------------------------------------
     readonly property real corner: 25 - 5 * Math.max(0, Math.min(1, (curHeight - pillHeight) / 60))
@@ -154,7 +155,9 @@ Item {
     }
     onCurrentChanged: if (current >= 0 && current < items.length) list.scrollTo(current)
 
+    property string savedQuery: ""
     function reset() {
+        savedQuery = "";
         field.clear();
         QuickState.openWith = null;
         current = 0; currentKey = ""; armedKey = ""; actionFocus = -1; pointerX = -1; pointerY = -1;
@@ -164,7 +167,12 @@ Item {
     Connections {
         target: QuickState
         function onQueryHanded(text) { field.text = text; }
-        function onOpenWithChanged() { field.clear(); island.current = 0; island.currentKey = ""; island.actionFocus = -1; QuickSearch.prepare(""); }
+        function onOpenWithChanged() {                          // the app picker takes the search line; leaving it brings your text back
+            if (QuickState.openWith) { island.savedQuery = field.text; field.clear(); }
+            else { const back = island.savedQuery; island.savedQuery = ""; field.text = back; }
+            island.current = 0; island.currentKey = ""; island.actionFocus = -1;
+            QuickSearch.prepare(field.text);
+        }
     }
 
     function run(actionId) {
