@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Node tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: QML hygiene
+        run: node tests/qml-hygiene.test.mjs
+      - name: Utils
+        run: node tests/utils.test.mjs
+
+  qmllint:
+    name: qmllint (syntax)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Ubuntu's Qt 6.4 qmllint rejects valid names such as `goto` and `short`, so take a current Qt from PySide6.
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Install qmllint
+        run: pip install PySide6-Essentials==6.12.1
+      - name: qmllint
+        env:
+          QMLLINT: pyside6-qmllint
+          LANG: C.UTF-8
+        run: node tests/qmllint.mjs
