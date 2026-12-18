@@ -15,6 +15,7 @@ import qs.modules.osd
 import qs.modules.dashboard
 import qs.modules.toasts
 import qs.modules.lock
+import qs.modules.onboarding
 import qs.modules.clipboard
 import qs.modules.session
 import qs.modules.keybinds
@@ -91,6 +92,7 @@ ShellRoot {
     Launcher {}
     Picker {}
     SettingsWindow {}
+    Onboarding {}                          // the first-run wizard (also: Settings > About > Welcome tour)
     Idle {}
     Popouts {}
     Osd {}

@@ -26,7 +26,7 @@ PageBase {
         SliderRow {
             settingId: "snd.output"
             visible: Pipewire.defaultAudioSink !== null
-            icon: Pipewire.defaultAudioSink?.audio?.muted ? "volume_off" : "volume_up"
+            icon: Pipewire.defaultAudioSink?.audio?.muted ? "volume_off" : "volume_up"; iconButton: true
             label: "Volume"
             to: 1.5; warnAbove: 1                  // the slider goes to 150%; above 100% is shown in the warning colour
             value: Pipewire.defaultAudioSink?.audio?.volume ?? 0
@@ -35,6 +35,7 @@ PageBase {
             onIconClicked: { if (Pipewire.defaultAudioSink) Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; }
         }
         SelectRow {
+            settingId: "snd.outputDevice"
             label: "Output device"
             options: page.deviceOptions(page.sinks)
             current: Pipewire.defaultAudioSink
@@ -47,7 +48,7 @@ PageBase {
         SliderRow {
             settingId: "snd.input"
             visible: Pipewire.defaultAudioSource !== null
-            icon: Pipewire.defaultAudioSource?.audio?.muted ? "mic_off" : "mic"
+            icon: Pipewire.defaultAudioSource?.audio?.muted ? "mic_off" : "mic"; iconButton: true
             label: "Microphone"
             value: Pipewire.defaultAudioSource?.audio?.volume ?? 0
             valueLabel: Pipewire.defaultAudioSource?.audio?.muted ? "Muted" : Math.round((Pipewire.defaultAudioSource?.audio?.volume ?? 0) * 100) + "%"
@@ -55,6 +56,7 @@ PageBase {
             onIconClicked: { if (Pipewire.defaultAudioSource) Pipewire.defaultAudioSource.audio.muted = !Pipewire.defaultAudioSource.audio.muted; }
         }
         SelectRow {
+            settingId: "snd.inputDevice"
             label: "Input device"
             options: page.deviceOptions(page.sources)
             current: Pipewire.defaultAudioSource
@@ -70,7 +72,7 @@ PageBase {
                 required property var modelData
                 required property int index
                 settingId: index === 0 ? "snd.apps" : ""
-                icon: modelData.audio.muted ? "volume_off" : "volume_up"
+                icon: modelData.audio.muted ? "volume_off" : "volume_up"; iconButton: true
                 label: modelData.properties["application.name"] ?? page.label(modelData)
                 value: modelData.audio.volume
                 valueLabel: Math.round(modelData.audio.volume * 100) + "%"

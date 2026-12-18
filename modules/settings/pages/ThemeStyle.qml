@@ -13,6 +13,7 @@ PageBase {
 
     RowGroup {
         SliderRow {
+            settingPath: "appearance.transparency"
             settingId: "style.transparency"
             icon: "opacity"; label: "Panel transparency"
             valueLabel: Math.round(page.dragTransparency * 100) + "%"
@@ -21,6 +22,7 @@ PageBase {
             onCommitted: Settings.set("appearance", "transparency", page.dragTransparency)
         }
         SelectRow {
+            settingPath: "appearance.rounding"
             settingId: "style.rounding"
             label: "Corner rounding"
             options: [{ value: 0, label: "Sharp" }, { value: 0.5, label: "Slight" }, { value: 1, label: "Normal" }, { value: 1.5, label: "Round" }]
@@ -28,6 +30,7 @@ PageBase {
             onPicked: v => Settings.set("appearance", "rounding", v)
         }
         SelectRow {
+            settingPath: "appearance.borderWidth"
             settingId: "style.border"
             label: "Border width"
             options: [{ value: 0, label: "None" }, { value: 1, label: "Thin" }, { value: 2, label: "Thick" }]

@@ -16,9 +16,9 @@ Rectangle {
 
     width: parent?.width ?? 400
     height: col.implicitHeight + 32
-    radius: Theme.radius(16)
-    color: drop.containsDrag ? Qt.alpha(Theme.accent, 0.16) : Qt.alpha(Theme.text, 0.04)
-    border { width: 2; color: drop.containsDrag ? Theme.accent : Theme.outline }
+    radius: Theme.radius(12)
+    color: drop.containsDrag ? Qt.alpha(Theme.accent, 0.12) : SettingsState.cardFill
+    border { width: drop.containsDrag ? 2 : 1; color: drop.containsDrag ? Theme.accent : Theme.outline }
     Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
 
     function ask(paths) {
@@ -81,12 +81,12 @@ Rectangle {
             Icon { anchors.verticalCenter: parent.verticalCenter; text: "folder"; size: 18; color: Theme.textDim }
             Label { anchors.verticalCenter: parent.verticalCenter; text: "Stored in " + Settings.wallpaper.dir; color: Theme.textDim; font.pixelSize: 13 }
             Label {
-                anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; text: "Open"; color: Theme.accent; font.pixelSize: 13
+                anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; text: "Open"; color: Theme.text; font.underline: true; font.pixelSize: 13
                 TapHandler { onTapped: Quickshell.execDetached(["xdg-open", Wallpapers.dir]) }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
             }
             Label {
-                anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; text: "Change"; color: Theme.accent; font.pixelSize: 13
+                anchors.verticalCenter: parent.verticalCenter; leftPadding: 10; text: "Change"; color: Theme.text; font.underline: true; font.pixelSize: 13
                 TapHandler { onTapped: SettingsState.pushPage("pages/FolderBrowser.qml") }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
             }

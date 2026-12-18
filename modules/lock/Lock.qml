@@ -17,36 +17,106 @@ Scope {
     id: lock
     property string notice: ""                       // what the screen tells you: "Wrong password", ...
     property bool checking: false
+    property bool testMode: false                    // set only by testLock: the one lock that may unlock by itself
+    property bool unlocking: false                   // the password was right; the unlock animation plays, then the session unlocks
+
+    // The monitor that gets the full lock UI when Settings > Lock Screen > Monitors is "primary": the focused one when
+    // the lock starts. If it has gone (unplugged while locked) every monitor gets the full UI, so you can always unlock.
+    property string primaryName: ""
+    readonly property bool primaryExists: Quickshell.screens.some(sc => sc.name === primaryName)
+    function pickPrimary() {
+        const n = Hyprland.focusedMonitor?.name ?? "";
+        return Quickshell.screens.some(sc => sc.name === n) ? n : (Quickshell.screens[0]?.name ?? "");
+    }
+
+    // ---- fingerprint (additive: the password always works, and nothing here can lock you out) ----------------------
+    // It uses its own PAM service, /etc/pam.d/wernix-fprint (packaging/install-fprint.sh), so the password check is not
+    // touched. It is used only when the option is on, the service file exists, fprintd is installed and a finger is enrolled.
+    property bool fprintReady: false
+    property string fprintHint: ""
+    property int fprintTries: 0
+    function startFingerprint() {
+        fprintTries = 0; fprintHint = "";
+        if (Settings.lock.fingerprint) fprintProbe.running = true;
+    }
+    function stopFingerprint() {
+        fprintRetry.stop(); fprintHint = "";
+        if (fprint.active) fprint.abort();
+    }
+    Process {
+        id: fprintProbe
+        command: ["sh", "-c", "test -f /etc/pam.d/wernix-fprint && command -v fprintd-list >/dev/null && fprintd-list \"$USER\" 2>/dev/null | grep -q -- '- #'"]
+        onExited: code => {
+            lock.fprintReady = code === 0;
+            if (lock.fprintReady && session.locked && !lock.unlocking) { lock.fprintHint = "Touch the fingerprint reader"; fprint.start(); }
+        }
+    }
+    Timer { id: fprintRetry; interval: 1500; onTriggered: if (session.locked && !lock.unlocking && lock.fprintReady) { lock.fprintHint = "Touch the fingerprint reader"; fprint.start(); } }
+    PamContext {
+        id: fprint
+        config: "wernix-fprint"
+        user: Quickshell.env("USER")
+        onPamMessage: { if (responseRequired) fprint.abort(); }       // this service never asks for typing: if it does, give up on it
+        onCompleted: result => {
+            if (result === PamResult.Success) { lock.fprintHint = ""; lock.unlock(); return; }
+            if (!session.locked || lock.unlocking) return;
+            lock.fprintTries++;
+            if (lock.fprintTries < 5) { lock.fprintHint = "Fingerprint not recognised"; fprintRetry.restart(); }
+            else lock.fprintHint = "Use your password";
+        }
+        onError: { lock.fprintReady = false; lock.fprintHint = ""; }     // no reader, no fprintd: the fingerprint quietly turns itself off
+    }
 
     function lockNow() {
         if (!Settings.lock.enabled) return;          // the master switch
-        notice = ""; checking = false;
+        testMode = false; autoUnlock.stop();         // a real lock never unlocks by itself
+        notice = ""; checking = false; unlocking = false;
+        primaryName = pickPrimary();
+        startFingerprint();
         session.locked = true;
     }
+    // Unlock after the animation (a timer always finishes it, so a broken animation can never keep you locked).
+    function unlock() {
+        if (Settings.lock.unlockAnim === "none" || Theme.dur(420) === 0) { finishUnlock(); return; }
+        unlocking = true;
+        unlockDelay.restart();
+    }
+    function finishUnlock() { testMode = false; autoUnlock.stop(); unlocking = false; stopFingerprint(); session.locked = false; }
+    Timer { id: unlockDelay; interval: 420; onTriggered: lock.finishUnlock() }
 
     GlobalShortcut { appid: "wernixshell"; name: "lock"; description: "Lock the screen"; onPressed: lock.lockNow() }
     IpcHandler {
         target: "lock"
         function lock(): void { lock.lockNow(); }
         // For testing: locks, then unlocks by itself after `seconds` (no password needed), so a mistake can't trap you.
-        function testLock(seconds: int): void { if (!Settings.lock.enabled) return; lock.lockNow(); autoUnlock.interval = Math.max(5, seconds) * 1000; autoUnlock.restart(); }
+        // It does nothing while the screen is already locked, so it can never be used to unlock a real lock.
+        function testLock(seconds: int): void {
+            if (!Settings.lock.enabled || session.locked) return;
+            lock.lockNow();
+            lock.testMode = true;                    // after lockNow(), which clears it
+            autoUnlock.interval = Math.max(5, seconds) * 1000; autoUnlock.restart();
+        }
     }
-    Timer { id: autoUnlock; onTriggered: session.locked = false }
+    Timer { id: autoUnlock; onTriggered: { if (lock.testMode) lock.finishUnlock(); } }
 
     WlSessionLock {
         id: session
         locked: false
         WlSessionLockSurface {
+            id: lockSurface
             color: Theme.background
             LockSurface {
                 anchors.fill: parent
+                secondaryRequested: Settings.lock.monitors === "primary" && lock.primaryExists && lockSurface.screen?.name !== lock.primaryName
                 notice: lock.notice
                 checking: lock.checking
+                unlocking: lock.unlocking
+                hint: lock.fprintHint
                 onSubmitted: password => {
-                    if (lock.checking) return;
+                    if (lock.checking || lock.unlocking) return;
                     lock.checking = true; lock.notice = "";
                     pam.password = password;
-                    pam.start();
+                    if (!pam.start()) { lock.checking = false; pam.password = ""; lock.notice = "Could not check the password"; }
                 }
             }
         }
@@ -62,9 +132,14 @@ Scope {
         onCompleted: result => {
             lock.checking = false;
             pam.password = "";
-            if (result === PamResult.Success) session.locked = false;
+            if (result === PamResult.Success) lock.unlock();
             else lock.notice = result === PamResult.Failed ? "Wrong password" : "Could not check the password";
         }
-        onError: { lock.checking = false; lock.notice = "Could not check the password"; }
+        onError: { lock.checking = false; pam.password = ""; lock.notice = "Could not check the password"; }
+    }
+    // If the check never finishes, give up on it so the password field comes back and you can try again.
+    Timer {
+        interval: 25000; running: lock.checking
+        onTriggered: { if (pam.active) pam.abort(); pam.password = ""; lock.checking = false; lock.notice = "Could not check the password"; }
     }
 }
