@@ -16,8 +16,13 @@ walk(".");
 const bin = process.env.QMLLINT || "qmllint";
 const run = spawnSync(bin, ["--json", "-", ...files], { encoding: "utf8", maxBuffer: 256 << 20 });
 if (run.error) { console.log(`FAIL cannot run ${bin}: ${run.error.message}`); process.exit(1); }
-const json = run.stdout.slice(run.stdout.indexOf("{"), run.stdout.lastIndexOf("}") + 1);
-const report = JSON.parse(json);
+let report;
+try {
+    report = JSON.parse(run.stdout.slice(run.stdout.indexOf("{"), run.stdout.lastIndexOf("}") + 1));
+} catch {
+    console.log(`FAIL ${bin} gave no JSON report (exit ${run.status}):\n${(run.stderr || run.stdout).trim()}`);
+    process.exit(1);
+}
 
 let bad = 0;
 const counts = {};
