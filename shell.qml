@@ -21,7 +21,8 @@ import qs.modules.keybinds
 import qs.services
 
 ShellRoot {
-    // Bundled fonts load when a setting first uses them: services/BundledFonts.qml (started below).
+    // Bundled fonts: services/BundledFonts.qml (started below) loads the ones your settings use at startup, and
+    // each other one the first time a setting calls for it.
 
     Background {}
     Launcher {}

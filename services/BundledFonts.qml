@@ -21,8 +21,8 @@ Singleton {
         if (!Settings.ready) return f;
         // The dashboard typefaces, or the main font again when they are off (Settings > Fonts).
         f.push(Theme.fontDisplay, Theme.fontSerif, Theme.fontScript, Theme.fontHeading, Theme.fontWide, Theme.fontCity, Theme.fontLight, Theme.fontDramatic);
-        if (Settings.lock.enabled) f.push(Theme.fontPoster, Theme.fontSub);     // the lock screen, ready before it is needed
-        if (SettingsState.open) f.push(Theme.fontPoster);                       // the title on the About page
+        f.push(Theme.fontPoster);                                                // the About page title: loaded before Settings opens
+        if (Settings.lock.enabled) f.push(Theme.fontSub);                       // the lock screen, ready before it is needed
         if (Settings.desktop.clock)
             f.push(...FontFiles.clockFamilies(Settings.desktop.clockStyle, Settings.desktop.clockFont, {
                 poster: Theme.fontPoster, sub: Theme.fontSub, tech: Theme.fontTech, dots: Theme.fontDots,
