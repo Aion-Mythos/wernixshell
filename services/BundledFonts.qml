@@ -14,10 +14,11 @@ import "../utils/Fonts.js" as FontFiles
 Singleton {
     id: root
 
-    // The families in use. Until shell.json is read only the four that show at once (main, clock, monospace,
-    // icons); the rest wait for your settings so a default you changed is not loaded for nothing.
+    // The families in use. Until shell.json is read only the ones the bar shows at once (main, clock, monospace,
+    // icons, and the script face of its date); the rest wait for your settings so a default you changed is not
+    // loaded for nothing. Whatever shows before shell.json is read must be in this first list (see above).
     readonly property var families: {
-        const f = [Theme.font, Theme.fontClock, Theme.fontMono, Theme.fontIcons];
+        const f = [Theme.font, Theme.fontClock, Theme.fontMono, Theme.fontIcons, Theme.fontScript];
         if (!Settings.ready) return f;
         // The dashboard typefaces, or the main font again when they are off (Settings > Fonts).
         f.push(Theme.fontDisplay, Theme.fontSerif, Theme.fontScript, Theme.fontHeading, Theme.fontWide, Theme.fontCity, Theme.fontLight, Theme.fontDramatic);
