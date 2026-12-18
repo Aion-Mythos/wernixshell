@@ -48,12 +48,13 @@ for (const style of ["poster", "greeting", "big", "stacked", "minimal"]) {
 
 // filesFor: each file once, unknown families skipped.
 ok(filesFor(["Rubik", "Rubik", "Some System Font"]).join() === "rubik-variable", "filesFor dedupes and skips");
+ok(filesFor(["toString", "__proto__", "constructor", "Rubik"]).join() === "rubik-variable", "filesFor ignores names inherited from Object");
 
 // Only BundledFonts loads the shell's fonts (the SDDM login theme runs outside the shell and keeps its own).
 const qml = [];
 const walk = dir => readdirSync(dir, { withFileTypes: true }).forEach(e => {
-    if ([".git", "tests", "sddm"].includes(e.name)) return;
     const q = dir + "/" + e.name;
+    if (["./.git", "./tests", "./packaging/sddm"].includes(q)) return;
     e.isDirectory() ? walk(q) : q.endsWith(".qml") && qml.push(q);
 });
 walk(".");

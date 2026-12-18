@@ -65,7 +65,7 @@ function clockFamilies(style, clockFont, t) {
 function filesFor(families) {
     const out = [];
     for (const f of families)
-        for (const file of (files[f] || []))
+        for (const file of (Object.prototype.hasOwnProperty.call(files, f) ? files[f] : []))   // not "toString" & co.
             if (out.indexOf(file) < 0) out.push(file);
     return out;
 }
