@@ -24,10 +24,10 @@ for (const m of theme.matchAll(/property string font\w*:[^\n]*/g))
 const desk = readFileSync("modules/settings/pages/DesktopPage.qml", "utf8").match(/settingId: "desk.clockFont"[\s\S]*?current:/)[0];
 for (const m of desk.matchAll(/value: "([^"]+)"/g)) if (m[1] !== "auto") named.add(m[1]);
 const page = readFileSync("modules/settings/pages/Fonts.qml", "utf8");
-for (const m of page.match(/choices: \[[^\]]*\]/)[0].matchAll(/"([^"]+)"/g)) named.add(m[1]);
+for (const list of page.matchAll(/choices: \[[^\]]*\]/g)) for (const m of list[0].matchAll(/"([^"]+)"/g)) named.add(m[1]);
 for (const m of page.matchAll(/value: "(Material Symbols [^"]+)"/g)) named.add(m[1]);
-const defaults = readFileSync("config/Settings.qml", "utf8").match(/fonts: \{[^}]*\}/)[0];
-for (const m of defaults.matchAll(/: "([^"]+)"/g)) named.add(m[1]);
+for (const block of readFileSync("config/Settings.qml", "utf8").matchAll(/fonts: \{[^}]*\}/g))
+    for (const m of block[0].matchAll(/: "([^"]+)"/g)) named.add(m[1]);
 ok(named.size > 40, "found the families the shell names");
 for (const f of named) ok(files[f] || systemOnly.includes(f), `family "${f}" is bundled`);
 
