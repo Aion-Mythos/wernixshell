@@ -50,6 +50,7 @@ check() {
   cd "$pkgname-$pkgver"
   node tests/utils.test.mjs
   node tests/qml-hygiene.test.mjs
+  node tests/fonts.test.mjs
 }
 
 package() {
