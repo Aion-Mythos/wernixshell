@@ -1,7 +1,8 @@
 // Run: node tests/qmllint.mjs  (needs qmllint from Qt 6.5+; set QMLLINT to its path if it is not on PATH)
 // Fails on syntax errors in any .qml or .js file. Every other qmllint warning (unresolved Quickshell types,
 // unqualified access...) is only counted, because Quickshell's own types are not available to the linter.
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync, readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
@@ -14,11 +15,12 @@ const walk = d => readdirSync(d).forEach(n => {
 walk(".");
 
 const bin = process.env.QMLLINT || "qmllint";
-const run = spawnSync(bin, ["--json", "-", ...files], { encoding: "utf8", maxBuffer: 256 << 20 });
+const out = join(mkdtempSync(join(tmpdir(), "qmllint-")), "report.json");
+const run = spawnSync(bin, ["--json", out, ...files], { encoding: "utf8", maxBuffer: 256 << 20 });
 if (run.error) { console.log(`FAIL cannot run ${bin}: ${run.error.message}`); process.exit(1); }
 let report;
 try {
-    report = JSON.parse(run.stdout.slice(run.stdout.indexOf("{"), run.stdout.lastIndexOf("}") + 1));
+    report = JSON.parse(readFileSync(out, "utf8"));
 } catch {
     console.log(`FAIL ${bin} gave no JSON report (exit ${run.status}):\n${(run.stderr || run.stdout).trim()}`);
     process.exit(1);

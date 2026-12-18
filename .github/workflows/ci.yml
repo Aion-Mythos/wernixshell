@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  # Pull requests share one group per branch, so a new push cancels the superseded run.
+  # Each pull request has its own group, so a new push to it cancels the superseded run.
   # Every other run (each commit on main, manual runs) gets its own group and is never cancelled or replaced.
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
