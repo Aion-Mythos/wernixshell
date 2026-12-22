@@ -6,7 +6,7 @@ import { join } from "node:path";
 
 const files = [];
 const walk = d => readdirSync(d).forEach(n => {
-    if (n === ".git" || n === "data" || n === "docs" || n === "tests" || n === "licenses") return;
+    if (n === ".git" || n === ".claude" || n === "data" || n === "docs" || n === "tests" || n === "licenses") return;
     // The SDDM login theme runs outside the shell, so it cannot use Theme: it keeps its own default colours (theme.conf).
     if (n === "sddm") return;
     const p = join(d, n);

@@ -54,7 +54,7 @@ ok(filesFor(["toString", "__proto__", "constructor", "Rubik"]).join() === "rubik
 const qml = [];
 const walk = dir => readdirSync(dir, { withFileTypes: true }).forEach(e => {
     const q = dir + "/" + e.name;
-    if (["./.git", "./tests", "./packaging/sddm"].includes(q)) return;
+    if (["./.git", "./.claude", "./tests", "./packaging/sddm"].includes(q)) return;
     e.isDirectory() ? walk(q) : q.endsWith(".qml") && qml.push(q);
 });
 walk(".");
