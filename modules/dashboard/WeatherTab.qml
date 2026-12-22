@@ -1,4 +1,4 @@
-// The Weather tab, as tiles: a big hero tile and a details tile on top, the next hours, then a tile for each day.
+// The Weather tab: the weather now and its details on top, then the next hours and the week as rows between thin lines.
 import QtQuick
 import qs.components
 import qs.services
@@ -10,19 +10,17 @@ Item {
     Item {
         visible: Weather.ready
         anchors.fill: parent
-        Tile {
-            id: hero
-            x: 0; y: 0; width: 400; height: 250
-            tone: Theme.c("primaryContainer"); ink: Theme.c("onPrimaryContainer")
-            Label { text: Weather.place !== "" ? Weather.place : "Weather"; color: Qt.alpha(hero.ink, 0.75); font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 22 }
+        Item {
+            x: 12; y: 16; width: 400; height: 218
+            Label { text: Weather.place !== "" ? Weather.place : "Weather"; color: Theme.textDim; font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 22 }
             Row { y: 34; spacing: 20
-                Icon { anchors.verticalCenter: parent.verticalCenter; text: Weather.sky.icon; size: 100; color: hero.ink }
+                Icon { anchors.verticalCenter: parent.verticalCenter; text: Weather.sky.icon; size: 100; color: Theme.accent }
                 Column { anchors.verticalCenter: parent.verticalCenter
-                    Label { text: Weather.fmt(Weather.temperature); color: hero.ink; font.family: Theme.fontDisplay; font.pixelSize: 96; font.weight: Font.Light }
-                    Label { text: Weather.sky.text; color: hero.ink; font.family: Theme.fontSerif; font.italic: true; font.pixelSize: 30 } } }
+                    Label { text: Weather.fmt(Weather.temperature); font.family: Theme.fontDisplay; font.pixelSize: 96; font.weight: Font.Light }
+                    Label { text: Weather.sky.text; font.family: Theme.fontSerif; font.italic: true; font.pixelSize: 30 } } }
         }
-        Tile {
-            x: 412; y: 0; width: 368; height: 250; glass: 0.7
+        Item {
+            x: 440; y: 0; width: 328; height: 238
             Column { anchors.verticalCenter: parent.verticalCenter; spacing: 11
                 Repeater {
                     model: [["thermostat", "Feels like", Weather.fmt(Weather.feelsLike)], ["water_drop", "Humidity", Weather.humidity + "%"],
@@ -35,8 +33,9 @@ Item {
                 }
             }
         }
-        Tile {
-            x: 0; y: 262; width: 780; height: 92; glass: 0.7; pad: 8
+        Rectangle { y: 250; width: parent.width; height: 1; color: Theme.outline }
+        Item {
+            x: 0; y: 262; width: 780; height: 80
             Row { anchors.fill: parent
                 Repeater {
                     model: Weather.hours
@@ -47,20 +46,22 @@ Item {
                 }
             }
         }
+        Rectangle { y: 354; width: parent.width; height: 1; color: Theme.outline }
         Row {
-            x: 0; y: 366; spacing: 8
+            x: 0; y: 366
             Repeater {
                 model: Weather.week
-                Tile {
+                Item {
+                    id: day
                     required property var modelData
                     required property int index
-                    width: (780 - 48) / 7; height: 114; pad: 8
-                    tone: index === 0 ? Theme.accent : Theme.surface; ink: index === 0 ? Theme.onAccent : Theme.text; glass: index === 0 ? 0.95 : 0.7
+                    readonly property color ink: index === 0 ? Theme.accent : Theme.text      // today stands out
+                    width: 780 / 7; height: 114
                     Column { anchors.centerIn: parent; spacing: 3
-                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: index === 0 ? "Today" : modelData.label; color: parent.parent.parent.ink; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 13 }
-                        Icon { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 28; color: parent.parent.parent.ink }
-                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.fmt(modelData.hi); color: parent.parent.parent.ink; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 17 }
-                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.fmt(modelData.lo); color: Qt.alpha(parent.parent.parent.ink, 0.7); font.family: Theme.fontLight; font.pixelSize: 13 } }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: index === 0 ? "Today" : modelData.label; color: day.ink; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 13 }
+                        Icon { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 28; color: day.ink }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.fmt(modelData.hi); color: day.ink; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 17 }
+                        Label { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.fmt(modelData.lo); color: Qt.alpha(day.ink, 0.7); font.family: Theme.fontLight; font.pixelSize: 13 } }
                 }
             }
         }

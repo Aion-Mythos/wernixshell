@@ -16,8 +16,6 @@ Item {
                 required property int index
                 readonly property bool on: DashboardState.tab === index
                 width: bar.width / 4; height: bar.height
-                Rectangle { anchors { fill: parent; margins: 4 } radius: Theme.radius(14); color: Qt.alpha(Theme.accent, on ? 0.14 : 0)
-                            Behavior on color { ColorAnimation { duration: Theme.dur(140) } } }
                 Column { anchors.centerIn: parent; spacing: 2
                     Icon { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 22; color: on ? Theme.accent : Theme.textDim }
                     Label { text: modelData.name; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 13; color: on ? Theme.accent : Theme.text } }

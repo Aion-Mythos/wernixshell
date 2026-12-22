@@ -1,5 +1,5 @@
-// The Media tab, as tiles: the cover with its ring of dots on the left, the track and controls on the top right, and
-// the synced lyrics below.
+// The Media tab: the cover with its ring of dots on the left; on the right the track and controls, a thin line, and
+// the synced lyrics.
 import QtQuick
 import qs.components
 import qs.services
@@ -12,24 +12,22 @@ Item {
     readonly property var player: song.player
     function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
-    Tile {
-        id: coverTile
+    Item {
         x: 0; y: 0; width: 300; height: 480
-        tone: Theme.c("tertiaryContainer"); ink: Theme.c("onTertiaryContainer")
         Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width; spacing: 16
             Item { width: 268; height: 268; anchors.horizontalCenter: parent.horizontalCenter
-                DotRing { anchors.fill: parent; levels: cava.values; spinning: tab.player?.isPlaying ?? false; colour: coverTile.ink }
+                DotRing { anchors.fill: parent; levels: cava.values; spinning: tab.player?.isPlaying ?? false }
                 ScallopCover { anchors.centerIn: parent; width: 216; height: 216; source: tab.player?.trackArtUrl ?? "" } }
             Column { width: parent.width; spacing: 4
-                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tab.player ? (tab.player.identity ?? "") : ""; color: Qt.alpha(coverTile.ink, 0.7); font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 13 }
-                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; color: coverTile.ink; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 18
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tab.player ? (tab.player.identity ?? "") : ""; color: Theme.textDim; font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 13 }
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 18
                         text: tab.player ? (tab.player.trackAlbum ?? "") : "" } }
         }
     }
-    Tile {
-        x: 312; y: 0; width: 468; height: 218; glass: 0.7
+    Item {
+        x: 324; y: 0; width: 444; height: 218
         Column { anchors.verticalCenter: parent.verticalCenter; width: parent.width; spacing: 6
             Label { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontSerif; font.pixelSize: 38
                     text: tab.player ? (tab.player.trackTitle || "Unknown track") : "Nothing playing" }
@@ -45,8 +43,9 @@ Item {
             MediaControls { anchors.horizontalCenter: parent.horizontalCenter; player: tab.player; visible: tab.player !== null }
         }
     }
-    Tile {
-        x: 312; y: 230; width: 468; height: 250; glass: 0.7; pad: 12
+    Rectangle { x: 324; y: 226; width: 456; height: 1; color: Theme.outline }
+    Item {
+        x: 324; y: 236; width: 444; height: 244
         ListView {
             id: list
             anchors.fill: parent
