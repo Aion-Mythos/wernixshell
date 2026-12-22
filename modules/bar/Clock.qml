@@ -1,5 +1,5 @@
-// "Sun 29 Nov  12:50 AM": the date in an italic face, the time in the clock font. Click for the calendar.
-// SystemClock ticks once a minute, so it costs nothing.
+// "Sun 29 Nov  12:50 AM": the date in an italic face, the time in the clock font. The dashboard shows the same clock,
+// only bigger (`size`), so it can grow out of the one in the bar. SystemClock ticks once a minute, so it costs nothing.
 import QtQuick
 import Quickshell
 import qs.components
@@ -8,14 +8,14 @@ import qs.services
 
 Item {
     id: clockItem
+    property real size: 14
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
     SystemClock { id: clock; precision: SystemClock.Minutes }
     Row {
         id: row
-        spacing: 10
-        Label { text: Qt.formatDate(clock.date, "ddd d MMM"); font.family: Theme.fontScript; font.italic: true; font.pixelSize: 14; color: Theme.textDim }
-        Label { text: Qt.formatTime(clock.date, Settings.timeFormat); font.family: Theme.fontClock; font.weight: Font.Medium; font.pixelSize: 14 }
+        spacing: clockItem.size * 0.7
+        Label { anchors.baseline: time.baseline; text: Qt.formatDate(clock.date, "ddd d MMM"); font.family: Theme.fontScript; font.italic: true; font.pixelSize: clockItem.size; color: Theme.textDim }
+        Label { id: time; text: Qt.formatTime(clock.date, Settings.timeFormat); font.family: Theme.fontClock; font.weight: Font.Medium; font.pixelSize: clockItem.size }
     }
-    MouseArea { anchors { fill: parent; margins: -6 } onClicked: PopoutState.toggle("clock", clockItem) }
 }

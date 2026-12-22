@@ -52,7 +52,7 @@ Scope {
                 Loader {
                     id: loader
                     x: 16; y: 16
-                    source: ({ battery: "BatteryPopout.qml", clock: "CalendarPopout.qml", quick: "QuickSettings.qml", media: "MediaPopout.qml" })[win.shown] ?? ""
+                    source: ({ battery: "BatteryPopout.qml", quick: "QuickSettings.qml", media: "MediaPopout.qml" })[win.shown] ?? ""
                 }
             }
         }

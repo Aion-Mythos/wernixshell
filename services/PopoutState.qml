@@ -1,4 +1,4 @@
-// Which bar popout is open ("volume", "network", "battery", "clock", "quick" or "" for none) and where it hangs.
+// Which bar popout is open ("volume", "network", "battery", "quick" or "" for none) and where it hangs.
 pragma Singleton
 import QtQuick
 import Quickshell

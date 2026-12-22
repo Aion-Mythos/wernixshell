@@ -1,4 +1,4 @@
-// Calendar popout: a month grid with today marked, and arrows to look at other months.
+// The dashboard's calendar: a month grid with today marked, and arrows to look at other months.
 import QtQuick
 import qs.components
 import qs.services

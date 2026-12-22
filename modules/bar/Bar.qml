@@ -81,7 +81,7 @@ PanelWindow {
             }
         }
 
-        // Left island: launcher, wallpaper, dashboard, workspaces.
+        // Left island: launcher, wallpaper, workspaces.
         Island {
             id: left
             x: 8; y: barArea.iy
@@ -90,13 +90,13 @@ PanelWindow {
             Workspaces { anchors.verticalCenter: parent.verticalCenter }
         }
 
-        // Centre island: the clock.
+        // Centre island: the clock, which grows into the dashboard.
         Island {
             anchors.horizontalCenter: parent.horizontalCenter
             y: barArea.iy
             centre: true
             padding: 12; spacing: 12
-            Clock { anchors.verticalCenter: parent.verticalCenter }
+            Clock { id: barClock; anchors.verticalCenter: parent.verticalCenter; ClockAnchor { clock: barClock } }
         }
 
         // Right: the tray, battery, notifications and the settings button. Wi-Fi, volume and brightness are not here:
@@ -123,7 +123,7 @@ PanelWindow {
                 LauncherButton { flat: true }
                 WallpaperButton { flat: true }
                 Workspaces { anchors.verticalCenter: parent.verticalCenter }
-                Clock { anchors.verticalCenter: parent.verticalCenter }
+                Clock { id: barClock; anchors.verticalCenter: parent.verticalCenter; ClockAnchor { clock: barClock } }
                 Tray {}
                 BatteryIndicator { flat: true }
                 NotifButton { flat: true }
