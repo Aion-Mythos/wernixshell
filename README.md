@@ -7,7 +7,7 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 
 - **Bar**: top, bottom, left or right, in a dozen styles (islands, pill, glass, floating, outline, neon, tabs, notch,
   dock...), with workspaces, clock, tray, volume, network, battery and notifications.
-- **Dashboard**: grows out of the bar clock; weather, profile, calendar, system use, a media player, performance and weather tabs.
+- **Dashboard**: weather, profile, calendar, system use, a media player, performance and weather tabs.
 - **Launcher** (tap Super): a clean grid or list of apps with categories, favourites, fuzzy search, calculator, power
   actions, most-used apps first.
 - **Quick** (Alt+Space): a KRunner-style search that starts as a dynamic-island pill on the top edge and morphs into a slim
