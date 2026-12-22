@@ -24,7 +24,7 @@ Rectangle {
         id: input
         anchors { left: glass.right; leftMargin: 8; right: clear.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
         color: Theme.text; font.family: Theme.font; font.pixelSize: 14
-        selectionColor: Theme.accent; selectedTextColor: Theme.onAccent
+        selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
         clip: true
         activeFocusOnTab: true
         onTextEdited: SettingsState.query = text

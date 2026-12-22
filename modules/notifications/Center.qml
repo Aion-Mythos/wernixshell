@@ -38,7 +38,7 @@ Variants {
                 Pill {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Notifs.dnd ? Theme.accent : Theme.surface
-                    Icon { text: Notifs.dnd ? "notifications_off" : "notifications"; size: 16; color: Notifs.dnd ? Theme.onAccent : Theme.text }
+                    Icon { text: Notifs.dnd ? "notifications_off" : "notifications"; size: 16; color: Notifs.dnd ? Theme.textOnAccent : Theme.text }
                     onClicked: Notifs.dnd = !Notifs.dnd
                 }
                 Pill {

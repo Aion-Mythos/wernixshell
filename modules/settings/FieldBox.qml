@@ -20,7 +20,7 @@ Rectangle {
         color: Theme.text; font.family: Theme.font; font.pixelSize: 13
         clip: true
         echoMode: box.secret ? TextInput.Password : TextInput.Normal
-        selectionColor: Theme.accent; selectedTextColor: Theme.onAccent
+        selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
         onAccepted: box.accepted(text)
         onActiveFocusChanged: if (!activeFocus) box.accepted(text)
         Text { visible: !input.text && box.placeholder !== ""; text: box.placeholder; color: Theme.textDim; font: input.font }

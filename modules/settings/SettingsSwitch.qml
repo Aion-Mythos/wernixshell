@@ -15,7 +15,7 @@ Rectangle {
         width: sw.checked ? 20 : 16; height: width; radius: width / 2
         anchors.verticalCenter: parent.verticalCenter
         x: sw.checked ? parent.width - width - 3 : 4 + (20 - width) / 2
-        color: sw.checked ? Theme.onAccent : Theme.textDim
+        color: sw.checked ? Theme.textOnAccent : Theme.textDim
         Behavior on x { NumberAnimation { duration: Theme.dur(140); easing.type: Easing.OutCubic } }
         Behavior on width { NumberAnimation { duration: Theme.dur(140) } }
         Behavior on color { ColorAnimation { duration: Theme.dur(140) } }

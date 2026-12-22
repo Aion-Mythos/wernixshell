@@ -35,7 +35,7 @@ Column {
             anchors.horizontalCenter: parent.horizontalCenter
             width: 20; height: 20; radius: 10
             color: shown ? Theme.accent : Theme.surface
-            Icon { anchors.centerIn: parent; text: specialIcons[sp.shortName] ?? "star"; size: 13; color: sp.shown ? Theme.onAccent : Theme.textDim }
+            Icon { anchors.centerIn: parent; text: specialIcons[sp.shortName] ?? "star"; size: 13; color: sp.shown ? Theme.textOnAccent : Theme.textDim }
             MouseArea { anchors.fill: parent; onClicked: Hyprland.dispatch(`hl.dsp.workspace.toggle_special("${sp.shortName}")`) }
         }
     }

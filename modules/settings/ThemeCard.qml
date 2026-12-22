@@ -103,7 +103,7 @@ Item {
                 color: on ? Theme.secondaryContainer : Theme.surfaceHigh
                 Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
                 Label { id: chipLabel; anchors.centerIn: parent; text: modelData.label; font.pixelSize: 11
-                        color: parent.on ? Theme.onSecondaryContainer : Theme.textDim }
+                        color: parent.on ? Theme.textOnSecondaryContainer : Theme.textDim }
                 HoverHandler { onHoveredChanged: card.hoverId = hovered ? modelData.id : "" }
                 TapHandler { onTapped: Themes.apply(card.theme.id, modelData.id) }
             }

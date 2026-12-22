@@ -34,17 +34,17 @@ Singleton {
     readonly property color textDim: c("onSurfaceVariant")
     readonly property color accent: c("primary")
     readonly property color primaryContainer: c("primaryContainer")
-    readonly property color onPrimaryContainer: c("onPrimaryContainer")
+    readonly property color textOnPrimaryContainer: c("onPrimaryContainer")
     readonly property color tertiaryContainer: c("tertiaryContainer")
-    readonly property color onTertiaryContainer: c("onTertiaryContainer")
+    readonly property color textOnTertiaryContainer: c("onTertiaryContainer")
     readonly property color accent2: c("secondary")           // second and third accent colours: used to tell things apart
     readonly property color accent3: c("tertiary")
     readonly property color surfaceTop: c("surfaceContainerHighest")
-    readonly property color onAccent: c("onPrimary")
+    readonly property color textOnAccent: c("onPrimary")
     readonly property color outline: c("outlineVariant")
     readonly property color error: c("error")
     readonly property color secondaryContainer: c("secondaryContainer")      // selected sidebar item, badges
-    readonly property color onSecondaryContainer: c("onSecondaryContainer")
+    readonly property color textOnSecondaryContainer: c("onSecondaryContainer")
     readonly property color surfaceLowest: c("surfaceContainerLowest")
 
     // Style settings (Settings > Theme Center > Style). `panel` is the background colour made see-through by the

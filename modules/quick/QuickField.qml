@@ -24,7 +24,7 @@ Item {
         anchors { left: glass.right; leftMargin: 12; right: extras.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
         focus: true
         color: Theme.text
-        selectionColor: Theme.accent; selectedTextColor: Theme.onAccent
+        selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
         font.family: Theme.font; font.pixelSize: 16
         clip: true
         cursorVisible: activeFocus

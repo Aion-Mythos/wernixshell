@@ -55,7 +55,7 @@ Item {
                     required property var modelData
                     required property int index
                     width: (780 - 48) / 7; height: 114; pad: 8
-                    tone: index === 0 ? Theme.accent : Theme.surface; ink: index === 0 ? Theme.onAccent : Theme.text; glass: index === 0 ? 0.95 : 0.7
+                    tone: index === 0 ? Theme.accent : Theme.surface; ink: index === 0 ? Theme.textOnAccent : Theme.text; glass: index === 0 ? 0.95 : 0.7
                     Column { anchors.centerIn: parent; spacing: 3
                         Label { anchors.horizontalCenter: parent.horizontalCenter; text: index === 0 ? "Today" : modelData.label; color: parent.parent.parent.ink; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 13 }
                         Icon { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 28; color: parent.parent.parent.ink }

@@ -47,8 +47,8 @@ Item {
             Row {
                 anchors.centerIn: parent
                 spacing: 4
-                Icon { text: "delete"; size: 18; color: bin.armed ? Theme.onAccent : Theme.textDim }
-                Label { visible: bin.armed; text: "Remove?"; font.pixelSize: 12; color: Theme.onAccent }
+                Icon { text: "delete"; size: 18; color: bin.armed ? Theme.textOnAccent : Theme.textDim }
+                Label { visible: bin.armed; text: "Remove?"; font.pixelSize: 12; color: Theme.textOnAccent }
             }
             TapHandler {
                 onTapped: {

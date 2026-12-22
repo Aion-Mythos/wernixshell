@@ -12,7 +12,7 @@ Rectangle {
     Rectangle {                                   // the sliding knob
         width: 18; height: 18; radius: 9; y: 3
         x: sw.checked ? parent.width - width - 3 : 3
-        color: sw.checked ? Theme.onAccent : Theme.text
+        color: sw.checked ? Theme.textOnAccent : Theme.text
         Behavior on x { NumberAnimation { duration: 120 } }
     }
     MouseArea { anchors.fill: parent; onClicked: sw.toggled(!sw.checked) }

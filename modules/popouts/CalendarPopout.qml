@@ -37,7 +37,7 @@ Column {
                 width: parent.cell; height: 34
                 Rectangle { anchors.centerIn: parent; width: 30; height: 30; radius: 15; color: Theme.accent; visible: parent.isToday }
                 Label { anchors.centerIn: parent; text: parent.inMonth ? parent.day : ""; font.family: Theme.fontLight; font.weight: Font.Light; font.pixelSize: 16
-                        color: parent.isToday ? Theme.onAccent : Theme.text }
+                        color: parent.isToday ? Theme.textOnAccent : Theme.text }
             }
         }
     }

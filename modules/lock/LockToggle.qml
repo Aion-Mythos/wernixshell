@@ -13,6 +13,6 @@ Rectangle {
     color: active ? Theme.accent : Qt.alpha(Theme.text, hit.containsMouse ? 0.18 : 0.10)
     border { width: 1; color: Qt.alpha(Theme.text, 0.12) }
     Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
-    Icon { anchors.centerIn: parent; text: btn.icon; size: 26; color: btn.active ? Theme.onAccent : Theme.text }
+    Icon { anchors.centerIn: parent; text: btn.icon; size: 26; color: btn.active ? Theme.textOnAccent : Theme.text }
     MouseArea { id: hit; anchors.fill: parent; hoverEnabled: true; enabled: !btn.preview; cursorShape: Qt.PointingHandCursor; onClicked: btn.clicked() }
 }

@@ -59,7 +59,7 @@ FloatingWindow {
                             Label { anchors.centerIn: parent; text: "Back" }
                             TapHandler { onTapped: OnboardingState.step = Math.max(0, win.step - 1) } }
                 Rectangle { width: 120; height: 44; radius: 22; color: Theme.accent
-                            Label { anchors.centerIn: parent; text: win.step === 0 ? "Start" : win.step === win.last ? "Finish" : "Next"; color: Theme.onAccent; font.weight: Font.Medium }
+                            Label { anchors.centerIn: parent; text: win.step === 0 ? "Start" : win.step === win.last ? "Finish" : "Next"; color: Theme.textOnAccent; font.weight: Font.Medium }
                             TapHandler { onTapped: win.step === win.last ? OnboardingState.finish() : OnboardingState.step = win.step + 1 } }
             }
         }

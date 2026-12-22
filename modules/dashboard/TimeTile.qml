@@ -7,7 +7,7 @@ import qs.services
 
 Tile {
     id: tile
-    tone: Theme.accent; ink: Theme.onAccent; glass: 0.95
+    tone: Theme.accent; ink: Theme.textOnAccent; glass: 0.95
     SystemClock { id: clock; precision: SystemClock.Minutes }
     readonly property bool twelve: Settings.region.clock === "12"
     Column {

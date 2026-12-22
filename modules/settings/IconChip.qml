@@ -20,10 +20,10 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: 8
-        Icon { anchors.verticalCenter: parent.verticalCenter; text: chip.icon; size: 18; color: chip.accent ? Theme.onAccent : Theme.text }
-        Label { anchors.verticalCenter: parent.verticalCenter; text: chip.text; color: chip.accent ? Theme.onAccent : Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
+        Icon { anchors.verticalCenter: parent.verticalCenter; text: chip.icon; size: 18; color: chip.accent ? Theme.textOnAccent : Theme.text }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: chip.text; color: chip.accent ? Theme.textOnAccent : Theme.text; font.pixelSize: 13; font.weight: Font.Medium }
     }
-    Rectangle { anchors.fill: parent; radius: parent.radius; color: Qt.alpha(chip.accent ? Theme.onAccent : Theme.text, tap.pressed ? 0.16 : hover.hovered ? 0.08 : 0)
+    Rectangle { anchors.fill: parent; radius: parent.radius; color: Qt.alpha(chip.accent ? Theme.textOnAccent : Theme.text, tap.pressed ? 0.16 : hover.hovered ? 0.08 : 0)
                 Behavior on color { ColorAnimation { duration: Theme.dur(100) } } }
     FocusRing { active: chip.activeFocus; inset: -3; radius: chip.radius + 3 }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

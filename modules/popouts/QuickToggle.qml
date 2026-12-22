@@ -18,9 +18,9 @@ Rectangle {
     Row {
         anchors { fill: parent; leftMargin: 14; rightMargin: 10 }
         spacing: 10
-        Icon { anchors.verticalCenter: parent.verticalCenter; text: tile.icon; size: 22; color: tile.active ? Theme.onAccent : Theme.text }
+        Icon { anchors.verticalCenter: parent.verticalCenter; text: tile.icon; size: 22; color: tile.active ? Theme.textOnAccent : Theme.text }
         Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32; text: tile.text; elide: Text.ElideRight
-                color: tile.active ? Theme.onAccent : Theme.text; font.pixelSize: 13 }
+                color: tile.active ? Theme.textOnAccent : Theme.text; font.pixelSize: 13 }
     }
     Rectangle { anchors.fill: parent; radius: parent.radius; color: Qt.alpha(Theme.text, hover.hovered ? 0.08 : 0) }
     HoverHandler { id: hover }

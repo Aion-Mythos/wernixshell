@@ -168,7 +168,7 @@ Rectangle {
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "zoom_in"; size: 22; color: Theme.textDim } }
             Row { spacing: 10
                 Rectangle { width: 110; height: 44; radius: 22; color: Theme.accent
-                    Label { anchors.centerIn: parent; text: "Use picture"; color: Theme.onAccent; font.pixelSize: 15 }
+                    Label { anchors.centerIn: parent; text: "Use picture"; color: Theme.textOnAccent; font.pixelSize: 15 }
                     TapHandler { onTapped: picker.saveCrop() } }
                 Rectangle { width: 90; height: 44; radius: 22; color: Theme.surfaceHigh
                     Label { anchors.centerIn: parent; text: "Back"; font.pixelSize: 15 }

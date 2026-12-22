@@ -34,7 +34,7 @@ Item {
     Tile {
         id: battery
         x: 452; y: 0; width: 150; height: 220; visible: tab.bat?.isPresent ?? false
-        tone: Theme.accent; ink: Theme.onAccent; glass: 0.95
+        tone: Theme.accent; ink: Theme.textOnAccent; glass: 0.95
         Column { anchors.centerIn: parent; spacing: 10
             BatteryBlob { width: 100; height: 100; anchors.horizontalCenter: parent.horizontalCenter; animated: true
                           value: tab.bat?.percentage ?? 0; charging: tab.bat?.state === UPowerDeviceState.Charging

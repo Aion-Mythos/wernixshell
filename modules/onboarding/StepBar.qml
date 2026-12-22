@@ -27,7 +27,7 @@ Item {
                 readonly property bool on: Settings.bar.style === modelData.value
                 width: lbl.implicitWidth + 28; height: 32; radius: 16
                 color: on ? Theme.accent : Theme.surfaceHigh
-                Label { id: lbl; anchors.centerIn: parent; text: modelData.label; font.pixelSize: 13; color: parent.on ? Theme.onAccent : Theme.text }
+                Label { id: lbl; anchors.centerIn: parent; text: modelData.label; font.pixelSize: 13; color: parent.on ? Theme.textOnAccent : Theme.text }
                 TapHandler { onTapped: Settings.set("bar", "style", modelData.value) }
             }
         }

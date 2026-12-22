@@ -16,7 +16,7 @@ Tile {
             Rectangle {     // the button that opens the picture chooser
                 width: 30; height: 30; radius: 15; x: 56; y: 56
                 color: Theme.accent; border { width: 2; color: Theme.background }
-                Icon { anchors.centerIn: parent; text: "add_a_photo"; size: 16; color: Theme.onAccent }
+                Icon { anchors.centerIn: parent; text: "add_a_photo"; size: 16; color: Theme.textOnAccent }
                 TapHandler { onTapped: DashboardState.picking = true }
             } }
         Column { anchors.verticalCenter: parent.verticalCenter; spacing: 8

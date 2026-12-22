@@ -13,7 +13,7 @@ Rectangle {
     signal clicked()
 
     readonly property bool primary: kind === "primary"
-    readonly property color ink: primary ? Theme.onAccent : kind === "destructive" ? Theme.error : Theme.text
+    readonly property color ink: primary ? Theme.textOnAccent : kind === "destructive" ? Theme.error : Theme.text
     implicitHeight: 32
     implicitWidth: content.implicitWidth + 28
     radius: Theme.radius(8)
@@ -33,7 +33,7 @@ Rectangle {
     }
     Rectangle {      // hover and press wash
         anchors.fill: parent; radius: parent.radius
-        color: Qt.alpha(button.primary ? Theme.onAccent : Theme.text, tap.pressed ? 0.16 : hover.hovered ? 0.08 : 0)
+        color: Qt.alpha(button.primary ? Theme.textOnAccent : Theme.text, tap.pressed ? 0.16 : hover.hovered ? 0.08 : 0)
         Behavior on color { ColorAnimation { duration: Theme.dur(100) } }
     }
     FocusRing { active: button.activeFocus; inset: -3; radius: button.radius + 3 }

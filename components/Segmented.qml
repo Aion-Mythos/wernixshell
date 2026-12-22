@@ -15,7 +15,7 @@ Row {
             readonly property bool on: modelData.value === seg.current
             width: lbl.implicitWidth + 24; height: 30; radius: Theme.radius(8)
             color: on ? Theme.accent : Theme.surfaceHigh
-            Label { id: lbl; anchors.centerIn: parent; text: modelData.label; color: on ? Theme.onAccent : Theme.text }
+            Label { id: lbl; anchors.centerIn: parent; text: modelData.label; color: on ? Theme.textOnAccent : Theme.text }
             MouseArea { anchors.fill: parent; onClicked: seg.picked(modelData.value) }
         }
     }

@@ -23,7 +23,7 @@ Row {
             opacity: modelData.ok ? 1 : 0.4
             color: main ? Theme.accent : Qt.alpha(controls.ink, hover.hovered ? 0.22 : 0.14)
             Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
-            Icon { anchors.centerIn: parent; text: modelData.icon; size: main ? 30 : 24; color: main ? Theme.onAccent : controls.ink }
+            Icon { anchors.centerIn: parent; text: modelData.icon; size: main ? 30 : 24; color: main ? Theme.textOnAccent : controls.ink }
             HoverHandler { id: hover }
             TapHandler {
                 onTapped: {

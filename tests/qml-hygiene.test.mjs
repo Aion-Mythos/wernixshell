@@ -1,6 +1,6 @@
 // Run: node tests/qml-hygiene.test.mjs
 // Guards the cleanup rules: no hex colours in QML code, no inline `component` blocks (one component per file),
-// no console.log/TODO left behind.
+// no console.log/TODO left behind, no properties named like signal handlers.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
@@ -21,6 +21,8 @@ for (const f of files) {
     if (/#[0-9a-fA-F]{6}\b|"#[0-9a-fA-F]{3,8}"/.test(code.replace(/"#" \+/g, ""))) fail(f, "hard-coded hex colour");
     if (/^\s*component\s/m.test(code)) fail(f, "inline component (move it to its own file)");
     if (/console\.log|TODO|FIXME/.test(code)) fail(f, "console.log/TODO");
+    // Next to a property `accent`, QML reads `onAccent: value` as its change handler, so the colour silently stays black.
+    if (/\bproperty\s+\S+\s+on[A-Z]|\bTheme\.on[A-Z]/.test(code)) fail(f, "property named like a signal handler (on + capital); the text colours are Theme.textOn...");
 }
 if (bad) process.exit(1);
 console.log(`ok: ${files.length} files clean`);

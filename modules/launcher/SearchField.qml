@@ -21,7 +21,7 @@ Item {
         anchors { left: mark.right; leftMargin: 14; right: switchTrack.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
         focus: true
         color: Theme.text
-        selectionColor: Theme.accent; selectedTextColor: Theme.onAccent
+        selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
         font.family: Theme.font
         font.pixelSize: 17
         clip: true
