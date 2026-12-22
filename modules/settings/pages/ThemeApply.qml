@@ -13,7 +13,7 @@ PageBase {
     RowGroup {
         ToggleRow { settingId: "theme.target.terminals"; text: "Terminals"; subtext: "kitty, Ghostty."
                     checked: Settings.theme.targets.terminals; onToggled: v => page.setTarget("terminals", v) }
-        ToggleRow { settingId: "theme.target.gtk"; text: "GTK apps"; subtext: "GTK 3 and 4."
+        ToggleRow { settingId: "theme.target.gtk"; text: "GTK apps"; subtext: "GTK 3 and 4. Open GTK 3 apps change when reopened."
                     checked: Settings.theme.targets.gtk; onToggled: v => page.setTarget("gtk", v) }
         ToggleRow { settingId: "theme.target.qt"; text: "Qt apps"
                     checked: Settings.theme.targets.qt; onToggled: v => page.setTarget("qt", v) }

@@ -32,8 +32,8 @@ function ghostty(c) {
     return lines.join("\n") + "\n";
 }
 
-// GTK 3 and 4, written as colors.css. Two sets of names: libadwaita's (GTK4 apps, adw-gtk3) and the "_breeze" ones
-// the Breeze GTK3 theme reads. The kde-gtk-config module watches this file, so open GTK3 apps repaint at once.
+// GTK 3 and 4 (services/SystemTheme.qml says which files). Two sets of names: libadwaita's (GTK4 apps, adw-gtk3) and the "_breeze" ones
+// the Breeze GTK3 theme reads.
 function gtk(c) {
     const pairs = {
         accent_color: "primary", accent_bg_color: "primary", accent_fg_color: "onPrimary",
