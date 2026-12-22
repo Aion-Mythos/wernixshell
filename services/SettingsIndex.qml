@@ -70,7 +70,7 @@ Singleton {
         { id: "desk.clock", page: "WallpaperStyle", sub: "pages/DesktopPage.qml", title: "Desktop clock", description: "A clock on the wallpaper", keywords: "widget time desktop" },
         { id: "pow.autolock", page: "Power", title: "Lock when idle", description: "Lock after no input", keywords: "auto lock screen idle" },
         { id: "bar.position", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar position", description: "Top or bottom of the screen", keywords: "bar panel move" },
-        { id: "bar.style", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar style", description: "Islands, pill, straight or transparent", keywords: "bar panel topbar floating" },
+        { id: "bar.style", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar style", description: "Islands, pill, floating, straight, dock or notch", keywords: "bar panel topbar floating" },
         { id: "font.main", page: "Fonts", title: "Main font", description: "The font for all normal text", keywords: "typeface typography jetbrains" },
         { id: "font.clock", page: "Fonts", title: "Clock font", description: "The font for the clock and big numbers", keywords: "rubik time" },
         { id: "font.mono", page: "Fonts", sub: "pages/FontsAdvanced.qml", title: "Monospace font", description: "For small data like speeds and times", keywords: "code caskaydia" },

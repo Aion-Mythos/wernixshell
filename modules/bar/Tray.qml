@@ -7,10 +7,9 @@ import qs.services
 
 Grid {
     id: tray
-    property bool vertical: false          // a single column (the vertical bar)
-    columns: vertical ? 1 : 100
-    spacing: 8
-    anchors.verticalCenter: vertical ? undefined : parent?.verticalCenter
+    rows: Theme.barVertical ? -1 : 1; columns: Theme.barVertical ? 1 : -1
+    spacing: 10
+    visible: SystemTray.items.values.length > 0
 
     Repeater {
         model: SystemTray.items   // live list; updates as apps appear/disappear

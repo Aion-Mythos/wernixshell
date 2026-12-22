@@ -1,34 +1,45 @@
-// One floating island of the bar: a rounded capsule that holds its children in a row.
+// One group of the bar: its children in a row, or in a column when the bar is vertical. The islands and dock styles
+// draw it as a capsule, and notch joins it to the screen edge. In the other styles the background is BarBacking.
 import QtQuick
 import qs.config
 import qs.services
 
-Rectangle {
+Item {
     id: island
-    default property alias content: row.data
-    property int padding: 10
-    property alias spacing: row.spacing
-    height: 32
-    implicitWidth: row.implicitWidth + padding * 2
-    // Only the "islands" style draws a capsule per group; the other styles draw one backing for the whole bar (Bar.qml).
-    // "tabs" are islands attached to the screen edge (flat on that side); "notch" draws only the centre one.
-    property bool centre: false
-    property bool forced: false          // draw the capsule whatever the style (the dock)
+    default property alias content: grid.data
+    property int padding: 6
+    property alias spacing: grid.spacing
+    readonly property bool vertical: Theme.barVertical
     readonly property string style: Settings.bar.style
-    readonly property bool drawn: forced || style === "islands" || style === "tabs" || (style === "notch" && centre)
-    radius: Theme.radius(16)
-    readonly property bool tab: style === "tabs"
-    bottomLeftRadius: tab && Theme.barAtBottom ? 0 : radius
-    bottomRightRadius: tab && Theme.barAtBottom ? 0 : radius
-    topLeftRadius: tab && !Theme.barAtBottom ? 0 : radius
-    topRightRadius: tab && !Theme.barAtBottom ? 0 : radius
-    color: drawn ? Qt.alpha(Theme.background, 0.85 * Theme.opacity) : "transparent"
-    border { width: drawn ? 1 : 0; color: Qt.alpha(Theme.text, 0.10) }          // the glass rim, like the dashboard tiles
-    Rectangle {                                                                // the sheen: light at the top, fading out
-        visible: island.drawn
-        anchors { fill: parent; margins: 1 }
-        radius: parent.radius - 1
-        gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.text, 0.07) } GradientStop { position: 0.6; color: "transparent" } }
+    readonly property int thickness: style === "notch" ? 36 : 32
+    readonly property color fill: Qt.alpha(Theme.background, 0.85 * Theme.opacity)
+    readonly property color rim: Qt.alpha(Theme.text, 0.10)                     // the glass rim, like the dashboard
+    width: vertical ? thickness : grid.implicitWidth + padding * 2
+    height: vertical ? grid.implicitHeight + padding * 2 : thickness
+
+    Rectangle {
+        visible: island.style === "islands" || island.style === "dock"
+        anchors.fill: parent
+        radius: Theme.radius(16)
+        color: island.fill
+        border { width: 1; color: island.rim }
+        Rectangle {                                                            // the sheen: light at the top, fading out
+            anchors { fill: parent; margins: 1 }
+            radius: parent.radius - 1
+            gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.text, 0.07) } GradientStop { position: 0.6; color: "transparent" } }
+        }
     }
-    Row { id: row; anchors.centerIn: parent; spacing: 8 }
+    NotchShape {
+        visible: island.style === "notch"
+        anchors.centerIn: parent
+        length: island.vertical ? island.height : island.width
+        depth: island.thickness
+        fill: island.fill; rim: island.rim
+    }
+    Grid {
+        id: grid
+        anchors.centerIn: parent
+        rows: island.vertical ? -1 : 1; columns: island.vertical ? 1 : -1
+        horizontalItemAlignment: Grid.AlignHCenter; verticalItemAlignment: Grid.AlignVCenter
+    }
 }

@@ -5,6 +5,7 @@ import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
+import "../../../utils/BarStyles.js" as BarStyles
 
 PageBase {
     title: "Bar"
@@ -31,7 +32,7 @@ PageBase {
             settingPath: "bar.style"
             settingId: "bar.style"
             label: "Bar style"
-            options: [{ value: "islands", label: "Islands" }, { value: "pill", label: "Pill" }, { value: "glass", label: "Glass pill" }, { value: "floating", label: "Floating slab" }, { value: "outline", label: "Outline" }, { value: "neon", label: "Neon outline" }, { value: "tabs", label: "Edge tabs" }, { value: "notch", label: "Centre notch" }, { value: "straight", label: "Straight" }, { value: "fade", label: "Fade" }, { value: "line", label: "Line" }, { value: "dock", label: "Dock" }, { value: "transparent", label: "Transparent" }]
+            options: BarStyles.list
             current: Settings.bar.style
             onPicked: v => Settings.set("bar", "style", v)
         }

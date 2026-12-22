@@ -6,6 +6,7 @@ Rectangle {
     default property alias content: row.data   // children declared inside Pill go into the Row
     property int padding: 10
     property bool flat: false               // no background of its own (inside an island)
+    readonly property alias hovered: hover.hovered
     signal clicked()
     signal wheel(var event)   // forwarded scroll event
     implicitWidth: row.implicitWidth + padding * 2

@@ -1,12 +1,9 @@
-// Bar button that opens the Settings window.
-import QtQuick
+// Bar button that opens quick settings; "All settings" is inside.
 import qs.components
 import qs.services
 
-Pill {
-    Icon { text: "tune"; color: Theme.textOnAccent }
-    id: pill
-    color: Theme.accent                               // a solid accent button, like the time tile on the dashboard
-    padding: 6
-    onClicked: PopoutState.toggle("quick", pill)          // quick settings; "All settings" is inside
+BarButton {
+    id: button
+    Icon { text: "tune"; color: PopoutState.current === "quick" ? Theme.accent : Theme.text }
+    onClicked: PopoutState.toggle("quick", button)
 }

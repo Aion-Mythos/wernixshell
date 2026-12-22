@@ -5,8 +5,8 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 ![Wernix Shell screenshot](docs/screenshot.png)
 <!-- Screenshot placeholder: save a screenshot as docs/screenshot.png -->
 
-- **Bar**: top, bottom, left or right, in a dozen styles (islands, pill, glass, floating, outline, neon, tabs, notch,
-  dock...), with workspaces, clock, tray, volume, network, battery and notifications.
+- **Bar**: top, bottom, left or right, in six styles (islands, pill, floating, straight, dock and notch), with
+  workspaces, clock, tray, battery and notifications.
 - **Dashboard**: weather, profile, calendar, system use, a media player, performance and weather tabs.
 - **Launcher** (tap Super): a clean grid or list of apps with categories, favourites, fuzzy search, calculator, power
   actions, most-used apps first.

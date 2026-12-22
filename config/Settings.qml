@@ -8,6 +8,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.services
+import "../utils/BarStyles.js" as BarStyles
 
 Singleton {
     id: root
@@ -175,7 +176,7 @@ Singleton {
     readonly property QtObject bar: QtObject {
         readonly property int height: root.get("bar", "height")
         readonly property string position: root.get("bar", "position")   // "top" or "bottom" (an old "Left" value counts as bottom)
-        readonly property string style: root.get("bar", "style")      // "islands" | "pill" | "straight" | "transparent"
+        readonly property string style: BarStyles.current(root.get("bar", "style"))      // see utils/BarStyles.js
     }
     readonly property QtObject fonts: QtObject {
         // The old short name "CaskaydiaCove NF" still works: it is the same family as the bundled "CaskaydiaCove Nerd Font".

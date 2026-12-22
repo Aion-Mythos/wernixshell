@@ -17,6 +17,10 @@ ok(C.evaluate("hello") === null && C.evaluate("5") === null, "not a calculation"
 ok(C.evaluate("process.exit()") === null && C.evaluate("(1+") === null, "rejects code and bad syntax");
 console.log("ok");
 
+const B = await load("utils/BarStyles.js", "list, current");
+ok(B.list.length === 6 && B.list.every(s => B.current(s.value) === s.value), "the six bar styles");
+ok(B.current("glass") === "pill" && B.current("line") === "straight" && B.current("nonsense") === "islands", "old bar styles move to a kept one");
+
 const K = await load("utils/Colours.js", "fromMatugen");
 const t = K.fromMatugen({ on_surface_variant: "#aabbcc", primary: "#010203" });
 ok(t.onSurfaceVariant === "aabbcc" && t.primary === "010203", "matugen keys: camelCase, no #");
