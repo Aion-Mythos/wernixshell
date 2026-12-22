@@ -8,9 +8,57 @@
     "label": "Dark",
     "mode": "dark",
     "swatch": [
-     "070504",
-     "1c1916",
-     "63a19c",
+     "0a0f12",
+     "191f23",
+     "9eb9cb",
+     "c0d4e2",
+     "9aa1a6"
+    ],
+    "swatchTinted": [
+     "051f2d",
+     "163141",
+     "9eb9cb",
+     "c0d4e2",
+     "9aa1a6"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "ebf1f6",
+     "dde3e7",
+     "4f6f84",
+     "3c596c",
+     "595e62"
+    ]
+   }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
+  ]
+ },
+ {
+  "id": "verdigris",
+  "label": "Verdigris",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "011414",
+     "142a29",
+     "337774",
+     "8dc0bb",
+     "a6a29c"
+    ],
+    "swatchTinted": [
+     "002323",
+     "133838",
+     "337774",
      "8dc0bb",
      "a6a29c"
     ]
@@ -22,11 +70,220 @@
     "swatch": [
      "f2f0ec",
      "e4e2dc",
-     "206060",
+     "337774",
      "206060",
      "615d57"
     ]
    }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
+  ]
+ },
+ {
+  "id": "multani",
+  "label": "Multani",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "0a101d",
+     "1e2533",
+     "2b5edb",
+     "87b2ff",
+     "9fa3aa"
+    ],
+    "swatchTinted": [
+     "111c31",
+     "263247",
+     "2b5edb",
+     "87b2ff",
+     "9fa3aa"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "ecf1f9",
+     "dee2ea",
+     "2b5edb",
+     "1c48ba",
+     "5a5e65"
+    ]
+   }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
+  ]
+ },
+ {
+  "id": "foundry",
+  "label": "Foundry",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "0b130b",
+     "1f281f",
+     "4f7647",
+     "9ebf97",
+     "a1a3a5"
+    ],
+    "swatchTinted": [
+     "132013",
+     "283628",
+     "4f7647",
+     "9ebf97",
+     "a1a3a5"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "eef0f3",
+     "e0e2e5",
+     "4f7647",
+     "3c6035",
+     "5c5e60"
+    ]
+   }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
+  ]
+ },
+ {
+  "id": "nightshade",
+  "label": "Nightshade",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "0f0a19",
+     "241e2f",
+     "8241c8",
+     "c79aff",
+     "a4a0ae"
+    ],
+    "swatchTinted": [
+     "1b112b",
+     "302641",
+     "8241c8",
+     "c79aff",
+     "a4a0ae"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "f2eefc",
+     "e3e0ee",
+     "8241c8",
+     "6a2da8",
+     "5f5b68"
+    ]
+   }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
+  ]
+ },
+ {
+  "id": "jamun",
+  "label": "Jamun",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "190b13",
+     "2f2028",
+     "984c79",
+     "df9dc2",
+     "a8a0a5"
+    ],
+    "swatchTinted": [
+     "28111e",
+     "3e2633",
+     "984c79",
+     "df9dc2",
+     "a8a0a5"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "f6edf3",
+     "e8dfe5",
+     "984c79",
+     "7d3a62",
+     "635b60"
+    ]
+   }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
+  ]
+ },
+ {
+  "id": "graphite",
+  "label": "Graphite",
+  "flavours": [
+   {
+    "id": "dark",
+    "label": "Dark",
+    "mode": "dark",
+    "swatch": [
+     "101010",
+     "252525",
+     "6a6a6a",
+     "b4b4b4",
+     "a2a2a2"
+    ],
+    "swatchTinted": [
+     "1c1c1c",
+     "313131",
+     "6a6a6a",
+     "b4b4b4",
+     "a2a2a2"
+    ]
+   },
+   {
+    "id": "light",
+    "label": "Light",
+    "mode": "light",
+    "swatch": [
+     "f0f0f0",
+     "e2e2e2",
+     "6a6a6a",
+     "555555",
+     "5e5e5e"
+    ]
+   }
+  ],
+  "variants": [
+   "deep",
+   "tinted"
   ]
  },
  {

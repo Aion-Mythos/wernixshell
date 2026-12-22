@@ -1,5 +1,5 @@
-// What the content area shows while the search box has text: matching settings as tiles, each with the page it lives
-// on. Click one (or press Enter in the box for the first) to jump there; the setting flashes.
+// What the content area shows while the search box has text: matching settings as rows in a card, each with the page
+// (and sub-page) it lives on. Click one (or press Enter in the box for the first) to open that page or sub-page; the row flashes.
 import QtQuick
 import qs.components
 import qs.services
@@ -7,54 +7,63 @@ import qs.services
 Item {
     id: results
     readonly property var found: SettingsIndex.search(SettingsState.query)
-    function openFirst() { if (found.length) SettingsState.goto(found[0]); }
+    readonly property real columnWidth: Math.min(740, width - 64)
+    function openFirst() { if (found.length) SettingsState.openEntry(found[0]); }
 
-    Label { id: title; text: "Search results"; font.pixelSize: 26; font.weight: Font.DemiBold }
-    Label {
-        y: 38
-        text: found.length ? found.length + (found.length === 1 ? " setting" : " settings") + " match “" + SettingsState.query + "”"
-                           : "No setting matches “" + SettingsState.query + "”. Try another word."
-        color: Theme.textDim; font.pixelSize: 13
+    PageHeader {
+        id: header
+        x: (parent.width - results.columnWidth) / 2; width: results.columnWidth
+        title: "Search results"
+        subtitle: found.length ? found.length + (found.length === 1 ? " setting" : " settings") + " match “" + SettingsState.query + "”"
+                               : ""
+    }
+    StatusPage {
+        visible: found.length === 0
+        y: header.height + 40; width: parent.width
+        icon: "search"; title: "No results"
+        description: "Nothing matches “" + SettingsState.query + "”. Try another word."
     }
 
-    ListView {
-        y: 74
-        width: Math.min(680, parent.width - 20); height: parent.height - 74
-        x: (parent.width - width) / 2
-        spacing: 3
+    Flickable {
+        visible: found.length > 0
+        y: header.height; width: parent.width; height: parent.height - y
+        contentHeight: card.height + 48
         clip: true
         boundsBehavior: Flickable.StopAtBounds
-        model: results.found
-        delegate: ConnectedRect {
-            id: hit
-            required property var modelData
-            required property int index
-            width: ListView.view.width; height: 64
-            interactive: true
-            first: index === 0
-            last: index === results.found.length - 1
-            onClicked: SettingsState.goto(hit.modelData)
+        Item {
+            id: card
+            x: (parent.width - results.columnWidth) / 2; width: results.columnWidth; height: list.height
+            Rectangle { anchors.fill: parent; radius: Theme.radius(12); color: SettingsState.cardFill }
+            Column {
+                id: list
+                width: parent.width
+                Repeater {
+                    model: results.found
+                    ConnectedRect {
+                        id: hit
+                        required property var modelData
+                        required property int index
+                        grouped: true
+                        width: list.width; height: 68
+                        interactive: true
+                        first: index === 0
+                        last: index === results.found.length - 1
+                        onClicked: SettingsState.openEntry(hit.modelData)
 
-            Row {
-                anchors { fill: parent; leftMargin: 14 }
-                spacing: 14
-                Rectangle {
-                    width: 38; height: 38; radius: 19; anchors.verticalCenter: parent.verticalCenter
-                    color: Theme.secondaryContainer
-                    Icon { anchors.centerIn: parent; text: SettingsIndex.pageOf(hit.modelData.page).icon; size: 20; color: Theme.onSecondaryContainer }
-                }
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    Label { text: hit.modelData.title; font.pixelSize: 14 }
-                    Label { text: hit.modelData.pageName + "  ·  " + hit.modelData.description; color: Theme.textDim; font.pixelSize: 12 }
+                        Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; text: SettingsIndex.pageOf(hit.modelData.page).icon; size: 22; color: Theme.textDim }
+                        Column {
+                            x: 54; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 54 - 40
+                            spacing: 1
+                            Label { text: hit.modelData.title; font.pixelSize: 14; width: parent.width; elide: Text.ElideRight }
+                            Label { text: hit.modelData.description; color: Theme.textDim; font.pixelSize: 12; width: parent.width; elide: Text.ElideRight }
+                            Label { text: hit.modelData.crumb; color: Theme.textDim; font.pixelSize: 11; opacity: 0.8; width: parent.width; elide: Text.ElideRight }
+                        }
+                        Icon { visible: hit.index === 0; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                               text: "navigate_next"; size: 20; color: Theme.textDim }
+                    }
                 }
             }
-            Rectangle {   // outline on the one Enter will open
-                anchors.fill: parent; color: "transparent"; visible: hit.index === 0
-                topLeftRadius: hit.topLeftRadius; topRightRadius: hit.topRightRadius
-                bottomLeftRadius: hit.bottomLeftRadius; bottomRightRadius: hit.bottomRightRadius
-                border { width: 1; color: Theme.accent }
-            }
+            Rectangle { anchors.fill: parent; radius: Theme.radius(12); color: "transparent"; border { width: 1; color: Theme.outline } }
         }
     }
 }

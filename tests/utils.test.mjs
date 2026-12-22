@@ -88,3 +88,115 @@ const parsed = KB.parse(sample);
 ok(parsed.length === 2 && parsed[0].section === "Window Actions" && parsed[0].title === "Window fullscreen", "keybind sections and titles");
 ok(parsed[0].combos[0].join("+") === "Super+F" && parsed[1].combos.length === 2 && parsed[1].combos[1].join(" ") === "Super PgDn", "keybind combos");
 console.log("ok keybinds");
+
+const WC = await load("utils/WordClock.js", "phrase");
+const at = (h, m) => new Date(2026, 0, 1, h, m);
+ok(WC.phrase(at(11, 0), "en") === "eleven o'clock", "word clock: on the hour");
+ok(WC.phrase(at(11, 20), "en") === "twenty past eleven", "word clock: past");
+ok(WC.phrase(at(11, 30), "en") === "half past eleven", "word clock: half");
+ok(WC.phrase(at(11, 40), "en") === "twenty to twelve", "word clock: to, next hour");
+ok(WC.phrase(at(23, 58), "en") === "twelve o'clock", "word clock: rounds up across the hour and midnight");
+ok(WC.phrase(at(13, 7), "en") === "five past one", "word clock: rounds to five");
+ok(WC.phrase(at(11, 30), "ur") === "ساڑھے گیارہ بجے", "urdu: half past eleven");
+ok(WC.phrase(at(1, 30), "ur") === "ڈیڑھ بجے" && WC.phrase(at(14, 30), "ur") === "ڈھائی بجے", "urdu: dedh and dhai");
+ok(WC.phrase(at(11, 15), "ur") === "سوا گیارہ بجے" && WC.phrase(at(11, 45), "ur") === "پونے بارہ بجے", "urdu: sawa and paune");
+ok(WC.phrase(at(11, 5), "ur") === "گیارہ بج کر پانچ منٹ", "urdu: minutes past");
+ok(WC.phrase(at(11, 35), "ur") === "بارہ بجنے میں پچیس منٹ", "urdu: minutes to");
+console.log("ok word clock");
+
+const LP = await load("utils/LockPresets.js", "BUILTIN, capture, sanitise, parse, toJson, slug");
+const cur = { clockStyle: "digital", clockScale: 1, showDate: true, bgBlur: 0.6, enabled: false };
+ok(LP.BUILTIN.length === 4, "four built-in presets");
+ok(LP.capture(cur).clockStyle === "digital" && LP.capture(cur).enabled === undefined, "capture keeps preset keys only");
+const rt = LP.parse(LP.toJson("Mine", { clockStyle: "wordUr", clockScale: 1.2, enabled: true, bogus: 1 }), cur);
+ok(rt.ok && rt.name === "Mine" && rt.values.clockStyle === "wordUr" && rt.values.clockScale === 1.2, "export then import");
+ok(rt.values.enabled === undefined && rt.values.bogus === undefined, "import drops unknown and non-preset keys");
+ok(LP.parse("{nope", cur).ok === false && LP.parse("{}", cur).ok === false, "import rejects junk");
+ok(LP.sanitise({ clockStyle: 5, showDate: false }, cur).clockStyle === undefined, "import drops values of the wrong kind");
+ok(LP.slug("My Calm Look!") === "my-calm-look", "slug");
+console.log("ok lock presets");
+
+// Settings search: every row with a settingId must have an entry in services/SettingsIndex.qml, ids must be unique and
+// every entry must point at a real page file.
+import { readdirSync as ls } from "node:fs";
+const idx = readFileSync("services/SettingsIndex.qml", "utf8");
+const rawIds = [...idx.matchAll(/\{\s*id:\s*"([^"]+)",\s*page\s*:\s*"(\w+)"/g)];
+ok(new Set(rawIds.map(m => m[1])).size === rawIds.length, "settings index: ids are unique");
+const pageFiles = new Set([...idx.matchAll(/\{ file: "(\w+)"/g)].map(m => m[1]));
+ok(rawIds.every(m => pageFiles.has(m[2])), "settings index: every entry points at a page in `pages`");
+ok([...pageFiles].every(f => ls("modules/settings/pages").includes(f + ".qml")), "settings index: every page file exists");
+const used = [];
+for (const f of ls("modules/settings/pages")) for (const m of readFileSync("modules/settings/pages/" + f, "utf8").matchAll(/settingId:\s*"([^"]+)"/g)) used.push(m[1]);
+const known = new Set(rawIds.map(m => m[1]));
+const missing = used.filter(id => !known.has(id));
+ok(missing.length === 0, "settings index: rows without a search entry: " + missing.join(", "));
+console.log("ok settings index");
+
+// Quick: calculator, conversions, emoji, match helpers.
+const QC = await load("utils/QuickCalc.js", "evaluate"), Cv = await load("utils/Convert.js", "convert");
+ok(QC.evaluate("12*7") === "84" && QC.evaluate("20% of 150") === "30" && QC.evaluate("sqrt(16)") === "4", "quick calc: maths, percent of, functions");
+ok(QC.evaluate("pi*2").startsWith("6.28318") && QC.evaluate("2^10") === "1024", "quick calc: constants and powers");
+ok(QC.evaluate("e") === null && QC.evaluate("hello") === null && QC.evaluate("5") === null && QC.evaluate("process.exit()") === null && QC.evaluate("(1+") === null, "quick calc: not a calculation");
+ok(Cv.convert("5 km in mi").text.startsWith("3.1068") && Cv.convert("70f to c").text.startsWith("21.11") && Cv.convert("1 lb in oz").text === "16 oz", "convert: length, temperature, mass");
+ok(Cv.convert("5 km to kg") === null && Cv.convert("hello to world") === null && Cv.convert("10 m/s to km/h").text === "36 km/h", "convert: mismatched kinds, junk, speed");
+const EM = await load("utils/Emoji.js", "search, popular");
+ok(EM.search("fire")[0].char === "🔥" && EM.search("zzzzqq").length === 0 && EM.popular().length === 24, "emoji search");
+const QM = await load("utils/QuickMatch.js", "ranges, markup, quality, took, size, asUrl, risky, tidy");
+ok(JSON.stringify(QM.ranges("rep", "annual-report.pdf")) === "[[7,10]]" && JSON.stringify(QM.ranges("ffx", "Firefox")) === "[[0,1],[4,5],[6,7]]", "match ranges: substring, then letters in order");
+ok(QM.markup("a<b>c", [[1, 2]], "red") === 'a<font color="red"><b>&lt;</b></font>b&gt;c', "markup escapes text");
+ok(QM.quality("fire", "Firefox") === 2 && QM.quality("fox", "Firefox") === 0 && QM.quality("dev", "my-dev notes") === 1 && QM.quality("a", "a") === 3, "match quality classes");
+ok(QM.took(850) === "0.9 ms" && QM.size(1234567) === "1.2 MB" && QM.tidy("/home/a/b", "/home/a") === "~/b", "formatting");
+ok(QM.asUrl("example.com/x") === "https://example.com/x" && QM.asUrl("hello world") === "" && QM.risky("sudo pacman -Syu") && !QM.risky("ls -la"), "urls and risky commands");
+console.log("ok quick utils");
+
+// Quick ranking: relevance classes, the unified order, determinism.
+const QR = await load("utils/QuickRank.js", "parseMode, nameRelevance, fileRelevance, rank");
+const NR = QR.nameRelevance;
+ok(NR("report", "report") === 1 && NR("report", "report.pdf") === 0.96 && NR("rep", "report.pdf") > 0.8 && NR("rep", "report.pdf") < 0.95, "relevance: exact, stem, prefix");
+ok(NR("rep", "annual-report.pdf") >= 0.62 && NR("rep", "annual-report.pdf") < 0.8 && NR("port", "annual-report.pdf") < 0.6 && NR("port", "annual-report.pdf") >= 0.42, "relevance: word start beats substring");
+ok(NR("ffx", "Firefox") > 0.1 && NR("ffx", "Firefox") <= 0.35 && NR("xyz", "Firefox") === 0 && NR("", "x") === 0, "relevance: letters in order are weak, no match is 0");
+ok(NR("annual pdf", "annual-report.pdf") >= 0.4 && NR("annual pdf", "annual-report.pdf") < 0.5, "relevance: every word of the query");
+ok(NR("rep", "report") > NR("rep", "reportxxxxxxxx") && NR("fire", "firefox") > NR("fire", "firefox-developer-edition"), "relevance: shorter text scores higher in a class");
+ok(QR.fileRelevance("rep", "report.pdf", 134, 134) === NR("rep", "report.pdf") && QR.fileRelevance("rep", "report.pdf", 0, 134) === 0.8 * NR("rep", "report.pdf") && QR.fileRelevance("rep", "x.txt", 134, 134) === 0.25 && QR.fileRelevance("rep", "report", 1, 0) < QR.fileRelevance("rep", "report", 134, 134), "file relevance: the best-scored file is worth its name match, a low daemon score costs at most a fifth, a folder-only hit stays weak");
+ok(JSON.stringify(QR.parseMode("> ls -la")) === '{"mode":"commands","text":"ls -la"}' && QR.parseMode("?cats").mode === "web" && QR.parseMode(":fire").text === "fire" && QR.parseMode("12*7").mode === "all", "prefix modes");
+const item = (key, source, title, rel, more) => Object.assign({ key, source, title, rel }, more);
+const mixed = [
+    item("web", "web", "Search the web for rep", 0, { fallback: true }),
+    item("s1", "settings", "Reports", 0.5),
+    item("f1", "files", "report.pdf", 0.86),
+    item("w1", "windows", "Report draft", 0.80),
+    item("f2", "files", "x-report-y.txt", 0.45),
+    item("c1", "clipboard", "reports and more", 0.45),
+    item("calc", "calc", "84", 1, { first: true }),
+    item("weak", "files", "r-e-p.txt", 0.05),
+    item("hint", "files", "File search is off", 0, { hint: true })
+];
+const order = QR.rank(mixed).map(i => i.key);
+ok(order[0] === "calc" && order[order.length - 1] === "web", "ranking: exact calculator first, web search last");
+ok(order.indexOf("f1") < order.indexOf("w1") && order.indexOf("w1") < order.indexOf("s1"), "ranking: strong matches beat weak ones whatever the source");
+ok(!order.includes("weak") && order.indexOf("hint") === order.length - 2, "ranking: too-weak matches dropped, the wernixd hint sits just above the web row");
+ok(order.indexOf("f2") < order.indexOf("c1"), "ranking: equal relevance goes to the source bonus (files before clipboard)");
+ok(JSON.stringify(QR.rank(mixed.slice().reverse()).map(i => i.key)) === JSON.stringify(order), "ranking: independent of the input order");
+ok(QR.rank([item("b", "files", "bb", 0.6), item("a", "files", "aa", 0.6), item("c", "files", "c", 0.6)]).map(i => i.key).join("") === "cab", "ranking: ties go to the shorter, then the alphabetical title");
+ok(QR.rank([item("w", "web", "Search", 0, { fallback: true }), ...Array.from({ length: 50 }, (_, i) => item("i" + i, "files", "n" + i, 0.9 - i / 100))], 5).length === 6, "ranking: the cap counts ranked rows, the web row always stays");
+ok(QR.rank([item("calc", "calc", "4", 1, { first: true }), item("cmd", "commands", "ls", 1, { first: true })]).map(i => i.key).join() === "calc,cmd", "ranking: pinned rows keep the source order");
+console.log("ok quick ranking");
+
+// Themes: every native theme ships Deep (dark), Tinted (dark-tinted) and light, with the same keys; the tinted look is a secret,
+// so it must not be in the Settings search; the setting defaults to "deep".
+import { existsSync } from "node:fs";
+const themeIndex = JSON.parse(readFileSync("data/themes/index.json", "utf8"));
+const native = themeIndex.filter(t => (t.variants ?? []).includes("tinted"));
+ok(native.length === 7, "themes: seven native themes have variants");
+for (const t of native) {
+    const files = ["dark", "dark-tinted", "light"].map(n => JSON.parse(readFileSync(`data/themes/${t.id}/${n}.json`, "utf8")));
+    ok(files[1].mode === "dark" && files[1].flavour === "dark-tinted" && files[2].mode === "light", `themes: ${t.id} modes`);
+    ok(JSON.stringify(Object.keys(files[0].colours)) === JSON.stringify(Object.keys(files[1].colours)), `themes: ${t.id} tinted has the same keys as dark`);
+    ok(files[0].colours.background !== files[1].colours.background, `themes: ${t.id} tinted differs from deep`);
+    const dark = t.flavours.find(f => f.id === "dark");
+    ok(dark.swatch[0] === files[0].colours.background && dark.swatchTinted[0] === files[1].colours.background, `themes: ${t.id} index swatches match the files`);
+}
+ok(themeIndex.filter(t => !native.includes(t)).every(t => !existsSync(`data/themes/${t.id}/dark-tinted.json`)), "themes: community themes have no variants");
+ok(!/themeVariant|tint/i.test(idx), "settings index: the tint sun is a secret, not searchable");
+ok(/themeVariant: "deep"/.test(readFileSync("config/Settings.qml", "utf8")), "settings: themeVariant defaults to deep");
+console.log("ok themes");

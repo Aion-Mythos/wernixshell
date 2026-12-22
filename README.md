@@ -8,11 +8,20 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 - **Bar**: top, bottom, left or right, in a dozen styles (islands, pill, glass, floating, outline, neon, tabs, notch,
   dock...), with workspaces, clock, tray, volume, network, battery and notifications.
 - **Dashboard**: weather, profile, calendar, system rings, a media player, performance and weather tabs.
-- **Launcher**: fuzzy app search, calculator, power actions, most-used apps first. **Clipboard history**, **session
-  menu**, **shortcut cheat sheet**, **volume/brightness OSD**, **notifications** with a history panel and Do Not Disturb.
+- **Launcher** (tap Super): a clean grid or list of apps with categories, favourites, fuzzy search, calculator, power
+  actions, most-used apps first.
+- **Quick** (Alt+Space): a KRunner-style search that starts as a dynamic-island pill on the top edge and morphs into a slim
+  bar as you type. One ranked list of files and folders (from the `wernixd` file index), settings, calculator and unit
+  conversions (no prefix needed), clipboard history, open windows, `>` commands, `?` web and `:` emoji, with action buttons
+  on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
+- **Clipboard history**, **session menu**, **shortcut cheat sheet**, **volume/brightness OSD**, **notifications** with a
+  history panel and Do Not Disturb.
 - **Desktop**: wallpapers (images with crossfade, videos), a poster clock, a mini music player (both draggable), a
   music visualiser.
-- **Lock screen** and matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
+- **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in
+  English and Urdu, poster), animations, blurred or album-art backgrounds, widgets, password styles, presets, an
+  optional fingerprint and screensaver. Matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
+- **Wallpapers**: 63 bundled, generated pictures (aurora, the Wernix hexagon logo, waves, shapes, glass; dark and light) in seven theme palettes, plus a first-run welcome tour.
 - **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
   Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,
   fonts, network, Bluetooth, sound, display, power and more.

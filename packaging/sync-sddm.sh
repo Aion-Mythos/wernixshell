@@ -13,16 +13,23 @@ dest=/usr/share/sddm/themes/wernix
 as_user() { sudo -u "$user" "$@"; }
 state="$home/.local/state/wernixshell"
 
-# Colours: only background, accent, text and timeFormat lines with safe values.
+# Colours and the lock screen's look: only known lines with safe values (colours as hex, styles from a fixed list, numbers).
 conf="$(mktemp)"; trap 'rm -f "$conf"' EXIT
+styles='digital|stacked|analogMinimal|analogClassic|analogNumbered|wordEn|wordUr|posterSolid|posterOutline|posterSerif'
+positions='topLeft|topCentre|topRight|centre|bottomLeft|bottomCentre|bottomRight'
 {
   echo "[General]"
-  as_user cat "$state/sddm-theme.conf" 2>/dev/null | grep -E '^(background|accent|text)=#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$|^timeFormat=[A-Za-z: ]{1,12}$' || true
-  echo "blur=64"; echo "dim=0.55"
+  as_user cat "$state/sddm-theme.conf" 2>/dev/null | grep -E "^(background|accent|text|clockInk)=#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$|^timeFormat=[A-Za-z: ]{1,12}$|^clockStyle=($styles)$|^clockPosition=($positions)$|^showDate=(true|false)$|^(clockScale|bgBlur|bgDim|bgGrain)=[0-9]{1,2}(\.[0-9]{1,3})?$" || true
+  echo "blur=64"
 } > "$conf"
 
-# Wallpaper: a still image up to 50 MB (videos are skipped, the login screen then uses the plain colour).
-wp="$(as_user cat "$state/wallpaper/path.txt" 2>/dev/null || true)"
+# Wallpaper: the picture the lock screen uses (sddm-wallpaper.txt, written by the shell; an empty file = the plain colour),
+# else the desktop wallpaper. A still image up to 50 MB (videos are skipped, the login screen then uses the plain colour).
+if as_user test -f "$state/sddm-wallpaper.txt"; then
+  wp="$(as_user head -n1 "$state/sddm-wallpaper.txt" 2>/dev/null || true)"
+else
+  wp="$(as_user cat "$state/wallpaper/path.txt" 2>/dev/null || true)"
+fi
 rm -f "$dest"/background.*
 if [[ $wp =~ \.(jpe?g|png|webp)$ ]] && [[ $(as_user stat -c %s "$wp" 2>/dev/null || echo 999999999) -lt 52428800 ]]; then
   ext="${wp##*.}"; as_user cat "$wp" > "$dest/background.$ext" && echo "wallpaper=background.$ext" >> "$conf"

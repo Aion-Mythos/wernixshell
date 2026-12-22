@@ -89,9 +89,18 @@ Singleton {
         || (Settings.wallpaper.videoPauseFullscreen && fullscreenActive)
         || (Settings.wallpaper.videoPauseBattery && UPower.onBattery)
 
+    // The wallpaper folder is created first. Until it exists (or when it cannot be made) the model points at a folder that
+    // never holds pictures: a FolderListModel whose folder is missing lists the directory the shell was started from
+    // instead, so a first run from a folder with pictures in it picked one of those as the wallpaper.
+    property bool dirReady: false
+    Process {
+        running: true
+        command: ["mkdir", "-p", root.dir]
+        onExited: code => root.dirReady = code === 0
+    }
     FolderListModel {
         id: folder
-        folder: "file://" + root.dir
+        folder: root.dirReady ? "file://" + root.dir : "file://" + Quickshell.shellPath("assets/fonts")
         nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.mp4", "*.webm", "*.mkv"]
         showDirs: false
         // Copy the model into a plain array whenever it changes.

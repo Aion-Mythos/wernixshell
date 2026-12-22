@@ -9,11 +9,11 @@ Rectangle {
     property bool isFavourite: false
     signal picked(string action)        // "launch" | "favourite" | "hide" | "location"
 
-    width: 230
+    width: 270
     height: col.implicitHeight + 12
     radius: Theme.radius(12)
-    color: Theme.panel
-    border { width: Theme.borderWidth; color: Theme.outline }
+    color: SettingsState.popoverFill
+    border { width: 1; color: Theme.outline }
 
     Column {
         id: col
@@ -28,13 +28,13 @@ Rectangle {
             Rectangle {
                 id: item
                 required property var modelData
-                width: col.width; height: 34; radius: Theme.radius(8)
-                color: hover.hovered ? Theme.surfaceHigh : "transparent"
+                width: col.width; height: 36; radius: Theme.radius(8)
+                color: hover.hovered ? Qt.alpha(Theme.text, 0.08) : "transparent"
                 Row {
                     anchors { fill: parent; leftMargin: 8 }
                     spacing: 10
                     Icon { anchors.verticalCenter: parent.verticalCenter; text: item.modelData.icon; size: 18; color: Theme.textDim }
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: item.modelData.text; width: 130; elide: Text.ElideRight; font.pixelSize: 13 }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: item.modelData.text; width: 150; elide: Text.ElideRight; font.pixelSize: 13 }
                     Label { anchors.verticalCenter: parent.verticalCenter; text: item.modelData.hint; color: Theme.textDim; font.pixelSize: 11 }
                 }
                 HoverHandler { id: hover }

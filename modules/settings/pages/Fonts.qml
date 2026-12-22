@@ -34,49 +34,27 @@ PageBase {
         }
     }
 
-    SectionHeader { text: "Fonts" }
+    SectionHeader { text: "Fonts"; description: "Names must be installed on this computer or come with Wernix." }
     RowGroup {
         SelectRow {
+            settingPath: "fonts.main"
             settingId: "font.main"
             label: "Main font"
             options: page.options(Settings.fonts.main)
             current: Settings.fonts.main
             onPicked: v => Settings.set("fonts", "main", v)
         }
-        TextFieldRow {
-            label: "Another main font"; subtext: "Any installed font, then Enter."
-            text: ""
-            onAccepted: t => { if (t.trim() !== "") Settings.set("fonts", "main", t.trim()); }
-        }
         SelectRow {
+            settingPath: "fonts.clock"
             settingId: "font.clock"
             label: "Clock font"; subtext: "Bar and dashboard clock."
             options: page.options(Settings.fonts.clock)
             current: Settings.fonts.clock
             onPicked: v => Settings.set("fonts", "clock", v)
         }
-        SelectRow {
-            settingId: "font.mono"
-            label: "Monospace font"; subtext: "Numbers and data."
-            options: page.options(Settings.fonts.mono)
-            current: Settings.fonts.mono
-            onPicked: v => Settings.set("fonts", "mono", v)
-        }
-        SelectRow {
-            settingId: "font.icons"
-            label: "Icon style"
-            options: [{ value: "Material Symbols Outlined", label: "Outlined" }, { value: "Material Symbols Rounded", label: "Rounded" }, { value: "Material Symbols Sharp", label: "Sharp" }]
-            current: Settings.fonts.icons
-            onPicked: v => Settings.set("fonts", "icons", v)
-        }
     }
-    SectionHeader { text: "Dashboard" }
+    SectionHeader { text: "More" }
     RowGroup {
-        ToggleRow {
-            settingId: "font.extras"
-            text: "Dashboard typefaces"; subtext: "Off = main font everywhere."
-            checked: Settings.fonts.extras
-            onToggled: v => Settings.set("fonts", "extras", v)
-        }
+        NavRow { label: "Advanced"; subtext: "Your own font, monospace, icon style, dashboard"; page: "pages/FontsAdvanced.qml" }
     }
 }

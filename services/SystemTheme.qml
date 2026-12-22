@@ -109,7 +109,7 @@ Singleton {
     // applied at start and after each Hyprland reload. Put the same line in hyprland.lua if you prefer.)
     function layerRules() {
         Quickshell.execDetached(["hyprctl", "eval",
-            'hl.layer_rule({ match = { namespace = "wernixshell-(launcher|popouts|osd|toasts)" }, blur = true, ignore_alpha = 0.2 })']);
+            'hl.layer_rule({ match = { namespace = "wernixshell-(launcher|quick|popouts|osd|toasts)" }, blur = true, ignore_alpha = 0.2 })']);
     }
     Component.onCompleted: layerRules()
 }

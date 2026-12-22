@@ -13,12 +13,18 @@ Rectangle {
     signal contextRequested(real x, real y)
 
     height: 52
-    radius: Theme.radius(18)
-    color: selected ? Theme.c("primaryContainer") : "transparent"          // the selected one is a tonal tile
-    border { width: selected ? 1 : 0; color: Qt.alpha(Theme.text, 0.10) }
+    radius: Theme.radius(10)
+    color: selected ? Qt.alpha(Theme.text, 0.09) : "transparent"          // the selected one is a soft neutral wash, like Settings rows
+    Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
+    Rectangle {      // the accent mark of the selected row, like the Settings sidebar
+        x: 2; anchors.verticalCenter: parent.verticalCenter
+        width: 3; height: row.selected ? 20 : 0; radius: 1.5
+        color: Theme.accent
+        Behavior on height { NumberAnimation { duration: Theme.dur(140); easing.type: Easing.OutCubic } }
+    }
 
     Row {
-        anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
+        anchors { fill: parent; leftMargin: 14; rightMargin: 12 }
         spacing: 12
 
         AppIcon {

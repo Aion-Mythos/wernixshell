@@ -21,11 +21,11 @@ const named = new Set();
 const theme = readFileSync("services/Theme.qml", "utf8");
 for (const m of theme.matchAll(/property string font\w*:[^\n]*/g))
     for (const q of m[0].matchAll(/"([^"]+)"/g)) named.add(q[1]);
-const desk = readFileSync("modules/settings/pages/DesktopPage.qml", "utf8").match(/settingId: "desk.clockFont"[\s\S]*?current:/)[0];
+const desk = readFileSync("modules/settings/pages/DesktopAdvanced.qml", "utf8").match(/settingId: "desk.clockFont"[\s\S]*?current:/)[0];
 for (const m of desk.matchAll(/value: "([^"]+)"/g)) if (m[1] !== "auto") named.add(m[1]);
 const page = readFileSync("modules/settings/pages/Fonts.qml", "utf8");
 for (const list of page.matchAll(/choices: \[[^\]]*\]/g)) for (const m of list[0].matchAll(/"([^"]+)"/g)) named.add(m[1]);
-for (const m of page.matchAll(/value: "(Material Symbols [^"]+)"/g)) named.add(m[1]);
+for (const m of readFileSync("modules/settings/pages/FontsAdvanced.qml", "utf8").matchAll(/value: "(Material Symbols [^"]+)"/g)) named.add(m[1]);
 for (const block of readFileSync("config/Settings.qml", "utf8").matchAll(/fonts: \{[^}]*\}/g))
     for (const m of block[0].matchAll(/: "([^"]+)"/g)) named.add(m[1]);
 ok(named.size > 40, "found the families the shell names");

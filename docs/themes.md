@@ -5,6 +5,8 @@ only these keys: `background`, `surfaceContainer`, `surfaceContainerHigh`, `onSu
 `primary`, `onPrimary`, `outlineVariant` and `error`. The other Material-style keys are filled in for consistency.
 Anything a file leaves out comes from the Wernix colour system (`data/themes/wernixos`).
 
+The seven native themes (Wernix, Verdigris, Multani, Foundry, Nightshade, Jamun, Graphite) are generated, not written by hand, from `docs/design/wernix-colors.css`: see `docs/design/colour-system.md` and `data/themes/build_native.py`. Each has three files: `dark.json` (Wernix Deep, the default dark look), `light.json` and `dark-tinted.json` (the Tinted dark variant, see Easter eggs below). Community themes have only their own files.
+
 Mapping used for Catppuccin, Rosé Pine, Gruvbox, One Dark and One Light:
 
 | Role | Taken from |
@@ -24,7 +26,7 @@ second-darkest surface, One Dark's darkest surface, One Light's surface steps, a
 
 ## Applying the theme to other programs
 
-Theme Center > "Apply the theme to" has a switch each for terminals (kitty, Ghostty), GTK, Qt (qtengine) and
+Theme Center > "Apply to apps" has a switch each for terminals (kitty, Ghostty), GTK, Qt (qtengine) and
 Hyprland borders. When a switch is on the shell rewrites these files on every theme change:
 
 | Target | Files |
@@ -37,3 +39,16 @@ Hyprland borders. When a switch is on the shell rewrites these files on every th
 
 Before the first change to a file you wrote, the shell saves `<file>.wernixshell.bak`. "Restore original files" copies
 those back, removes the generated files and reloads Hyprland.
+
+The files are written from the theme that is loaded, so they follow light or dark mode and the Deep or Tinted variant at once.
+
+## Easter eggs
+
+**The warm sun (Tinted dark).** Every Wernix palette has a second dark look: *Tinted*, with lifted, clearly coloured surfaces in the manner of Catppuccin, next to the default near-black *Deep*. It has no menu entry and is not in the Settings search. In the header of Theme Center, at the right end of the title, sits a tiny sun that is faint on purpose: it warms up when the pointer is over it, shows a pointer cursor, and after the pointer has rested on it for 1.5 seconds a tooltip says "Something warmer…".
+
+- Clicking it switches the dark look of the current palette between Deep and Tinted. The sun spins once and a quiet toast says "Tinted mode unlocked" or "Back to deep". The spin is skipped when animations are off (Settings > Animations, reduced motion).
+- The choice is saved as `theme.themeVariant` (`"deep"` by default, or `"tinted"`) in `shell.json`, and the sun glows a little warmer while Tinted is on.
+- In light mode the variant has no visible effect. The sun still toggles and remembers the choice for the next time dark mode is on (the toast then adds "You will see it in dark mode.").
+- Community, custom and Dynamic themes have no variants: the sun spins and a toast says "This theme has no tint". Nothing is saved.
+- Tinted uses the same wallpapers as Deep (there are no `-tinted` pictures; see `assets/wallpapers/README.md`).
+- Setting the value by hand works too: `"theme": { "themeVariant": "tinted" }`. Reset by deleting the key.

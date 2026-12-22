@@ -25,19 +25,30 @@ PageBase {
 
     function signalIcon(s) { return s > 0.75 ? "wifi" : s > 0.5 ? "network_wifi_3_bar" : s > 0.25 ? "network_wifi_2_bar" : "network_wifi_1_bar"; }
 
+    StatusPage {
+        visible: page.wifi === null
+        icon: "wifi_off"; title: "No Wi-Fi adapter"
+        description: "Plug in or enable a wireless adapter to see networks here."
+    }
+    StatusPage {
+        visible: page.wifi !== null && !Networking.wifiEnabled
+        icon: "wifi_off"; title: "Wi-Fi is off"
+        description: Networking.wifiHardwareEnabled ? "Turn Wi-Fi on to see nearby networks." : "Wi-Fi is turned off by a hardware switch."
+    }
     RowGroup {
+        visible: page.wifi !== null
         ToggleRow {
             settingId: "net.wifi"
             text: "Wi-Fi"
-            subtext: !page.wifi ? "No Wi-Fi adapter found." : (Networking.wifiHardwareEnabled ? "Wireless on or off." : "Turned off by a hardware switch.")
+            subtext: Networking.wifiHardwareEnabled ? "" : "Turned off by a hardware switch."
             checked: Networking.wifiEnabled
             onToggled: v => Networking.wifiEnabled = v
         }
     }
 
-    SectionHeader { visible: Networking.wifiEnabled; text: page.networks.length ? "Available networks" : "Looking for networks…" }
+    SectionHeader { visible: page.wifi !== null && Networking.wifiEnabled; text: page.networks.length ? "Available networks" : "Looking for networks…" }
     RowGroup {
-        visible: Networking.wifiEnabled
+        visible: page.wifi !== null && Networking.wifiEnabled
         // ScriptModel keeps each row alive when the sorted list is recomputed (signal strength changes constantly);
         // a bare array would rebuild every row, losing a half-typed password.
         Repeater {
@@ -50,9 +61,8 @@ PageBase {
                 readonly property bool busy: modelData.state === ConnectionState.Connecting
                 property string error: ""
                 width: parent.width
-                height: top.height + (page.asking === modelData.name ? 52 : 0) + (error ? 24 : 0)
+                height: 60 + (page.asking === modelData.name ? 52 : 0) + (error ? 24 : 0)
                 settingId: index === 0 ? "net.list" : ""
-                color: modelData.connected ? Theme.secondaryContainer : Theme.surface
 
                 Connections {                // show why a connection failed
                     target: row.modelData
@@ -64,35 +74,31 @@ PageBase {
 
                 Row {
                     id: top
-                    height: 56; x: 16; spacing: 14
-                    Icon { text: page.signalIcon(row.modelData.signalStrength); anchors.verticalCenter: parent.verticalCenter }
+                    height: 60; x: 16; spacing: 14
+                    Icon { text: page.signalIcon(row.modelData.signalStrength); size: 22; color: Theme.textDim; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Label { text: row.modelData.name; width: 260; elide: Text.ElideRight }
+                        Label { text: row.modelData.name; width: 260; elide: Text.ElideRight; font.pixelSize: 14 }
                         Label { text: row.busy ? "Connecting…" : row.modelData.connected ? "Connected" : row.modelData.known ? "Saved" : row.secured ? "Secured" : "Open"
                                 color: Theme.textDim; font.pixelSize: 12 }
                     }
                 }
                 Row {
                     anchors { right: parent.right; rightMargin: 16 }
-                    y: 11; spacing: 6
-                    Pill {   // connected -> Disconnect
+                    y: 14; spacing: 6
+                    SettingsButton {   // connected -> Disconnect
                         visible: row.modelData.connected
-                        implicitHeight: 34
-                        Label { text: "Disconnect" }
+                        text: "Disconnect"
                         onClicked: row.modelData.disconnect()
                     }
-                    Pill {   // known (saved) -> Forget
+                    SettingsButton {   // known (saved) -> Forget
                         visible: row.modelData.known && !row.modelData.connected
-                        implicitHeight: 34
-                        Label { text: "Forget" }
+                        text: "Forget"
                         onClicked: row.modelData.forget()
                     }
-                    Pill {   // not connected -> Connect (asks for a password if it's new and secured)
+                    SettingsButton {   // not connected -> Connect (asks for a password if it's new and secured)
                         visible: !row.modelData.connected
-                        implicitHeight: 34
-                        color: Theme.accent
-                        Label { text: "Connect"; color: Theme.onAccent }
+                        text: "Connect"
                         onClicked: {
                             if (row.modelData.known || !row.secured) row.modelData.connect();
                             else page.asking = page.asking === row.modelData.name ? "" : row.modelData.name;
@@ -104,7 +110,7 @@ PageBase {
                 Row {
                     visible: page.asking === row.modelData.name
                     x: 56; y: 58; spacing: 8
-                    TextBox {
+                    FieldBox {
                         id: pw
                         width: 300; secret: true
                         onAccepted: t => {

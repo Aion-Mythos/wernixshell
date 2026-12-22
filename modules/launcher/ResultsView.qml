@@ -49,8 +49,8 @@ ListView {
 
         Component {
             id: header
-            Label { text: loader.modelData.title; height: 34; verticalAlignment: Text.AlignBottom; leftPadding: 8; bottomPadding: 4
-                    color: Theme.textDim; font.pixelSize: 12; font.weight: Font.Medium }
+            Label { text: loader.modelData.title; height: 32; verticalAlignment: Text.AlignBottom; leftPadding: 10; bottomPadding: 5
+                    color: Theme.textDim; font.pixelSize: 12; font.weight: Font.DemiBold }
         }
         Component {
             id: cellRow

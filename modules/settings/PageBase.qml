@@ -1,5 +1,5 @@
-// The frame of every settings page: a big title (with a back arrow on sub-pages) and a scrolling, centred column of
-// sections. Put SectionHeader and RowGroup items inside it.
+// The frame of every settings page: a header bar (title, with a back arrow on sub-pages), an optional strip that stays
+// in view, and a scrolling, centred column of sections (never wider than 740 px). Put SectionHeader and RowGroup items inside it.
 //   PageBase { title: "Sound"; SectionHeader { text: "Output" } RowGroup { ToggleRow { ... } } }
 import QtQuick
 import qs.components
@@ -10,41 +10,44 @@ Item {
     property string title
     property bool isSubPage: false
     default property alias content: col.data
+    // An optional strip that stays in view while the sections below scroll (the Lock Screen pages keep their live preview there).
+    property alias sticky: stickyBox.data
+    property real stickyHeight: 0
+    property alias headerActions: header.actions        // small controls at the right end of the header
+    readonly property real columnWidth: Math.min(740, width - 64)
+    readonly property real columnX: (width - columnWidth) / 2
 
-    Row {
+    PageHeader {
         id: header
-        x: col.x                                 // the title lines up with the column, wherever the window is wide
-        height: 48
-        spacing: 12
-        Rectangle {   // back button, only on sub-pages
-            visible: page.isSubPage
-            width: 42; height: 42; radius: 21
-            anchors.verticalCenter: parent.verticalCenter
-            color: Theme.surfaceHigh
-            Icon { anchors.centerIn: parent; text: "arrow_back"; size: 22 }
-            HoverHandler { id: backHover }
-            Rectangle { anchors.fill: parent; radius: 21; color: Qt.alpha(Theme.text, backHover.hovered ? 0.1 : 0)
-                        Behavior on color { ColorAnimation { duration: Theme.dur(120) } } }
-            TapHandler { onTapped: SettingsState.popPage() }
-        }
-        Label { anchors.verticalCenter: parent.verticalCenter; text: page.title; font.pixelSize: 26; font.weight: Font.DemiBold }
+        z: 5                                              // above the scrolling column, so a tooltip from the header can overlap it
+        x: page.columnX; width: page.columnWidth
+        title: page.title
+        crumb: page.isSubPage ? (SettingsIndex.pages[SettingsState.page]?.name ?? "") : ""
+        onBack: SettingsState.popPage()
     }
+    Rectangle {      // a hairline under the header once content scrolls beneath it
+        y: flick.y - 1; width: parent.width; height: 1; color: Theme.outline
+        opacity: flick.contentY > 2 ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+    }
+
+    Item { id: stickyBox; x: page.columnX; y: header.height; width: page.columnWidth; height: page.stickyHeight; visible: page.stickyHeight > 0 }
 
     Flickable {
         id: flick
-        y: header.height + 10
+        y: header.height + (page.stickyHeight > 0 ? page.stickyHeight + 12 : 0)
         width: parent.width; height: parent.height - y
         contentWidth: width
-        contentHeight: col.height + 40
+        contentHeight: col.height + 48
         clip: true
         boundsBehavior: Flickable.StopAtBounds
 
         Column {
             id: col
-            width: Math.min(1000, flick.width - 20)
-            x: (flick.width - width) / 2            // centred; the column never gets wider than 1000
-            y: 4
-            spacing: 6
+            width: page.columnWidth
+            x: page.columnX
+            y: 0
+            spacing: 8
         }
     }
 
@@ -62,14 +65,14 @@ Item {
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "Home"; onActivated: page.scrollBy(-1e6) }
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "End"; onActivated: page.scrollBy(1e6) }
 
-    // If you arrived from a search result, scroll to the tile that is flashing.
+    // If you arrived from a search result, scroll to the row that is flashing.
     function showHighlight() {
         const row = SettingsState.rows[SettingsState.highlight];
         if (!row) return;
         const y = row.mapToItem(col, 0, 0).y;
         flick.contentY = Math.max(0, Math.min(y - 70, flick.contentHeight - flick.height));
     }
-    Timer { id: later; interval: 80; onTriggered: page.showHighlight() }   // tiles exist a moment after the page loads
+    Timer { id: later; interval: 80; onTriggered: page.showHighlight() }   // rows exist a moment after the page loads
     Component.onCompleted: { later.start(); SettingsState.currentPage = page; }
     Connections { target: SettingsState; function onHighlightChanged() { later.start(); } }
 
@@ -77,7 +80,7 @@ Item {
     // because things inside a Flickable scroll away with the content.)
     Rectangle {
         visible: flick.contentHeight > flick.height
-        x: page.width - 6; width: 4; radius: 2
+        x: page.width - 8; width: 4; radius: 2
         y: flick.y + flick.contentY * flick.height / flick.contentHeight
         height: flick.height * flick.height / flick.contentHeight
         color: Qt.alpha(Theme.text, flick.moving ? 0.35 : 0.15)

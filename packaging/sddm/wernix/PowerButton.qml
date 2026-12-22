@@ -6,8 +6,8 @@ Rectangle {
     id: btn
     property string kind: "power"           // "power" | "reboot"
     property bool allowed: true
-    property color ink: "#F2F0EC"
-    property color accent: "#63A19C"
+    property color ink: "#E6EAED"
+    property color accent: "#9EB9CB"
     signal clicked()
     radius: width * 0.28
     color: Qt.rgba(ink.r, ink.g, ink.b, hit.containsMouse && allowed ? 0.16 : 0.08)
