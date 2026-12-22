@@ -75,6 +75,7 @@ Singleton {
     function apply() {
         const c = Theme.tokens;
         if (!c || !c.primary) return;                    // theme not loaded yet
+        if (Theme.dynamic && Object.keys(Theme.dynamicColours).length === 0) return;      // the wallpaper's colours are still being made
         if (targets.terminals) terminals(c);
         if (targets.gtk) gtk(c, Theme.themeMode);
         if (targets.qt) qt(c);
