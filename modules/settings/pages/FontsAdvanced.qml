@@ -1,4 +1,4 @@
-// Fonts > Advanced: any installed font by name, the monospace font, the icon style and the dashboard's own typefaces.
+// Fonts > Advanced: any installed font by name, the monospace font, the icon style and the decorative typefaces.
 import QtQuick
 import qs.components
 import qs.config
@@ -10,7 +10,7 @@ PageBase {
     id: page
     title: "Advanced"
     // Fonts offered in the menus: ones installed here, and the ones bundled with the shell.
-    readonly property var choices: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "Hack", "IBM Plex Sans", "Rubik", "Noto Sans", "Adwaita Sans",
+    readonly property var choices: ["Adwaita Sans", "Rubik", "IBM Plex Sans", "Noto Sans", "JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "Hack",
                                     "Space Grotesk", "Outfit", "Bricolage Grotesque", "Syne", "IBM Plex Mono", "Space Mono", "Instrument Serif"]
     function options(current) {
         const list = page.choices.includes(current) ? page.choices : [current, ...page.choices];
@@ -29,7 +29,7 @@ PageBase {
         SelectRow {
             settingPath: "fonts.mono"
             settingId: "font.mono"
-            label: "Monospace font"; subtext: "Numbers and data."
+            label: "Monospace font"; subtext: "Commands and code."
             options: page.options(Settings.fonts.mono)
             current: Settings.fonts.mono
             onPicked: v => Settings.set("fonts", "mono", v)
@@ -43,12 +43,12 @@ PageBase {
             onPicked: v => Settings.set("fonts", "icons", v)
         }
     }
-    SectionHeader { text: "Dashboard" }
+    SectionHeader { text: "Desktop and lock screen" }
     RowGroup {
         ToggleRow {
             settingPath: "fonts.extras"
             settingId: "font.extras"
-            text: "Dashboard typefaces"; subtext: "Off = main font everywhere."
+            text: "Decorative typefaces"; subtext: "Off = main font everywhere."
             checked: Settings.fonts.extras
             onToggled: v => Settings.set("fonts", "extras", v)
         }

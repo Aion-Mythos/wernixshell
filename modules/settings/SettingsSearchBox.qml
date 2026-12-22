@@ -23,7 +23,7 @@ Rectangle {
     TextInput {
         id: input
         anchors { left: glass.right; leftMargin: 8; right: clear.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
-        color: Theme.text; font.family: Theme.font; font.pixelSize: 14
+        color: Theme.text; font.family: Theme.font; font.pixelSize: 13
         selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
         clip: true
         activeFocusOnTab: true

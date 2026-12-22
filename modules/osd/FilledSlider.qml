@@ -45,7 +45,7 @@ Item {
         color: Theme.text
         Behavior on y { enabled: !slider.dragging; NumberAnimation { duration: Theme.dur(80) } }
         Icon { anchors.centerIn: parent; visible: !slider.dragging; text: slider.icon; size: 15; color: Theme.background }
-        Label { anchors.centerIn: parent; visible: slider.dragging; text: Math.round(slider.clamped * 100); color: Theme.background; font.pixelSize: 10; font.weight: Font.Medium }
+        Label { anchors.centerIn: parent; visible: slider.dragging; text: Math.round(slider.clamped * 100); color: Theme.background; font.pixelSize: 11; font.weight: Font.Medium }
         TapHandler { onTapped: slider.iconClicked() }
     }
     MouseArea {

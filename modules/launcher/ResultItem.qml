@@ -35,7 +35,7 @@ Rectangle {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 32 - 12 - 24
-            Label { text: row.item.name; width: parent.width; elide: Text.ElideRight; font.pixelSize: 14 }
+            Label { text: row.item.name; width: parent.width; elide: Text.ElideRight; font.pixelSize: 13 }
             Label { text: row.item.sub; width: parent.width; elide: Text.ElideRight
                     color: Theme.textDim; font.pixelSize: 11; visible: text !== "" }
         }

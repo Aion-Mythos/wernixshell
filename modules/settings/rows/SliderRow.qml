@@ -32,11 +32,11 @@ ConnectedRect {
             HoverHandler { id: muteHover; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: row.iconClicked() }
         }
-        Label { id: title; x: mute.width; anchors.verticalCenter: parent.verticalCenter; text: row.label; font.pixelSize: 14
+        Label { id: title; x: mute.width; anchors.verticalCenter: parent.verticalCenter; text: row.label; font.pixelSize: 13
                 width: Math.min(implicitWidth, parent.width - x - 120) ; elide: Text.ElideRight }
         ResetButton { visible: row.canReset; x: title.x + title.width + 6; anchors.verticalCenter: parent.verticalCenter; onReset: row.resetSetting() }
         Label { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: row.valueLabel
-                color: row.value > row.warnAbove ? Theme.error : Theme.textDim; font.pixelSize: 13; font.family: Theme.fontMono }
+                color: row.value > row.warnAbove ? Theme.error : Theme.textDim; font.pixelSize: 13; }
     }
     SettingsSlider {
         x: 12; y: 40; width: parent.width - 24

@@ -17,7 +17,7 @@ const files = {
     "Noto Sans": ["noto-sans-regular", "noto-sans-medium", "noto-sans-bold"],
     "Rubik": ["rubik-variable"],
     "IBM Plex Sans": ["ibm-plex-sans-latin-400-normal", "ibm-plex-sans-latin-400-italic", "ibm-plex-sans-latin-500-normal", "ibm-plex-sans-latin-600-normal"],
-    // The dashboard typefaces (Settings > Fonts > Dashboard typefaces) and other fonts offered in Settings > Fonts.
+    // The decorative typefaces (Settings > Fonts > Advanced) and other fonts offered in Settings > Fonts.
     "Space Grotesk": ["space-grotesk-latin-300-normal", "space-grotesk-latin-500-normal"],
     "Instrument Serif": ["instrument-serif-latin-400-normal", "instrument-serif-latin-400-italic"],
     "Fraunces": ["fraunces-latin-400-italic"],

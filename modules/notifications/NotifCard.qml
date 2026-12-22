@@ -62,7 +62,7 @@ Glass {
                     elide: Text.ElideRight
                 }
             }
-            Label { text: card.summary; width: parent.width; font.weight: Font.DemiBold; font.pixelSize: 14; wrapMode: Text.Wrap }
+            Label { text: card.summary; width: parent.width; font.weight: Font.DemiBold; font.pixelSize: 13; wrapMode: Text.Wrap }
             Label {
                 visible: card.body !== ""
                 text: card.body; width: parent.width

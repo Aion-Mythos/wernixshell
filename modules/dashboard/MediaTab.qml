@@ -21,24 +21,24 @@ Item {
                 DotRing { anchors.fill: parent; levels: cava.values; spinning: tab.player?.isPlaying ?? false }
                 ScallopCover { anchors.centerIn: parent; width: 216; height: 216; source: tab.player?.trackArtUrl ?? "" } }
             Column { width: parent.width; spacing: 4
-                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tab.player ? (tab.player.identity ?? "") : ""; color: Theme.textDim; font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 13 }
-                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 18
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: tab.player ? (tab.player.identity ?? "") : ""; color: Theme.textDim; font.weight: Font.DemiBold; font.pixelSize: 13 }
+                Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; font.pixelSize: 18
                         text: tab.player ? (tab.player.trackAlbum ?? "") : "" } }
         }
     }
     Item {
         x: 324; y: 0; width: 444; height: 218
         Column { anchors.verticalCenter: parent.verticalCenter; width: parent.width; spacing: 6
-            Label { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontSerif; font.pixelSize: 38
+            Label { width: parent.width; elide: Text.ElideRight; font.pixelSize: 44
                     text: tab.player ? (tab.player.trackTitle || "Unknown track") : "Nothing playing" }
-            Label { width: parent.width; elide: Text.ElideRight; font.family: Theme.fontScript; font.italic: true; color: Theme.accent; font.pixelSize: 19
+            Label { width: parent.width; elide: Text.ElideRight; color: Theme.accent; font.pixelSize: 18
                     text: tab.player ? (tab.player.trackArtist || "") : "Start music in any player" }
             Item { width: 1; height: 4 }
             WavySlider { id: wave; width: parent.width; value: song.position / Math.max(1, tab.player?.length ?? 1); visible: tab.player !== null
                          seekable: tab.player?.canSeek ?? false; onSeeked: f => song.seek(f) }
             Row { width: parent.width; visible: tab.player !== null
-                  Label { text: tab.mmss(wave.dragging ? wave.dragValue * (tab.player?.length ?? 0) : song.position); width: parent.width / 2; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 }
-                  Label { text: tab.mmss(tab.player?.length ?? 0); width: parent.width / 2; horizontalAlignment: Text.AlignRight; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 } }
+                  Label { text: tab.mmss(wave.dragging ? wave.dragValue * (tab.player?.length ?? 0) : song.position); width: parent.width / 2; color: Theme.textDim; font.pixelSize: 12 }
+                  Label { text: tab.mmss(tab.player?.length ?? 0); width: parent.width / 2; horizontalAlignment: Text.AlignRight; color: Theme.textDim; font.pixelSize: 12 } }
             Item { width: 1; height: 6; visible: tab.player !== null }
             MediaControls { anchors.horizontalCenter: parent.horizontalCenter; player: tab.player; visible: tab.player !== null }
         }
@@ -62,7 +62,7 @@ Item {
                 width: list.width; wrapMode: Text.Wrap; horizontalAlignment: Text.AlignHCenter
                 topPadding: 6; bottomPadding: 6
                 text: modelData.text === "" ? "♪" : modelData.text
-                font.pixelSize: index === song.index ? 24 : 17
+                font.pixelSize: index === song.index ? 22 : 18
                 font.weight: index === song.index ? Font.Medium : Font.Normal
                 color: index === song.index ? Theme.accent : Theme.textDim
                 opacity: index === song.index ? 1 : 0.55

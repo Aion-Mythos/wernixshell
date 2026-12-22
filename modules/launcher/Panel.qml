@@ -137,7 +137,7 @@ FloatingSurface {
         x: 0; width: parent.width; horizontalAlignment: Text.AlignHCenter
         y: search.height + 1 + (chips.visible ? chips.height + 6 : 6) + 18
         text: panel.isApps ? "No apps found" : "Nothing here"
-        color: Theme.textDim; font.pixelSize: 14
+        color: Theme.textDim; font.pixelSize: 13
     }
 
     // The quiet strip of key hints at the bottom.

@@ -35,7 +35,7 @@ Variants {
             Row {
                 id: header
                 x: 16; height: 52; width: parent.width - 32
-                Label { text: "Wallpapers"; font.pixelSize: 16; font.weight: Font.DemiBold
+                Label { text: "Wallpapers"; font.pixelSize: 15; font.weight: Font.DemiBold
                         width: parent.width - 90; anchors.verticalCenter: parent.verticalCenter }
                 Pill {
                     anchors.verticalCenter: parent.verticalCenter

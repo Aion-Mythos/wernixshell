@@ -68,29 +68,25 @@ Singleton {
     // faster speed, and 0 (no animation) when animations are turned off.
     function dur(ms) { return Settings.appearance.animations ? Math.round(ms / Settings.appearance.animationSpeed) : 0; }
 
-    // Typeface from the Wernix colour system; the files are loaded by shell.qml.
+    // One typeface for all text (Label.qml sets it); size, weight and colour show what matters. Text sizes come from one
+    // short list, checked by tests/typography.test.mjs. The files are loaded by services/BundledFonts.qml.
     readonly property string font: Settings.fonts.main                 // chosen in Settings > Fonts
     readonly property string fontClock: Settings.fonts.clock
     readonly property string fontIcons: Settings.fonts.icons
-    readonly property string fontMono: Settings.fonts.mono             // small data: times, speeds
-    readonly property string fontData: Settings.fonts.mono             // longer data: processor name, percentages
-    // The dashboard's decorative typefaces (bundled, loaded by shell.qml). With "Dashboard typefaces" off they all
-    // become the main font, so the whole shell uses one family.
+    readonly property string fontMono: Settings.fonts.mono             // commands and code in Quick, times on the desktop player
+    // Decorative typefaces of the desktop clock and the lock screen only. With the setting off they are the main font.
     readonly property bool extras: Settings.fonts.extras
-    readonly property string fontDisplay: extras ? "Space Grotesk" : font        // big numbers: temperatures (Light 300, Medium 500)
-    readonly property string fontSerif: extras ? "Instrument Serif" : font       // titles you read: songs, weather conditions
-    readonly property string fontScript: extras ? "Fraunces" : font              // italic notes: the date, artists
-    readonly property string fontHeading: extras ? "Bricolage Grotesque" : font  // short headings: tab names, week days (DemiBold 600)
-    readonly property string fontWide: extras ? "Unbounded" : font               // one very big wide number: processor use (Medium 500)
-    readonly property string fontCity: extras ? "Syne" : font                    // place names and ring labels (DemiBold 600)
-    readonly property string fontLight: extras ? "Outfit" : font                 // light numbers: forecast temperatures (Light 300)
+    readonly property string fontDisplay: extras ? "Space Grotesk" : font
+    readonly property string fontSerif: extras ? "Instrument Serif" : font
+    readonly property string fontScript: extras ? "Fraunces" : font
+    readonly property string fontHeading: extras ? "Bricolage Grotesque" : font
+    readonly property string fontDramatic: extras ? "DM Serif Display" : font
     readonly property bool hasAnurati: Qt.fontFamilies().indexOf("Anurati") >= 0
     readonly property string fontPoster: hasAnurati ? "Anurati" : "Syncopate"   // the poster weekday: Anurati if you installed it (personal-use font, not bundled), else Syncopate Bold
     readonly property string fontSub: "Montserrat"                // the poster clock's date and time lines
     readonly property string fontDots: "Zen Dots"                // the desktop clock's three-letter weekday
     readonly property string fontTech: "Michroma"                // small tracked labels on the desktop clock
     readonly property string fontThin: "Jura"                    // fine digits on the desktop clock
-    readonly property string fontDramatic: extras ? "DM Serif Display" : font    // calendar month
 
     // Dynamic theme (theme.name = "dynamic"): the palette comes from the wallpaper, made by the external `matugen` tool.
     // Static themes read their JSON file; custom themes ("custom:<id>") read ~/.config/wernixshell/themes/<id>.json.

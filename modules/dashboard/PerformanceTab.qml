@@ -22,24 +22,24 @@ Item {
 
     Item {
         x: 12; y: 0; width: 756; height: 226
-        Label { text: SystemStats.cpuName; color: Theme.textDim; font.family: Theme.fontData; font.pixelSize: 12 }
+        Label { text: SystemStats.cpuName; color: Theme.textDim; font.pixelSize: 12 }
         Row { y: 22; spacing: 16
-            Label { text: Math.round(SystemStats.cpu * 100) + "%"; font.family: Theme.fontWide; font.weight: Font.Medium; font.pixelSize: 64 }
+            Label { text: Math.round(SystemStats.cpu * 100) + "%"; font.weight: Font.Medium; font.pixelSize: 64 }
             Column { anchors.bottom: parent.bottom; anchors.bottomMargin: 10
-                Label { text: SystemStats.cpuTemp > 0 ? Math.round(SystemStats.cpuTemp) + "°C" : ""; color: Theme.accent; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 26 }
-                Label { text: "processor"; color: Theme.textDim; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 14 } } }
+                Label { text: SystemStats.cpuTemp > 0 ? Math.round(SystemStats.cpuTemp) + "°C" : ""; color: Theme.accent; font.weight: Font.Medium; font.pixelSize: 22 }
+                Label { text: "processor"; color: Theme.textDim; font.pixelSize: 13 } } }
         Row { anchors.right: parent.right; y: 14; height: 84; spacing: 36
             Row { anchors.verticalCenter: parent.verticalCenter; spacing: 14; visible: tab.bat?.isPresent ?? false
                 BatteryBlob { width: 72; height: 72; anchors.verticalCenter: parent.verticalCenter; animated: true
                               value: tab.bat?.percentage ?? 0; charging: tab.bat?.state === UPowerDeviceState.Charging
                               colour: Theme.accent; track: Qt.alpha(Theme.text, 0.12); boltColour: Theme.textOnAccent }
                 Column { anchors.verticalCenter: parent.verticalCenter
-                    Label { text: Math.round((tab.bat?.percentage ?? 0) * 100) + "%"; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 24 }
-                    Label { color: Theme.textDim; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 14
+                    Label { text: Math.round((tab.bat?.percentage ?? 0) * 100) + "%"; font.weight: Font.Medium; font.pixelSize: 22 }
+                    Label { color: Theme.textDim; font.pixelSize: 13
                             text: tab.bat?.state === UPowerDeviceState.Charging ? "charging" : tab.bat?.state === UPowerDeviceState.FullyCharged ? "full" : "on battery" } } }
             Column { anchors.verticalCenter: parent.verticalCenter
-                Label { text: SystemStats.uptime; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 24 }
-                Label { text: "uptime"; color: Theme.textDim; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 14 } }
+                Label { text: SystemStats.uptime; font.weight: Font.Medium; font.pixelSize: 22 }
+                Label { text: "uptime"; color: Theme.textDim; font.pixelSize: 13 } }
         }
         CpuGraph { anchors.bottom: parent.bottom; width: parent.width; height: 96; values: SystemStats.cpuHistory }
     }
@@ -54,11 +54,11 @@ Item {
     Column {
         x: 416; y: 278; width: 352; spacing: 8
         Row { spacing: 8; Icon { text: "swap_vert"; size: 18; color: Theme.accent }
-              Label { anchors.verticalCenter: parent.verticalCenter; text: "Network"; font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 14 } }
+              Label { anchors.verticalCenter: parent.verticalCenter; text: "Network"; font.weight: Font.DemiBold; font.pixelSize: 13 } }
         Sparkline { width: parent.width; height: 84; values: SystemStats.netHistory }
         Row { spacing: 24
-            Label { text: "↓ " + tab.rate(SystemStats.netDown); font.family: Theme.fontMono; color: Theme.accent; font.pixelSize: 15 }
-            Label { text: "↑ " + tab.rate(SystemStats.netUp); font.family: Theme.fontMono; color: Theme.accent2; font.pixelSize: 15 } }
-        Label { text: tab.size(SystemStats.netTotalDown) + " down since boot"; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 12 }
+            Label { text: "↓ " + tab.rate(SystemStats.netDown); color: Theme.accent; font.pixelSize: 15 }
+            Label { text: "↑ " + tab.rate(SystemStats.netUp); color: Theme.accent2; font.pixelSize: 15 } }
+        Label { text: tab.size(SystemStats.netTotalDown) + " down since boot"; color: Theme.textDim; font.pixelSize: 12 }
     }
 }

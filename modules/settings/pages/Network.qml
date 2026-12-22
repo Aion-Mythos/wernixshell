@@ -78,7 +78,7 @@ PageBase {
                     Icon { text: page.signalIcon(row.modelData.signalStrength); size: 22; color: Theme.textDim; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
-                        Label { text: row.modelData.name; width: 260; elide: Text.ElideRight; font.pixelSize: 14 }
+                        Label { text: row.modelData.name; width: 260; elide: Text.ElideRight; font.pixelSize: 13 }
                         Label { text: row.busy ? "Connecting…" : row.modelData.connected ? "Connected" : row.modelData.known ? "Saved" : row.secured ? "Secured" : "Open"
                                 color: Theme.textDim; font.pixelSize: 12 }
                     }

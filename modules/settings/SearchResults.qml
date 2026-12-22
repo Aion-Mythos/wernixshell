@@ -54,7 +54,7 @@ Item {
                         Column {
                             x: 54; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 54 - 40
                             spacing: 1
-                            Label { text: hit.modelData.title; font.pixelSize: 14; width: parent.width; elide: Text.ElideRight }
+                            Label { text: hit.modelData.title; font.pixelSize: 13; width: parent.width; elide: Text.ElideRight }
                             Label { text: hit.modelData.description; color: Theme.textDim; font.pixelSize: 12; width: parent.width; elide: Text.ElideRight }
                             Label { text: hit.modelData.crumb; color: Theme.textDim; font.pixelSize: 11; opacity: 0.8; width: parent.width; elide: Text.ElideRight }
                         }

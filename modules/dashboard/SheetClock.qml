@@ -14,9 +14,9 @@ Column {
         // "h" only counts to 12 when AM/PM is in the same format, so the hour is cut out of "h AP".
         Label { id: time; font.family: Theme.fontClock; font.weight: Font.Medium; font.pixelSize: 96; font.letterSpacing: -4
                 text: (root.twelve ? Qt.formatTime(clock.date, "h AP").split(" ")[0] : Qt.formatTime(clock.date, "HH")) + ":" + Qt.formatTime(clock.date, "mm") }
-        Label { visible: root.twelve; anchors.baseline: time.baseline; color: Theme.accent; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 22
+        Label { visible: root.twelve; anchors.baseline: time.baseline; color: Theme.accent; font.weight: Font.DemiBold; font.pixelSize: 22
                 text: Qt.formatTime(clock.date, "AP") }
     }
-    Label { color: Theme.accent; font.family: Theme.fontScript; font.italic: true; font.pixelSize: 22
+    Label { color: Theme.accent; font.pixelSize: 22
             text: Qt.formatDate(clock.date, "dddd, d MMMM") }
 }

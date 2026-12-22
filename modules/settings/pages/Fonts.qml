@@ -1,5 +1,5 @@
-// Fonts: the main font, the clock font, the monospace font, the icon style, and whether the dashboard uses its
-// decorative typefaces. Names must be fonts installed on the system (or bundled with the shell).
+// Fonts: the main font, the clock font, the monospace font, the icon style, and whether the desktop
+// clock and lock screen use decorative typefaces. Names must be fonts installed on the system (or bundled with the shell).
 import QtQuick
 import qs.components
 import qs.config
@@ -12,7 +12,7 @@ PageBase {
     title: "Fonts"
 
     // Fonts offered in the menus: ones installed here, and the ones bundled with the shell.
-    readonly property var choices: ["JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "Hack", "IBM Plex Sans", "Rubik", "Noto Sans", "Adwaita Sans",
+    readonly property var choices: ["Adwaita Sans", "Rubik", "IBM Plex Sans", "Noto Sans", "JetBrainsMono Nerd Font", "CaskaydiaCove Nerd Font", "Hack",
                                     "Space Grotesk", "Outfit", "Bricolage Grotesque", "Syne", "IBM Plex Mono", "Space Mono", "Instrument Serif"]
     function options(current) {
         const list = page.choices.includes(current) ? page.choices : [current, ...page.choices];
@@ -25,10 +25,10 @@ PageBase {
         Column {
             id: preview
             x: 20; y: 18; width: parent.width - 40; spacing: 10
-            Label { text: "The quick brown fox, 0123456789"; font.pixelSize: 20 }
+            Label { text: "The quick brown fox, 0123456789"; font.pixelSize: 18 }
             Row { spacing: 24
-                Label { text: Qt.formatTime(new Date(), Settings.timeFormat); font.family: Theme.fontClock; font.pixelSize: 34; color: Theme.accent }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "CPU 12%   1.4 GiB/s   up 3h 10m"; font.family: Theme.fontMono; color: Theme.textDim; font.pixelSize: 14 }
+                Label { text: Qt.formatTime(new Date(), Settings.timeFormat); font.family: Theme.fontClock; font.pixelSize: 28; color: Theme.accent }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: "CPU 12%   1.4 GiB/s   up 3h 10m"; color: Theme.textDim; font.pixelSize: 13 }
                 Row { anchors.verticalCenter: parent.verticalCenter; spacing: 10
                     Icon { text: "wifi"; size: 22 } Icon { text: "volume_up"; size: 22 } Icon { text: "battery_full"; size: 22 } Icon { text: "settings"; size: 22 } } }
         }
@@ -55,6 +55,6 @@ PageBase {
     }
     SectionHeader { text: "More" }
     RowGroup {
-        NavRow { label: "Advanced"; subtext: "Your own font, monospace, icon style, dashboard"; page: "pages/FontsAdvanced.qml" }
+        NavRow { label: "Advanced"; subtext: "Your own font, monospace, icon style, decorative"; page: "pages/FontsAdvanced.qml" }
     }
 }

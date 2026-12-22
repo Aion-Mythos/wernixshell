@@ -10,7 +10,7 @@ Item {
 
     Label { anchors.centerIn: parent; visible: step.pictures.length === 0; width: 400; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
             text: "No wallpapers yet. Put pictures in " + Settings.wallpaper.dir + " and pick one in Settings > Wallpaper & style."
-            color: Theme.textDim; font.pixelSize: 14 }
+            color: Theme.textDim; font.pixelSize: 13 }
     Flickable {
         anchors.fill: parent
         visible: step.pictures.length > 0

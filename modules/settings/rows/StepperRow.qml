@@ -44,7 +44,7 @@ ConnectedRect {
                 FocusRing { active: part.activeFocus; inset: -2; radius: Theme.radius(10) }
                 HoverHandler { id: hover; enabled: part.modelData !== 0 }
                 TapHandler { id: tap; enabled: part.modelData !== 0; onTapped: part.step() }
-                Label { anchors.centerIn: parent; visible: part.modelData === 0; text: row.value + row.suffix; font.pixelSize: 14 }
+                Label { anchors.centerIn: parent; visible: part.modelData === 0; text: row.value + row.suffix; font.pixelSize: 13 }
             }
         }
     }

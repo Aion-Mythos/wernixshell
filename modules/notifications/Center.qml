@@ -32,7 +32,7 @@ Variants {
             Row {
                 id: header
                 x: 16; height: 48; width: parent.width - 32
-                Label { text: "Notifications"; font.pixelSize: 16; font.weight: Font.DemiBold
+                Label { text: "Notifications"; font.pixelSize: 15; font.weight: Font.DemiBold
                         width: parent.width - 120; anchors.verticalCenter: parent.verticalCenter }
                 // Do Not Disturb toggle
                 Pill {

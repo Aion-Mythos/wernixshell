@@ -22,6 +22,6 @@ BarButton {
     Label {
         visible: !Theme.barVertical && (button.hovered || button.charging || button.pct < 0.2)
         anchors.verticalCenter: parent.verticalCenter
-        text: Math.round(button.pct * 100) + "%"; font.family: Theme.fontMono; font.pixelSize: 12
+        text: Math.round(button.pct * 100) + "%"; font.pixelSize: 12
     }
 }

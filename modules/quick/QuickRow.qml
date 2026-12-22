@@ -41,7 +41,7 @@ Rectangle {
             width: parent.width
             plain: row.item.title ?? ""; hits: row.item.hl ?? []
             font.family: row.item.mono ? Theme.fontMono : Theme.font
-            font.pixelSize: row.item.source === "calc" ? 15 : 14
+            font.pixelSize: row.item.source === "calc" ? 15 : 13
             font.weight: row.item.source === "calc" ? Font.DemiBold : Font.Normal
             opacity: row.item.hint ? 0.8 : 1
         }

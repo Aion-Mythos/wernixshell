@@ -23,8 +23,8 @@ Item {
     }
     Column {
         anchors { left: picture.right; leftMargin: 16; right: parent.right; verticalCenter: parent.verticalCenter }
-        Label { width: parent.width; elide: Text.ElideRight; text: Quickshell.env("USER"); font.family: Theme.fontSerif; font.pixelSize: 26 }
-        Label { width: parent.width; elide: Text.ElideRight; text: Quickshell.env("XDG_CURRENT_DESKTOP") || "Wayland"; color: Theme.textDim; font.family: Theme.fontMono; font.pixelSize: 12 }
-        Label { width: parent.width; elide: Text.ElideRight; text: "up " + SystemStats.uptime; color: Theme.textDim; font.family: Theme.fontMono; font.pixelSize: 12 }
+        Label { width: parent.width; elide: Text.ElideRight; text: Quickshell.env("USER"); font.pixelSize: 22 }
+        Label { width: parent.width; elide: Text.ElideRight; text: Quickshell.env("XDG_CURRENT_DESKTOP") || "Wayland"; color: Theme.textDim; font.pixelSize: 12 }
+        Label { width: parent.width; elide: Text.ElideRight; text: "up " + SystemStats.uptime; color: Theme.textDim; font.pixelSize: 12 }
     }
 }

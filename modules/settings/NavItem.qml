@@ -28,7 +28,7 @@ Rectangle {
     Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; text: item.page.icon; size: 20
            color: item.current ? Theme.text : Theme.textDim }
     Label { x: 48; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 48 - 10
-            text: item.page.name; elide: Text.ElideRight; font.pixelSize: 14; font.weight: item.current ? Font.DemiBold : Font.Normal
+            text: item.page.name; elide: Text.ElideRight; font.pixelSize: 13; font.weight: item.current ? Font.DemiBold : Font.Normal
             color: Theme.text }
     FocusRing { active: item.activeFocus; inset: 0; radius: item.radius }
     HoverHandler { id: hover }

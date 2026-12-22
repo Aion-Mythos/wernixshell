@@ -19,9 +19,9 @@ Item {
         Column {
             anchors.verticalCenter: parent.verticalCenter
             width: 456 - 270 - sky.width - 12
-            Label { text: Weather.ready ? Weather.fmt(Weather.temperature) : "--"; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 26 }
-            Label { width: parent.width; elide: Text.ElideRight; text: Weather.ready ? Weather.sky.text : "No weather yet"; font.family: Theme.fontSerif; font.pixelSize: 15 }
-            Label { width: parent.width; elide: Text.ElideRight; text: Weather.place; color: Theme.textDim; font.family: Theme.fontCity; font.weight: Font.DemiBold; font.pixelSize: 12 }
+            Label { text: Weather.ready ? Weather.fmt(Weather.temperature) : "--"; font.weight: Font.Medium; font.pixelSize: 22 }
+            Label { width: parent.width; elide: Text.ElideRight; text: Weather.ready ? Weather.sky.text : "No weather yet"; font.pixelSize: 15 }
+            Label { width: parent.width; elide: Text.ElideRight; text: Weather.place; color: Theme.textDim; font.weight: Font.DemiBold; font.pixelSize: 12 }
         }
     }
     CalendarPopout { x: 780 - tab.edge - width; y: 4; width: 292 }

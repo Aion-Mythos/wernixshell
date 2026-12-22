@@ -25,7 +25,7 @@ Item {
         focus: true
         color: Theme.text
         selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
-        font.family: Theme.font; font.pixelSize: 16
+        font.family: Theme.font; font.pixelSize: 15
         clip: true
         cursorVisible: activeFocus
         Keys.onPressed: e => field.keyPressed(e)

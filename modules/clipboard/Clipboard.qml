@@ -51,7 +51,7 @@ Scope {
                 Row {
                     id: head
                     x: 22; y: 20; width: parent.width - 44; spacing: 12
-                    Label { id: title; anchors.verticalCenter: parent.verticalCenter; text: "Clipboard"; font.family: Theme.fontSerif; font.pixelSize: 30 }
+                    Label { id: title; anchors.verticalCenter: parent.verticalCenter; text: "Clipboard"; font.pixelSize: 28 }
                     TextBox {
                         id: search
                         anchors.verticalCenter: parent.verticalCenter
@@ -87,7 +87,7 @@ Scope {
                             id: label
                             visible: !row.modelData.isImage
                             x: 16; width: parent.width - 72; anchors.verticalCenter: parent.verticalCenter
-                            text: row.modelData.text; maximumLineCount: 3; elide: Text.ElideRight; wrapMode: Text.Wrap; font.pixelSize: 14
+                            text: row.modelData.text; maximumLineCount: 3; elide: Text.ElideRight; wrapMode: Text.Wrap; font.pixelSize: 13
                         }
                         Rectangle {
                             width: 30; height: 30; radius: 15; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }

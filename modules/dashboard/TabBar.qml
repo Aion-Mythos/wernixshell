@@ -18,7 +18,7 @@ Item {
                 width: bar.width / 4; height: bar.height
                 Column { anchors.centerIn: parent; spacing: 2
                     Icon { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.icon; size: 22; color: on ? Theme.accent : Theme.textDim }
-                    Label { text: modelData.name; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 13; color: on ? Theme.accent : Theme.text } }
+                    Label { text: modelData.name; font.weight: Font.DemiBold; font.pixelSize: 13; color: on ? Theme.accent : Theme.text } }
                 Rectangle { anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter } width: on ? parent.width * 0.5 : 0; height: 3; radius: 1.5; color: Theme.accent
                             Behavior on width { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutCubic } } }
                 TapHandler { onTapped: DashboardState.tab = index }

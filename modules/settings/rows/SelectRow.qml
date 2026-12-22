@@ -31,7 +31,7 @@ ConnectedRect {
         width: Math.min(value.implicitWidth + chevron.width + 6, row.width * 0.5); height: 28
         Label { id: value; anchors.verticalCenter: parent.verticalCenter; text: row.currentLabel
                 width: Math.min(implicitWidth, button.width - chevron.width - 6); elide: Text.ElideRight
-                color: row.menuOpen || row.hovered ? Theme.text : Theme.textDim; font.pixelSize: 14 }
+                color: row.menuOpen || row.hovered ? Theme.text : Theme.textDim; font.pixelSize: 13 }
         Icon { id: chevron; anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                text: "expand_more"; size: 20; color: value.color }
     }

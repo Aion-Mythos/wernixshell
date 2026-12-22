@@ -14,7 +14,7 @@ Column {
     Item {
         width: parent.width; height: titleLabel.implicitHeight
         Label { id: titleLabel; anchors.verticalCenter: parent.verticalCenter; text: rt.title
-                width: Math.min(implicitWidth, parent.width - (rt.resettable ? 32 : 0)); elide: Text.ElideRight; font.pixelSize: 14 }
+                width: Math.min(implicitWidth, parent.width - (rt.resettable ? 32 : 0)); elide: Text.ElideRight; font.pixelSize: 13 }
         ResetButton {
             visible: rt.resettable
             x: titleLabel.width + 6; anchors.verticalCenter: parent.verticalCenter

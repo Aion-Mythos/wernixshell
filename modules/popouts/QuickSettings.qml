@@ -33,7 +33,7 @@ Column {
             color: Theme.accent
             Row { anchors.centerIn: parent; spacing: 8
                   Icon { anchors.verticalCenter: parent.verticalCenter; text: "settings"; size: 20; color: Theme.textOnAccent }
-                  Label { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; color: Theme.textOnAccent; font.pixelSize: 14 } }
+                  Label { anchors.verticalCenter: parent.verticalCenter; text: "Settings"; color: Theme.textOnAccent; font.pixelSize: 13 } }
             Rectangle { anchors.fill: parent; radius: parent.radius; color: Qt.alpha(Theme.textOnAccent, hover.hovered ? 0.1 : 0) }
             HoverHandler { id: hover }
             TapHandler { onTapped: { SettingsState.open = true; PopoutState.close(); } }

@@ -35,7 +35,7 @@ Item {
     Rectangle {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 46; radius: Theme.radius(14); color: Theme.surfaceHigh
-        Label { anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter } text: "Also show this clock on the desktop"; font.pixelSize: 14 }
+        Label { anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter } text: "Also show this clock on the desktop"; font.pixelSize: 13 }
         Toggle { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
                  checked: Settings.desktop.clock && Settings.desktop.clockStyle === Settings.lock.clockStyle
                  onToggled: v => Settings.setMany("desktop", v ? { clock: true, clockStyle: Settings.lock.clockStyle } : { clock: false }) }

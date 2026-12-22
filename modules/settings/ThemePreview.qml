@@ -19,7 +19,7 @@ Rectangle {
             Rectangle { width: 14; height: 6; radius: 3; color: Theme.accent }
             Repeater { model: 4; Rectangle { required property int index; width: 6; height: 6; radius: 3; color: index === 0 ? Theme.textDim : Theme.outline } }
         }
-        Label { anchors.centerIn: parent; text: "12:30"; font.pixelSize: 10 }
+        Label { anchors.centerIn: parent; text: "12:30"; font.pixelSize: 11 }
         Row { anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } spacing: 6
             Rectangle { width: 22; height: 8; radius: 4; color: Theme.surface }
             Rectangle { width: 22; height: 8; radius: 4; color: Theme.surface }

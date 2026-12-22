@@ -40,7 +40,7 @@ Item {
         width: parent.width - x - actionBox.width
         spacing: 1
         Label { visible: bar.crumb !== ""; width: parent.width; text: bar.crumb; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 12 }
-        Label { width: parent.width; text: bar.title; elide: Text.ElideRight; font.pixelSize: bar.crumb !== "" ? 20 : 24; font.weight: Font.DemiBold }
+        Label { width: parent.width; text: bar.title; elide: Text.ElideRight; font.pixelSize: bar.crumb !== "" ? 18 : 22; font.weight: Font.DemiBold }
         Label { visible: bar.subtitle !== ""; width: parent.width; text: bar.subtitle; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 13 }
     }
 }

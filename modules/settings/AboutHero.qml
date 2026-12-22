@@ -23,8 +23,8 @@ Glass {
     Column {
         anchors { left: mark.right; leftMargin: 18; right: parent.right; rightMargin: 24; verticalCenter: mark.verticalCenter }
         spacing: 4
-        Label { text: "WERNIX SHELL"; font.family: Theme.fontPoster; font.pixelSize: 26; font.letterSpacing: 5; elide: Text.ElideRight; width: parent.width }
-        Label { text: hero.tagline; color: Theme.textDim; font.pixelSize: 14 }
+        Label { text: "WERNIX SHELL"; font.family: Theme.fontPoster; font.pixelSize: 22; font.letterSpacing: 5; elide: Text.ElideRight; width: parent.width }
+        Label { text: hero.tagline; color: Theme.textDim; font.pixelSize: 13 }
     }
     Row {
         anchors { left: parent.left; leftMargin: 24; bottom: parent.bottom; bottomMargin: 22 }
@@ -36,7 +36,7 @@ Glass {
                 height: 28; width: chip.implicitWidth + 24; radius: 14
                 color: Qt.alpha(Theme.text, 0.10)
                 border { width: 1; color: Qt.alpha(Theme.text, 0.10) }
-                Label { id: chip; anchors.centerIn: parent; text: modelData; font.family: Theme.fontMono; font.pixelSize: 12 }
+                Label { id: chip; anchors.centerIn: parent; text: modelData; font.pixelSize: 12 }
             }
         }
     }

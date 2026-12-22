@@ -12,7 +12,7 @@ Text {
     textFormat: Text.StyledText
     color: Theme.text
     font.family: Theme.font
-    font.pixelSize: 14
+    font.pixelSize: 13
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideRight
     // `plain` is the text to show; the rich version is made from it.

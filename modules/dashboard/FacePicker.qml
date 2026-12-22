@@ -43,7 +43,7 @@ Rectangle {
     Row {
         id: head
         x: 24; y: 20; width: parent.width - 48; spacing: 12
-        Label { anchors.verticalCenter: parent.verticalCenter; text: picker.cropSource === "" ? "Choose your picture" : "Crop your picture"; font.family: Theme.fontSerif; font.pixelSize: 30; width: 290 }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: picker.cropSource === "" ? "Choose your picture" : "Crop your picture"; font.pixelSize: 28; width: 290 }
         Rectangle { width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh      // up one folder
             Icon { anchors.centerIn: parent; text: "arrow_upward"; size: 18 }
             TapHandler { onTapped: picker.go(picker.dir.replace(/\/[^\/]+\/?$/, "") || "/") } }

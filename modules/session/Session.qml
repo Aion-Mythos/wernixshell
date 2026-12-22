@@ -79,7 +79,7 @@ Scope {
                             anchors.centerIn: parent; spacing: 14
                             Icon { anchors.horizontalCenter: parent.horizontalCenter; text: tile.modelData.icon; size: 54; color: tile.ink }
                             Label { anchors.horizontalCenter: parent.horizontalCenter; text: tile.armedNow ? "Press again" : tile.modelData.label
-                                    color: tile.ink; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 17 }
+                                    color: tile.ink; font.weight: Font.DemiBold; font.pixelSize: 18 }
                         }
                     }
                 }

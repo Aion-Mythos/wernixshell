@@ -20,6 +20,6 @@ ConnectedRect {
     RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter
               width: parent.width - 32 - chevron.width - (valueText.visible ? valueText.width + 8 : 0) - 8; title: row.label; subtext: row.subtext }
     Label { id: valueText; visible: row.value !== ""; anchors { right: chevron.left; rightMargin: 4; verticalCenter: parent.verticalCenter }
-            width: Math.min(implicitWidth, row.width * 0.3); elide: Text.ElideRight; text: row.value; color: Theme.textDim; font.pixelSize: 14 }
+            width: Math.min(implicitWidth, row.width * 0.3); elide: Text.ElideRight; text: row.value; color: Theme.textDim; font.pixelSize: 13 }
     Icon { id: chevron; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: "chevron_right"; size: 22; color: Theme.textDim }
 }

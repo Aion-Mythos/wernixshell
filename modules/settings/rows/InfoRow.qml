@@ -16,5 +16,5 @@ ConnectedRect {
     RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - (valueText.visible ? Math.min(valueText.implicitWidth, parent.width * 0.5) + 12 : 0); title: row.label; subtext: row.subtext }
     Label { id: valueText; visible: row.value !== ""; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
             width: Math.min(implicitWidth, parent.width * 0.5); elide: Text.ElideRight; horizontalAlignment: Text.AlignRight
-            text: row.value; color: Theme.textDim; font.pixelSize: 14 }
+            text: row.value; color: Theme.textDim; font.pixelSize: 13 }
 }

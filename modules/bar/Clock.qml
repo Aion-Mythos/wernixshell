@@ -17,7 +17,7 @@ Item {
         visible: !Theme.barVertical
         spacing: 10
         Label { id: time; text: Qt.formatTime(clock.date, Settings.timeFormat); font.family: Theme.fontClock; font.weight: Font.DemiBold; font.pixelSize: 15 }
-        Label { anchors.baseline: time.baseline; text: Qt.formatDate(clock.date, "ddd d MMM"); font.family: Theme.fontScript; font.italic: true; font.pixelSize: 12; color: Theme.textDim }
+        Label { anchors.baseline: time.baseline; text: Qt.formatDate(clock.date, "ddd d MMM"); font.pixelSize: 12; color: Theme.textDim }
     }
     Column {
         id: column

@@ -97,7 +97,7 @@ Singleton {
             rounding: 1,                                            // 0..1.5: multiplies the corner radius of panels and tiles
             borderWidth: 1                                          // 0..3 px: outline around panels
         },        // 1 = normal, 2 = twice as fast
-        fonts: { main: "JetBrainsMono Nerd Font", clock: "Rubik", mono: "CaskaydiaCove Nerd Font", icons: "Material Symbols Rounded", extras: true },   // see Settings > Fonts
+        fonts: { main: "Adwaita Sans", clock: "Adwaita Sans", mono: "CaskaydiaCove Nerd Font", icons: "Material Symbols Rounded", extras: true },   // see Settings > Fonts
         region: { clock: "24", dataUnits: "binary" },                 // clock "24" | "12"; data sizes "binary" (KiB) | "decimal" (KB)
         weather: { mode: "auto", city: "", latitude: null, longitude: null, units: "metric" },   // auto = found from your internet address
         bar: { height: 36, style: "islands", position: "bottom" }                                         // bar height in pixels; the contents scale with it
@@ -185,7 +185,7 @@ Singleton {
         readonly property string clock: family(root.get("fonts", "clock"))        // the clock and big numbers
         readonly property string mono: family(root.get("fonts", "mono"))          // small data (times, speeds, names of hardware)
         readonly property string icons: root.get("fonts", "icons")        // the icon font
-        readonly property bool extras: root.get("fonts", "extras")        // the dashboard's decorative typefaces
+        readonly property bool extras: root.get("fonts", "extras")        // decorative typefaces on the desktop clock and lock screen
     }
     readonly property QtObject region: QtObject {
         readonly property string clock: root.get("region", "clock")

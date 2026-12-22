@@ -1,5 +1,5 @@
 // Loads the bundled fonts (assets/fonts) the shell needs now, and each further one the first time a setting calls
-// for it: a desktop clock style or clock font, the dashboard typefaces, the lock screen. Before, shell.qml loaded
+// for it: a desktop clock style or clock font, the decorative typefaces, the lock screen. Before, shell.qml loaded
 // all of them at startup. Loading a file registers its family with Qt. Text that already asks for that family is laid
 // out again only at its window's next repaint, so each font must load before its text first shows, or together with
 // the setting that changes the text's family (which repaints anyway). The desktop clock, whose fonts wait for
@@ -15,13 +15,13 @@ Singleton {
     id: root
 
     // The families in use. Until shell.json is read only the ones the bar shows at once (main, clock, monospace,
-    // icons, and the script face of its date); the rest wait for your settings so a default you changed is not
+    // icons); the rest wait for your settings so a default you changed is not
     // loaded for nothing. Whatever shows before shell.json is read must be in this first list (see above).
     readonly property var families: {
-        const f = [Theme.font, Theme.fontClock, Theme.fontMono, Theme.fontIcons, Theme.fontScript];
+        const f = [Theme.font, Theme.fontClock, Theme.fontMono, Theme.fontIcons];
         if (!Settings.ready) return f;
-        // The dashboard typefaces, or the main font again when they are off (Settings > Fonts).
-        f.push(Theme.fontDisplay, Theme.fontSerif, Theme.fontScript, Theme.fontHeading, Theme.fontWide, Theme.fontCity, Theme.fontLight, Theme.fontDramatic);
+        // The decorative typefaces, or the main font again when they are off (Settings > Fonts).
+        f.push(Theme.fontDisplay, Theme.fontSerif, Theme.fontScript, Theme.fontHeading, Theme.fontDramatic);
         f.push(Theme.fontPoster);                                                // the About page title: loaded before Settings opens
         if (Settings.lock.enabled) f.push(Theme.fontSub);                       // the lock screen, ready before it is needed
         if (Settings.desktop.clock)

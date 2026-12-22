@@ -47,7 +47,7 @@ Variants {
                                color: toast.modelData.kind === "warning" ? Theme.error : Theme.accent }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
-                            Label { text: toast.modelData.title; font.pixelSize: 14; font.weight: Font.Medium }
+                            Label { text: toast.modelData.title; font.pixelSize: 13; font.weight: Font.Medium }
                             Label { visible: text !== ""; text: toast.modelData.body; color: Theme.textDim; font.pixelSize: 12 }
                         }
                     }

@@ -23,7 +23,7 @@ Item {
         color: Theme.text
         selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
         font.family: Theme.font
-        font.pixelSize: 17
+        font.pixelSize: 18
         clip: true
         Text {   // placeholder
             visible: !input.text

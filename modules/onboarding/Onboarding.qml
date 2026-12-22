@@ -39,7 +39,7 @@ FloatingWindow {
                                                       Behavior on width { NumberAnimation { duration: Theme.dur(160) } } } }
         }
         Label { id: heading; anchors { top: dots.bottom; topMargin: 22; horizontalCenter: parent.horizontalCenter }
-                visible: win.step > 0 && win.step < win.last; text: win.steps[win.step].title; font.pixelSize: 24; font.weight: Font.DemiBold }
+                visible: win.step > 0 && win.step < win.last; text: win.steps[win.step].title; font.pixelSize: 22; font.weight: Font.DemiBold }
 
         Loader {
             id: body
@@ -51,7 +51,7 @@ FloatingWindow {
             id: footer
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: 44
-            Label { anchors.verticalCenter: parent.verticalCenter; visible: win.step < win.last; text: "Skip for now"; color: Theme.textDim; font.pixelSize: 14
+            Label { anchors.verticalCenter: parent.verticalCenter; visible: win.step < win.last; text: "Skip for now"; color: Theme.textDim; font.pixelSize: 13
                     TapHandler { onTapped: OnboardingState.finish() } }
             Row {
                 anchors.right: parent.right; spacing: 10

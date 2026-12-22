@@ -75,7 +75,7 @@ Scope {
                 Row {
                     id: head
                     x: 28; y: 22; width: parent.width - 56; spacing: 14
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Keyboard shortcuts"; font.family: Theme.fontSerif; font.pixelSize: 34; width: 360 }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Keyboard shortcuts"; font.pixelSize: 28; width: 360 }
                     TextBox {
                         id: search
                         anchors.verticalCenter: parent.verticalCenter
@@ -98,7 +98,7 @@ Scope {
                                 id: group
                                 required property var modelData
                                 width: groupsColumn.width; spacing: 10
-                                Label { text: group.modelData.name; font.family: Theme.fontHeading; font.weight: Font.DemiBold; font.pixelSize: 17; color: Theme.accent }
+                                Label { text: group.modelData.name; font.weight: Font.DemiBold; font.pixelSize: 18; color: Theme.accent }
                                 Flow {
                                     width: parent.width; spacing: 8
                                     Repeater {
@@ -108,7 +108,7 @@ Scope {
                                             required property var modelData
                                             width: (group.width - 8) / 2; height: 50
                                             radius: Theme.radius(18); glassLevel: 0.7
-                                            Label { x: 16; width: parent.width - keysRow.width - 40; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData.title; elide: Text.ElideRight; font.pixelSize: 14 }
+                                            Label { x: 16; width: parent.width - keysRow.width - 40; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData.title; elide: Text.ElideRight; font.pixelSize: 13 }
                                             Row {
                                                 id: keysRow
                                                 anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -125,7 +125,7 @@ Scope {
                                                                 height: 26; width: Math.max(26, cap.implicitWidth + 14); radius: 8
                                                                 color: Theme.surfaceHigh
                                                                 border { width: 1; color: Qt.alpha(Theme.text, 0.12) }
-                                                                Label { id: cap; anchors.centerIn: parent; text: parent.modelData; font.family: Theme.fontMono; font.pixelSize: 11 }
+                                                                Label { id: cap; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: 11 }
                                                             }
                                                         }
                                                     }
