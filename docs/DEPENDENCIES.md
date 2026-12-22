@@ -29,7 +29,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Function | Package | What happens without it |
 |---|---|---|
 | Wi-Fi, network indicator, Network page | `networkmanager` (service running) | the page and indicator stay empty |
-| Bluetooth page | `bluez` (service `bluetooth` running) | the page stays empty |
+| Bluetooth page | `bluez` (service `bluetooth` running), `bluez-utils` for pairing | the page stays empty; new devices do not pair |
 | Volume, Sound page, bar volume | `pipewire`, `wireplumber` | no volume control |
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |
 | Power profiles in the battery popout | `power-profiles-daemon` | the profile buttons do nothing |
@@ -64,7 +64,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 
 ```bash
 sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpeg \
-  networkmanager bluez pipewire wireplumber upower power-profiles-daemon brightnessctl systemd pam \
+  networkmanager bluez bluez-utils pipewire wireplumber upower power-profiles-daemon brightnessctl systemd pam \
   wl-clipboard cliphist curl ffmpeg cava matugen xdg-utils glib2 papirus-icon-theme
 sudo systemctl enable --now NetworkManager bluetooth upower
 ```

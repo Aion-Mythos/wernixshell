@@ -26,6 +26,7 @@ depends=(
   'wireplumber'
   'upower'                     # battery
   'bluez'                      # Bluetooth page
+  'bluez-utils'                # bluetoothctl, the pairing agent
   'brightnessctl'              # brightness slider
   'wl-clipboard'               # launcher calculator: copy result
   'systemd'                    # lock and sleep actions (loginctl, systemctl)

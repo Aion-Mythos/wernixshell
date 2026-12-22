@@ -2,6 +2,7 @@
 // shortcut: uses simple "just works" pairing; a device that asks for a PIN may fail to pair here.
 import QtQuick
 import Quickshell.Bluetooth
+import Quickshell.Io
 import qs.components
 import qs.modules.settings
 import qs.modules.settings.rows
@@ -17,6 +18,18 @@ PageBase {
         (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name)) : []
 
     Component.onDestruction: if (adapter) adapter.discovering = false     // stop scanning when leaving the page
+    Connections {                                                         // ...or closing Settings, which keeps the page loaded
+        target: SettingsState
+        function onOpenChanged() { if (!SettingsState.open && page.adapter) page.adapter.discovering = false; }
+    }
+
+    // BlueZ refuses to pair without an agent, and Quickshell has none, so bluetoothctl is it while this page is open.
+    // It says yes only to pairing started here: nobody answers its prompt when a stranger asks.
+    Process {
+        running: SettingsState.open && (page.adapter?.enabled ?? false)
+        command: ["bluetoothctl", "--agent", "NoInputNoOutput"]
+        stdinEnabled: true                                                // it quits when its input closes
+    }
 
     function glyph(icon) {
         return icon.includes("headphone") || icon.includes("headset") ? "headphones"
@@ -96,7 +109,10 @@ PageBase {
                     SettingsButton {
                         visible: !row.modelData.connected
                         text: row.modelData.paired ? "Connect" : "Pair"
-                        onClicked: row.modelData.paired ? row.modelData.connect() : row.modelData.pair()
+                        onClicked: {
+                            row.modelData.trusted = true;                 // lets it reconnect by itself later
+                            if (row.modelData.paired) row.modelData.connect(); else row.modelData.pair();
+                        }
                     }
                 }
             }

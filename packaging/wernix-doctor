@@ -27,6 +27,7 @@ ok "all fonts the shell uses are bundled in assets/fonts (nothing to install)"
 section "Network, Bluetooth, sound, power"
 need_svc NetworkManager networkmanager
 need_svc bluetooth bluez
+need_bin bluetoothctl "pairing Bluetooth devices" bluez-utils
 bin wpctl && ok "wireplumber / pipewire" || bad "pipewire, wireplumber" "volume and sound page" pipewire
 bin wpctl || missing+=(wireplumber)
 need_svc upower upower
