@@ -1,7 +1,7 @@
 .pragma library
 // The six bar styles, in the order the pickers show them. Drawn by modules/bar.
 const list = [
-    { value: "islands", label: "Islands" },         // a capsule per group
+    { value: "islands", label: "Islands" },         // three groups joined to the screen edge
     { value: "pill", label: "Pill" },               // one long capsule
     { value: "floating", label: "Floating" },       // a slab with soft corners, set in from the edges
     { value: "straight", label: "Straight" },       // edge to edge

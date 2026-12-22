@@ -1,6 +1,6 @@
 // Everything in the bar, for all six styles and all four screen edges. It is laid out for a 36 px bar and scaled to
 // fit, so everything grows together. The preview in Settings shows this same item.
-//   islands: a capsule per group. pill, floating, straight: one backing (BarBacking) behind the three groups.
+//   islands: three groups joined to the screen edge, the outer two in the corners. pill, floating, straight: one backing (BarBacking) behind the three groups.
 //   dock: everything in one centred capsule. notch: the dock, joined to the screen edge.
 import QtQuick
 import qs.config
@@ -29,16 +29,18 @@ Item {
     Component { id: apart
         Item {
             id: ends
-            readonly property int inset: ({ floating: 14, straight: 0 })[bar.style] ?? 6      // from the ends of the screen
+            readonly property int inset: ({ pill: 6, floating: 14 })[bar.style] ?? 0          // from the ends of the screen
             Island {
                 x: bar.vertical ? (parent.width - width) / 2 : ends.inset
                 y: bar.vertical ? ends.inset : (parent.height - height) / 2
+                first: true; padding: bar.style === "islands" ? 10 : 6
                 BarStart {}
             }
-            Island { anchors.centerIn: parent; padding: 12; Clock {} }
+            Island { anchors.centerIn: parent; padding: 14; Clock {} }
             Island {
                 x: bar.vertical ? (parent.width - width) / 2 : parent.width - width - ends.inset
                 y: bar.vertical ? parent.height - height - ends.inset : (parent.height - height) / 2
+                last: true; padding: bar.style === "islands" ? 10 : 6
                 BarEnd {}
             }
         }
