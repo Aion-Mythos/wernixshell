@@ -21,14 +21,15 @@ Singleton {
     function sh(script, args) { Quickshell.execDetached(["sh", "-c", script].concat(["sh"], args ?? [])); }
 
     // Write a file we generate. A file of yours with the same name is backed up first (once).
+    // An unchanged file is left alone: GTK apps watch colors.css, and Spotify crashes when it is written.
     function put(path, text) {
         sh('f="$1"; mkdir -p "$(dirname "$f")"; ' +
            'if [ -e "$f" ] && ! grep -q wernixshell-managed "$f" && [ ! -e "$f.wernixshell.bak" ]; then cp "$f" "$f.wernixshell.bak"; fi; ' +
-           'printf %s "$2" > "$f"', [path, text]);
+           'printf %s "$2" | cmp -s - "$f" || printf %s "$2" > "$f"', [path, text]);
     }
     // Make sure one of your config files contains `line` (added at the end if missing). Backs the file up first.
     function ensureLine(path, line) {
-        sh('f="$1"; mkdir -p "$(dirname "$f")"; touch "$f"; cp -n "$f" "$f.wernixshell.bak"; ' +
+        sh('f="$1"; mkdir -p "$(dirname "$f")"; [ -e "$f" ] || touch "$f"; cp -n "$f" "$f.wernixshell.bak"; ' +
            'grep -qxF "$2" "$f" || printf "\\n%s\\n" "$2" >> "$f"', [path, line]);
     }
 

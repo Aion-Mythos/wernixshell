@@ -48,7 +48,8 @@ Item {
             x: 16; y: 16; spacing: 14
             ClippingRectangle {
                 width: 64; height: 64; radius: Theme.radius(16); color: Theme.surfaceHigh
-                Image { anchors.fill: parent; source: widget.player?.trackArtUrl ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(128, 128) }
+                // cache: false for the same reason as in ScallopCover.qml
+                Image { anchors.fill: parent; source: widget.player?.trackArtUrl ?? ""; cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(128, 128) }
                 Icon { anchors.centerIn: parent; visible: !(widget.player?.trackArtUrl); text: "music_note"; size: 28; color: Theme.textDim }
             }
             Column {
