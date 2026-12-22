@@ -58,7 +58,7 @@ for style in ["Outlined", "Rounded", "Sharp"]:
                     lig["".join(rev.get(g, "?") for g in [first] + l.Component)] = l.LigGlyph
     want = sorted(n for n in lig if n in used)
     chars = sorted({c for n in want for c in n})
-    opts = subset.Options(); opts.layout_features = ["*"]; opts.name_IDs = ["*"]; opts.layout_closure = False; opts.notdef_outline = True
+    opts = subset.Options(); opts.layout_features = ["*"]; opts.name_IDs = ["*"]; opts.layout_closure = False; opts.notdef_outline = True; opts.retain_gids = True   # same glyph numbers as an installed copy
     s = subset.Subsetter(opts); s.populate(unicodes=[ord(c) for c in chars], glyphs=[lig[n] for n in want]); s.subset(f)
     save(f, f"material-symbols-{style.lower()}.woff2")
     print(f"{style}: {len(want)} icons kept")
