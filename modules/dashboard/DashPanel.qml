@@ -7,7 +7,10 @@ import qs.services
 Item {
     id: root
     property string screenName
-    property real shown: DashboardState.open ? 1 : 0          // 0 = the bar's clock, 1 = the full panel
+    // Building the tabs and showing the window takes a moment. Until the first frame is on the screen the bar keeps its
+    // clock and nothing moves, so the start of the growth is not lost.
+    property bool ready: false
+    property real shown: DashboardState.open && ready ? 1 : 0          // 0 = the bar's clock, 1 = the full panel
     Behavior on shown { NumberAnimation { duration: Theme.dur(380); easing.type: Easing.OutCubic } }
 
     readonly property real unit: Theme.barHeight / 36          // the bar is laid out for 36 px and scaled (Bar.qml)
@@ -38,6 +41,11 @@ Item {
         from = Qt.rect(cx - w / 2, cy - h / 2, w, h);
     }
     Connections { target: DashboardState; function onOpenChanged() { root.measure(); } }
+    Connections {
+        target: root.Window.window
+        enabled: !root.ready
+        function onFrameSwapped() { if (DashboardState.open) root.ready = true; }
+    }
     Component.onCompleted: measure()
 
     Rectangle {

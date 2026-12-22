@@ -40,9 +40,13 @@ Scope {
             Shortcut { sequence: "Escape"; enabled: DashboardState.open; onActivated: DashboardState.open = false }
             // Sized from the screen: this window has no size of its own until it first shows, and the clock is measured before that.
             DashPanel { id: panel; width: win.modelData.width; height: win.modelData.height; screenName: win.modelData.name }
-            onVisibleChanged: {
-                if (visible) DashboardState.grownOn = modelData.name;
-                else if (DashboardState.grownOn === modelData.name) DashboardState.grownOn = "";
+            onVisibleChanged: if (!visible) panel.ready = false
+            Connections {
+                target: panel
+                function onReadyChanged() {
+                    if (panel.ready) DashboardState.grownOn = win.modelData.name;
+                    else if (DashboardState.grownOn === win.modelData.name) DashboardState.grownOn = "";
+                }
             }
         }
     }
