@@ -67,8 +67,17 @@ Scope {
         onError: { lock.fprintReady = false; lock.fprintHint = ""; }     // no reader, no fprintd: the fingerprint quietly turns itself off
     }
 
+    // A process started with "no new privileges" (from some sandboxed apps, and everything they start) can never check a
+    // password: PAM's setuid helper cannot read it, so even the right one is "wrong". Locking then would trap you.
+    FileView { id: procStatus; path: "/proc/self/status"; blockLoading: true }
+    function canCheckPassword() { return !/^NoNewPrivs:\s*1/m.test(procStatus.text()); }
+
     function lockNow() {
         if (!Settings.lock.enabled) return;          // the master switch
+        if (!canCheckPassword()) {
+            Toasts.show("lock_open", "Not locked", "This shell cannot check passwords. Restart it from Hyprland.", "warning");
+            return;
+        }
         testMode = false; autoUnlock.stop();         // a real lock never unlocks by itself
         notice = ""; checking = false; unlocking = false;
         primaryName = pickPrimary();

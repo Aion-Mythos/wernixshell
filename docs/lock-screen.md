@@ -68,9 +68,17 @@ colour). To get back in:
    ```
    loginctl unlock-session
    ```
-   or start the shell again with `hyprctl --instance 0 dispatch exec "qs -c wernixshell -n -d"` and unlock it.
+   or start the shell again with `hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("qs -c wernixshell -n -d")'` and unlock it.
 2. If Hyprland itself refuses a new lock client, run
    `hyprctl --instance 0 'keyword misc:allow_session_lock_restore 1'` from the console first.
+
+**"Not locked: This shell cannot check passwords"**: the shell was started from an app that forbids new privileges (some
+sandboxed apps do, and everything started from them inherits it). PAM then rejects even the right password, and three tries
+block the account for a while, also for `sudo` and the console. So the shell refuses to lock. Restart it from Hyprland:
+
+```
+qs -c wernixshell kill; sleep 2; hyprctl dispatch 'hl.dsp.exec_cmd("qs -c wernixshell -n -d")'
+```
 
 Test it for the first time with a text console already open and logged in, so you can always get out.
 
