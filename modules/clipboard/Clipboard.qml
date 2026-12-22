@@ -91,11 +91,11 @@ Scope {
                 Row {
                     id: head
                     x: 22; y: 20; width: parent.width - 44; spacing: 12
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Clipboard"; font.family: Theme.fontSerif; font.pixelSize: 30; width: 150 }
+                    Label { id: title; anchors.verticalCenter: parent.verticalCenter; text: "Clipboard"; font.family: Theme.fontSerif; font.pixelSize: 30 }
                     TextBox {
                         id: search
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 150 - 12 - 104 - 12
+                        width: parent.width - title.width - 12 - 104 - 12
                         onTextChanged: board.query = text
                         Connections { target: ClipboardState; function onOpenChanged() { if (ClipboardState.open) { search.text = ""; search.focusInput(); } } }
                     }
