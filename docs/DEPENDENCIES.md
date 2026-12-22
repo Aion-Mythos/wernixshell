@@ -39,7 +39,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Launcher calculator copy, clipboard, About "Copy" | `wl-clipboard` | copy buttons do nothing |
 | Clipboard history (Super+V) | `cliphist`, plus autostart `wl-paste --watch cliphist store` | the history is empty |
 | Weather, lyrics, location lookup | `curl` and an internet connection | no weather or lyrics |
-| Thumbnails of video wallpapers | `ffmpeg` | video tiles show no preview |
+| Wallpaper thumbnails in Settings | `ffmpeg` | the tiles stay blank (they still work) |
 | Music visualiser on the desktop | `cava` | no bars |
 | Dynamic theme (colours from the wallpaper) | `matugen` | the Dynamic theme is unavailable; the other themes work |
 | Open folder, open links | `xdg-utils` | the buttons do nothing |

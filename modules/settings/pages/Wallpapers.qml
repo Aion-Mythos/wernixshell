@@ -1,68 +1,73 @@
-// Wallpapers (images): pick one, favourites, random, slideshow, fit mode; adding images is the box at the top.
+// Wallpapers: add pictures and videos, pick one from the grid. The few options are for the wallpaper in use, so the
+// video ones only show while a video is the wallpaper. Speed, volume and dim stay in shell.json (wallpaper.video*).
 import QtQuick
-import Quickshell
-import qs.components
 import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
 
 PageBase {
+    id: page
     title: "Wallpapers"
 
-    AddFiles { kind: "image" }
+    readonly property bool video: Wallpapers.isVideo(Wallpapers.current)
+    // Pictures and videos keep their own timer and fit.
+    readonly property string timerKey: video ? "videoPlaylist" : "slideshow"
+    readonly property string fitKey: video ? "videoFill" : "fill"
 
-    SectionHeader { text: "Change" }
+    AddFiles {}
+
     RowGroup {
-        ActionRow {
-            settingId: "wall.random"
-            label: "Random wallpaper"
-            buttonText: "Shuffle"
-            onActivated: Wallpapers.random(false)
+        SelectRow {
+            settingPath: "wallpaper." + page.fitKey
+            settingId: "wall.fill"
+            label: "Fit"
+            options: [{ value: "fill", label: "Fill" }, { value: "fit", label: "Fit" }, { value: "stretch", label: "Stretch" }]
+                     .concat(page.video ? [] : [{ value: "centre", label: "Centre" }, { value: "tile", label: "Tile" }])
+            current: Settings.wallpaper[page.fitKey]
+            onPicked: v => Settings.set("wallpaper", page.fitKey, v)
         }
         ToggleRow {
-            settingPath: "wallpaper.slideshow"
+            settingPath: "wallpaper." + page.timerKey
             settingId: "wall.slideshow"
-            text: "Slideshow"; subtext: "Change automatically."
-            checked: Settings.wallpaper.slideshow
-            onToggled: v => Settings.set("wallpaper", "slideshow", v)
+            text: "Change automatically"
+            checked: Settings.wallpaper[page.timerKey]
+            onToggled: v => Settings.set("wallpaper", page.timerKey, v)
         }
         SelectRow {
+            settingPath: "wallpaper." + page.timerKey + "Minutes"
             settingId: "wall.every"
-            settingPath: "wallpaper.slideshowMinutes"
-            visible: Settings.wallpaper.slideshow
-            label: "Change every"
+            visible: Settings.wallpaper[page.timerKey]
+            label: "Every"
             options: [5, 15, 30, 60, 180, 360].map(m => ({ value: m, label: m < 60 ? m + " minutes" : (m / 60) + (m === 60 ? " hour" : " hours") }))
-            current: Settings.wallpaper.slideshowMinutes
-            onPicked: v => Settings.set("wallpaper", "slideshowMinutes", v)
+            current: Settings.wallpaper[page.timerKey + "Minutes"]
+            onPicked: v => Settings.set("wallpaper", page.timerKey + "Minutes", v)
         }
-        SelectRow {
-            settingId: "wall.pick"
-            settingPath: "wallpaper.slideshowFavourites"
-            visible: Settings.wallpaper.slideshow
-            label: "Pick from"; subtext: "All or favourites."
-            options: [{ value: false, label: "All images" }, { value: true, label: "Favourites" }]
-            current: Settings.wallpaper.slideshowFavourites
-            onPicked: v => Settings.set("wallpaper", "slideshowFavourites", v)
+        ToggleRow {
+            settingPath: "wallpaper.videoPaused"
+            settingId: "live.play"
+            visible: page.video
+            text: "Play video"
+            checked: !Settings.wallpaper.videoPaused
+            onToggled: v => Settings.set("wallpaper", "videoPaused", !v)
         }
-        SelectRow {
-            settingPath: "wallpaper.fill"
-            settingId: "wall.fill"
-            label: "Fit mode"; subtext: "Fill, fit, stretch…"
-            options: [{ value: "fill", label: "Fill (crop)" }, { value: "fit", label: "Fit" }, { value: "stretch", label: "Stretch" },
-                      { value: "centre", label: "Centre" }, { value: "tile", label: "Tile" }]
-            current: Settings.wallpaper.fill
-            onPicked: v => Settings.set("wallpaper", "fill", v)
+        ToggleRow {
+            settingPath: "wallpaper.videoMuted"
+            settingId: "live.sound"
+            visible: page.video
+            text: "Sound"
+            checked: !Settings.wallpaper.videoMuted
+            onToggled: v => Settings.set("wallpaper", "videoMuted", !v)
+        }
+        ToggleRow {
+            settingPath: "wallpaper.videoPauseBattery"
+            settingId: "live.battery"
+            visible: page.video
+            text: "Pause on battery"
+            checked: Settings.wallpaper.videoPauseBattery
+            onToggled: v => Settings.set("wallpaper", "videoPauseBattery", v)
         }
     }
 
-
-    SectionHeader { visible: Settings.wallpaper.favourites.some(p => Wallpapers.images.includes(p)); text: "Favourites" }
-    WallpaperGrid { visible: paths.length > 0; paths: Wallpapers.images.filter(p => Wallpapers.isFavourite(p)) }
-
-    SectionHeader { text: Wallpapers.images.length ? "All images (" + Wallpapers.images.length + ")" : "No images in this folder yet" }
-    WallpaperGrid { paths: Wallpapers.images }
-
-    SectionHeader { visible: BundledWallpapers.files.length > 0; text: "Bundled with Wernix (" + BundledWallpapers.files.length + ")" }
-    WallpaperGrid { visible: paths.length > 0; paths: BundledWallpapers.files }
+    WallpaperGrid { paths: Wallpapers.files.concat(BundledWallpapers.files) }
 }

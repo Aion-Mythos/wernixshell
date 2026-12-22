@@ -26,15 +26,8 @@ PageBase {
                 text: Wallpapers.current.split("/").pop(); font.pixelSize: 12 }
     }
 
-    SectionHeader { text: "Wallpaper" }
     RowGroup {
-        NavRow { label: "Wallpapers"; subtext: "Images, slideshow"; page: "pages/Wallpapers.qml" }
-        NavRow { label: "Live wallpapers"; subtext: "Videos, playback"; page: "pages/LiveWallpapers.qml" }
-        ActionRow { settingId: "wall.picker"; label: "Wallpaper picker"; buttonText: "Open"; onActivated: Wallpapers.pickerOpen = true }
-    }
-
-    SectionHeader { text: "Style" }
-    RowGroup {
+        NavRow { label: "Wallpapers"; subtext: "Pictures and videos"; page: "pages/Wallpapers.qml" }
         NavRow { label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
         NavRow { label: "Bar"; subtext: "Position, style, size"; page: "pages/BarPage.qml" }
         NavRow { label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }

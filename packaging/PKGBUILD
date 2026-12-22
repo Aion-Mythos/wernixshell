@@ -18,7 +18,7 @@ depends=(
   'power-profiles-daemon'      # power profiles in the battery popout
   'cliphist'                   # clipboard history
   'curl'                       # weather and lyrics
-  'ffmpeg'                     # thumbnails of video wallpapers
+  'ffmpeg'                     # wallpaper thumbnails in Settings
   'xdg-utils'                  # open folders and links
   'glib2'                      # gio trash, gsettings
   'networkmanager'             # Wi-Fi page and the bar network indicator (nmcli)

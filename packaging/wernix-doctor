@@ -40,7 +40,7 @@ section "Features"
 need_bin wl-copy "launcher calculator, clipboard, About copy" wl-clipboard
 need_bin cliphist "clipboard history (also start: wl-paste --watch cliphist store)" cliphist
 need_bin curl "weather, lyrics" curl
-need_bin ffmpeg "video wallpaper thumbnails" ffmpeg
+need_bin ffmpeg "wallpaper thumbnails" ffmpeg
 need_bin cava "music visualiser" cava
 need_bin matugen "Dynamic theme from the wallpaper" matugen
 need_bin xdg-open "Open folder / links" xdg-utils

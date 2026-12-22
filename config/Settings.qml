@@ -46,8 +46,7 @@ Singleton {
             dir: "~/Pictures/Wallpapers",
             visualiser: true,                                       // bars at the bottom of the desktop that move with the music
             fill: "fill",                                           // "fill" (crop) | "fit" | "stretch" | "centre" | "tile"
-            favourites: [],                                         // wallpaper paths you starred
-            slideshow: false, slideshowMinutes: 30, slideshowFavourites: false,   // change wallpaper on a timer
+            slideshow: false, slideshowMinutes: 30,   // change wallpaper on a timer
             videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
             videoPauseFullscreen: true, videoPauseBattery: true,    // save power: pause while a window is fullscreen / on battery
             videoVolume: 0.5, videoFill: "fill", videoDim: 0,          // sound level, how the video fills the screen, darkening over it (0..0.7)
@@ -149,10 +148,8 @@ Singleton {
     readonly property QtObject wallpaper: QtObject {
         readonly property string dir: root.get("wallpaper", "dir")
         readonly property string fill: root.get("wallpaper", "fill")
-        readonly property var favourites: root.get("wallpaper", "favourites")
         readonly property bool slideshow: root.get("wallpaper", "slideshow")
         readonly property int slideshowMinutes: root.get("wallpaper", "slideshowMinutes")
-        readonly property bool slideshowFavourites: root.get("wallpaper", "slideshowFavourites")
         readonly property bool videoPaused: root.get("wallpaper", "videoPaused")
         readonly property bool videoMuted: root.get("wallpaper", "videoMuted")
         readonly property real videoSpeed: root.get("wallpaper", "videoSpeed")

@@ -1,4 +1,4 @@
-// The add box at the top of the wallpaper pages: one Add button opens a file chooser, the picked files are listed for
+// The add box at the top of the Wallpapers page: one Add button opens a file chooser, the picked files are listed for
 // a yes/no, and on yes they are copied into the wallpaper folder (the grid below picks them up by itself).
 // Files can also be dragged onto the box. The line at the bottom says where they are stored.
 import QtQuick
@@ -10,9 +10,8 @@ import qs.services
 
 Rectangle {
     id: box
-    property string kind: "image"   // "image" or "video"
     property var pending: []         // picked files waiting for the yes/no
-    readonly property string noun: kind === "video" ? "videos" : "images"
+    readonly property string count: pending.length + (pending.length === 1 ? " wallpaper" : " wallpapers")
 
     width: parent?.width ?? 400
     height: col.implicitHeight + 32
@@ -22,23 +21,22 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
 
     function ask(paths) {
-        const re = kind === "video" ? /\.(mp4|webm|mkv)$/i : /\.(jpe?g|png|webp)$/i;
-        pending = paths.filter(p => re.test(p));
-        if (!pending.length) Toasts.show("block", "Nothing to add", "Pick " + (kind === "video" ? ".mp4, .webm or .mkv" : ".jpg, .png or .webp") + " files.");
+        pending = paths.filter(p => /\.(jpe?g|png|webp|mp4|webm|mkv)$/i.test(p));
+        if (!pending.length) Toasts.show("block", "Nothing to add", "Pick a picture or an mp4, webm or mkv video.");
     }
     function confirm() {
         Wallpapers.add(pending);
-        Toasts.show("check_circle", "Added " + pending.length + " " + (pending.length === 1 ? noun.slice(0, -1) : noun), "Copied to " + Settings.wallpaper.dir);
+        Toasts.show("check_circle", "Added " + count, "Copied to " + Settings.wallpaper.dir);
         pending = [];
     }
     function name(p) { return p.slice(p.lastIndexOf("/") + 1); }
 
     FileDialog {
         id: dialog
-        title: "Add " + box.noun
+        title: "Add wallpapers"
         fileMode: FileDialog.OpenFiles
-        currentFolder: "file://" + Paths.home + (box.kind === "video" ? "/Videos" : "/Pictures")
-        nameFilters: box.kind === "video" ? ["Videos (*.mp4 *.webm *.mkv)"] : ["Images (*.jpg *.jpeg *.png *.webp)"]
+        currentFolder: "file://" + Paths.home + "/Pictures"
+        nameFilters: ["Pictures and videos (*.jpg *.jpeg *.png *.webp *.mp4 *.webm *.mkv)"]
         onAccepted: box.ask(selectedFiles.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, ""))))
     }
 
@@ -51,7 +49,7 @@ Rectangle {
         Row {
             visible: box.pending.length === 0
             spacing: 14
-            IconChip { icon: "add"; text: "Add " + box.noun; accent: true; onClicked: dialog.open() }
+            IconChip { icon: "add"; text: "Add"; accent: true; onClicked: dialog.open() }
             Label { anchors.verticalCenter: parent.verticalCenter; text: "or drop them here"; color: Theme.textDim }
         }
 
@@ -59,7 +57,7 @@ Rectangle {
         Label {
             visible: box.pending.length > 0
             width: parent.width; wrapMode: Text.Wrap
-            text: "Add " + box.pending.length + " " + (box.pending.length === 1 ? box.noun.slice(0, -1) : box.noun) + " to your wallpapers?"
+            text: "Add " + box.count + "?"
             font.pixelSize: 15
         }
         Label {

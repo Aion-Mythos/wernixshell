@@ -1,5 +1,5 @@
 // Looping video wallpaper. Speed, sound, volume, fit, dimming and pausing come from the wallpaper settings
-// (see services/Wallpapers.qml); the Live wallpapers page can seek and restart it.
+// (see services/Wallpapers.qml).
 import QtQuick
 import QtMultimedia
 import qs.config
@@ -22,17 +22,6 @@ Item {
     }
     // Pause keeps the last frame on screen and stops decoding, which is what saves power.
     onPausedChanged: if (player.source != "") { if (paused) player.pause(); else player.play(); }
-
-    // Report where the video is (about twice a second) and obey seek / restart from the settings page.
-    Timer {
-        interval: 500; repeat: true; running: player.source != ""
-        onTriggered: { Wallpapers.videoPosition = player.position / 1000; Wallpapers.videoDuration = player.duration / 1000; }
-    }
-    Connections {
-        target: Wallpapers
-        function onSeekRequested(f) { if (player.seekable) player.position = f * player.duration; }
-        function onRestartRequested() { if (player.seekable) player.position = 0; }
-    }
 
     VideoOutput {
         id: out
