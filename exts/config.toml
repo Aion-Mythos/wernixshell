@@ -1,0 +1,13 @@
+# Relative paths start from this file. Point output_path at your real config when you are happy with it.
+[templates.hyprland]
+input_path = "templates/hyprland.conf"
+output_path = "out/hyprland.conf"
+# post_hook = "hyprctl reload"
+
+[templates.foot]
+input_path = "templates/foot.ini"
+output_path = "out/foot.ini"
+
+[templates.css]
+input_path = "templates/colors.css"
+output_path = "out/colors.css"

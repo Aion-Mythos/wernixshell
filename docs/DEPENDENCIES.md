@@ -41,7 +41,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Weather, lyrics, location lookup | `curl` and an internet connection | no weather or lyrics |
 | Wallpaper thumbnails in Settings | `ffmpeg` | the tiles stay blank (they still work) |
 | Music visualiser on the desktop | `cava` | no bars |
-| Dynamic theme (colours from the wallpaper) | `exts` (no package yet, see below) and `ffmpeg` | the Dynamic theme is unavailable; the other themes work |
+| Dynamic theme (colours from the wallpaper) | `exts` (part of this repository, see below) and `ffmpeg` | the Dynamic theme is unavailable; the other themes work |
 | Open folder, open links | `xdg-utils` | the buttons do nothing |
 | Delete a wallpaper to the trash | `glib2` (`gio`) | the file is not deleted |
 | Dark/light mode for GTK apps | `glib2` (`gsettings`) | only the shell changes mode |
@@ -69,7 +69,14 @@ sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpe
 sudo systemctl enable --now NetworkManager bluetooth upower
 ```
 
-`exts` is not packaged: put your own build of it on the `PATH`, for example in `~/.local/bin`. Services such as `power-profiles-daemon` also need
+The Wernix Shell package includes `exts`. When you run the shell from a checkout, build it once (needs `rust`; `~/.local/bin`
+must be on the `PATH`):
+
+```bash
+cargo install --locked --path exts --root ~/.local
+```
+
+Services such as `power-profiles-daemon` also need
 `sudo systemctl enable --now power-profiles-daemon`.
 
 Not Arch? The same programs exist everywhere; use your system's package names. Quickshell and Hyprland 0.57 with a Lua

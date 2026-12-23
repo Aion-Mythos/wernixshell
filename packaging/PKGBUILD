@@ -3,7 +3,7 @@ pkgname=wernixshell
 pkgver=0.1.1
 pkgrel=1
 pkgdesc='Desktop shell for Wernix OS: bar, launcher, notifications, wallpapers and settings (QML, Quickshell)'
-arch=('any')    # QML only, nothing is compiled
+arch=('x86_64' 'aarch64')    # the shell is QML; exts (colours for the Dynamic theme) is compiled
 url='https://github.com/Aion-Mythos/wernixshell'
 # GPL-3.0-only is the shell. The theme data and font bundled inside carry their own licences
 # (see /usr/share/licenses/wernixshell/THIRD-PARTY.md).
@@ -18,7 +18,7 @@ depends=(
   'power-profiles-daemon'      # power profiles in the battery popout
   'cliphist'                   # clipboard history
   'curl'                       # weather and lyrics
-  'ffmpeg'                     # wallpaper thumbnails in Settings
+  'ffmpeg'                     # wallpaper thumbnails in Settings, and exts reads pictures and videos with it
   'xdg-utils'                  # open folders and links
   'glib2'                      # gio trash, gsettings
   'networkmanager'             # Wi-Fi page and the bar network indicator (nmcli)
@@ -41,17 +41,25 @@ optdepends=(
   'papirus-icon-theme: app icons in the launcher and notifications'
   'fprintd: fingerprint unlock on the lock screen (enrol with fprintd-enroll)'
 )
+options=('!debug')    # exts is already stripped, and build-package.sh expects one package
+makedepends=('cargo')
 checkdepends=('nodejs')
 # Source: the GitHub archive of the release tag (v$pkgver). After you tag a release, run `updpkgsums` once to fill in the
 # checksum (already filled in for this release). To build the current checkout instead (no tag needed), run packaging/build-package.sh.
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('73a59693c0d6a62ec1281347e4e8b5be63dbb2673758d2f52ca72e447c13e6fc')
 
+build() {
+  cd "$pkgname-$pkgver/exts"
+  cargo build --release --locked
+}
+
 check() {
   cd "$pkgname-$pkgver"
   node tests/utils.test.mjs
   node tests/qml-hygiene.test.mjs
   node tests/fonts.test.mjs
+  cargo test --release --locked --manifest-path exts/Cargo.toml
 }
 
 package() {
@@ -63,6 +71,9 @@ package() {
   cp -r shell.qml VERSION assets components config data modules services utils "$pkgdir/usr/share/$pkgname/"
   install -d "$pkgdir/etc/xdg/quickshell"
   ln -s "/usr/share/$pkgname" "$pkgdir/etc/xdg/quickshell/$pkgname"
+
+  # Makes the Dynamic theme's colours
+  install -Dm755 exts/target/release/exts "$pkgdir/usr/bin/exts"
 
   # Login screen, boot splash and their installer
   install -d "$pkgdir/usr/share/$pkgname/packaging"

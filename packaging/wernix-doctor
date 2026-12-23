@@ -42,7 +42,7 @@ need_bin cliphist "clipboard history (also start: wl-paste --watch cliphist stor
 need_bin curl "weather, lyrics" curl
 need_bin ffmpeg "wallpaper thumbnails" ffmpeg
 need_bin cava "music visualiser" cava
-bin exts && ok exts || warn "exts: Dynamic theme from the wallpaper (no package, put your own build on the PATH)"
+bin exts && ok exts || warn "exts: Dynamic theme from the wallpaper (build it: cargo install --locked --path exts --root ~/.local)"
 need_bin xdg-open "Open folder / links" xdg-utils
 need_bin gio "move wallpapers to the trash" glib2
 need_bin gsettings "dark/light mode for GTK apps" glib2

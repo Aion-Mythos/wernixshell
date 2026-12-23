@@ -90,3 +90,9 @@ the designs and names are unchanged. Licence texts are in `fonts/`.
 The poster clock can also use Anurati, which is **not** bundled: its free file is for personal use. The shell uses it
 only if you install it yourself.
 
+
+## Rust libraries (exts/)
+
+`exts` is part of Wernix Shell. The built program contains the libraries listed in `exts/Cargo.lock`, among them
+`material-colors` (MIT or Apache-2.0), which makes the Material You palettes. All of them can be used under MIT,
+Apache-2.0, Zlib or Unicode-3.0 terms.
