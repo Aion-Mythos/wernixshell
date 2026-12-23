@@ -30,7 +30,7 @@ Singleton {
             modeSource: "manual",                                   // who picks the mode: "manual" | "system" | "time" | "sunset"
             darkFrom: "19:00", darkUntil: "07:00",                  // the dark hours for modeSource "time"
             latitude: null, longitude: null,                        // for modeSource "sunset" (degrees)
-            variant: "scheme-tonal-spot", contrast: 0,              // Dynamic theme: matugen scheme type, contrast -1..1
+            variant: "scheme-tonal-spot", contrast: 0,              // Dynamic theme: palette style (exts --scheme), contrast -1..1
             accentOverride: "", locked: false, source: "",          // Dynamic: your own accent (hex), freeze the palette, a fixed source wallpaper
             favourites: [], hidden: [], showHidden: false,          // theme ids you starred / hid
             targets: { hyprland: false, gtk: false, qt: false, terminals: false }   // which other things follow the theme (applied in a later update)

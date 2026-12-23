@@ -32,7 +32,6 @@ depends=(
   'systemd'                    # lock and sleep actions (loginctl, systemctl)
 )
 optdepends=(
-  'matugen: Dynamic theme made from the wallpaper'
   'cava: music visualiser on the desktop'
   'kitty: terminal that follows the theme'
   'ghostty: terminal that follows the theme'

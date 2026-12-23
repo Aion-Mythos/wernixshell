@@ -26,6 +26,6 @@ PageBase {
         InfoRow { label: "Fonts"; subtext: "OFL / Apache 2.0." }
         InfoRow { label: "Anurati"; subtext: "Not bundled." }
         InfoRow { label: "Icons"; subtext: "Material Symbols." }
-        InfoRow { label: "Colours"; subtext: "matugen and theme authors." }
+        InfoRow { label: "Colours"; subtext: "exts and theme authors." }
     }
 }

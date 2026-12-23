@@ -41,7 +41,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Weather, lyrics, location lookup | `curl` and an internet connection | no weather or lyrics |
 | Wallpaper thumbnails in Settings | `ffmpeg` | the tiles stay blank (they still work) |
 | Music visualiser on the desktop | `cava` | no bars |
-| Dynamic theme (colours from the wallpaper) | `matugen` | the Dynamic theme is unavailable; the other themes work |
+| Dynamic theme (colours from the wallpaper) | `exts` (no package yet, see below) and `ffmpeg` | the Dynamic theme is unavailable; the other themes work |
 | Open folder, open links | `xdg-utils` | the buttons do nothing |
 | Delete a wallpaper to the trash | `glib2` (`gio`) | the file is not deleted |
 | Dark/light mode for GTK apps | `glib2` (`gsettings`) | only the shell changes mode |
@@ -65,11 +65,11 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 ```bash
 sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpeg \
   networkmanager bluez bluez-utils pipewire wireplumber upower power-profiles-daemon brightnessctl systemd pam \
-  wl-clipboard cliphist curl ffmpeg cava matugen xdg-utils glib2 papirus-icon-theme
+  wl-clipboard cliphist curl ffmpeg cava xdg-utils glib2 papirus-icon-theme
 sudo systemctl enable --now NetworkManager bluetooth upower
 ```
 
-`matugen` may be in the AUR on some Arch-based systems. Services such as `power-profiles-daemon` also need
+`exts` is not packaged: put your own build of it on the `PATH`, for example in `~/.local/bin`. Services such as `power-profiles-daemon` also need
 `sudo systemctl enable --now power-profiles-daemon`.
 
 Not Arch? The same programs exist everywhere; use your system's package names. Quickshell and Hyprland 0.57 with a Lua

@@ -1,4 +1,4 @@
-// The colours the UI uses. A theme is a JSON file in data/themes/ (or, for the Dynamic theme, the output of matugen).
+// The colours the UI uses. A theme is a JSON file in data/themes/ (or, for the Dynamic theme, the output of exts).
 // The Wernix colour system (data/themes/wernixos) is always the base layer: any key a theme doesn't define
 // (for example the success/warning/info status colours) comes from it, so no colour is hard-coded in QML.
 pragma Singleton
@@ -12,7 +12,7 @@ import "../utils/Hex.js" as Hex
 Singleton {
     id: theme
 
-    property var themeColours: ({})      // colours of the selected theme (file or matugen)
+    property var themeColours: ({})      // colours of the selected theme (file or exts)
     property string themeMode: "dark"    // "dark" | "light", decides which Wernix base layer is used
     property var wernixDark: ({})        // base layer, loaded from data/themes/wernixos/dark.json (dark-tinted.json while Tinted is on)
     property var wernixLight: ({})       // base layer, loaded from data/themes/wernixos/light.json
@@ -88,11 +88,11 @@ Singleton {
     readonly property string fontTech: "Michroma"                // small tracked labels on the desktop clock
     readonly property string fontThin: "Jura"                    // fine digits on the desktop clock
 
-    // Dynamic theme (theme.name = "dynamic"): the palette comes from the wallpaper, made by the external `matugen` tool.
+    // Dynamic theme (theme.name = "dynamic"): the palette comes from the wallpaper, made by the external `exts` tool.
     // Static themes read their JSON file; custom themes ("custom:<id>") read ~/.config/wernixshell/themes/<id>.json.
     readonly property bool dynamic: Settings.theme.name === "dynamic"
-    property string dynamicError: ""     // why the last matugen run failed, shown in Theme Center
-    property var dynamicColours: ({})    // the last palette matugen made (before locking or saving it)
+    property string dynamicError: ""     // why the last exts run failed, shown in Theme Center
+    property var dynamicColours: ({})    // the last palette exts made (before locking or saving it)
 
     // Name and flavour change one after the other when settings load; wait until both are final
     // (callLater runs after the current changes) so we never try a half-matching file like catppuccin/dark.json.
@@ -110,19 +110,28 @@ Singleton {
     }
     onTintedChanged: Qt.callLater(updatePath)        // Deep <-> Tinted (the setting itself, or a theme with or without variants)
 
-    // Run matugen on the source wallpaper with the chosen scheme type and contrast. A locked palette skips this.
+    // Run exts on the source wallpaper (a picture or a video) with the chosen palette style and contrast. A locked
+    // palette skips this. The source is a fixed wallpaper if you picked one, else the current one.
     function regenerate() {
         if (!dynamic) return;
         if (Settings.theme.locked) { lockedFile.reload(); return; }
-        // The source is a fixed wallpaper if you picked one, else the current one. Videos can't be sampled by
-        // matugen, so for a video the previous palette stays.
         const source = Settings.theme.source !== "" ? Settings.theme.source : Wallpapers.current;
-        if (source === "" || Wallpapers.isVideo(source)) return;
-        matugen.command = ["matugen", "image", source, "--prefer", "saturation", "-m", Settings.theme.mode,
-                           "-t", Settings.theme.variant, "--contrast", String(Settings.theme.contrast), "-j", "hex", "--dry-run"];
-        matugen.running = true;
+        if (source !== "") runExts(source);
     }
-    // Your own accent replaces the primary colour; the rest of the palette stays as matugen made it.
+    property var wanted: []              // the newest exts command; a run in progress is followed by this one
+    function runExts(source) {
+        wanted = ["exts", source, "--json", "-m", Settings.theme.mode,
+                  "-s", Settings.theme.variant.replace("scheme-", ""), "--contrast", String(Settings.theme.contrast)];
+        startExts();
+    }
+    function startExts() {
+        if (exts.running) return;
+        exts.exited = false;
+        exts.command = wanted;
+        exts.running = true;
+    }
+    readonly property bool outdated: exts.command.join("\n") !== wanted.join("\n")
+    // Your own accent replaces the primary colour; the rest of the palette stays as exts made it.
     function withAccent(colours, mode) {
         const hex = Hex.normalize(Settings.theme.accentOverride);
         if (hex === "") return colours;
@@ -151,21 +160,24 @@ Singleton {
     Component.onCompleted: { updatePath(); regenerate(); }
 
     Process {
-        id: matugen
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    theme.dynamicColours = Colours.fromMatugen(JSON.parse(text).colors);
-                    theme.dynamicError = "";
-                    theme.showDynamic();
-                } catch (e) { theme.dynamicError = "matugen's output could not be read."; }
-            }
-        }
-        stderr: StdioCollector { id: matugenErr }
+        id: exts
+        property bool exited: false      // a program that cannot start stops running without an exit
+        stdout: StdioCollector { id: extsOut }
+        stderr: StdioCollector { id: extsErr }
+        onRunningChanged: if (!running && !exited) theme.dynamicError = "exts is not installed or could not start. Install it to use the Dynamic theme."
         onExited: code => {
-            if (code !== 0) theme.dynamicError = code === -1 || matugenErr.text === ""
-                ? "matugen is not installed or could not start. Install it to use the Dynamic theme."
-                : "matugen failed: " + matugenErr.text.trim().split("\n").pop();
+            exited = true;
+            if (theme.outdated) { Qt.callLater(theme.startExts); return; }
+            if (code !== 0) { theme.dynamicError = extsErr.text.trim().split("\n").pop(); return; }
+            try {
+                const result = JSON.parse(extsOut.text);
+                // exts puts the best-scoring colour first, often a near-black. Start from the most vivid one instead.
+                const vivid = Colours.mostVivid(result.source_colors);
+                if (vivid !== result.source_colors[0]) { Qt.callLater(theme.runExts, vivid); return; }
+                theme.dynamicColours = Colours.fromExts(result.colors[result.mode]);
+                theme.dynamicError = "";
+                theme.showDynamic();
+            } catch (e) { theme.dynamicError = "The output of exts could not be read."; }
         }
     }
 

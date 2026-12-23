@@ -47,7 +47,7 @@ Singleton {
     readonly property var raw: [
         { id: "theme.themes",   page: "ThemeCenter", title: "Themes", description: "Pick a colour theme for the shell", keywords: "colour color dark light palette wernix catppuccin nord gruvbox dracula" },
         { id: "theme.modeSource", page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Light or dark mode", description: "Manual, follow the system, by time or at sunset", keywords: "night day schedule automatic sunrise" },
-        { id: "theme.variant",  page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Palette style", description: "How the Dynamic theme turns the wallpaper into colours", keywords: "matugen tonal expressive monochrome" },
+        { id: "theme.variant",  page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Palette style", description: "How the Dynamic theme turns the wallpaper into colours", keywords: "exts tonal expressive monochrome" },
         { id: "theme.contrast", page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Contrast", description: "Make the Dynamic colours softer or stronger", keywords: "dynamic" },
         { id: "theme.accent",   page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Accent colour", description: "Your own accent for the Dynamic theme", keywords: "hex override colour color" },
         { id: "theme.locked",   page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Lock palette", description: "Keep Dynamic colours when the wallpaper changes", keywords: "freeze dynamic" },
@@ -76,7 +76,7 @@ Singleton {
         { id: "font.mono", page: "Fonts", sub: "pages/FontsAdvanced.qml", title: "Monospace font", description: "For commands and code", keywords: "code caskaydia" },
         { id: "font.icons", page: "Fonts", sub: "pages/FontsAdvanced.qml", title: "Icon style", description: "Rounded, outlined or sharp icons", keywords: "material symbols" },
         { id: "font.extras", page: "Fonts", sub: "pages/FontsAdvanced.qml", title: "Decorative typefaces", description: "Display fonts on the desktop clock and lock screen", keywords: "serif display variety" },
-        { id: "theme.dynamic",  page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Dynamic theme", description: "Colours taken from your wallpaper", keywords: "matugen wallpaper generated" },
+        { id: "theme.dynamic",  page: "ThemeCenter", sub: "pages/ThemeDynamic.qml", title: "Dynamic theme", description: "Colours taken from your wallpaper", keywords: "exts wallpaper generated" },
                         { id: "wall.dynMode",   page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Dark theme", description: "Light or dark palette for the Dynamic theme", keywords: "light dark mode" },
         { id: "wall.slideshow",  page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Change automatically", description: "Change the wallpaper on a timer", keywords: "slideshow playlist video timer interval rotate" },
         { id: "wall.fill",       page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Fit", description: "Fill, fit, stretch, centre or tile", keywords: "wallpaper video crop scale tile centre" },
