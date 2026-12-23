@@ -204,3 +204,14 @@ ok(themeIndex.filter(t => !native.includes(t)).every(t => !existsSync(`data/them
 ok(!/themeVariant|tint/i.test(idx), "settings index: the tint sun is a secret, not searchable");
 ok(/themeVariant: "deep"/.test(readFileSync("config/Settings.qml", "utf8")), "settings: themeVariant defaults to deep");
 console.log("ok themes");
+
+const M = await load("utils/Monitors.js", "currentMode, modeLabel, modes, scales, nearestScale, scalesFor, lua");
+const mon = { name: "eDP-1", width: 1920, height: 1080, refreshRate: 60.052, transform: 0, availableModes: ["1920x1080@40.03Hz", "1920x1080@60.05Hz", "1280x720@60.00Hz"] };
+ok(M.modes(mon).join() === "1920x1080@60.05Hz,1920x1080@40.03Hz,1280x720@60.00Hz", "modes: current one not listed twice, largest first");
+ok(M.modeLabel("1280x720@60.00Hz") === "1280 × 720, 60 Hz", "mode label");
+ok(M.scales(1920, 1080).every(s => Number.isInteger(+(1920 / s).toFixed(6)) && Number.isInteger(+(1080 / s).toFixed(6))), "scales give whole pixels");
+ok([1, 1.25, 1.5, 2].every(s => M.scales(1920, 1080).includes(s)), "usual scales offered");
+ok(M.scales(800, 480).includes(1), "100% on a small screen too");
+ok(Math.abs(M.nearestScale(M.scales(1920, 1080), 1.3333334) - 4 / 3) < 1e-9, "rounded scale from hyprctl");
+ok(M.lua(mon, "1920x1080@60.05Hz", 1.25) === 'hl.monitor({ output = "eDP-1", mode = "1920x1080@60.05", scale = 1.250000, transform = 0 })', "lua call");
+ok(M.lua(mon, '1x1@1Hz" })os.exit()', 1) === "" && M.lua({ name: 'a"b' }, "1920x1080@60.05Hz", 1) === "", "refuses unexpected text");

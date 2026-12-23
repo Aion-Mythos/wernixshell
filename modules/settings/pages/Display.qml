@@ -1,11 +1,11 @@
-// Display: screen brightness (brightnessctl) and a read-only list of monitors.
+// Display: screen brightness (brightnessctl) and the resolution, refresh rate and scale of each monitor (services/Displays).
 import QtQuick
-import Quickshell.Hyprland
 import Quickshell.Io
 import qs.components
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
+import "../../../utils/Monitors.js" as Monitors
 
 PageBase {
     id: page
@@ -48,18 +48,49 @@ PageBase {
         InfoRow { visible: !page.hasBacklight; label: "Screen brightness"; subtext: "No adjustable backlight found." }
     }
 
-    SectionHeader { text: "Monitors" }
-    RowGroup {
-        Repeater {
-            model: Hyprland.monitors.values
-            InfoRow {
-                required property var modelData
-                required property int index
-                settingId: index === 0 ? "disp.monitors" : ""
-                label: modelData.name + (modelData.focused ? "  (focused)" : "")
-                subtext: modelData.width + " × " + modelData.height + " @ " + Math.round(modelData.lastIpcObject.refreshRate ?? 0) + " Hz  ·  scale " + modelData.scale
+    Repeater {
+        model: Displays.monitors
+        Column {
+            id: monitor
+            required property var modelData
+            required property int index
+            readonly property string name: modelData.name
+            readonly property string mode: Monitors.currentMode(modelData)
+            readonly property var scales: Monitors.scales(modelData.width, modelData.height)
+            readonly property real scaling: Monitors.nearestScale(scales, modelData.scale)
+            width: parent?.width ?? 400
+            spacing: 8
+
+            SectionHeader { text: "Monitor " + monitor.name }
+            RowGroup {
+                ActionRow {
+                    visible: Displays.trial?.name === monitor.name
+                    label: "Keep these settings?"
+                    subtext: "Going back in " + Displays.secondsLeft + " s"
+                    buttonText: "Keep"; accent: true
+                    onActivated: Displays.keep()
+                }
+                SelectRow {
+                    settingId: monitor.index === 0 ? "disp.resolution" : ""
+                    label: "Resolution"; subtext: "Size and refresh rate"
+                    options: Monitors.modes(monitor.modelData).map(m => ({ value: m, label: Monitors.modeLabel(m) }))
+                    current: monitor.mode
+                    onPicked: v => Displays.change(monitor.modelData, v, Monitors.nearestScale(Monitors.scalesFor(v), monitor.scaling))
+                }
+                SelectRow {
+                    settingId: monitor.index === 0 ? "disp.scale" : ""
+                    label: "Scale"; subtext: "How large text and windows are"
+                    options: monitor.scales.map(s => ({ value: s, label: Math.round(s * 100) + "%" }))
+                    current: monitor.scaling
+                    onPicked: v => Displays.change(monitor.modelData, monitor.mode, v)
+                }
+                ActionRow {
+                    visible: Displays.saved(monitor.name) !== undefined
+                    label: "Use the Hyprland config"; subtext: "Forget the choices made here for this monitor"
+                    buttonText: "Reset"
+                    onActivated: Displays.forget(monitor.name)
+                }
             }
         }
-        InfoRow { label: "Resolution and scale"; subtext: "Set in Hyprland config." }
     }
 }

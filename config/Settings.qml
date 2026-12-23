@@ -99,6 +99,7 @@ Singleton {
         },        // 1 = normal, 2 = twice as fast
         fonts: { main: "Adwaita Sans", clock: "Adwaita Sans", mono: "CaskaydiaCove Nerd Font", icons: "Material Symbols Rounded", extras: true },   // see Settings > Fonts
         region: { clock: "24", dataUnits: "binary" },                 // clock "24" | "12"; data sizes "binary" (KiB) | "decimal" (KB)
+        display: { monitors: {} },                                     // your resolution and scale per monitor name, see services/Displays
         weather: { mode: "auto", city: "", latitude: null, longitude: null, units: "metric" },   // auto = found from your internet address
         bar: { height: 36, style: "islands", position: "bottom" }                                         // bar height in pixels; the contents scale with it
     })
@@ -265,7 +266,7 @@ Singleton {
     // mode, the tint sun in Theme Center, which has its own toast) are not remembered.
     property var lastChange: null                // { group, keys, before: { key: oldValue }, time }
     property bool undoing: false
-    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "theme.mode", "theme.themeVariant"]
+    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "display.monitors", "theme.mode", "theme.themeVariant"]
     function defaultOf(group, key) { return defaults[group]?.[key]; }
     function isDefault(group, key) { return JSON.stringify(get(group, key)) === JSON.stringify(defaultOf(group, key)); }
     function reset(group, key) { setMany(group, { [key]: undefined }); }       // an undefined value is left out of the file: the default applies
