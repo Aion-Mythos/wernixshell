@@ -23,7 +23,7 @@ use serde_json::{Map, Value, json};
 const SIZE: usize = 128;
 const WORKERS: usize = 4;
 
-/// Extract a Material You palette from an image, a video or a hex color.
+/// exts, the extended theme sampler: extract a Material You palette from an image, a video or a hex color.
 #[derive(Parser)]
 #[command(
     version,

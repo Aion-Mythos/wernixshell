@@ -69,7 +69,7 @@ sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpe
 sudo systemctl enable --now NetworkManager bluetooth upower
 ```
 
-The Wernix Shell package includes `exts`. When you run the shell from a checkout, build it once (needs `rust`; `~/.local/bin`
+The Wernix Shell package includes `exts` (extended theme sampler). When you run the shell from a checkout, build it once (needs `rust`; `~/.local/bin`
 must be on the `PATH`):
 
 ```bash

@@ -2,7 +2,7 @@
 name = "exts"
 version = "0.1.0"
 edition = "2024"
-description = "Extract a Material You palette from an image, a video or a hex color"
+description = "Extended theme sampler: extract a Material You palette from an image, a video or a hex color"
 
 [dependencies]
 anyhow = "1"
