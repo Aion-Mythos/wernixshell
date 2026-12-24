@@ -9,7 +9,9 @@ const constants = { pi: "Math.PI", e: "Math.E" };
 function format(v) { return typeof v === "number" && isFinite(v) ? String(+v.toPrecision(12)) : null; }
 
 function evaluate(input) {
-    const text = input.trim().toLowerCase().replace(/×/g, "*").replace(/÷/g, "/").replace(/,/g, ".");
+    const text = input.trim().toLowerCase().replace(/×/g, "*").replace(/÷/g, "/")
+        // "1,000" and "1,234,567.5" are thousands; any other comma is a decimal one ("2,5").
+        .replace(/[\d.,]+/g, n => /^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(n) ? n.replace(/,/g, "") : n.replace(/,/g, "."));
     if (text === "") return null;
     const of = text.match(/^(\d+(?:\.\d+)?)\s*%\s*of\s*(-?\d+(?:\.\d+)?)$/);       // "20% of 150"
     if (of) return format(parseFloat(of[1]) / 100 * parseFloat(of[2]));

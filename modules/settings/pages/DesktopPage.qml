@@ -19,7 +19,7 @@ PageBase {
             anchors { left: parent.left; top: parent.top }
             width: 384; height: 216; radius: Theme.radius(14); color: Theme.surfaceHigh; clip: true
             Image { anchors.fill: parent; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(960, 540); asynchronous: true
-                    source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? "file://" + Wallpapers.current : "" }
+                    source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? Paths.url(Wallpapers.current) : "" }
             Item { width: 1920; height: 1080; scale: frame.width / 1920; transformOrigin: Item.TopLeft; enabled: false
                    DesktopClock {} }
             Rectangle { anchors.fill: parent; radius: parent.radius; color: "transparent"; border { width: 1; color: Qt.alpha(Theme.text, 0.18) } }

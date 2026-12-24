@@ -17,7 +17,7 @@ Item {
 
     readonly property string path: Settings.lock.bgSource === "image" && Settings.lock.bgImage !== "" ? Settings.lock.bgImage
         : Settings.lock.bgSource === "wallpaper" && Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : ""
-    readonly property string url: artUrl !== "" ? artUrl : path !== "" ? "file://" + path : ""
+    readonly property string url: artUrl !== "" ? artUrl : path !== "" ? Paths.url(path) : ""
     // How far the effects have come: in with the lock-in (when it is a blur animation), out with the unlock.
     readonly property real k: (Settings.lock.enterAnim === "blur" ? enter : 1) * (1 - leave)
 

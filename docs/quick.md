@@ -185,7 +185,7 @@ engine, terminal, the wernixd state with a Reindex button, the prefix cheat shee
 | `sources` | all eight, see above | the sources that are on; one missing from the list is off. The order does not matter. An old `apps` entry is ignored |
 | `engine` | `duckduckgo` | `google`, `brave`, `startpage`, `bing`, `wikipedia` or `custom` |
 | `customEngine` | a DuckDuckGo address | used with `custom`; `%s` is replaced by the text |
-| `terminal` | `auto` | the terminal for `>` commands |
+| `terminal` | `auto` | the terminal for `>` commands and terminal apps |
 | `timing` | `true` | the tiny search time and file count at the right of the search line |
 
 The `preview` key of the earlier version is gone (there is no preview pane any more).

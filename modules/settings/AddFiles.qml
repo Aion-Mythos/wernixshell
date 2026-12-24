@@ -35,7 +35,7 @@ Rectangle {
         id: dialog
         title: "Add wallpapers"
         fileMode: FileDialog.OpenFiles
-        currentFolder: "file://" + Paths.home + "/Pictures"
+        currentFolder: Paths.url(Paths.home + "/Pictures")
         nameFilters: ["Pictures and videos (*.jpg *.jpeg *.png *.webp *.mp4 *.webm *.mkv)"]
         onAccepted: box.ask(selectedFiles.map(u => decodeURIComponent(String(u).replace(/^file:\/\//, ""))))
     }

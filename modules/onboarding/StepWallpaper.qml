@@ -28,7 +28,7 @@ Item {
                     width: (grid.width - 24) / 3; height: width * 9 / 16
                     selected: Wallpapers.current === modelData
                     onClicked: Wallpapers.set(modelData)
-                    Image { anchors { fill: parent; margins: 3 } source: "file://" + tile.modelData; sourceSize: Qt.size(360, 203); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                    Image { anchors { fill: parent; margins: 3 } source: Paths.url(tile.modelData); sourceSize: Qt.size(360, 203); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 }
             }
         }

@@ -114,7 +114,7 @@ Singleton {
         { id: "quick.sources", page: "QuickPage", title: "Quick sources", description: "What the Alt + Space search looks through: files, settings, calculator, windows, clipboard, commands, web, emoji", keywords: "alt space search bar files windows clipboard emoji calculator commands switch on off" },
         { id: "quick.engine", page: "QuickPage", title: "Web search engine", description: "Where “Search the web for…” goes", keywords: "duckduckgo google brave bing startpage wikipedia browser quick" },
         { id: "quick.customEngine", page: "QuickPage", title: "Custom search address", description: "Your own web search address, %s is what you typed", keywords: "url engine quick" },
-        { id: "quick.terminal", page: "QuickPage", title: "Terminal for commands", description: "The terminal that runs what you type after > in Quick", keywords: "kitty foot alacritty ghostty shell command quick" },
+        { id: "quick.terminal", page: "QuickPage", title: "Terminal for commands", description: "The terminal for what you type after > in Quick, and for terminal apps", keywords: "kitty foot alacritty ghostty shell command quick" },
         { id: "quick.timing", page: "QuickPage", title: "Show file search time", description: "A tiny search time and file count at the right of the Quick search line", keywords: "speed milliseconds quick wernixd" },
         { id: "quick.status", page: "QuickPage", title: "wernixd status", description: "Whether the file-search daemon is running, and how many files it knows", keywords: "files index daemon search quick running" },
         { id: "quick.reindex", page: "QuickPage", title: "Reindex files", description: "Make wernixd read all your files again", keywords: "wernixd rebuild index files quick" },

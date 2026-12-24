@@ -15,7 +15,7 @@ Item {
         radius: Theme.radius(14); color: Theme.surfaceHigh; clip: true
         Image {
             anchors.fill: parent
-            source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? "file://" + Wallpapers.current : ""
+            source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? Paths.url(Wallpapers.current) : ""
             fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(960, 540); asynchronous: true
         }
         Rectangle { anchors.fill: parent; color: Theme.background; opacity: 0.35 }

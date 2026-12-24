@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "../utils/QuickSources.js" as Sources
 
 Singleton {
     id: apps
@@ -104,7 +105,12 @@ Singleton {
         counts = counts;                                  // reassign so bindings notice the change
         recent = [entry.id, ...recent.filter(r => r !== entry.id)].slice(0, 16);
         file.setText(JSON.stringify({ counts: counts, recent: recent }));
-        entry.execute();
+        start(entry);
+    }
+    // Start an app, with a file if you give one. Quickshell's own execute() ignores Terminal=true, so those apps would run unseen.
+    function start(entry, file) {
+        const cmd = file ? [...entry.command, file] : entry.command;
+        Quickshell.execDetached({ command: entry.runInTerminal ? Sources.terminalApp(Settings.quick.terminal, cmd) : cmd, workingDirectory: entry.workingDirectory });
     }
 
     Component.onCompleted: {

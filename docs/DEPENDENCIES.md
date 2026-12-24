@@ -48,7 +48,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | App icons in the launcher and notifications | `papirus-icon-theme` (any icon theme works) | generic icons |
 | File search in Quick (Alt+Space) | `wernixd`, the file-index daemon (see [quick.md](quick.md)) | Quick shows a hint and every other source keeps working |
 | Emoji in Quick (`:fire`) | `noto-fonts-emoji` (any colour emoji font) | empty boxes instead of emoji |
-| `>` commands in Quick | a terminal: `kitty`, `foot`, `ghostty`, `alacritty`... | the command does not run |
+| `>` commands in Quick, terminal apps (btop, vim...) in the launcher | a terminal: `kitty`, `foot`, `ghostty`, `alacritty`... | the command does not run |
 
 ## Optional
 

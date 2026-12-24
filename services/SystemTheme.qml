@@ -52,6 +52,11 @@ Singleton {
         // gtk.css imports colors.css. In GTK 3 that file only points to wernixshell.css and never changes: KDE's colour-reload
         // module watches it, and Spotify crashes when it is written. So open GTK 3 apps get new colours when reopened.
         const css = Templates.gtk(c);
+        // KDE's background service (any KDE app starts it) writes its own colours to the same files, which crashes Spotify
+        // too, so switch off its GTK part. KDE 6 still reads kded5rc.
+        sh('command -v kwriteconfig6 >/dev/null || exit 0; f="$1/kded5rc"; [ -e "$f" ] || touch "$f"; cp -n "$f" "$f.wernixshell.bak"; ' +
+           'kwriteconfig6 --file "$f" --group Module-gtkconfig --key autoload --type bool false; ' +
+           'busctl --user --auto-start=no call org.kde.kded6 /kded org.kde.kded6 unloadModule s gtkconfig >/dev/null 2>&1; true', [home + "/.config"]);
         for (const v of ["gtk-3.0", "gtk-4.0"]) {
             const gtk3 = v === "gtk-3.0";
             if (gtk3) put(home + "/.config/gtk-3.0/wernixshell.css", css);
@@ -88,7 +93,7 @@ Singleton {
     // Put every file back as it was before the shell touched it, and remove what the shell generated.
     function restore() {
         const cfg = home + "/.config";
-        sh('for f in "$1/kitty/kitty.conf" "$1/ghostty/config.ghostty" "$1/gtk-3.0/gtk.css" "$1/gtk-4.0/gtk.css" "$1/gtk-3.0/colors.css" "$1/gtk-4.0/colors.css" "$1/qtengine/config.json"; do ' +
+        sh('for f in "$1/kitty/kitty.conf" "$1/ghostty/config.ghostty" "$1/gtk-3.0/gtk.css" "$1/gtk-4.0/gtk.css" "$1/gtk-3.0/colors.css" "$1/gtk-4.0/colors.css" "$1/qtengine/config.json" "$1/kded5rc"; do ' +
            '[ -e "$f.wernixshell.bak" ] && cp "$f.wernixshell.bak" "$f" && rm "$f.wernixshell.bak"; done; ' +
            'grep -qs "@import .wernixshell.css" "$1/gtk-3.0/colors.css" && rm "$1/gtk-3.0/colors.css"; ' +
            'rm -f "$1/gtk-3.0/wernixshell.css" "$1/kitty/wernixshell.conf" "$1/ghostty/themes/wernixshell" "$1/qtengine/wernixshell.colors"; ' +

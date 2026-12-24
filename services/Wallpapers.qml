@@ -79,7 +79,7 @@ Singleton {
     }
     FolderListModel {
         id: folder
-        folder: root.dirReady ? "file://" + root.dir : "file://" + Quickshell.shellPath("assets/fonts")
+        folder: root.dirReady ? Paths.url(root.dir) : Paths.url(Quickshell.shellPath("assets/fonts"))
         nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.mp4", "*.webm", "*.mkv"]
         showDirs: false
         // Copy the model into a plain array whenever it changes.

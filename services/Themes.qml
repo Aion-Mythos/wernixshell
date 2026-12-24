@@ -101,9 +101,9 @@ Singleton {
 
     // ---------- your own themes ----------
     function customFile(slug) { return customDir + "/" + slug + ".json"; }
-    function writeFile(path, text) {
-        Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf %s "$2" > "$1"', "sh", path, text]);
-    }
+    // Waits until the file is written: what follows (applying or locking a theme) reads it straight away.
+    function writeFile(path, text) { writer.path = path; writer.setText(text); }
+    FileView { id: writer; preload: false; blockWrites: true }
     function swatchOf(colours, mode) {
         const base = mode === "light" ? Theme.wernixLight : Theme.wernixDark;
         return ["background", "surfaceContainerHigh", "primary", "secondary", "tertiary"].map(k => colours[k] ?? base[k] ?? "000000");

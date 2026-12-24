@@ -12,7 +12,7 @@ Item {
         width: 68; height: 68
         anchors.verticalCenter: parent.verticalCenter
         ClippingRectangle { anchors.fill: parent; radius: 34; color: Theme.surfaceHigh
-            Image { id: face; anchors.fill: parent; source: "file://" + Paths.home + "/.face#" + DashboardState.faceVersion; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(256, 256); asynchronous: true; cache: false; visible: status === Image.Ready }
+            Image { id: face; anchors.fill: parent; source: Paths.url(Paths.home + "/.face") + "#" + DashboardState.faceVersion; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(256, 256); asynchronous: true; cache: false; visible: status === Image.Ready }
             Icon { anchors.centerIn: parent; text: "person"; size: 36; color: Theme.textDim; visible: face.status !== Image.Ready } }
         Rectangle {     // the button that opens the picture chooser
             width: 28; height: 28; radius: 14; x: 44; y: 44

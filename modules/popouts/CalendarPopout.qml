@@ -1,5 +1,6 @@
 // Calendar popout: a month grid with today marked, and arrows to look at other months.
 import QtQuick
+import Quickshell
 import qs.components
 import qs.services
 
@@ -8,7 +9,9 @@ Column {
     spacing: 8
     width: 280
     property date shown: new Date()                       // the month being looked at
-    readonly property date today: new Date()
+    readonly property date today: clock.date
+    SystemClock { id: clock; precision: SystemClock.Minutes }
+    Connections { target: PopoutState; function onCurrentChanged() { if (PopoutState.current === "clock") col.shown = new Date(); } }      // opens on this month
     readonly property int first: (new Date(shown.getFullYear(), shown.getMonth(), 1).getDay() + 6) % 7   // Monday = 0
     readonly property int days: new Date(shown.getFullYear(), shown.getMonth() + 1, 0).getDate()
     function move(n) { shown = new Date(shown.getFullYear(), shown.getMonth() + n, 1); }

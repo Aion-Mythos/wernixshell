@@ -44,7 +44,7 @@ Singleton {
         const calc = Calc.evaluate(q);                     // a calculation goes on top
         if (calc !== null)
             items.push({ key: "calc", name: "= " + calc, sub: "Enter copies the result", glyph: "calculate",
-                         run: () => Quickshell.execDetached(["wl-copy", calc]) });
+                         run: () => Quickshell.execDetached(["wl-copy", "--", calc]) });
         rankApps(pool, q).forEach(e => items.push(appItem(e)));
         return { mode: "apps", sections: [{ title: "", items }] };
     }

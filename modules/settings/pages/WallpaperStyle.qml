@@ -16,7 +16,7 @@ PageBase {
         Image {
             anchors.fill: parent
             visible: !Wallpapers.isVideo(Wallpapers.current) && Wallpapers.current !== ""
-            source: visible ? "file://" + Wallpapers.current : ""
+            source: visible ? Paths.url(Wallpapers.current) : ""
             sourceSize: Qt.size(800, 400)                   // decode small: this is only a preview
             fillMode: Image.PreserveAspectCrop
             asynchronous: true

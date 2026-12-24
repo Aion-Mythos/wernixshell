@@ -181,7 +181,7 @@ Singleton {
     // Runs action `id` (or the result's primary one) on a result. Returns true when Quick should close afterwards.
     function perform(item, id) {
         const act = id || item.primary;
-        const copy = text => Quickshell.execDetached(["wl-copy", text]);
+        const copy = text => Quickshell.execDetached(["wl-copy", "--", text]);
         switch (item.source) {
         case "files":
             if (act === "start") { Wernixd.connect(); Quickshell.execDetached(["sh", "-c", "systemctl --user start wernixd.service 2>/dev/null || { command -v wernixd >/dev/null && setsid wernixd >/dev/null 2>&1 & }"]); return false; }
@@ -192,7 +192,7 @@ Singleton {
             return true;
         case "openwith": {
             const file = QuickState.openWith;
-            Quickshell.execDetached([...item.entry.command, file.path]);
+            Apps.start(item.entry, file.path);
             Wernixd.opened(file.path);
             QuickState.openWith = null;
             return true;
@@ -224,7 +224,7 @@ Singleton {
         return true;
     }
     function showInFolder(path) {
-        Quickshell.execDetached(["sh", "-c", 'dbus-send --session --dest=org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://$1" string:"" >/dev/null 2>&1 || xdg-open "$(dirname "$1")"', "sh", path]);
+        Quickshell.execDetached(["sh", "-c", 'busctl --user call org.freedesktop.FileManager1 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 ShowItems ass 1 "$2" "" >/dev/null 2>&1 || xdg-open "$(dirname "$1")"', "sh", path, Paths.url(path)]);
     }
     function addr(t) { return t.address.startsWith("0x") ? t.address : "0x" + t.address; }
 }

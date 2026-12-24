@@ -15,7 +15,7 @@ Column {
     spacing: 8 * s
     visible: Settings.lock.showProfile
 
-    HexAvatar { anchors.horizontalCenter: parent.horizontalCenter; size: 120 * profile.s; source: "file://" + Paths.home + "/.face" }
+    HexAvatar { anchors.horizontalCenter: parent.horizontalCenter; size: 120 * profile.s; source: Paths.url(Paths.home + "/.face") }
     Label { visible: Settings.lock.greeting; anchors.horizontalCenter: parent.horizontalCenter; text: profile.greeting + ","
             color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 14 * profile.s; font.letterSpacing: 4 * profile.s; font.capitalization: Font.AllUppercase }
     Label { anchors.horizontalCenter: parent.horizontalCenter; text: profile.name; font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 30 * profile.s }

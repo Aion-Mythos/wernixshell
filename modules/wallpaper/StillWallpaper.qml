@@ -3,6 +3,7 @@
 // two swap opacity (animated). Nothing is reloaded, so there is no flicker.
 import QtQuick
 import qs.config
+import qs.services
 
 Item {
     id: root
@@ -22,7 +23,7 @@ Item {
     WallpaperLayer { id: b; fillMode: root.fillMode; naturalSize: root.naturalSize; opacity: root.showA ? 0 : 1; onStatusChanged: root.flip(b) }
 
     // The layer that is currently hidden receives the new source.
-    onSourceChanged: if (source !== "") (showA ? b : a).source = "file://" + source
+    onSourceChanged: if (source !== "") (showA ? b : a).source = Paths.url(source)
 
     // When the hidden layer finishes loading, make it the visible one.
     function flip(layer) {

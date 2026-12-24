@@ -73,7 +73,10 @@ Scope {
     function canCheckPassword() { return !/^NoNewPrivs:\s*1/m.test(procStatus.text()); }
 
     function lockNow() {
-        if (!Settings.lock.enabled) return;          // the master switch
+        if (!Settings.lock.enabled) {                // the master switch
+            Toasts.show("lock_open", "Not locked", "The lock screen is off. Turn it on in Settings > Lock Screen.", "warning");
+            return;
+        }
         if (!canCheckPassword()) {
             Toasts.show("lock_open", "Not locked", "This shell cannot check passwords. Restart it from Hyprland.", "warning");
             return;
@@ -111,6 +114,9 @@ Scope {
     WlSessionLock {
         id: session
         locked: false
+        // A changed file (an update, a git pull) reloads the shell, and the new copy would start unlocked and release the lock.
+        // shortcut: files changed while locked are only picked up at the next change or restart, reload on unlock if that matters.
+        onLockStateChanged: Quickshell.watchFiles = !locked
         WlSessionLockSurface {
             id: lockSurface
             color: Theme.background

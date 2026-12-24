@@ -86,7 +86,8 @@ Glass {
                         Label { id: actionText; anchors.centerIn: parent; text: modelData.text; color: Theme.accent }
                         MouseArea {
                             anchors.fill: parent
-                            onClicked: { modelData.invoke(); Notifs.hidePopup(rec); }
+                            // invoke() can close the notification and delete this button, so take the record first.
+                            onClicked: { const r = card.rec; modelData.invoke(); Notifs.hidePopup(r); }
                         }
                     }
                 }

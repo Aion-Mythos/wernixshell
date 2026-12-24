@@ -71,7 +71,7 @@ Item {
                 Label { visible: root.is12; text: Qt.formatTime(root.date, "AP"); opacity: 0.7; font.family: Theme.fontSub; font.pixelSize: 24 * root.s
                         anchors.bottom: hh.bottom; anchors.bottomMargin: 30 * root.s } }
             Item { width: 1; height: 4 * root.s }
-            HexAvatar { anchors.horizontalCenter: parent.horizontalCenter; size: 200 * root.s; source: "file://" + Paths.home + "/.face" }
+            HexAvatar { anchors.horizontalCenter: parent.horizontalCenter; size: 200 * root.s; source: Paths.url(Paths.home + "/.face") }
             Label { anchors.horizontalCenter: parent.horizontalCenter; text: Quickshell.env("USER"); opacity: 0.85; font.family: Theme.fontSub; font.pixelSize: 18 * root.s; font.letterSpacing: 2 * root.s }
 
             LockPassword { id: password; anchors.horizontalCenter: parent.horizontalCenter; width: parent.width; s: root.s

@@ -59,6 +59,11 @@ scipy and Pillow; `--theme`, `--style`, `--mode`, `--size`, `--format` options).
 [assets/wallpapers/README.md](../assets/wallpapers/README.md) for the design principles and
 [promo/wallpapers-contact.jpg](promo/wallpapers-contact.jpg) for a contact sheet (and the blurred version next to it).
 
+## Updates while locked
+
+The shell normally reloads itself when one of its files changes. While the screen is locked it does not, because a reload
+would release the lock. Files that changed meanwhile are used after the next change or restart of the shell.
+
 ## If you get stuck on the lock screen
 
 The lock is held by the shell. If the shell crashes while locked, Hyprland keeps the screen locked (you see a plain

@@ -21,7 +21,7 @@ Item {
         color: Theme.surfaceHigh
         Image {
             anchors.fill: parent
-            source: tile.thumb === "" ? "" : "file://" + tile.thumb
+            source: tile.thumb === "" ? "" : Paths.url(tile.thumb)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             opacity: status === Image.Ready ? 1 : 0

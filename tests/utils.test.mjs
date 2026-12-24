@@ -140,6 +140,7 @@ const QC = await load("utils/QuickCalc.js", "evaluate"), Cv = await load("utils/
 ok(QC.evaluate("12*7") === "84" && QC.evaluate("20% of 150") === "30" && QC.evaluate("sqrt(16)") === "4", "quick calc: maths, percent of, functions");
 ok(QC.evaluate("pi*2").startsWith("6.28318") && QC.evaluate("2^10") === "1024", "quick calc: constants and powers");
 ok(QC.evaluate("e") === null && QC.evaluate("hello") === null && QC.evaluate("5") === null && QC.evaluate("process.exit()") === null && QC.evaluate("(1+") === null, "quick calc: not a calculation");
+ok(QC.evaluate("1,000*2") === "2000" && QC.evaluate("1,234,567.5+1") === "1234568.5" && QC.evaluate("2,5*2") === "5" && QC.evaluate("0,125*8") === "1", "quick calc: thousands and decimal commas");
 ok(Cv.convert("5 km in mi").text.startsWith("3.1068") && Cv.convert("70f to c").text.startsWith("21.11") && Cv.convert("1 lb in oz").text === "16 oz", "convert: length, temperature, mass");
 ok(Cv.convert("5 km to kg") === null && Cv.convert("hello to world") === null && Cv.convert("10 m/s to km/h").text === "36 km/h", "convert: mismatched kinds, junk, speed");
 const EM = await load("utils/Emoji.js", "search, popular");

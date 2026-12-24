@@ -13,7 +13,7 @@ Item {
     MediaPlayer {
         id: player
         // The path arrives just after creation, so guard the empty case and start playing once it is set.
-        source: root.source ? "file://" + root.source : ""
+        source: root.source ? Paths.url(root.source) : ""
         loops: MediaPlayer.Infinite
         playbackRate: Settings.wallpaper.videoSpeed
         videoOutput: out

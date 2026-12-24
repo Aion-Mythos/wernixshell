@@ -80,7 +80,7 @@ Scope {
                         Image {
                             visible: row.modelData.isImage
                             x: 12; y: 12; width: parent.width - 72; height: parent.height - 24
-                            source: row.modelData.isImage ? "file://" + row.modelData.thumb + "?" + ClipboardHistory.thumbsReady : ""
+                            source: row.modelData.isImage ? Paths.url(row.modelData.thumb) + "?" + ClipboardHistory.thumbsReady : ""
                             fillMode: Image.PreserveAspectFit; horizontalAlignment: Image.AlignLeft; asynchronous: true; cache: false
                         }
                         Label {

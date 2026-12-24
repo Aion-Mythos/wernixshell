@@ -81,7 +81,7 @@ Rectangle {
 
     FolderListModel {
         id: files
-        folder: "file://" + picker.dir
+        folder: Paths.url(picker.dir)
         nameFilters: ["*.png", "*.jpg", "*.jpeg", "*.webp", "*.PNG", "*.JPG", "*.JPEG"]
         showDirs: true
         showDotAndDotDot: false
@@ -103,7 +103,7 @@ Rectangle {
                 anchors { fill: parent; margins: 6 }
                 radius: width / 2; color: fileIsDir ? Theme.c("secondaryContainer") : Theme.surfaceHigh
                 border { width: hover.hovered ? 3 : 0; color: Theme.accent }
-                Image { anchors.fill: parent; visible: !fileIsDir; source: fileIsDir ? "" : "file://" + filePath; sourceSize: Qt.size(220, 220); fillMode: Image.PreserveAspectCrop; asynchronous: true }
+                Image { anchors.fill: parent; visible: !fileIsDir; source: fileIsDir ? "" : Paths.url(filePath); sourceSize: Qt.size(220, 220); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 Column { anchors.centerIn: parent; visible: fileIsDir; spacing: 2
                     Icon { anchors.horizontalCenter: parent.horizontalCenter; text: "folder"; size: 34; color: Theme.c("onSecondaryContainer") }
                     Label { width: 90; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: fileName; font.pixelSize: 11; color: Theme.c("onSecondaryContainer") } }
@@ -128,7 +128,7 @@ Rectangle {
             Rectangle { anchors.fill: parent; color: Theme.surfaceHigh }
             Image {
                 id: pic
-                source: picker.cropSource === "" ? "" : "file://" + picker.cropSource
+                source: picker.cropSource === "" ? "" : Paths.url(picker.cropSource)
                 sourceSize: Qt.size(1800, 1800)
                 asynchronous: true
                 fillMode: Image.Stretch

@@ -86,7 +86,7 @@ Variants {
                         Image {
                             anchors { fill: parent; margins: 2 }
                             visible: !isVideo
-                            source: isVideo ? "" : "file://" + modelData
+                            source: isVideo ? "" : Paths.url(modelData)
                             sourceSize: Qt.size(320, 180)    // small decode = cheap thumbnails
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true

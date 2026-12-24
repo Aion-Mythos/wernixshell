@@ -15,7 +15,7 @@ PageBase {
 
     FolderListModel {
         id: listing
-        folder: "file://" + page.where
+        folder: Paths.url(page.where)
         showFiles: false                            // folders only
         showDotAndDotDot: false
         showHidden: false

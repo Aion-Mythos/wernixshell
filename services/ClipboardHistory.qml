@@ -15,7 +15,12 @@ Singleton {
     property int thumbsReady: 0                    // bumps when picture thumbnails were (re)made, so images reload
 
     // Read the history again (each time a panel that shows it opens).
-    function refresh() { list.running = true; }
+    function refresh() { list.running = true; prune.running = true; }
+    // Delete the pictures of entries that are no longer in the history (cliphist also drops old ones by itself).
+    Process {
+        id: prune
+        command: ["sh", "-c", 'cd "$1" 2>/dev/null && ids=$(cliphist list) && ids=$(printf %s "$ids" | cut -f1) && for f in *.png; do printf "%s\\n" "$ids" | grep -qxF "${f%.png}" || rm -f -- "$f"; done', "sh", history.thumbDir]
+    }
 
     Process {
         id: list
@@ -44,8 +49,8 @@ Singleton {
 
     function copy(id) { Quickshell.execDetached(["sh", "-c", 'cliphist decode "$1" | wl-copy', "sh", id]); }
     function remove(id) {
-        Quickshell.execDetached(["sh", "-c", 'cliphist list | grep -P "^$1\t" | cliphist delete', "sh", id]);
+        Quickshell.execDetached(["sh", "-c", 'cliphist list | grep -P "^$1\t" | cliphist delete; rm -f "$2/$1.png"', "sh", id, thumbDir]);
         entries = entries.filter(e => e.id !== id);
     }
-    function wipe() { Quickshell.execDetached(["cliphist", "wipe"]); entries = []; }
+    function wipe() { Quickshell.execDetached(["sh", "-c", 'cliphist wipe; rm -f "$1"/*.png', "sh", thumbDir]); entries = []; }
 }

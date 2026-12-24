@@ -48,9 +48,9 @@ const terminals = [
     { bin: "xterm", args: ["-e"] }
 ];
 // The command (an array) that runs `script` in a terminal. `setting` is "auto" or something like "kitty" / "alacritty -e".
-// For "auto" a small shell snippet picks the first terminal that is installed.
-function terminalCommand(setting, script) {
-    const keep = script + '; printf "\\n[done, press Enter to close] "; read _';
+// For "auto" a small shell snippet picks the first terminal that is installed. `hold` keeps it open until you press Enter.
+function terminalCommand(setting, script, hold = true) {
+    const keep = hold ? script + '; printf "\\n[done, press Enter to close] "; read _' : script;
     if (setting === "" || setting === "auto") {
         const pick = terminals.map(t => 'command -v ' + t.bin + ' >/dev/null 2>&1 && exec ' + t.bin + ' ' + t.args.join(" ") + ' sh -c "$1"').join("; ");
         return ["sh", "-c", '[ -n "$TERMINAL" ] && command -v "$TERMINAL" >/dev/null 2>&1 && exec "$TERMINAL" -e sh -c "$1"; ' + pick, "sh", keep];
@@ -59,4 +59,8 @@ function terminalCommand(setting, script) {
     const known = terminals.find(t => t.bin === words[0]);
     const extra = words.length === 1 ? (known ? known.args : ["-e"]) : [];
     return [...words, ...extra, "sh", "-c", keep];
+}
+// The same for an app's own command (an array, passed on exactly as it is); the terminal closes with the app.
+function terminalApp(setting, command) {
+    return terminalCommand(setting, "exec " + command.map(a => "'" + a.replace(/'/g, "'\\''") + "'").join(" "), false);
 }

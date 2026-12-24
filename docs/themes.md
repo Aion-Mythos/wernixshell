@@ -33,7 +33,7 @@ Hyprland borders. When a switch is on the shell rewrites these files on every th
 |---|---|
 | kitty | `~/.config/kitty/wernixshell.conf` (included from `kitty.conf`) |
 | Ghostty | `~/.config/ghostty/themes/wernixshell` (`theme = wernixshell` in `config.ghostty`) |
-| GTK | `~/.config/gtk-4.0/colors.css` and `~/.config/gtk-3.0/wernixshell.css` (imported by `gtk.css` through `colors.css`; both libadwaita and Breeze colour names) and the colour-scheme setting. Open GTK 3 apps show new colours after you reopen them |
+| GTK | `~/.config/gtk-4.0/colors.css` and `~/.config/gtk-3.0/wernixshell.css` (imported by `gtk.css` through `colors.css`; both libadwaita and Breeze colour names) and the colour-scheme setting. Open GTK 3 apps show new colours after you reopen them. KDE's own GTK sync is switched off (`gtkconfig` in `~/.config/kded5rc`), because it overwrites these files and that crashes Spotify; so GTK settings changed in KDE's System Settings no longer reach GTK apps |
 | Qt | `~/.config/qtengine/wernixshell.colors` (set as `colorScheme` in `config.json`) |
 | Hyprland | live `hyprctl eval` of `general.col.active_border` and `inactive_border` |
 

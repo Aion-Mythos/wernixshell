@@ -7,4 +7,6 @@ Singleton {
     readonly property string config: home + "/.config/wernixshell"
     readonly property string state: home + "/.local/state/wernixshell"
     readonly property string cache: home + "/.cache/wernixshell"
+    // A path as a file:// address: "#", "?" and "%" in a name would otherwise be read as part of the address.
+    function url(path) { return "file://" + encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F"); }
 }

@@ -58,7 +58,7 @@ PageBase {
         TextFieldRow {
             settingPath: "quick.terminal"
             settingId: "quick.terminal"
-            label: "Terminal for commands"; subtext: "Runs what you type after >. “auto” finds one."
+            label: "Terminal for commands"; subtext: "For what you type after > and for terminal apps. “auto” finds one."
             text: Settings.quick.terminal
             onAccepted: t => { const v = t.trim() === "" ? "auto" : t.trim(); if (v !== Settings.quick.terminal) Settings.set("quick", "terminal", v); }
         }
