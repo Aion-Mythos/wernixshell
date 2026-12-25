@@ -33,7 +33,8 @@ bin wpctl || missing+=(wireplumber)
 need_svc upower upower
 need_bin brightnessctl "brightness slider" brightnessctl
 need_bin hyprsunset "night light" hyprsunset
-need_bin powerprofilesctl "battery popout power profiles" power-profiles-daemon
+svc pbd && ok "pbd running (power profiles)" || need_svc power-profiles-daemon power-profiles-daemon
+if bin pbd; then systemctl --user is-active -q pbd-agent && ok "pbd-agent running (battery warnings)" || warn "battery warnings are off: systemctl --user enable --now pbd-agent"; fi
 need_bin systemctl "lock, sleep, restart, shut down" systemd
 [[ -e /etc/pam.d/login ]] && ok "PAM login service (lock screen password check)" || bad "pam" "lock screen" pam
 

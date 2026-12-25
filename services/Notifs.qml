@@ -88,7 +88,9 @@ Singleton {
             n.closed.connect(() => { rec.n = null; root.hidePopup(rec); });
             root.history = old ? root.history.map(r => r === old ? rec : r) : [rec, ...root.history].slice(0, 50);
             if (!old && !root.dnd && !n.hints["suppress-sound"]) Sounds.play(n.urgency === NotificationUrgency.Critical ? "urgent" : "message");
-            if (!root.dnd && !root.listed) root.popups = [rec, ...root.popups];
+            // A critical battery warning can end in a suspend, so Do Not Disturb does not hide it.
+            const quiet = root.dnd && !(n.desktopEntry === "pbd-agent" && n.urgency === NotificationUrgency.Critical);
+            if (!quiet && !root.listed) root.popups = [rec, ...root.popups];
             root.persist();
         }
     }

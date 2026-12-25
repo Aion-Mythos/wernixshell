@@ -32,7 +32,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Bluetooth page | `bluez` (service `bluetooth` running), `bluez-utils` for pairing | the page stays empty; new devices do not pair |
 | Volume, Sound page, bar volume | `pipewire`, `wireplumber` | no volume control |
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |
-| Power profiles in the battery popout | `power-profiles-daemon` | the profile buttons do nothing |
+| Power profiles in the battery popout | `power-profiles-daemon`, or `pbd` from this repository | the profile buttons do nothing |
 | Brightness slider, Display page | `brightnessctl` | no brightness control |
 | Night light | `hyprsunset` | no tile in quick settings; the Display page says to install it |
 | Lock, sleep, restart, shut down | `systemd` | the actions do nothing |

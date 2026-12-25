@@ -9,7 +9,9 @@ import "../../utils/Timers.js" as Format
 Item {
     id: row
     readonly property var battery: UPower.displayDevice?.isLaptopBattery ? UPower.displayDevice : null
-    readonly property real seconds: battery?.timeToEmpty ?? 0
+    readonly property real seconds: Pbd.timeLeft >= 0 ? Pbd.timeLeft : battery?.timeToEmpty ?? 0
+    readonly property real charge: battery?.percentage ?? 0
+    onChargeChanged: Pbd.refresh()
     visible: battery !== null
     height: visible ? 52 : 0
     Label { id: name; height: 28; text: "Battery"; font.pixelSize: 15; font.weight: Font.DemiBold }

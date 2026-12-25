@@ -14,13 +14,18 @@ Column {
     readonly property bool charging: dev?.state === UPowerDeviceState.Charging
     readonly property bool low: pct < 0.15 && !charging
     property string profile: ""
+    // power-profiles-daemon and pbd both answer this; powerprofilesctl goes away with the former.
+    readonly property var ppd: ["org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "ActiveProfile"]
+    // pbd counts down to where the battery really gives out, not to 0%.
+    readonly property real left: Pbd.timeLeft >= 0 ? Pbd.timeLeft : dev?.timeToEmpty ?? 0
+    Component.onCompleted: Pbd.refresh()
 
     function fmt(seconds) {
         if (!seconds || seconds <= 0) return "";
         const h = Math.floor(seconds / 3600), m = Math.round(seconds % 3600 / 60);
         return (h > 0 ? h + " h " : "") + m + " min";
     }
-    Process { id: getProfile; command: ["powerprofilesctl", "get"]; running: true; stdout: StdioCollector { onStreamFinished: col.profile = text.trim() } }
+    Process { id: getProfile; command: ["busctl", "--system", "--json=short", "get-property", ...col.ppd]; running: true; stdout: StdioCollector { onStreamFinished: col.profile = text.trim() ? JSON.parse(text).data : "" } }
     Process { id: setProfile }
 
     Label { text: Math.round(col.pct * 100) + "%"; font.family: Theme.fontTitle; font.pixelSize: 64; lineHeight: 0.9
@@ -28,7 +33,7 @@ Column {
     Label {
         text: col.charging ? "Charging" + (col.fmt(col.dev?.timeToFull) ? ", " + col.fmt(col.dev?.timeToFull) + " to full" : "")
             : col.dev?.state === UPowerDeviceState.FullyCharged ? "Fully charged"
-            : "On battery" + (col.fmt(col.dev?.timeToEmpty) ? ", " + col.fmt(col.dev?.timeToEmpty) + " left" : "")
+            : "On battery" + (col.fmt(col.left) ? ", " + col.fmt(col.left) + " left" : "")
     }
     Item { width: 1; height: 14 }
     SolidBar { width: parent.width; value: col.pct; fill: col.low ? Theme.error : Theme.accent }
@@ -39,9 +44,11 @@ Column {
         PopoutRow {
             required property var modelData
             text: modelData.label; checked: col.profile === modelData.value
-            onClicked: { col.profile = modelData.value; setProfile.command = ["powerprofilesctl", "set", modelData.value]; setProfile.running = true; }
+            onClicked: { col.profile = modelData.value; setProfile.command = ["busctl", "--system", "set-property", ...col.ppd, "s", modelData.value]; setProfile.running = true; }
         }
     }
+    Label { visible: Pbd.reason !== ""; width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+            text: Pbd.reason + (Pbd.health >= 0 ? ". Health " + Math.round(Pbd.health * 100) + "%" : "") }
     Item { width: 1; height: 8 }
     PopoutRow { icon: "bolt"; text: "Power settings"; onClicked: PopoutState.openSettings("Power") }
 }

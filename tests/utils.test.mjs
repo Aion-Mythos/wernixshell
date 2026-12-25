@@ -450,3 +450,12 @@ const net = (name, connected, known, signalStrength) => ({ name, connected, know
 ok(DV.sortNetworks([net("a", false, false, 0.9), net("b", false, true, 0.2), net("c", true, true, 0.1), net("d", false, true, 0.5)]).map(n => n.name).join("") === "cdba", "networks: connected, saved, strongest");
 ok(DV.sortDevices([{ name: "", paired: false }, { name: "z", paired: true, connected: false }, { name: "b", paired: false, connected: false }]).map(d => d.name).join("") === "zb", "devices: paired first, no nameless strangers");
 ok(DV.signalIcon(0.8) === "wifi" && DV.deviceIcon("audio-headset") === "headphones", "device icons");
+
+const PB = await load("utils/Pbd.js", "props, get, set");
+ok(PB.props('{"type":"b","data":true}\n{"type":"x","data":90}\n', ["has", "left"]).left === 90 && PB.props("", ["has"]) === null, "pbd properties");
+const toml = readFileSync("pbd/dist/pbd.toml", "utf8");
+ok(PB.get(toml, "profiles", "ac") === "balanced" && PB.get(toml, "battery", "charge_stop_threshold") === undefined, "reads pbd.toml, comments ignored");
+const capped = PB.set(toml, "battery", "charge_stop_threshold", "80");
+ok(PB.get(capped, "battery", "charge_stop_threshold") === "80" && PB.set(capped, "battery", "charge_stop_threshold", null) === toml, "adds and removes a key");
+ok(PB.get(PB.set(toml, "profiles", "battery", '"power-saver"'), "profiles", "battery") === "power-saver" && PB.get(PB.set("", "suspend", "auto_suspend", "false"), "suspend", "auto_suspend") === "false", "changes a key, makes a missing table");
+console.log("ok pbd");
