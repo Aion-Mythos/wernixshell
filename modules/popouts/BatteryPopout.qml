@@ -17,7 +17,7 @@ Column {
     // power-profiles-daemon and pbd both answer this; powerprofilesctl goes away with the former.
     readonly property var ppd: ["org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles", "org.freedesktop.UPower.PowerProfiles", "ActiveProfile"]
     // pbd counts down to where the battery really gives out, not to 0%.
-    readonly property real left: Pbd.timeLeft >= 0 ? Pbd.timeLeft : dev?.timeToEmpty ?? 0
+    readonly property real remaining: Pbd.timeLeft >= 0 ? Pbd.timeLeft : dev?.timeToEmpty ?? 0
     Component.onCompleted: Pbd.refresh()
 
     function fmt(seconds) {
@@ -33,7 +33,7 @@ Column {
     Label {
         text: col.charging ? "Charging" + (col.fmt(col.dev?.timeToFull) ? ", " + col.fmt(col.dev?.timeToFull) + " to full" : "")
             : col.dev?.state === UPowerDeviceState.FullyCharged ? "Fully charged"
-            : "On battery" + (col.fmt(col.left) ? ", " + col.fmt(col.left) + " left" : "")
+            : "On battery" + (col.fmt(col.remaining) ? ", " + col.fmt(col.remaining) + " left" : "")
     }
     Item { width: 1; height: 14 }
     SolidBar { width: parent.width; value: col.pct; fill: col.low ? Theme.error : Theme.accent }
