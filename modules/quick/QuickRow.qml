@@ -1,5 +1,5 @@
 // One result in Quick: the source icon, the title with the matched letters picked out, and a dim one-line subtitle. The
-// selected row is a solid accent block and also shows its action buttons at the right. A click runs the default action;
+// selected row lies on a lighter block with an accent edge and also shows its action buttons at the right. A click runs the default action;
 // a click on a button runs that button's action.
 import QtQuick
 import qs.components
@@ -15,12 +15,12 @@ CutShape {
     signal actionTriggered(string id)
     signal hovered(real sx, real sy)
 
-    readonly property color ink: armed ? Theme.background : selected ? Theme.textOnAccent : Theme.text
-    readonly property color dim: armed || selected ? Qt.alpha(ink, 0.8) : Theme.textDim
+    readonly property color ink: armed ? Theme.background : Theme.text
+    readonly property color dim: armed ? Qt.alpha(ink, 0.8) : Theme.textDim
 
-    height: 56
-    fill: armed ? Theme.error : selected ? Theme.accent : "transparent"
-    topRight: 16
+    height: 54
+    fill: armed ? Theme.error : selected ? Theme.surfaceHigh : "transparent"
+    topRight: 14
 
     property int hoverAction: -1
     readonly property var buttons: selected ? item.actions ?? [] : []
@@ -34,7 +34,8 @@ CutShape {
         onClicked: row.activated()
     }
 
-    QuickIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; item: row.item; ink: row.selected ? row.ink : row.item.risky ? Theme.error : Theme.textDim }
+    Rectangle { visible: row.selected && !row.armed; width: 3; height: parent.height; color: Theme.accent }
+    QuickIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; item: row.item; ink: row.armed ? row.ink : row.selected ? Theme.accent : row.item.risky ? Theme.error : Theme.textDim }
     Column {
         x: 56; anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 56 - (row.buttons.length > 0 ? row.buttons.length * 40 + 20 : 16)
@@ -42,7 +43,7 @@ CutShape {
         HighlightText {
             width: parent.width
             plain: row.item.title ?? ""; hits: row.item.hl ?? []
-            color: row.ink; mark: row.selected ? row.ink : Theme.accent
+            color: row.ink; mark: row.armed ? row.ink : Theme.accent
             font.family: row.item.source === "calc" ? Theme.fontTitle : row.item.mono ? Theme.fontMono : Theme.font
             font.pixelSize: row.item.source === "calc" ? 22 : 15
             opacity: row.item.hint ? 0.8 : 1

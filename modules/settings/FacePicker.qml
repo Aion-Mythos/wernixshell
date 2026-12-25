@@ -1,5 +1,5 @@
 // Choose your profile picture: a grid of the images in a folder (Pictures by default). Click one and it is copied to
-// ~/.face, which the dashboard and the lock screen show. You can change the folder, or remove the picture.
+// ~/.face, which the lock screen shows. You can change the folder, or remove the picture.
 import QtQuick
 import QtQuick.Shapes
 import Qt.labs.folderlistmodel
@@ -9,20 +9,13 @@ import qs.components
 import qs.config
 import qs.services
 
-Rectangle {
+Item {
     id: picker
-    color: Theme.background                                   // fully solid: nothing shows through
+    signal done()
     property string dir: Paths.home + "/Downloads"
-    MouseArea { anchors.fill: parent }                      // clicks must not fall through to the tiles underneath
 
     property alias pathBox: path
     function go(folder) { dir = folder; path.text = folder; }
-    Connections {
-        target: DashboardState
-        function onPickingChanged() { if (!DashboardState.picking) picker.cropSource = ""; }
-        function onCropFileChanged() { if (DashboardState.cropFile !== "") picker.cropSource = DashboardState.cropFile; }
-        function onCropSave() { picker.saveCrop(); }
-    }
     property string cropSource: ""                          // the picture being cropped ("" = picking)
     function choose(path) { cropSource = path; }          // clicking a picture goes to the crop step
     // Save what is inside the hexagon as ~/.face: the stage is drawn to a 512 px picture and moved into place.
@@ -32,8 +25,7 @@ Rectangle {
             Quickshell.execDetached(["mkdir", "-p", Paths.cache]);
             if (result.saveToFile(out)) {
                 Quickshell.execDetached(["mv", "-f", out, Paths.home + "/.face"]);
-                DashboardState.faceVersion++;
-                DashboardState.picking = false; cropSource = "";
+                done();
             }
         }, Qt.size(512, 512));
     }
@@ -48,16 +40,13 @@ Rectangle {
         TextBox {
             id: path
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 220 - 12 * 4 - 32 - 90 - 32
+            width: parent.width - 220 - 12 * 3 - 32 - 90
             text: picker.dir
             onAccepted: t => { if (t.trim() !== "") picker.dir = t.trim().replace(/^~/, Paths.home); }
         }
         Pill { width: 90; implicitHeight: 32; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
             Label { text: "Remove" }
-            onClicked: { Quickshell.execDetached(["rm", "-f", Paths.home + "/.face"]); DashboardState.faceVersion++; DashboardState.picking = false; } }
-        Pill { implicitHeight: 32; padding: 7; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
-            Icon { text: "close"; size: 18 }
-            onClicked: DashboardState.picking = false }
+            onClicked: { Quickshell.execDetached(["rm", "-f", Paths.home + "/.face"]); picker.done(); } }
     }
 
     Row {      // shortcuts to the usual folders

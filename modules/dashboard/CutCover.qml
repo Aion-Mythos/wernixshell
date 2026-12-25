@@ -16,7 +16,7 @@ CutShape {
         id: art
         anchors.fill: parent
         source: cover.source
-        cache: false                 // see ScallopCover.qml
+        cache: false                 // a cached download shared with the shell before a reload crashes Qt when the player closes
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         visible: status === Image.Ready

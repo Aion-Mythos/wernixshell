@@ -31,7 +31,7 @@ LockBase {
         SelectRow {
             settingPath: "lock.clockStyle"
             settingId: "lock.clockStyle"
-            label: "Clock style"; subtext: "Digital, analog, words, poster."
+            label: "Clock style"; subtext: "Hexagons, digital, analog, words, poster."
             options: LockStyles.CLOCK_STYLES
             current: Settings.lock.clockStyle
             onPicked: v => page.set("clockStyle", v)

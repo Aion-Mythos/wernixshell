@@ -1,5 +1,5 @@
-// Quick itself: a wide tongue with cut corners that comes out of the rail. Summoned it is only the large search text; as
-// soon as there is text the results grow below it, and clearing the text takes them back.
+// Quick itself: a tongue with cut corners that hangs from the top middle of the screen. Summoned it is only a small search
+// field; as soon as there is text it grows wider and the results show below it, and clearing the text takes them back.
 //
 // Keys: Up/Down move through the results, Enter runs the default action, Tab / Shift+Tab move through the small action
 // buttons of the selected row (Enter then runs the focused one), Esc steps back and then closes.
@@ -12,7 +12,7 @@ import "../../utils/QuickMatch.js" as Match
 
 Item {
     id: tongue
-    property bool fromRight: false      // it comes from the right, so the cut corners are on the left
+    property real maxWidth: 680
     property real maxHeight: 700
     readonly property bool shown: QuickState.open
 
@@ -32,25 +32,27 @@ Item {
         ? Match.took(Wernixd.tookUs) + (Wernixd.status ? " · " + Wernixd.status.files.toLocaleString(Qt.locale(), "f", 0) + " files" : "") : ""
 
     // ---- size ------------------------------------------------------------------------------------------------------
-    readonly property int rowHeight: 56
-    readonly property int pad: 16
+    readonly property int rowHeight: 54
+    readonly property int pad: 12
     // As many whole rows as fit under the search text, eight at most.
     readonly property int rows: Math.max(3, Math.min(8, Math.floor((maxHeight - field.height - pad * 2) / rowHeight)))
     readonly property real listHeight: items.length === 0 ? rowHeight : Math.min(rows, items.length) * rowHeight
-    height: field.height + (expanded ? listHeight + pad * 2 : pad)
+    height: field.height + (expanded ? listHeight + pad * 2 : 0)
+    width: Math.min(expanded ? 680 : 380, maxWidth)
+    Behavior on width { NumberAnimation { duration: Theme.dur(240); easing.type: Easing.OutQuint } }
     Behavior on height { NumberAnimation { duration: Theme.dur(240); easing.type: Easing.OutQuint } }
 
     CutShape {
         anchors.fill: parent; fill: Theme.panel
-        topRight: tongue.fromRight ? 0 : 32; bottomRight: topRight
-        topLeft: tongue.fromRight ? 32 : 0; bottomLeft: topLeft
+        bottomLeft: 24; bottomRight: 24
     }
     MouseArea { anchors.fill: parent }          // clicks inside never reach the window behind
 
     // ---- parts -----------------------------------------------------------------------------------------------------
     QuickField {
         id: field
-        x: 32; width: parent.width - 64
+        x: 24; width: parent.width - 48
+        lined: tongue.expanded
         mode: tongue.expanded ? tongue.modeName : ""
         hint: tongue.expanded ? tongue.timing : ""
         placeholder: QuickState.openWith ? "Open " + QuickState.openWith.title + " with…" : "Search"
@@ -81,7 +83,7 @@ Item {
         }
         Label {
             visible: tongue.items.length === 0
-            x: 32; y: tongue.pad; height: tongue.rowHeight
+            x: 24; y: tongue.pad; height: tongue.rowHeight
             text: "No results"; color: Theme.textDim; font.pixelSize: 15
         }
     }

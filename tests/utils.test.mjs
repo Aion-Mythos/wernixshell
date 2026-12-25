@@ -169,7 +169,7 @@ console.log("ok word clock");
 
 const LP = await load("utils/LockPresets.js", "BUILTIN, capture, sanitise, parse, toJson, slug");
 const cur = { clockStyle: "digital", clockScale: 1, showDate: true, bgBlur: 0.6, enabled: false };
-ok(LP.BUILTIN.length === 4, "four built-in presets");
+ok(LP.BUILTIN.length === 5, "five built-in presets");
 ok(LP.capture(cur).clockStyle === "digital" && LP.capture(cur).enabled === undefined, "capture keeps preset keys only");
 const rt = LP.parse(LP.toJson("Mine", { clockStyle: "wordUr", clockScale: 1.2, enabled: true, bogus: 1 }), cur);
 ok(rt.ok && rt.name === "Mine" && rt.values.clockStyle === "wordUr" && rt.values.clockScale === 1.2, "export then import");
@@ -393,6 +393,12 @@ const cal = Ag.ics("BEGIN:VEVENT\nUID:1\nSUMMARY:Stand\\, up\nDTSTART:20261221T0
 ok(Ag.expand(cal, Ag.numOf(fri), Ag.numOf(fri) + 8).map(e => e.title + e.day).join() === "Stand, up2026-12-25,Stand, up2027-01-01", "agenda: calendar file with a repeat and a day off");
 console.log("ok agenda");
 
+const Ly = await load("utils/Lyrics.js", "parse, plain, closest");
+ok(JSON.stringify(Ly.parse("[ar: x]\n[01:02.50] Hello\n[01:05.00]")) === '[{"time":62.5,"text":"Hello"},{"time":65,"text":""}]' && Ly.parse(null).length === 0, "lyrics: lines and times");
+ok(["Song - Remastered 2011", "Song (feat. A & B)", "Song [Official Video]", "Song (feat. A) - Live at B", "Song"].every(t => Ly.plain(t) === "Song"), "lyrics: plain title");
+ok(["(Sittin' On) The Dock", "Twenty-One", "A - B", "Alive (Again)", "Live"].every(t => Ly.plain(t) === t), "lyrics: a title that is no extra stays whole");
+ok(Ly.closest([{ duration: 200, syncedLyrics: null }, { duration: 205, syncedLyrics: "b" }, { duration: 201, syncedLyrics: "a" }], 200) === "a"
+   && Ly.closest([{ duration: 240, syncedLyrics: "x" }], 200) === "", "lyrics: the closest in length");
 const Us = await load("utils/Usage.js", "add, list, words");
 let days = {}; for (let i = 1; i <= 20; i++) days = Us.add(days, "2026-12-" + String(i).padStart(2, "0"), "zen", 90);
 ok(Object.keys(days).length === 14 && !days["2026-12-06"] && days["2026-12-20"].zen === 90, "app time: 14 days kept");

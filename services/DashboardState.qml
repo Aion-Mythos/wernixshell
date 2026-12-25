@@ -1,17 +1,13 @@
-// Whether the dashboard is open, and the biggest one that has everything (modules/everything).
+// Whether the dashboard is open.
 pragma Singleton
 import QtQuick
 import Quickshell
 
 Singleton {
     property bool open: false
-    property bool everything: false
-    readonly property bool showing: open || everything
-    property bool picking: false          // the profile-picture chooser is open
-    property string cropFile: ""          // for tests: start the crop step on this picture
-    signal cropSave()                     // for tests: same as pressing "Use picture"
-    property int faceVersion: 0           // goes up when the picture changes, so images reload
-
+    // Its page in Settings has a live picture of it. Settings keeps its page loaded after closing, so the page alone is not enough.
+    readonly property bool previewed: SettingsState.open && SettingsState.query === "" && SettingsState.subPages.length === 0
+                                      && SettingsIndex.pages[SettingsState.page]?.file === "DashboardPage"
+    readonly property bool showing: open || previewed
     function toggle() { open = !open; }
-    function close() { open = false; everything = false; }
 }

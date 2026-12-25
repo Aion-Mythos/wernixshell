@@ -77,7 +77,7 @@ Item {
         artUrl: Settings.lock.mediaArtBackground && !surface.preview ? artSong.player?.trackArtUrl ?? "" : ""
     }
 
-    SystemClock { id: clock; precision: Settings.lock.showSeconds || Settings.lock.clockStyle === "analogClassic" ? SystemClock.Seconds : SystemClock.Minutes }
+    SystemClock { id: clock; precision: Settings.lock.showSeconds || ["analogClassic", "dial"].includes(Settings.lock.clockStyle) ? SystemClock.Seconds : SystemClock.Minutes }
 
     // ---- everything on top of the wallpaper: it fades, scales and slides for the lock-in and unlock animations --------
     Item {

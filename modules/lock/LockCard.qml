@@ -1,5 +1,5 @@
 // The "card" layout of the lock screen (the original look, the same as the login screen in packaging/sddm): the wallpaper
-// blurs and a glass card opens with greeting, identity and power on the left, clock, hexagon face and password in the
+// blurs and a card with cut corners opens with greeting, identity and power on the left, clock, hexagon face and password in the
 // middle, a line of text and the date on the right. LockSurface shows it when the layout setting is "card".
 import QtQuick
 import Quickshell
@@ -24,13 +24,12 @@ Item {
     function shake() { password.shake(); }
 
     // ---- the card -----------------------------------------------------------------------------------------------
-    Rectangle {
+    CutShape {
         id: card
         anchors.centerIn: parent
         width: 1350 * root.s; height: 750 * root.s
-        radius: 70 * root.s
-        color: Qt.alpha(Theme.background, 0.55)
-        border { width: 1; color: Qt.alpha(Theme.text, 0.10) }
+        topRight: 70 * root.s; bottomLeft: topRight
+        fill: Qt.alpha(Theme.background, 0.55)
         opacity: root.reveal; scale: 0.85 + 0.15 * root.reveal; visible: opacity > 0.01
 
         readonly property real pad: 30 * root.s
@@ -42,12 +41,12 @@ Item {
         // Left: greeting, identity, power.
         Column {
             x: card.pad; y: card.pad; width: card.colW; spacing: card.gap
-            LockTile { width: parent.width; height: 190 * root.s; radius: card.tileR; tintAmount: 0.30; watermark: true
+            LockTile { width: parent.width; height: 190 * root.s; cut: card.tileR
                 Column { anchors { left: parent.left; leftMargin: 34 * root.s; verticalCenter: parent.verticalCenter } spacing: 8 * root.s
                     Label { text: { const h = root.date.getHours(); return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; }
                             color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 15 * root.s; font.letterSpacing: 4 * root.s; font.capitalization: Font.AllUppercase }
                     Label { text: Quickshell.env("USER"); font.family: Theme.fontSub; font.pixelSize: 38 * root.s } } }
-            LockTile { width: parent.width; height: card.colH - 380 * root.s - 2 * card.gap; radius: card.tileR; tintAmount: 0.16
+            LockTile { width: parent.width; height: card.colH - 380 * root.s - 2 * card.gap; cut: card.tileR
                 WernixMark { anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -22 * root.s }
                              size: Math.min(parent.width, parent.height) * 0.5; spinning: root.checking || root.notice === "" }
                 Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 34 * root.s }
@@ -84,7 +83,7 @@ Item {
         // Right: a line of text and the date.
         Column {
             x: card.pad + 2 * (card.colW + card.gap); y: card.pad; width: card.colW; spacing: card.gap
-            LockTile { width: parent.width; height: (card.colH - card.gap) / 2; radius: card.tileR; tintAmount: 0.28
+            LockTile { width: parent.width; height: (card.colH - card.gap) / 2; cut: card.tileR
                 Label { x: 30 * root.s; y: -6 * root.s; text: "“"; color: Qt.alpha(Theme.accent, 0.55); font.family: Theme.fontSerif; font.pixelSize: 170 * root.s }
                 Column { anchors { left: parent.left; right: parent.right; leftMargin: 38 * root.s; rightMargin: 36 * root.s; verticalCenter: parent.verticalCenter; verticalCenterOffset: 26 * root.s } spacing: 20 * root.s
                     Label { width: parent.width; wrapMode: Text.WordWrap; text: root.quote[0]; font.family: Theme.fontSerif; font.italic: true
@@ -92,7 +91,7 @@ Item {
                     Row { spacing: 12 * root.s
                         Rectangle { width: 34 * root.s; height: 2; color: Theme.accent; anchors.verticalCenter: parent.verticalCenter }
                         Label { text: root.quote[1].toUpperCase(); color: Theme.accent; font.family: Theme.fontSub; font.pixelSize: 12 * root.s; font.letterSpacing: 3 * root.s } } } }
-            LockTile { width: parent.width; height: (card.colH - card.gap) / 2; radius: card.tileR; tintAmount: 0.14
+            LockTile { width: parent.width; height: (card.colH - card.gap) / 2; cut: card.tileR
                 Label { anchors { right: parent.right; bottom: parent.bottom; rightMargin: 26 * root.s; bottomMargin: 4 * root.s }       // the day of the month, big and faint
                         text: Qt.formatDate(root.date, "d"); color: Qt.alpha(Theme.accent, 0.13); font.family: Theme.fontPoster; font.weight: Font.Bold; font.pixelSize: 190 * root.s }
                 Column { anchors { left: parent.left; leftMargin: 36 * root.s; right: parent.right; rightMargin: 36 * root.s; verticalCenter: parent.verticalCenter } spacing: 10 * root.s

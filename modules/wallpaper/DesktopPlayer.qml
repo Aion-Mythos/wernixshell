@@ -13,7 +13,7 @@ Item {
     Song { id: song; follow: Settings.desktop.player }  // finds the player and follows its position
     readonly property var player: song.player
     readonly property string pos: Settings.desktop.playerPosition
-    visible: Settings.desktop.player && player !== null
+    visible: Settings.desktop.player && player !== null && !DashboardState.open       // that one shows the song itself
     opacity: Settings.ready ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: 600 } }
 
@@ -47,7 +47,7 @@ Item {
             x: 16; y: 16; spacing: 14
             Rectangle {
                 width: 88; height: 88; color: Theme.surfaceHigh
-                // cache: false for the same reason as in ScallopCover.qml
+                // cache: false for the same reason as in CutCover.qml
                 Image { anchors.fill: parent; source: widget.player?.trackArtUrl ?? ""; cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(176, 176) }
                 Icon { anchors.centerIn: parent; visible: !(widget.player?.trackArtUrl); text: "music_note"; size: 36; color: Theme.textDim }
                 CutCorners { size: 20 }

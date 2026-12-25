@@ -1,4 +1,4 @@
-// The search line of Quick: the text you type, very large, over a thick accent line, and at the right the active prefix
+// The search line of Quick: a magnifying glass, the text you type and, while results show, an accent line under it; at the right the active prefix
 // mode (Command, Web, Emoji) and, while file results show, how long the search took. It reports every key to the tongue
 // first, which decides what arrows, Tab, Enter and Esc do.
 import QtQuick
@@ -14,18 +14,20 @@ Item {
     property string hint: ""                   // the small search-time text
     signal keyPressed(var event)
 
-    height: 76
+    property bool lined: false
+    height: 60
     function focusInput() { input.forceActiveFocus(); }
     function clear() { input.text = ""; }
 
+    Icon { id: glass; anchors.verticalCenter: input.verticalCenter; text: "search"; size: 24; color: Theme.accent }
     TextInput {
         id: input
-        anchors { left: parent.left; right: extras.left; rightMargin: 12; top: parent.top; bottom: line.top }
+        anchors { left: glass.right; leftMargin: 14; right: extras.left; rightMargin: 12; top: parent.top; bottom: line.top }
         verticalAlignment: TextInput.AlignVCenter
         focus: true
         color: Theme.text
         selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
-        font.family: Theme.fontTitle; font.pixelSize: 28
+        font.family: Theme.font; font.pixelSize: 18
         clip: true
         cursorVisible: activeFocus
         Keys.onPressed: e => field.keyPressed(e)
@@ -40,13 +42,13 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: field.hint; color: Theme.textDim; font.pixelSize: 12
         }
-        Rectangle {
+        CutShape {
             visible: field.mode !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: chipLabel.implicitWidth + 20; height: 30; radius: Theme.radius(8)
-            color: Theme.surfaceHigh
+            width: chipLabel.implicitWidth + 20; height: 28; topRight: 8; bottomLeft: 8
+            fill: Theme.surfaceHigh
             Label { id: chipLabel; anchors.centerIn: parent; text: field.mode; color: Theme.accent }
         }
     }
-    Rectangle { id: line; anchors.bottom: parent.bottom; width: parent.width; height: 4; color: Theme.accent }
+    Rectangle { id: line; anchors.bottom: parent.bottom; width: parent.width; height: 2; color: Theme.accent; visible: field.lined }
 }

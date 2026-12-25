@@ -110,11 +110,16 @@ Singleton {
         sounds: { on: true, volume: 0.6, theme: "soft", devices: true, windows: true, shell: true, alerts: true },      // the shell's own sounds and what they are for, see services/Sounds
         capture: { sound: false },                                     // record what the computer plays along with the screen, see services/Capture
         weather: { mode: "auto", city: "", latitude: null, longitude: null, units: "metric" },   // auto = found from your internet address
+        dashboard: {                                                // Settings > Dashboard
+            look: "hexagons", background: "honeycomb",              // a look of modules/dashboard/BigTime.qml; "glass" | "honeycomb" | "cover"
+            side: "auto", lyrics: true,                             // beside the time: "auto" (music, else weather) | "weather" | "graphs" | "programs" | "apps" | "none"
+            next: true, figures: true, waves: true                  // what is next today, the four figures, hexagons that move with the music
+        },
         bar: {
             height: 52, style: "rail", position: "left",          // bar height in pixels; the contents scale with it
             appIcons: true,                                         // the icons of the open apps on the workspaces, instead of dots
-            topButton: true,                                        // the button at the top middle of the screen, for the biggest dashboard
-            corners: true,                                          // the right corners of the screen open the control panel
+            topButton: true,                                        // the button at the top middle of the screen, for the dashboard
+            corners: true,                                          // the right corners of the screen open the control panel; a button appears at the bottom one
             media: false, stats: false, title: false                // extras: what is playing, processor and memory, the window's title
         }
     })
@@ -206,6 +211,15 @@ Singleton {
         readonly property bool windows: root.get("sounds", "windows")
         readonly property bool shell: root.get("sounds", "shell")
         readonly property bool alerts: root.get("sounds", "alerts")
+    }
+    readonly property QtObject dashboard: QtObject {
+        readonly property string look: root.get("dashboard", "look")
+        readonly property string background: root.get("dashboard", "background")
+        readonly property string side: root.get("dashboard", "side")
+        readonly property bool lyrics: root.get("dashboard", "lyrics")
+        readonly property bool next: root.get("dashboard", "next")
+        readonly property bool figures: root.get("dashboard", "figures")
+        readonly property bool waves: root.get("dashboard", "waves")
     }
     readonly property QtObject bar: QtObject {
         readonly property int height: root.get("bar", "height")

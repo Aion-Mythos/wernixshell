@@ -6,15 +6,14 @@ import Quickshell
 import qs.components
 import qs.services
 
-Rectangle {
+CutShape {
     id: btn
     property string kind: "power"           // "power" | "reboot"
     property bool armed: false
     property bool preview: false             // in the Settings preview the buttons do nothing
-    radius: width * 0.28
-    color: Qt.alpha(Theme.text, hit.containsMouse ? 0.16 : 0.08)
-    border { width: armed ? 2 : 0; color: Theme.error }
-    Behavior on color { ColorAnimation { duration: 120 } }
+    topRight: width * 0.2; bottomLeft: topRight
+    fill: Qt.alpha(Theme.text, hit.containsMouse ? 0.16 : 0.08); lineWidth: 2; line: armed ? Theme.error : "transparent"
+    Behavior on fill { ColorAnimation { duration: 120 } }
     Timer { id: disarm; interval: 3000; onTriggered: btn.armed = false }
 
     readonly property real r: width * 0.2

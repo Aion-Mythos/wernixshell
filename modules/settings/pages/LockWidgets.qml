@@ -32,6 +32,7 @@ LockBase {
 
     SectionHeader { text: "Profile" }
     RowGroup {
+        NavRow { settingId: "lock.picture"; label: "Your picture"; subtext: "Choose a picture and crop it."; page: "pages/ProfilePicture.qml" }
         ToggleRow { settingPath: "lock.showProfile"; settingId: "lock.showProfile"; text: "Show my face and name"
                     checked: Settings.lock.showProfile; onToggled: v => page.set("showProfile", v) }
         ToggleRow { settingPath: "lock.greeting"; settingId: "lock.greeting"; text: "Greeting"; subtext: "\"Good evening,\" above the name."

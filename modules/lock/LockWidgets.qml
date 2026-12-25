@@ -8,7 +8,7 @@ Row {
     id: row
     property bool preview: false
     property date date: new Date()
-    spacing: 16
+    spacing: 12
     LockMedia { preview: row.preview }
     LockWeather { preview: row.preview }
     LockBattery { preview: row.preview }

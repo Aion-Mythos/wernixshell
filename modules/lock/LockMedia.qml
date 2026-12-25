@@ -11,10 +11,10 @@ LockTile {
     property bool preview: false
     readonly property bool has: preview || song.player !== null
     visible: Settings.lock.widgetMedia && has
-    width: 440; height: 120; radius: 30; tintAmount: 0.18
+    width: 440; height: 120
     Song { id: song }
 
-    ScallopCover { id: note; x: 16; anchors.verticalCenter: parent.verticalCenter; width: 88; height: 88; source: card.preview ? "" : song.player?.trackArtUrl ?? "" }
+    CutCover { id: note; x: 16; anchors.verticalCenter: parent.verticalCenter; width: 88; height: 88; cut: 24; source: card.preview ? "" : song.player?.trackArtUrl ?? "" }
     Column {
         anchors { left: note.right; leftMargin: 12; right: parent.right; rightMargin: 140; verticalCenter: parent.verticalCenter }
         spacing: 2

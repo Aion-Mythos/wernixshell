@@ -1,5 +1,5 @@
 // Quick: the Alt+Space search bar. One transparent overlay window on the focused monitor that holds the tongue
-// (QuickTongue), which slides out of the rail a third of the way down the screen. Clicking outside closes it. Open it
+// (QuickTongue), which comes down from the top middle of the screen. Clicking outside closes it. Open it
 // with the global shortcut `wernixshell:quick` or from a terminal:
 //   qs -c wernixshell ipc call quick toggle | open | close | query "some text"
 import QtQuick
@@ -56,8 +56,7 @@ Scope {
             id: win
             required property var modelData
             screen: modelData
-            readonly property bool right: Theme.barPosition === "right"
-            // Stays up while the tongue goes back into the rail, so closing animates too.
+            // Stays up while the tongue goes back up, so closing animates too.
             visible: (QuickState.open || tongue.shown > 0.001) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
             anchors { top: true; bottom: true; left: true; right: true }
             margins { top: Theme.barTop; bottom: Theme.barBottom; left: Theme.barLeft; right: Theme.barRight }      // the rail stays in reach
@@ -76,11 +75,10 @@ Scope {
                 id: tongue
                 property real shown: QuickState.open ? 1 : 0
                 Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
-                fromRight: win.right
-                width: Math.min(720, win.width - 48)
-                x: win.right ? win.width - width * shown : -width * (1 - shown)
-                y: Math.round(win.height * 0.3)
-                maxHeight: win.height - y - 24
+                maxWidth: win.width - 48
+                x: Math.round((win.width - width + Theme.barRight - Theme.barLeft) / 2)      // the middle of the screen, not of the room beside the bar
+                y: -height * (1 - shown)
+                maxHeight: win.height - 24
             }
         }
     }

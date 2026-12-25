@@ -11,6 +11,11 @@ const KEYS = ["layout", "clockStyle", "clockFont", "clockScale", "clockColor", "
     "screensaver", "screensaverMinutes"];
 
 const BUILTIN = [
+    { id: "honeycomb", name: "Honeycomb", about: "Hexagons, like the rest of the shell", values: {
+        layout: "centred", clockStyle: "hexagons", clockFont: "auto", clockScale: 1, clockColor: "onSurface", clockPosition: "centre", showSeconds: true, showDate: true,
+        enterAnim: "blur", unlockAnim: "slide", bgSource: "wallpaper", bgBlur: 0.5, bgDim: 0.4, bgGrain: 0.04,
+        widgetMedia: true, widgetWeather: true, widgetBattery: true, widgetDate: false, widgetNotifs: true, mediaArtBackground: false, notifPrivacy: "count",
+        passwordStyle: "pill", showProfile: true, greeting: true, quickToggles: true } },
     { id: "calm", name: "Calm", about: "Soft digital clock, strong blur", values: {
         layout: "centred", clockStyle: "digital", clockFont: "auto", clockScale: 1, clockColor: "onSurface", clockPosition: "centre", showSeconds: false, showDate: true,
         enterAnim: "blur", unlockAnim: "dissolve", bgSource: "wallpaper", bgBlur: 0.8, bgDim: 0.45, bgGrain: 0.06,

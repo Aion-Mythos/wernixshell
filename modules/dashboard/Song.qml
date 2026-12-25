@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell.Io
 import Quickshell.Services.Mpris
+import "../../utils/Lyrics.js" as Lyrics
 
 Item {
     id: song
@@ -37,14 +38,6 @@ Item {
         return i;
     }
 
-    function parse(lrc) {
-        const out = [];
-        for (const line of lrc.split("\n")) {
-            const m = line.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
-            if (m) out.push({ time: parseInt(m[1]) * 60 + parseFloat(m[2]), text: m[3] });
-        }
-        return out;
-    }
     function load() {
         if (fetch.running) return;             // the timer asks again, so a quick skip never shows the last track's lyrics
         const p = player;
@@ -53,21 +46,30 @@ Item {
         key = k; lines = [];
         if (!p || !p.trackTitle) { status = ""; return; }
         status = "loading";
-        fetch.command = ["curl", "-sf", "--max-time", "10", "-G", "https://lrclib.net/api/get",
-            "--data-urlencode", "artist_name=" + p.trackArtist, "--data-urlencode", "track_name=" + p.trackTitle,
-            "-d", "duration=" + Math.round(p.length)];
-        fetch.running = true;
+        fetch.ask("get", p.trackTitle, ["-d", "duration=" + Math.round(p.length)]);
     }
+    // First exactly this track; when it is not known, or only without times, a search for its plain title.
     Process {
         id: fetch
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const j = JSON.parse(text);
-                    song.lines = song.parse(j.syncedLyrics ?? "");
-                    song.status = song.lines.length ? "" : "none";
-                } catch (e) { song.status = "none"; }
-            }
+        property bool searching: false
+        property string artist: ""
+        property string title: ""
+        property real length: 0
+        function ask(what, name, more) {
+            searching = what === "search";
+            if (!searching) { artist = song.player.trackArtist; title = name; length = song.player.length; }
+            command = ["curl", "-sf", "--max-time", "10", "-G", "https://lrclib.net/api/" + what,
+                "--data-urlencode", "artist_name=" + (searching ? artist.split(/, |;/)[0] : artist), "--data-urlencode", "track_name=" + name, ...more];
+            running = true;
+        }
+        stdout: StdioCollector { id: answer }
+        onExited: {
+            let found = "";
+            try { const j = JSON.parse(answer.text); found = searching ? Lyrics.closest(j, length) : j.syncedLyrics ?? ""; } catch (e) {}      // no answer is no lyrics
+            const lines = Lyrics.parse(found);
+            if (lines.length === 0 && !searching) { ask("search", Lyrics.plain(title), []); return; }
+            song.lines = lines;
+            song.status = lines.length ? "" : "none";
         }
     }
     // Follow the playback position (Mpris does not announce it) and look for a new track. Slower while paused: only a

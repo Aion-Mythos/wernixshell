@@ -14,7 +14,6 @@ import qs.modules.idle
 import qs.modules.popouts
 import qs.modules.osd
 import qs.modules.dashboard
-import qs.modules.everything
 import qs.modules.today
 import qs.modules.toasts
 import qs.modules.sounds
@@ -42,7 +41,6 @@ ShellRoot {
     Osd {}
     Dashboard {}
     Today {}
-    Everything {}
     TopButton {}
     Lock {}
     LoginTheme {}                          // writes the login screen colours for packaging/sync-sddm.sh
@@ -57,6 +55,7 @@ ShellRoot {
     Popups {}
     Center {}
     Corners {}
+    CornerButton {}
 
     // Singletons load lazily; referencing them here starts them at boot: the bundled fonts, the notification server,
     // the theme list, the part that applies the theme to other programs (which must run to follow theme changes) and

@@ -1,6 +1,7 @@
 // The clock of the lock screen: picks one of the clocks in clocks/ by style (see utils/LockStyles.js). They all take
 // the same properties, so a style change only swaps the component. Sized for 1920 x 1080; scale it from outside.
 import QtQuick
+import qs.modules.dashboard
 import qs.services
 import "clocks"
 import "../../utils/LockStyles.js" as LockStyles
@@ -24,9 +25,13 @@ Item {
     Loader {
         id: loader
         sourceComponent: root.pick.file === "StackedClock" ? stacked : root.pick.file === "AnalogClock" ? analog
-                       : root.pick.file === "WordClock" ? words : root.pick.file === "PosterClock" ? poster : digital
+                       : root.pick.file === "WordClock" ? words : root.pick.file === "PosterClock" ? poster : root.pick.file === "HexClock" ? hexagons : root.pick.file === "HexDial" ? dial : digital
         anchors.centerIn: parent
     }
+    Component { id: hexagons
+        HexClock { date: root.date; ink: root.ink; accentColor: root.accentColor; fontFamily: root.fontFamily; is12: root.is12; showSeconds: root.showSeconds; showDate: root.showDate } }
+    Component { id: dial
+        HexDial { implicitWidth: width; implicitHeight: height; date: root.date } }
     Component { id: digital
         DigitalClock { date: root.date; ink: root.ink; accentColor: root.accentColor; fontFamily: root.fontFamily; is12: root.is12; showSeconds: root.showSeconds; showDate: root.showDate } }
     Component { id: stacked

@@ -32,7 +32,7 @@ Item {
         }
     }
     Image {
-        cache: bg.artUrl === ""                         // album art stays out of the cache, see ScallopCover.qml
+        cache: bg.artUrl === ""                         // album art stays out of the cache, see CutCover.qml
         id: wall
         anchors.fill: parent
         source: bg.url

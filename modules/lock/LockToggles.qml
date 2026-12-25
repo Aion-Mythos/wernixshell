@@ -13,7 +13,7 @@ Row {
     id: row
     property bool preview: false
     visible: Settings.lock.quickToggles
-    spacing: 12
+    spacing: 8
     readonly property var adapter: Bluetooth.defaultAdapter
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property real volume: preview ? 0.6 : sink?.audio?.volume ?? 0
@@ -26,10 +26,11 @@ Row {
                  onClicked: row.adapter.enabled = !row.adapter.enabled }
     LockToggle { preview: row.preview; icon: Notifs.dnd ? "notifications_off" : "notifications"; active: Notifs.dnd
                  onClicked: Notifs.dnd = !Notifs.dnd }
-    Rectangle {
-        height: 56; width: 220; radius: 28
+    CutShape {
+        anchors.verticalCenter: parent.verticalCenter
+        height: 56; width: 220; topRight: 18; bottomLeft: 18
         visible: row.preview || row.sink !== null
-        color: Qt.alpha(Theme.text, 0.10); border { width: 1; color: Qt.alpha(Theme.text, 0.12) }
+        fill: Theme.surfaceHigh
         Icon { id: speaker; x: 16; anchors.verticalCenter: parent.verticalCenter; text: row.muted ? "volume_off" : "volume_up"; size: 26
                MouseArea { anchors { fill: parent; margins: -6 } enabled: !row.preview; onClicked: if (row.sink?.audio) row.sink.audio.muted = !row.sink.audio.muted } }
         Slider { anchors { left: speaker.right; leftMargin: 10; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }

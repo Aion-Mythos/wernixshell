@@ -1,5 +1,5 @@
 // Current weather and a three-day outlook from Open-Meteo (no account needed).
-// Where you are comes from your internet address (ipwho.is) unless you set a place by hand in Settings > Dashboard.
+// Where you are comes from your internet address (ipwho.is) unless you set a place by hand in Settings > Language & region.
 // Only your approximate coordinates are sent to Open-Meteo; nothing else.
 pragma Singleton
 import QtQuick
@@ -33,7 +33,7 @@ Singleton {
         error = "";
         if (Settings.weather.mode === "manual") {
             if (Settings.weather.latitude !== null && Settings.weather.longitude !== null) forecast(Settings.weather.latitude, Settings.weather.longitude, Settings.weather.city);
-            else error = "Set a city in Settings > Dashboard.";
+            else error = "Set a city in Settings > Language & region.";
         } else locate.running = true;
     }
     function forecast(lat, lon, name) {

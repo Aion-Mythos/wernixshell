@@ -15,13 +15,13 @@ LockTile {
     readonly property var latest: preview ? [{ appName: "Messages", summary: "Dinner at eight?" }, { appName: "Calendar", summary: "Review at 10:30" }]
                                           : Notifs.history.slice(0, 3)
     visible: Settings.lock.widgetNotifs && privacy !== "hidden" && (preview || count > 0)
-    width: privacy === "previews" ? 420 : 230; height: 120; radius: 30; tintAmount: 0.14
+    width: privacy === "previews" ? 420 : 230; height: 120
 
     Icon { id: glyph; x: 24; anchors.verticalCenter: parent.verticalCenter; text: Notifs.dnd ? "notifications_off" : "notifications"; size: 34; color: Theme.accent }
     Column {
         visible: card.privacy !== "previews"
         anchors { left: glyph.right; leftMargin: 16; verticalCenter: parent.verticalCenter }
-        Label { text: card.count; font.family: Theme.fontDisplay; font.weight: Font.Medium; font.pixelSize: 36 }
+        Label { text: card.count; font.family: Theme.fontTitle; font.pixelSize: 36 }
         Label { text: card.count === 1 ? "notification" : "notifications"; color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 13 }
     }
     Column {
