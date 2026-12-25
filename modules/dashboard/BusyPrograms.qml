@@ -21,7 +21,7 @@ Item {
     Label { visible: list.count === 0; y: 28; height: 28; text: "Measuring…"; color: Theme.textDim }
     ListView {
         id: list
-        readonly property int most: Math.max(1, Math.floor((box.height - y) / 32))
+        readonly property int most: Math.max(1, Math.min(12, Math.floor((box.height - y) / 32)))
         y: 28; width: parent.width; height: most * 32
         interactive: false
         activeFocusOnTab: true

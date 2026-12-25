@@ -12,8 +12,8 @@ Item {
     readonly property var found: Read.matching(Work.projects, input.text)
     readonly property int busy: Work.projects.filter(p => p.changed || p.ahead).length
 
-    function terminal(project) { if (project) { Work.openTerminal(project); TodayState.done(); } }
-    function folder(project) { if (project) { Quickshell.execDetached(["xdg-open", project.path]); TodayState.done(); } }
+    function terminal(project) { if (project) { Work.openTerminal(project); TodayState.open = false; } }
+    function folder(project) { if (project) { Quickshell.execDetached(["xdg-open", project.path]); TodayState.open = false; } }
     function move(by) { list.currentIndex = Math.max(0, Math.min(list.count - 1, list.currentIndex + by)); }
 
     Component.onCompleted: input.forceActiveFocus()

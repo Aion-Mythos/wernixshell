@@ -7,7 +7,7 @@ import qs.services
 
 Singleton {
     id: root
-    readonly property int count: Notifs.listed ? 0 : Notifs.history.filter(r => r.time > kept.seen).length
+    readonly property int count: Notifs.panelOpen ? 0 : Notifs.history.filter(r => r.time > kept.seen).length
     PersistentProperties { id: kept; reloadableId: "unread"; property real seen: Date.now() }
-    Connections { target: Notifs; function onListedChanged() { kept.seen = Date.now(); } }
+    Connections { target: Notifs; function onPanelOpenChanged() { kept.seen = Date.now(); } }
 }

@@ -17,7 +17,6 @@ Singleton {
     property var popups: []         // records currently shown as popups
     property bool dnd: false        // Do Not Disturb: no popups, history still fills
     property bool panelOpen: false  // the control panel (modules/notifications/Center.qml)
-    readonly property bool listed: panelOpen || DashboardState.everything       // something shows them all: no popups
     property bool panelFromRight: false          // it was opened from a right corner, so it slides out of that side
     property int nextId: 1
     property Item replyCard: null   // the card you are writing a reply on; its window then takes the keyboard
@@ -26,9 +25,9 @@ Singleton {
     property var openedApps: []
     readonly property var grouped: Groups.group(history, openedApps)
     function toggleApp(name) { openedApps = openedApps.includes(name) ? openedApps.filter(a => a !== name) : [...openedApps, name]; }
-    onListedChanged: {
+    onPanelOpenChanged: {
         openedApps = []; replyCard = null;
-        if (listed) { popups = []; PopoutState.close(); }        // the panel lists them all
+        if (panelOpen) { popups = []; PopoutState.close(); }        // the panel lists them all
     }
     function dismissApp(name) {
         const own = history.filter(r => r.appName === name);
@@ -88,7 +87,7 @@ Singleton {
             n.closed.connect(() => { rec.n = null; root.hidePopup(rec); });
             root.history = old ? root.history.map(r => r === old ? rec : r) : [rec, ...root.history].slice(0, 50);
             if (!old && !root.dnd && !n.hints["suppress-sound"]) Sounds.play(n.urgency === NotificationUrgency.Critical ? "urgent" : "message");
-            if (!root.dnd && !root.listed) root.popups = [rec, ...root.popups];
+            if (!root.dnd && !root.panelOpen) root.popups = [rec, ...root.popups];
             root.persist();
         }
     }

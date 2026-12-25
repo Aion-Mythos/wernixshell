@@ -62,16 +62,9 @@ PageBase {
         ToggleRow {
             settingPath: "bar.corners"
             settingId: "bar.corners"
-            text: "Right corners"; subtext: "Push the pointer into the top or bottom right corner to open the control panel."
+            text: "Right corners"; subtext: "For quick settings: push the pointer into the top right corner, or press the button that appears in the bottom right one."
             checked: Settings.bar.corners
             onToggled: v => Settings.set("bar", "corners", v)
-        }
-        ToggleRow {
-            settingPath: "bar.topButton"
-            settingId: "bar.topButton"
-            text: "Top middle button"; subtext: "A small button at the top middle of the screen that opens the biggest dashboard."
-            checked: Settings.bar.topButton
-            onToggled: v => Settings.set("bar", "topButton", v)
         }
     }
 

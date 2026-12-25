@@ -1,5 +1,6 @@
-// The two corners at the right of the screen: push the pointer into one, or click there, and the control panel slides
-// out of that side. Off in Settings > Bar > Right corners. They lie under full-screen windows, so games and videos are safe.
+// The top right corner of the screen: push the pointer into it, or click there, and the control panel slides out of that
+// side. The bottom one has a button (CornerButton.qml). Off in Settings > Bar > Right corners. It lies under full-screen
+// windows, so games and videos are safe.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -7,12 +8,12 @@ import qs.config
 import qs.services
 
 Variants {
-    model: Settings.bar.corners ? Quickshell.screens.reduce((all, s) => [...all, { screen: s, top: true }, { screen: s, top: false }], []) : []
+    model: Settings.bar.corners ? Quickshell.screens : []
     PanelWindow {
         id: corner
         required property var modelData
-        screen: modelData.screen
-        anchors { right: true; top: modelData.top; bottom: !modelData.top }
+        screen: modelData
+        anchors { right: true; top: true }
         implicitWidth: 4; implicitHeight: 4
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Top

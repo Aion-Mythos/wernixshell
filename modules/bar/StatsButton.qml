@@ -1,5 +1,4 @@
-// Opens the full-screen dashboard. With Settings > Bar > Processor and memory on, it is two hexagons that fill up as the
-// computer gets busier: the processor and the memory.
+// Settings > Bar > Processor and memory: two hexagons that fill up as the computer gets busier. A click opens the dashboard.
 import QtQuick
 import qs.components
 import qs.config
@@ -7,13 +6,11 @@ import qs.services
 
 BarButton {
     id: button
-    readonly property bool stats: Settings.bar.stats
-    implicitHeight: Theme.barVertical && stats ? gauges.implicitHeight + 8 : 28
+    visible: Settings.bar.stats
+    implicitHeight: Theme.barVertical ? gauges.implicitHeight + 8 : 28
     onClicked: DashboardState.toggle()
-    Icon { visible: !button.stats; anchors.verticalCenter: parent.verticalCenter; text: "monitoring"; color: DashboardState.open ? Theme.barMark : Theme.barDim }
     Grid {
         id: gauges
-        visible: button.stats
         anchors.verticalCenter: parent.verticalCenter
         columns: Theme.barVertical ? 1 : 2
         spacing: 4

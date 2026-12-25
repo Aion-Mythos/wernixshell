@@ -1,4 +1,5 @@
-// CPU, memory and disk use for the dashboard, Settings > About and the bar. Only read while one of them shows them (`active`).
+// CPU, memory and disk use for the dashboard, Settings > About and the bar. Read often while one of them shows them (`active`), and
+// every ten seconds otherwise, so the graphs already have the last minutes when they open.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -13,8 +14,6 @@ Singleton {
     // closing, so the page alone is not enough.
     readonly property bool active: DashboardState.showing || Settings.bar.stats || (SettingsState.open && SettingsState.query === ""
         && SettingsState.subPages.length === 0 && SettingsIndex.pages[SettingsState.page]?.file === "About")
-    // Start afresh after a pause: a rate over the whole pause means nothing, and the graphs would hide the gap.
-    onActiveChanged: if (active) { last = null; netLast = null; diskLast = null; gpuLast = null; coresLast = []; cpuHistory = []; netHistory = []; history = ({}); }
     property real cpu: 0               // 0..1
     property real memory: 0            // 0..1
     property real memoryUsedGb: 0
@@ -34,8 +33,8 @@ Singleton {
     property var netLast: null         // [rx, tx, time]
     property var last: null            // previous /proc/stat reading: [idle, total]
 
-    // The last 90 readings of each, oldest first: 0..1, bytes per second, degrees.
-    property var history: ({})         // cpu, memory, netDown, netUp, diskRead, diskWrite, temperature
+    // The readings of the last five minutes, oldest first: 0..1, bytes per second, degrees. `time` is when, in milliseconds.
+    property var history: ({})         // time, cpu, memory, netDown, netUp, diskRead, diskWrite, temperature
     property var cores: []             // how busy each core is, 0..1
     property var coresLast: []
     property real diskReadRate: 0      // bytes per second
@@ -128,9 +127,10 @@ Singleton {
     }
     Timer { interval: 30000; repeat: true; running: root.active; triggeredOnStart: true; onTriggered: df.running = true }   // the disk changes slowly
     Timer {
-        interval: 1500; repeat: true; running: root.active; triggeredOnStart: true
+        interval: root.active ? 1500 : 10000; repeat: true; running: true; triggeredOnStart: true
         onTriggered: {
-            cpuinfo.reload(); temp.reload(); stat.reload(); meminfo.reload(); netdev.reload(); up.reload(); diskstats.reload(); loadavg.reload();
+            if (root.active) cpuinfo.reload();
+            temp.reload(); stat.reload(); meminfo.reload(); netdev.reload(); up.reload(); diskstats.reload(); loadavg.reload();
             if (sleepy.path != "") sleepy.reload();
             const fans = [];
             for (let i = 0; i < fanFiles.count; i++) { const f = fanFiles.objectAt(i); f.reload(); fans.push(parseInt(f.text()) || 0); }
@@ -141,8 +141,8 @@ Singleton {
     // One point for the graphs, when the files above have been read.
     Timer {
         id: sample; interval: 120
-        onTriggered: root.history = Stats.push(root.history, { cpu: root.cpu, memory: root.memory, netDown: root.netDown, netUp: root.netUp,
-            diskRead: root.diskReadRate, diskWrite: root.diskWriteRate, temperature: root.cpuTemp }, 90)
+        onTriggered: root.history = Stats.push(root.history, { time: Date.now(), cpu: root.cpu, memory: root.memory, netDown: root.netDown, netUp: root.netUp,
+            diskRead: root.diskReadRate, diskWrite: root.diskWriteRate, temperature: root.cpuTemp }, 220)
     }
     // A rate needs two readings: take the second one early, so the first numbers do not wait for the timer above.
     Timer { interval: 250; running: root.active; onTriggered: { stat.reload(); netdev.reload(); diskstats.reload(); } }

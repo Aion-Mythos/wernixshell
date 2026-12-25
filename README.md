@@ -11,10 +11,9 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
   playing, processor and memory use, and the window title.
 - **Workspace overview** (Super+Tab): every workspace with live previews of its windows. Click to go there, drag a window to
   another workspace, middle click to close it, or use the keyboard.
-- **Dashboard** over the whole screen: the processor with every core, memory, network, disk and temperature as live graphs,
-  the busiest programs (with a button to end yours), the battery, app time today, you, and the music with its lyrics.
-- **Everything** (the button at the top middle of the screen): the biggest dashboard comes down over the whole screen beside
-  the rail, with your day, tasks and projects, the computer, the music, the switches and the notifications at once.
+- **Dashboard** (the button at the top middle of the screen): it comes down over the whole screen with only a few large
+  things: the time (nine clocks to choose from), what is next today, the song with its lyrics or the week's weather, and how the computer is doing. Choose its look, its
+  background and what stands beside the time (live graphs, the busiest programs, app time...) in Settings, with a live picture.
 - **Today** (click the clock): your day from top to bottom (tasks, events, weather by the hour), a task list, the month,
   the week's weather, a focus timer and a note.
 - **Tasks with a day and time**: type "call Ali tomorrow 5pm" or "rent 1 feb every month" and get a reminder then. Events

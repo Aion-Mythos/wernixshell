@@ -21,9 +21,8 @@ The shell offers these global shortcuts. Bind them wherever you like:
 ```lua
 hl.bind("SUPER + Super_L",   hl.dsp.global("wernixshell:launcher"), { release = true })   -- tap Super on its own: app launcher
 hl.bind("ALT + Space",       hl.dsp.global("wernixshell:quick"))        -- Quick: search files, settings, windows, clipboard, calculator and more
-hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- dashboard: performance, you and your music, full screen
+hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- the dashboard (also: the button at the top middle)
 hl.bind("SUPER + T",         hl.dsp.global("wernixshell:today"))        -- your day, tasks and projects (also: click the clock)
-hl.bind("SUPER + SHIFT + D", hl.dsp.global("wernixshell:everything"))   -- the biggest dashboard (also: the button at the top middle)
 hl.bind("SUPER + Tab",       hl.dsp.global("wernixshell:overview"))     -- workspace overview: see, move and close windows
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
@@ -61,7 +60,6 @@ qs -c wernixshell ipc call capture record screen      # or: area; end it with: c
 qs -c wernixshell ipc call capture pick               # a colour
 qs -c wernixshell ipc call overview toggle
 qs -c wernixshell ipc call dashboard toggle           # also: open, close
-qs -c wernixshell ipc call everything toggle          # the biggest dashboard; also: open, close
 qs -c wernixshell ipc call today open 1               # 0 the day, 1 your projects; also: toggle, close
 qs -c wernixshell ipc call timers start "10m tea"     # also: timers focus (start or stop a focus session), timers clear
 qs -c wernixshell ipc call planner add "Buy milk"     # also: planner toggle

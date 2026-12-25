@@ -6,7 +6,7 @@ import qs.services
 Rectangle {
     id: row
     required property var modelData
-    function open() { Qt.openUrlExternally("http://localhost:" + modelData.port); TodayState.done(); }
+    function open() { Qt.openUrlExternally("http://localhost:" + modelData.port); TodayState.open = false; }
     readonly property color dim: activeFocus ? Theme.textOnAccent : Theme.textDim
     height: 32
     radius: Theme.radius(8)

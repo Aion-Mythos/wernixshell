@@ -13,8 +13,9 @@ Scope {
     // The picture the lock screen uses as its background ("" = none: the plain colour). Videos are skipped.
     readonly property string wallpaper: Settings.lock.bgSource === "image" ? Settings.lock.bgImage
         : Settings.lock.bgSource === "wallpaper" && !Wallpapers.isVideo(Wallpapers.current) ? Wallpapers.current : ""
+    // The login screen has no hexagon clocks: the nearest of its own stands in.
     readonly property string text: "[General]\nbackground=" + Theme.background + "\naccent=" + Theme.accent + "\ntext=" + Theme.text
-        + "\nclockStyle=" + Settings.lock.clockStyle + "\nclockInk=" + Theme.c(Settings.lock.clockColor) + "\nclockScale=" + Settings.lock.clockScale.toFixed(2)
+        + "\nclockStyle=" + ({ hexagons: "stacked", dial: "analogMinimal" }[Settings.lock.clockStyle] ?? Settings.lock.clockStyle) + "\nclockInk=" + Theme.c(Settings.lock.clockColor) + "\nclockScale=" + Settings.lock.clockScale.toFixed(2)
         + "\nclockPosition=" + Settings.lock.clockPosition + "\nshowDate=" + Settings.lock.showDate
         + "\nbgBlur=" + Settings.lock.bgBlur.toFixed(2) + "\nbgDim=" + Settings.lock.bgDim.toFixed(2) + "\nbgGrain=" + Settings.lock.bgGrain.toFixed(2) + "\n"
     onTextChanged: write.restart()

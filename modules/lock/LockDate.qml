@@ -8,13 +8,13 @@ LockTile {
     id: card
     property date date: new Date()
     visible: Settings.lock.widgetDate
-    width: 220; height: 120; radius: 30; tintAmount: 0.12
+    width: day.implicitWidth + Math.max(name.implicitWidth, month.implicitWidth) + 66; height: 120; solid: true
 
     Label { id: day; x: 24; anchors.verticalCenter: parent.verticalCenter; text: Qt.formatDate(card.date, "d")
-            font.family: Theme.fontPoster; font.weight: Font.Bold; font.pixelSize: 64; color: Theme.accent }
+            font.family: Theme.fontTitle; font.pixelSize: 72; color: Theme.textOnAccent }
     Column {
-        anchors { left: day.right; leftMargin: 14; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-        Label { width: parent.width; elide: Text.ElideRight; text: Qt.formatDate(card.date, "dddd"); font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 18 }
-        Label { width: parent.width; elide: Text.ElideRight; text: Qt.formatDate(card.date, "MMMM yyyy"); color: Theme.textDim; font.family: Theme.fontSub; font.pixelSize: 13 }
+        anchors { left: day.right; leftMargin: 16; verticalCenter: parent.verticalCenter }
+        Label { id: name; text: Qt.formatDate(card.date, "dddd"); color: Theme.textOnAccent; font.family: Theme.fontSub; font.weight: Font.Medium; font.pixelSize: 18 }
+        Label { id: month; text: Qt.formatDate(card.date, "MMMM yyyy"); color: Theme.textOnAccent; font.family: Theme.fontSub; font.pixelSize: 13 }
     }
 }

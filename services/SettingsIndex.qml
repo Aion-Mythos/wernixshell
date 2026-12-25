@@ -13,6 +13,7 @@ Singleton {
         { file: "ThemeCenter",        name: "Theme Center",      icon: "format_paint",  about: "Colour themes, light and dark", category: "appearance" },
         { file: "Fonts",              name: "Fonts",             icon: "font_download", about: "Main font, clock, icons", category: "appearance" },
         // Desktop
+        { file: "DashboardPage",      name: "Dashboard",         icon: "dashboard",     about: "Look, background, what is on it", category: "desktop" },
         { file: "LauncherPage",       name: "Launcher",          icon: "apps",          about: "Views, favourites, hidden apps", category: "desktop" },
         { file: "QuickPage",          name: "Quick",             icon: "manage_search",          about: "Search popup, sources, file search", category: "desktop" },
         { file: "NotificationsPage",  name: "Notifications",     icon: "notifications", about: "Popups, timeouts, history", category: "desktop" },
@@ -38,7 +39,7 @@ Singleton {
         "pages/AnimationsPage.qml": "Animations",
         "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Desktop › Advanced", "pages/LauncherAdvanced.qml": "Advanced",
         "pages/RegionAdvanced.qml": "Advanced", "pages/AboutAdvanced.qml": "Advanced",
-        "pages/LockClock.qml": "Clock", "pages/LockBackground.qml": "Background", "pages/LockWidgets.qml": "Widgets", "pages/LockSecurity.qml": "Password & Security", "pages/LockAnimations.qml": "Animations", "pages/LockMonitors.qml": "Monitors", "pages/LockPresets.qml": "Presets"
+        "pages/ProfilePicture.qml": "Your picture", "pages/LockClock.qml": "Clock", "pages/LockBackground.qml": "Background", "pages/LockWidgets.qml": "Widgets", "pages/LockSecurity.qml": "Password & Security", "pages/LockAnimations.qml": "Animations", "pages/LockMonitors.qml": "Monitors", "pages/LockPresets.qml": "Presets"
     })
     function crumbs(entry) {
         const pg = pageOf(entry.page);
@@ -72,8 +73,16 @@ Singleton {
         { id: "pow.autolock", page: "Power", title: "Lock when idle", description: "Lock after no input", keywords: "auto lock screen idle" },
         { id: "bar.position", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar position", description: "Which screen edge the bar is on", keywords: "bar panel move" },
         { id: "bar.style", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar style", description: "Rail, frame, blocks, blade or slate", keywords: "bar panel rail frame border blocks" },
-        { id: "bar.topButton", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Top middle button", description: "Open the biggest dashboard from the top middle of the screen", keywords: "dashboard everything edge" },
-        { id: "bar.corners", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Right corners", description: "Open the control panel from the right corners of the screen", keywords: "hot corner quick settings control panel" },
+        { id: "dashboard.open", page: "DashboardPage", title: "Open the dashboard", description: "See it over the whole screen", keywords: "show panel big" },
+        { id: "dashboard.look", page: "DashboardPage", title: "Dashboard look", description: "Nine clocks: hexagons, dials, words...", keywords: "style clock time big panel" },
+        { id: "dashboard.background", page: "DashboardPage", title: "Dashboard background", description: "Glass, honeycomb or the song's cover", keywords: "big panel blur hexagon art" },
+        { id: "dashboard.side", page: "DashboardPage", title: "Beside the time", description: "Music, weather, live graphs, programs or app time", keywords: "dashboard processor memory network performance big panel" },
+        { id: "dashboard.lyrics", page: "DashboardPage", title: "Lyrics", description: "Lyrics under the song on the dashboard", keywords: "music words big panel" },
+        { id: "dashboard.next", page: "DashboardPage", title: "What is next today", description: "Tasks and events on the dashboard", keywords: "big panel todo calendar" },
+        { id: "dashboard.figures", page: "DashboardPage", title: "Computer figures", description: "Processor, memory, temperature and battery on the dashboard", keywords: "big panel performance" },
+        { id: "dashboard.waves", page: "DashboardPage", title: "Move with the music", description: "Hexagons along the bottom of the dashboard", keywords: "big panel visualiser cava bars" },
+        { id: "bar.topButton", page: "DashboardPage", title: "Top middle button", description: "Open the dashboard from the top middle of the screen", keywords: "dashboard edge tab" },
+        { id: "bar.corners", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Right corners", description: "Open quick settings from the right corners of the screen", keywords: "button hot corner quick settings control panel" },
         { id: "font.main", page: "Fonts", title: "Main font", description: "The font for all normal text", keywords: "typeface typography adwaita inter" },
         { id: "font.clock", page: "Fonts", title: "Clock font", description: "The font for the clock and big numbers", keywords: "rubik time" },
         { id: "font.mono", page: "Fonts", sub: "pages/FontsAdvanced.qml", title: "Monospace font", description: "For commands and code", keywords: "code caskaydia" },
@@ -153,7 +162,7 @@ Singleton {
         { id: "lock.exportPreset", page: "LockStudio", sub: "pages/LockPresets.qml", title: "Export lock look", description: "Copy it as JSON", keywords: "preset share backup" },
         { id: "lock.importPreset", page: "LockStudio", sub: "pages/LockPresets.qml", title: "Import lock look", description: "Paste JSON from the clipboard", keywords: "preset share restore" },
         { id: "lock.layout", page: "LockStudio", sub: "pages/LockClock.qml", title: "Lock screen layout", description: "Centred or the glass card", keywords: "card centred original look" },
-        { id: "lock.clockStyle", page: "LockStudio", sub: "pages/LockClock.qml", title: "Lock clock style", description: "Digital, analog, words or poster", keywords: "analog digital word urdu poster stacked outline serif face" },
+        { id: "lock.clockStyle", page: "LockStudio", sub: "pages/LockClock.qml", title: "Lock clock style", description: "Hexagons, digital, analog, words or poster", keywords: "analog digital word urdu poster stacked outline serif face" },
         { id: "lock.clockFont", page: "LockStudio", sub: "pages/LockClock.qml", title: "Lock clock font", description: "Typeface of the lock clock", keywords: "typeface" },
         { id: "lock.clockScale", page: "LockStudio", sub: "pages/LockClock.qml", title: "Lock clock size", description: "Scale the lock clock", keywords: "bigger smaller" },
         { id: "lock.clockColor", page: "LockStudio", sub: "pages/LockClock.qml", title: "Lock clock colour", description: "Colour of the lock clock", keywords: "theme" },
@@ -173,8 +182,9 @@ Singleton {
         { id: "lock.widgetNotifs", page: "LockStudio", sub: "pages/LockWidgets.qml", title: "Lock notifications card", description: "Notifications while locked", keywords: "widget" },
         { id: "lock.quickToggles", page: "LockStudio", sub: "pages/LockWidgets.qml", title: "Lock quick toggles", description: "Wi-Fi, Bluetooth, DND and volume while locked", keywords: "wifi bluetooth volume mute do not disturb" },
         { id: "lock.notifPrivacy", page: "LockStudio", sub: "pages/LockSecurity.qml", title: "Lock notification privacy", description: "Hidden, count only or app and title", keywords: "privacy previews hidden" },
-        { id: "lock.passwordStyle", page: "LockStudio", sub: "pages/LockSecurity.qml", title: "Lock password style", description: "Pill, underline or dots", keywords: "field input" },
+        { id: "lock.passwordStyle", page: "LockStudio", sub: "pages/LockSecurity.qml", title: "Lock password style", description: "Box, underline or dots", keywords: "field input" },
         { id: "lock.capsWarning", page: "LockStudio", sub: "pages/LockSecurity.qml", title: "Caps Lock warning", description: "Warn when Caps Lock seems on", keywords: "keyboard" },
+        { id: "lock.picture", page: "LockStudio", sub: "pages/LockWidgets.qml", title: "Your picture", description: "Choose and crop your profile picture", keywords: "profile avatar face photo" },
         { id: "lock.showProfile", page: "LockStudio", sub: "pages/LockWidgets.qml", title: "Lock face and name", description: "Show your face and name", keywords: "profile avatar user" },
         { id: "lock.greeting", page: "LockStudio", sub: "pages/LockWidgets.qml", title: "Lock greeting", description: "Good evening above your name", keywords: "profile welcome" },
         { id: "lock.displayName", page: "LockStudio", sub: "pages/LockWidgets.qml", title: "Lock name", description: "The name shown on the lock screen", keywords: "profile user" },

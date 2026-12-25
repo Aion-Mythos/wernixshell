@@ -124,7 +124,7 @@ Singleton {
         else if (typed?.task) out.push(row("task", "Add a task: " + typed.task, Planner.whenTyped(typed.task) || "No day", "add", { first: true, run: () => Planner.add(typed.task) }));
         else if (typed) out.push(inert(typed.hint, "timer"));
         const session = Timers.session ? "Stop the " + (Timers.focusing ? "focus session" : "break") : "Start a focus session";
-        for (const [title, sub, glyph, run] of [[session, "Focus session", "target", () => Timers.toggleFocus()], ["Today", "Your day, tasks and a note", "checklist", () => TodayState.show(0)], ["Dashboard", "Performance, you and your music", "monitoring", () => DashboardState.open = true], ["Everything", "The biggest dashboard", "dashboard", () => DashboardState.everything = true]]) {
+        for (const [title, sub, glyph, run] of [[session, "Focus session", "target", () => Timers.toggleFocus()], ["Today", "Your day, tasks and a note", "checklist", () => TodayState.show(0)], ["Dashboard", "The time, your day and the music, large", "dashboard", () => DashboardState.open = true]]) {
             const rel = Math.max(Rank.nameRelevance(q, title), Rank.nameRelevance(q, sub));
             if (rel >= 0.4) out.push(row(title, title, sub, glyph, { rel, first: glyph === "target" && q.toLowerCase() === "focus", hl: Match.ranges(q, title), run }));
         }

@@ -1,4 +1,4 @@
-// What is in the control panel, and at the right of the biggest dashboard: the quick settings, the notifications by app, and the buttons for Settings, Capture and Power.
+// What is in the control panel: the quick settings, the notifications by app, and the buttons for Settings, Capture and Power.
 // Keys: the arrows move through the notifications, Enter opens one, Delete removes it, Tab goes to the switches, Escape closes
 // a reply or a menu first, then the panel.
 import QtQuick
@@ -9,10 +9,7 @@ import qs.services
 
 FocusScope {
     id: panel
-    readonly property bool inside: quick.menu !== "" || Notifs.replyCard !== null         // something in it is open, for Escape to close first
-    signal done()
-    function leave() { if (quick.menu !== "") quick.fold(); else done(); }
-    Keys.onEscapePressed: leave()
+    Keys.onEscapePressed: if (quick.menu !== "") quick.fold(); else Notifs.panelOpen = false
     Component.onCompleted: list.forceActiveFocus()
     // The keyboard goes back to the list after a reply. To its content: the list itself would hand it on to the hidden reply field.
     Connections { target: Notifs; function onReplyCardChanged() { if (!Notifs.replyCard) list.contentItem.forceActiveFocus(); } }
@@ -83,7 +80,7 @@ FocusScope {
                 required property var modelData
                 width: (buttons.width - 16) / 3; implicitHeight: 44
                 icon: modelData.icon; text: modelData.text
-                onClicked: { panel.done(); modelData.open(); }
+                onClicked: { Notifs.panelOpen = false; modelData.open(); }
             }
         }
     }

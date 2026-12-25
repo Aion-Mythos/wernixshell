@@ -2,6 +2,8 @@
 .pragma library
 
 const CLOCK_STYLES = [
+    { value: "hexagons", label: "Hexagons" },
+    { value: "dial", label: "Hexagon dial" },
     { value: "digital", label: "Digital" },
     { value: "stacked", label: "Stacked digital" },
     { value: "analogMinimal", label: "Analog, minimal" },
@@ -29,6 +31,8 @@ const FONTS = ["auto", "Rubik", "Space Grotesk", "Montserrat", "Outfit", "Instru
 // Which clock component and which variant a style value means: { file, face, variant, lang }.
 function resolve(style) {
     switch (style) {
+    case "hexagons": return { file: "HexClock" };
+    case "dial": return { file: "HexDial" };
     case "stacked": return { file: "StackedClock" };
     case "analogMinimal": return { file: "AnalogClock", face: "minimal" };
     case "analogClassic": return { file: "AnalogClock", face: "classic" };

@@ -32,7 +32,7 @@ LockBase {
             settingPath: "lock.passwordStyle"
             settingId: "lock.passwordStyle"
             label: "Style"
-            options: [{ value: "pill", label: "Pill" }, { value: "underline", label: "Underline" }, { value: "dots", label: "Dots only" }]
+            options: [{ value: "pill", label: "Box" }, { value: "underline", label: "Underline" }, { value: "dots", label: "Dots only" }]
             current: Settings.lock.passwordStyle
             onPicked: v => page.set("passwordStyle", v)
         }

@@ -1,7 +1,7 @@
 // The volume and brightness bar: one slim, tall panel at the middle of the screen edge across from the rail. It slides out
 // when you rest the cursor on that edge, and for a moment whenever the volume or brightness changes (keys, or another program).
 // Volume has a boost button: with it on, the slider goes up to 150% and the part above 100% is red.
-// While the control panel or the biggest dashboard is open it stays away: the same sliders are there.
+// While the control panel is open it stays away: the same sliders are there.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -36,7 +36,7 @@ Scope {
     property bool armed: false                   // ignore the values read at start-up
     Timer { interval: 2500; running: true; onTriggered: root.armed = true }
     Timer { id: hide; interval: 1600; onTriggered: root.flash = false }
-    function poke() { if (armed && !Notifs.listed) { flash = true; hide.restart(); } }
+    function poke() { if (armed && !Notifs.panelOpen) { flash = true; hide.restart(); } }
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     Connections {
@@ -45,7 +45,7 @@ Scope {
         function onMutedChanged() { root.poke(); }
     }
     Connections { target: Brightness; function onChangedByUser() { root.poke(); } }
-    Connections { target: Notifs; function onListedChanged() { if (Notifs.listed) root.flash = false; } }
+    Connections { target: Notifs; function onPanelOpenChanged() { if (Notifs.panelOpen) root.flash = false; } }
 
     Variants {
         model: Quickshell.screens

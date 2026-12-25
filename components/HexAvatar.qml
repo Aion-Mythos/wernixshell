@@ -8,7 +8,7 @@ Item {
     property url source
     property real size: 200
     width: size * 0.866 + 8; height: size + 8
-    Image { id: img; anchors.fill: parent; source: av.source; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(512, 512); visible: false }
+    Image { id: img; anchors.fill: parent; source: av.source; cache: false; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(512, 512); visible: false }
     Hex { id: mask; size: av.size; anchors.centerIn: parent; layer.enabled: true; visible: false }
     MultiEffect { anchors.centerIn: parent; width: mask.width; height: mask.height; source: img; maskEnabled: true; maskSource: mask; visible: img.status === Image.Ready }
     Hex { anchors.centerIn: parent; size: av.size; fill: img.status === Image.Ready ? "transparent" : Theme.surfaceHigh; line: Theme.accent; lineWidth: 3 }

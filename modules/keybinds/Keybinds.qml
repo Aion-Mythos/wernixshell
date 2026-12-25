@@ -17,7 +17,6 @@ Scope {
     readonly property var shell: [
         { section: "Wernix Shell (bind these yourself)", title: "Launcher", combos: [["wernixshell:launcher"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Dashboard", combos: [["wernixshell:dashboard"]] },
-        { section: "Wernix Shell (bind these yourself)", title: "Everything, the biggest dashboard", combos: [["wernixshell:everything"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Your day and tasks", combos: [["wernixshell:today"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Clipboard history", combos: [["wernixshell:clipboard"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Session menu", combos: [["wernixshell:session"]] },

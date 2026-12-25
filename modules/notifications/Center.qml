@@ -13,6 +13,6 @@ Variants {
         onVisibleChanged: if (!visible && !open) Notifs.panelFromRight = false
         escapes: false                                    // ControlPanel does it: a reply closes first
         onCloseRequested: Notifs.panelOpen = false
-        Loader { anchors.fill: parent; active: win.showing; focus: true; sourceComponent: ControlPanel { onDone: Notifs.panelOpen = false } }
+        Loader { anchors.fill: parent; active: win.showing; focus: true; sourceComponent: ControlPanel {} }
     }
 }

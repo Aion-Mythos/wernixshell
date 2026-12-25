@@ -1,4 +1,4 @@
-// Synced lyrics that follow the song: the line being sung is larger and in the middle; the others are dim.
+// Synced lyrics that follow the song: the line being sung is larger and in the middle; the others are dim. Press a line to go there.
 import QtQuick
 import qs.components
 import qs.services
@@ -8,6 +8,7 @@ Item {
     property var lines: []
     property int current: -1             // the line being sung; -1 before the first one
     property bool loading: false
+    signal picked(real time)
 
     ListView {
         id: list
@@ -31,6 +32,8 @@ Item {
             font.weight: sung ? Font.DemiBold : Font.Normal
             color: sung ? Theme.accent : Theme.textDim
             opacity: sung ? 1 : away < 2 ? 0.85 : away < 4 ? 0.55 : 0.35
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: view.picked(modelData.time) }
             Behavior on opacity { NumberAnimation { duration: Theme.dur(200) } }
         }
     }

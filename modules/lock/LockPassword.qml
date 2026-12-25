@@ -1,5 +1,5 @@
 // The password field of the lock screen, in three looks (Settings > Lock Screen > Password field):
-//   pill       a rounded field, a spinning hexagon at the left and a send button at the right
+//   pill       a field with cut corners, a spinning hexagon at the left and a send button at the right
 //   underline  the typed characters over a thin line; Enter sends
 //   dots       no box at all, just the characters, centred
 // The real TextInput is invisible; what you see stands for the characters. It only emits `submitted(password)`:
@@ -30,7 +30,7 @@ Item {
 
     Item {
         id: holder
-        width: parent.width; height: 48 * pw.s
+        width: parent.width; height: 52 * pw.s
         transform: Translate { id: shiftX }
         SequentialAnimation { id: shakeAnim                                    // a wrong password shakes the field
             NumberAnimation { target: shiftX; property: "x"; to: 16 * pw.s; duration: Theme.dur(70) }
@@ -39,23 +39,21 @@ Item {
             NumberAnimation { target: shiftX; property: "x"; to: 0; duration: Theme.dur(70) } }
 
         // pill: the box
-        Rectangle {
+        CutShape {
             id: field
             visible: pw.style === "pill"
             anchors.centerIn: parent
-            height: 46 * pw.s; radius: height / 2
+            height: 52 * pw.s; topRight: 16 * pw.s; bottomLeft: topRight
             width: (pw.count > 0 || pw.checking ? 360 : 300) * pw.s
             Behavior on width { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutBack } }
-            color: Qt.alpha(Theme.text, 0.10)
-            border { width: pw.notice !== "" ? 2 : 0; color: Theme.error }
+            fill: Theme.surfaceHigh; lineWidth: 2; line: pw.notice !== "" ? Theme.error : "transparent"
             Hex { anchors { left: parent.left; leftMargin: 16 * pw.s; verticalCenter: parent.verticalCenter }
                   size: 18 * pw.s; fill: "transparent"; line: pw.checking ? Theme.accent : Qt.alpha(Theme.text, 0.6); lineWidth: 2
                   RotationAnimation on rotation { from: 0; to: 360; duration: 1600; loops: Animation.Infinite; running: pw.checking && field.visible } }
-            Rectangle {         // the send button
-                anchors { right: parent.right; rightMargin: 4 * pw.s; verticalCenter: parent.verticalCenter }
-                width: 38 * pw.s; height: width; radius: width / 2
-                color: Theme.accent; opacity: pw.count > 0 ? 1 : 0.35
-                Label { anchors.centerIn: parent; text: "→"; color: Theme.background; font.pixelSize: 20 * pw.s }
+            Hex {         // the send button
+                anchors { right: parent.right; rightMargin: 14 * pw.s; verticalCenter: parent.verticalCenter }
+                size: 40 * pw.s; fill: Theme.accent; opacity: pw.count > 0 ? 1 : 0.35
+                Label { anchors.centerIn: parent; text: "→"; color: Theme.textOnAccent; font.pixelSize: 20 * pw.s }
                 MouseArea { anchors.fill: parent; enabled: !pw.preview; onClicked: input.accepted() }
             }
         }

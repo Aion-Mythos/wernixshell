@@ -11,7 +11,7 @@ import "../utils/Work.js" as Read
 
 Singleton {
     id: root
-    readonly property bool shown: (TodayState.open || DashboardState.everything) && TodayState.view === 1
+    readonly property bool shown: TodayState.open && TodayState.view === 1
     property var projects: []                // see utils/Work.js for what is in these
     property var servers: []
     property var programs: []
@@ -38,7 +38,7 @@ Singleton {
         stdout: StdioCollector { onStreamFinished: { root.projects = Read.projects(text); root.scanned = true; } }
     }
     Timer { interval: 4000; repeat: true; triggeredOnStart: true; running: root.shown; onTriggered: ports.running = true }
-    Timer { interval: 4000; repeat: true; triggeredOnStart: true; running: DashboardState.showing; onTriggered: busiest.running = true }
+    Timer { interval: 4000; repeat: true; triggeredOnStart: true; running: DashboardState.showing && Settings.dashboard.side === "programs"; onTriggered: busiest.running = true }
     Process { id: ports; command: ["ss", "-tlnpH"]; stdout: StdioCollector { onStreamFinished: root.servers = Read.servers(text) } }
     Process {
         id: busiest
