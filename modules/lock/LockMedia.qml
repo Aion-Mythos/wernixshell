@@ -14,7 +14,7 @@ LockTile {
     width: 440; height: 120
     Song { id: song }
 
-    CutCover { id: note; x: 16; anchors.verticalCenter: parent.verticalCenter; width: 88; height: 88; cut: 24; source: card.preview ? "" : song.player?.trackArtUrl ?? "" }
+    CutCover { id: note; x: 16; anchors.verticalCenter: parent.verticalCenter; width: 88; height: 88; cut: 24; source: card.preview ? "" : song.cover }
     Column {
         anchors { left: note.right; leftMargin: 12; right: parent.right; rightMargin: 140; verticalCenter: parent.verticalCenter }
         spacing: 2

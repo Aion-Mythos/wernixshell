@@ -48,8 +48,8 @@ Item {
             Rectangle {
                 width: 88; height: 88; color: Theme.surfaceHigh
                 // cache: false for the same reason as in CutCover.qml
-                Image { anchors.fill: parent; source: widget.player?.trackArtUrl ?? ""; cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(176, 176) }
-                Icon { anchors.centerIn: parent; visible: !(widget.player?.trackArtUrl); text: "music_note"; size: 36; color: Theme.textDim }
+                Image { anchors.fill: parent; source: song.cover; cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(176, 176) }
+                Icon { anchors.centerIn: parent; visible: song.cover === ""; text: "music_note"; size: 36; color: Theme.textDim }
                 CutCorners { size: 20 }
             }
             Column {

@@ -12,7 +12,7 @@ FocusScope {
     Component.onCompleted: Qt.callLater(() => controls.focusPlay())          // Space plays and pauses at once
 
     CutCover { id: cover; width: Math.min(parent.width, (parent.height - 216) * (view.lyrical ? 0.55 : 1)); height: width; Behavior on width { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
-               cut: width / 7; source: view.player?.trackArtUrl ?? "" }
+               cut: width / 7; source: view.song.cover }
     Column {
         id: words
         anchors { top: cover.bottom; topMargin: 24 }

@@ -19,7 +19,7 @@ FocusScope {
     Song { id: track; wantLyrics: Settings.dashboard.lyrics && board.beside === "music" }
     readonly property bool music: (track.player?.trackTitle ?? "") !== ""
 
-    Backdrop { anchors { fill: parent; margins: -board.bleed } cover: track.player?.trackArtUrl ?? "" }
+    Backdrop { anchors { fill: parent; margins: -board.bleed } cover: track.cover }
 
     Item {
         id: inner

@@ -74,7 +74,7 @@ Item {
     Song { id: artSong }
     LockBackground {
         anchors.fill: parent; reveal: surface.reveal; enter: surface.enter; leave: surface.leave
-        artUrl: Settings.lock.mediaArtBackground && !surface.preview ? artSong.player?.trackArtUrl ?? "" : ""
+        artUrl: Settings.lock.mediaArtBackground && !surface.preview ? artSong.cover : ""
     }
 
     SystemClock { id: clock; precision: Settings.lock.showSeconds || ["analogClassic", "dial"].includes(Settings.lock.clockStyle) ? SystemClock.Seconds : SystemClock.Minutes }
