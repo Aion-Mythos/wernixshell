@@ -1,8 +1,8 @@
 # Maintainer: Wernix OS <https://github.com/Aion-Mythos/wernixshell>
 pkgbase=wernixshell
 pkgname=('wernixshell' 'pbd')
-pkgver=0.1.1
-pkgrel=2
+pkgver=0.2.0
+pkgrel=1
 pkgdesc='Desktop shell for Wernix OS: bar, launcher, notifications, wallpapers and settings (QML, Quickshell)'
 arch=('x86_64' 'aarch64')    # the shell is QML; exts (Dynamic theme colours) and wernixd (file search) are compiled
 url='https://github.com/Aion-Mythos/wernixshell'
