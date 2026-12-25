@@ -14,12 +14,13 @@ Singleton {
     readonly property real health: data?.Health ?? -1             // 0..1
     readonly property string reason: data?.Reason ?? ""
     readonly property string profile: data?.ActiveProfile ?? ""
+    readonly property bool manual: (data?.HoldDescription ?? "") !== ""   // a mode chosen by hand
 
     function refresh() { get.running = true; }
 
     Process {
         id: get
-        readonly property var names: ["TimeLeft", "Health", "Reason", "ActiveProfile"]
+        readonly property var names: ["TimeLeft", "Health", "Reason", "ActiveProfile", "HoldDescription"]
         command: ["busctl", "--system", "--auto-start=no", "--json=short", "get-property", "org.wernix.Pbd1", "/org/wernix/Pbd1", "org.wernix.Pbd1", ...names]
         stdout: StdioCollector { onStreamFinished: root.data = P.props(text, get.names) }
     }

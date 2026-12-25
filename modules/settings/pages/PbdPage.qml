@@ -1,4 +1,4 @@
-// pbd, the battery-aware power daemon: what it sees now, when it saves power or suspends, and its tools. Changes are
+// pbd, the battery-aware power daemon: what it sees now and when it saves power or suspends. Its controls (pbctl) are on the Power page. Changes are
 // collected and written to /etc/pbd/pbd.toml in one go, so the password is asked once.
 import QtQuick
 import Quickshell
@@ -33,7 +33,6 @@ PageBase {
         write.command = ["sh", Quickshell.shellPath("utils/pbd-apply.sh"), text];
         write.running = true;
     }
-    function run(args) { error = ""; tool.command = ["pbctl", ...args]; tool.running = true; }
     function refresh() { if (SettingsState.open) { conf.reload(); Pbd.refresh(); } }
 
     Connections { target: SettingsState; function onOpenChanged() { page.refresh(); } }
@@ -46,11 +45,6 @@ PageBase {
         id: write
         stderr: StdioCollector { id: writeError }
         onExited: code => { if (code === 0) { page.pending = ({}); conf.reload(); Pbd.refresh(); } else page.error = writeError.text.trim() || "Not saved."; }
-    }
-    Process {
-        id: tool
-        stderr: StdioCollector { id: toolError }
-        onExited: code => { if (code !== 0) page.error = toolError.text.trim(); Pbd.refresh(); }
     }
 
     SectionHeader { text: "Now" }
@@ -131,13 +125,5 @@ PageBase {
             buttonText: write.running ? "Saving…" : "Save"; accent: true
             onActivated: if (page.changed && !write.running) page.apply()
         }
-    }
-
-    SectionHeader { visible: Pbd.running; text: "Tools" }
-    RowGroup {
-        visible: Pbd.running
-        ActionRow { settingId: "pbd.auto"; label: "Automatic power mode"; subtext: "Drop a mode you chose by hand."; buttonText: "Automatic"; onActivated: page.run(["auto"]) }
-        ActionRow { settingId: "pbd.test"; label: "Test the warning"; subtext: "Needs pbd-agent. It does not suspend."; buttonText: "Test"; onActivated: page.run(["test-warning", "critical"]) }
-        ActionRow { settingId: "pbd.forget"; label: "Forget the learned cutoff"; subtext: "After you replace the battery."; buttonText: "Forget"; destructive: true; onActivated: page.run(["forget-cutoff"]) }
     }
 }
