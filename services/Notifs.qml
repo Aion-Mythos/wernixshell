@@ -99,8 +99,11 @@ Singleton {
         path: Paths.state + "/notif-history.json"
         printErrors: false
         onLoaded: {
-            root.history = JSON.parse(text());
-            root.nextId = root.history.reduce((m, r) => Math.max(m, r.id), 0) + 1;
+            try {
+                const saved = JSON.parse(text());
+                root.nextId = saved.reduce((m, r) => Math.max(m, r.id), 0) + 1;
+                root.history = saved;
+            } catch (e) { console.warn("notif-history.json is not readable, starting fresh:", e); }
         }
     }
 

@@ -3,7 +3,6 @@
 The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshell.org) and running on Hyprland.
 
 ![Wernix Shell screenshot](docs/screenshot.png)
-<!-- Screenshot placeholder: save a screenshot as docs/screenshot.png -->
 
 - **Rail and drawer**: the bar is a solid strip in your accent colour on the left edge, with the workspaces as hexagons and
   the time large in the middle. Every panel slides out of it as one full-height drawer. The rail also fits the right, top

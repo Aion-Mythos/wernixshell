@@ -25,7 +25,7 @@ Column {
         const h = Math.floor(seconds / 3600), m = Math.round(seconds % 3600 / 60);
         return (h > 0 ? h + " h " : "") + m + " min";
     }
-    Process { id: getProfile; command: ["busctl", "--system", "--json=short", "get-property", ...col.ppd]; running: true; stdout: StdioCollector { onStreamFinished: col.profile = text.trim() ? JSON.parse(text).data : "" } }
+    Process { id: getProfile; command: ["busctl", "--system", "--json=short", "get-property", ...col.ppd]; running: true; stdout: StdioCollector { onStreamFinished: { try { col.profile = JSON.parse(text).data; } catch (e) { col.profile = ""; } } } }
     // Once the mode changed, ask both again.
     Process { id: setProfile; onExited: { getProfile.running = true; Pbd.refresh(); } }
     // A picked mode stays until Automatic: only pbd has that, so without it the row is not there.

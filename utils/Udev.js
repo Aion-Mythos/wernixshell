@@ -23,7 +23,9 @@ const tree = d => (d.children ?? []).reduce((all, c) => [...all, ...tree(c)], [d
 // open), folder (where that is mounted, or ""), free, used (0..1) }. shortcut: only the largest partition can be opened from here.
 function drives(text) {
     const out = [];
-    for (const d of JSON.parse(text).blockdevices ?? []) {
+    let devices;
+    try { devices = JSON.parse(text).blockdevices ?? []; } catch (e) { return out; }      // lsblk failed half way
+    for (const d of devices) {
         const all = tree(d), at = x => (x.mountpoints ?? []).filter(m => m);
         if (all.some(x => at(x).some(m => ["/", "/home", "/boot", "[SWAP]"].includes(m)))) continue;          // never the disk the system runs from
         if (d.type !== "disk" || !(d.hotplug || d.rm) || d.size === "0B") continue;

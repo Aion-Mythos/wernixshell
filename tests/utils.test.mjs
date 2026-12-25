@@ -48,6 +48,7 @@ ok(ev({ ACTION: "add", SUBSYSTEM: "usb", DEVTYPE: "usb_device", ID_USB_INTERFACE
 const lsblk = JSON.stringify({ blockdevices: [{ path: "/dev/sda", type: "disk", rm: true, hotplug: true, size: "14G", model: "Fit ", mountpoints: [null], children: [{ path: "/dev/sda1", label: "PHOTOS", mountpoints: ["/run/media/a/PHOTOS"] }] },
     { path: "/dev/sdb", type: "disk", rm: false, hotplug: true, size: "1T", mountpoints: [null], children: [{ path: "/dev/sdb1", mountpoints: ["/"] }] }, { path: "/dev/nvme0n1", type: "disk", rm: false, hotplug: false, size: "1T", mountpoints: [null] }] });
 ok(U.drives(lsblk).length === 1 && U.drives(lsblk)[0].name === "PHOTOS" && U.drives(lsblk)[0].parts.join() === "/dev/sda1", "only drives that can go, never the system disk");
+ok(U.drives("lsblk: not JSON").length === 0, "broken lsblk output is no drives, not a crash");
 const stick = (...parts) => U.drives(JSON.stringify({ blockdevices: [{ path: "/dev/sda", type: "disk", rm: true, hotplug: true, size: "57.3G", mountpoints: [], children: parts }] }));
 const big = stick({ path: "/dev/sda2", label: "EFI", size: "32M", fstype: "vfat", mountpoints: [] }, { path: "/dev/sda1", label: "Ventoy", size: "57.3G", fstype: "exfat", mountpoints: ["/run/media/a/Ventoy"], fsavail: "12G", "fsuse%": "79%" })[0];
 ok(big.main === "/dev/sda1" && big.name === "Ventoy" && big.used === 0.79 && big.folder === "/run/media/a/Ventoy", "a drive opens its largest partition");

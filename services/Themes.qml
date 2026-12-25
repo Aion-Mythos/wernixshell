@@ -221,7 +221,7 @@ Singleton {
 
     FileView {
         path: Quickshell.shellPath("data/themes/index.json")
-        onLoaded: root.builtin = JSON.parse(text())
+        onLoaded: { try { root.builtin = JSON.parse(text()); } catch (e) { console.warn("data/themes/index.json is not valid JSON:", e); } }
     }
     FileView {
         path: root.customDir + "/index.json"

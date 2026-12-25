@@ -136,10 +136,12 @@ Singleton {
         path: Paths.state + "/launch-counts.json"
         printErrors: false   // a missing file on first run is normal
         onLoaded: {
-            const saved = JSON.parse(text());
-            // Older versions saved just the counts; newer ones save { counts, recent }.
-            apps.counts = saved.counts ?? saved;
-            apps.recent = saved.recent ?? [];
+            try {
+                const saved = JSON.parse(text());
+                // Older versions saved just the counts; newer ones save { counts, recent }.
+                apps.counts = saved.counts ?? saved;
+                apps.recent = saved.recent ?? [];
+            } catch (e) { console.warn("launch-counts.json is not readable, starting fresh:", e); }
         }
         // First run: no file yet, that's fine, counts stay empty.
     }
