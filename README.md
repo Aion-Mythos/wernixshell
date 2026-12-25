@@ -23,7 +23,7 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 - **Timers and focus sessions**: a countdown in the bar, Do Not Disturb while you focus, then a break.
 - **Launcher** (tap Super): your most-used apps and open windows at once; type for one ranked list that switches to a
   running app or opens it. All apps by letter or category, favourites, app actions, calculator, power actions.
-- **Quick** (Alt+Space): a KRunner-style search that slides out of the rail and grows as you type. One ranked list of files and folders (from the `wernixd` file index), settings, calculator and unit
+- **Quick** (Alt+Space): a KRunner-style search that slides out of the rail and grows as you type. One ranked list of files and folders (from the [wernixd](wernixd/README.md) file index), settings, calculator and unit
   conversions (no prefix needed), clipboard history, open windows, timers and tasks, `>` commands, `?` web and `:` emoji, with action buttons
   on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
 - **Control panel**: Wi-Fi, Bluetooth, switches, sliders and your notifications by app in one panel. Reply to a message from

@@ -4,11 +4,11 @@ pkgname=('wernixshell' 'pbd')
 pkgver=0.1.1
 pkgrel=2
 pkgdesc='Desktop shell for Wernix OS: bar, launcher, notifications, wallpapers and settings (QML, Quickshell)'
-arch=('x86_64' 'aarch64')    # the shell is QML; exts (colours for the Dynamic theme) is compiled
+arch=('x86_64' 'aarch64')    # the shell is QML; exts (Dynamic theme colours) and wernixd (file search) are compiled
 url='https://github.com/Aion-Mythos/wernixshell'
 # GPL-3.0-only is the shell. The theme data and font bundled inside carry their own licences
 # (see /usr/share/licenses/wernixshell/THIRD-PARTY.md).
-license=('GPL-3.0-only' 'MIT' 'Apache-2.0' 'OFL-1.1')   # fonts are bundled, see THIRD-PARTY.md
+license=('GPL-3.0-only' 'GPL-3.0-or-later' 'MIT' 'Apache-2.0' 'OFL-1.1')   # fonts are bundled, see THIRD-PARTY.md
 depends=(
   'quickshell'                 # runs the shell; needs 0.3 or newer (no version here: quickshell-git only provides the bare name)
   'qt6-declarative'            # QtQuick, Shapes, Effects, Qt.labs.folderlistmodel
@@ -32,6 +32,7 @@ depends=(
   'brightnessctl'              # brightness slider
   'wl-clipboard'               # launcher calculator: copy result
   'systemd'                    # lock and sleep actions (loginctl, systemctl)
+  'gcc-libs'                   # exts and wernixd
 )
 optdepends=(
   'cava: music visualiser on the desktop'
@@ -64,6 +65,8 @@ sha256sums=('73a59693c0d6a62ec1281347e4e8b5be63dbb2673758d2f52ca72e447c13e6fc')
 build() {
   cd "$pkgbase-$pkgver/exts"
   cargo build --release --locked
+  cd ../wernixd
+  cargo build --release --locked
   cd ../pbd
   cargo build --release --locked --workspace
 }
@@ -74,11 +77,16 @@ check() {
   node tests/qml-hygiene.test.mjs
   node tests/fonts.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
+  cargo test --release --locked --manifest-path wernixd/Cargo.toml
   # The D-Bus tests spawn a bus and processes, which some clean chroots do not allow: run them with `cargo test` in pbd/.
   cargo test --release --locked --manifest-path pbd/Cargo.toml -p pbd-core
 }
 
 package_wernixshell() {
+  # wernixd used to be its own package
+  provides=('wernixd')
+  conflicts=('wernixd')
+  replaces=('wernixd')
   optdepends+=('pbd: battery warnings that do not trust the percentage (replaces power-profiles-daemon)')
   cd "$pkgbase-$pkgver"
 
@@ -91,6 +99,15 @@ package_wernixshell() {
 
   # Makes the Dynamic theme's colours
   install -Dm755 exts/target/release/exts "$pkgdir/usr/bin/exts"
+
+  # File search behind Quick. Each user turns it on: systemctl --user enable --now wernixd
+  install -Dm755 wernixd/target/release/wernixd "$pkgdir/usr/bin/wernixd"
+  install -Dm644 wernixd/packaging/wernixd.service "$pkgdir/usr/lib/systemd/user/wernixd.service"
+  install -Dm644 wernixd/packaging/sysctl-wernixd.conf "$pkgdir/usr/lib/sysctl.d/60-wernixd.conf"
+  install -Dm644 wernixd/packaging/config.example.toml "$pkgdir/usr/share/doc/$pkgname/wernixd/config.example.toml"
+  install -Dm644 wernixd/docs/API.md "$pkgdir/usr/share/doc/$pkgname/wernixd/API.md"
+  install -Dm644 wernixd/README.md "$pkgdir/usr/share/doc/$pkgname/wernixd/README.md"
+  install -Dm644 wernixd/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.wernixd"
 
   # Login screen, boot splash and their installer
   install -d "$pkgdir/usr/share/$pkgname/packaging"

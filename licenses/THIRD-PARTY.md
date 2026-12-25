@@ -96,3 +96,9 @@ only if you install it yourself.
 `exts` is part of Wernix Shell. The built program contains the libraries listed in `exts/Cargo.lock`, among them
 `material-colors` (MIT or Apache-2.0), which makes the Material You palettes. All of them can be used under MIT,
 Apache-2.0, Zlib or Unicode-3.0 terms.
+
+## Rust libraries (wernixd/)
+
+`wernixd` is part of Wernix Shell and GPL-3.0-or-later. The built program contains the libraries listed in
+`wernixd/Cargo.lock`, among them `nucleo-matcher` (MPL-2.0, source on crates.io), which does the fuzzy matching, and
+`notify` (CC0-1.0). The others are under MIT, Apache-2.0, ISC, Zlib, Unlicense, BSL-1.0 or Unicode-3.0 terms.
