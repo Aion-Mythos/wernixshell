@@ -172,8 +172,8 @@ async fn run(pbd_on_session: bool) -> Result<(), String> {
     let pbd = PbdProxy::new(&system).await.map_err(|e| e.to_string())?;
     let notes = NotificationsProxy::new(&session).await.map_err(|e| e.to_string())?;
 
-    let mut raised = pbd.receive_warning_raised().await.map_err(|e| e.to_string())?;
-    let mut cleared = pbd.receive_warning_cleared().await.map_err(|e| e.to_string())?;
+    // One stream for both: a warning cleared as soon as it is raised must not be handled the other way round.
+    let mut signals = pbd.inner().receive_all_signals().await.map_err(|e| e.to_string())?;
     let mut primary = pbd.receive_primary_frontend_changed().await;
     let mut owner = pbd.inner().receive_owner_changed().await.map_err(|e| e.to_string())?;
     let mut actions = notes.receive_action_invoked().await.map_err(|e| e.to_string())?;
@@ -196,15 +196,18 @@ async fn run(pbd_on_session: bool) -> Result<(), String> {
             }
         };
         tokio::select! {
-            Some(sig) = raised.next() => {
-                let Ok(a) = sig.args() else { continue };
-                if agent.silent { continue; }
-                if let Some(level) = Level::parse(&a.level) {
-                    agent.show(Warning { id: a.id, level, message: a.message.clone(), deadline: a.deadline }).await;
+            Some(msg) = signals.next() => {
+                if let Some(sig) = WarningRaised::from_message(msg.clone()) {
+                    let Ok(a) = sig.args() else { continue };
+                    if agent.silent { continue; }
+                    if let Some(level) = Level::parse(&a.level) {
+                        agent.show(Warning { id: a.id, level, message: a.message.clone(), deadline: a.deadline }).await;
+                    }
+                } else if let Some(sig) = WarningCleared::from_message(msg)
+                    && let Ok(a) = sig.args()
+                {
+                    agent.close(a.id).await;
                 }
-            }
-            Some(sig) = cleared.next() => {
-                if let Ok(a) = sig.args() { agent.close(a.id).await; }
             }
             Some(sig) = actions.next() => {
                 let Ok(a) = sig.args() else { continue };

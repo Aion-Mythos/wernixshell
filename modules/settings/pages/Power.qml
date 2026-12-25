@@ -75,7 +75,7 @@ PageBase {
     SectionHeader { visible: Pbd.running; text: "Battery tools" }
     RowGroup {
         visible: Pbd.running
-        ActionRow { settingId: "pbd.test"; label: "Test the warning"; subtext: "It does not suspend."; buttonText: "Test"; onActivated: page.run(["test-warning", "critical"]) }
+        ActionRow { settingId: "pbd.test"; label: "Test the warning"; subtext: "Stays up only on battery. It does not suspend."; buttonText: "Test"; onActivated: page.run(["test-warning", "critical"]) }
         ActionRow { settingId: "pbd.forget"; label: "Forget the learned cutoff"; subtext: "After you replace the battery."; buttonText: "Forget"; destructive: true; onActivated: page.run(["forget-cutoff"]) }
     }
 
