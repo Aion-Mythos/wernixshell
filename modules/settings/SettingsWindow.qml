@@ -3,6 +3,7 @@
 import QtQuick
 import Quickshell
 import qs.modules.settings.rows    // unused here, but it makes Quickshell register the row types: pages are loaded by path, so nothing else imports them
+import qs.components
 import qs.config
 import qs.services
 
@@ -39,6 +40,21 @@ FloatingWindow {
                 visible: SettingsState.query === ""
             }
             SearchResults { id: results; anchors.fill: parent; visible: SettingsState.query !== "" }
+        }
+
+        // Close, in the corner: the window has no title bar of its own under Hyprland.
+        Item {
+            id: close
+            anchors { top: parent.top; right: parent.right; margins: 8 }
+            width: 28; height: 28
+            activeFocusOnTab: true
+            Keys.onReturnPressed: SettingsState.open = false
+            Keys.onSpacePressed: SettingsState.open = false
+            CutShape { anchors.fill: parent; topRight: 8; bottomLeft: 8; fill: closeHover.hovered ? Theme.accent : Theme.surfaceTop }
+            Icon { anchors.centerIn: parent; text: "close"; size: 18; color: closeHover.hovered ? Theme.textOnAccent : Theme.text }
+            FocusRing { active: close.activeFocus; inset: -3 }
+            HoverHandler { id: closeHover; cursorShape: Qt.PointingHandCursor }
+            TapHandler { onTapped: SettingsState.open = false }
         }
     }
 

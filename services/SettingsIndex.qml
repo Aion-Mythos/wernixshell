@@ -24,7 +24,7 @@ Singleton {
         { file: "Audio",              name: "Audio",             icon: "volume_up",     about: "Volume, devices, app volumes", category: "system" },
         { file: "Display",            name: "Display",           icon: "monitor",       about: "Brightness, night light, monitors", category: "system" },
         { file: "Power",              name: "Power",             icon: "bolt",          about: "Screen off and sleep timers", category: "system" },
-        { file: "PbdPage",            name: "Battery daemon",    icon: "battery_profile", about: "pbd: power modes, warnings, charge limit", category: "system" },
+        { file: "PbdPage",            name: "Battery daemon",    icon: "battery_full", about: "pbd: power modes, warnings, charge limit", category: "system" },
         { file: "Region",             name: "Language & region", icon: "globe",         about: "Weather location, units, clock", category: "system" },
         // Security
         { file: "LockStudio",         name: "Lock Screen",       icon: "lock",          about: "Clock, widgets, privacy", category: "security" },
