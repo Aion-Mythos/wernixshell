@@ -22,7 +22,6 @@ PageBase {
         sortField: FolderListModel.Name
     }
 
-    SectionHeader { text: page.where }
     RowGroup {
         ActionRow { label: "Use this folder"; subtext: "Wallpapers come from " + page.where; buttonText: "Use"; accent: true
                     onActivated: { Settings.set("wallpaper", "dir", page.where); SettingsState.popPage(); } }

@@ -1,4 +1,4 @@
-// The text block of a row: a title and, under it, a dim one-line subtitle. When the row's setting differs from its
+// The text block of a row: a title and, under it, a dim subtitle that wraps. When the row's setting differs from its
 // default (`resettable`), a quiet reset arrow sits after the title; clicking it emits `reset()`.
 import QtQuick
 import qs.components
@@ -21,6 +21,6 @@ Column {
             onReset: rt.reset()
         }
     }
-    Label { visible: rt.subtext !== ""; text: rt.subtext; width: parent.width; elide: Text.ElideRight
+    Label { visible: rt.subtext !== ""; text: rt.subtext; width: parent.width; wrapMode: Text.Wrap
             color: Theme.textDim; font.pixelSize: 12 }
 }

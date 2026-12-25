@@ -1,0 +1,23 @@
+[Unit]
+Description=wernixd - file index daemon behind Quick (Wernix OS)
+Documentation=https://github.com/Aion-Mythos/wernixshell/tree/main/wernixd
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/wernixd
+Restart=on-failure
+RestartSec=3
+
+# Stay out of the way: the daemon scans in the background.
+Nice=10
+IOSchedulingClass=idle
+
+# Light hardening (the daemon only needs your files, its socket and its cache/state dirs).
+NoNewPrivileges=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=default.target

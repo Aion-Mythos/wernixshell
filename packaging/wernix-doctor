@@ -53,7 +53,7 @@ need_bin gsettings "dark/light mode for GTK apps" glib2
 section "Optional"
 if [[ -S "${XDG_RUNTIME_DIR:-/run/user/$UID}/wernixd.sock" ]]; then ok "wernixd running (file search in Quick)"
 elif bin wernixd; then warn "wernixd is installed but not running: systemctl --user enable --now wernixd (file search in Quick)"
-else warn "wernixd: only needed for file search in Quick (Alt+Space); everything else in Quick works without it"; fi
+else warn "wernixd: file search in Quick (Alt+Space) (build it: cargo install --locked --path wernixd --root ~/.local)"; fi
 fc-list 2>/dev/null | grep -qi "emoji" && ok "colour emoji font (Quick, :fire)" || warn "noto-fonts-emoji: only needed to show emoji in Quick"
 for t in kitty foot ghostty alacritty wezterm konsole; do bin "$t" && { ok "terminal for Quick commands ($t)"; break; }; done || warn "a terminal (kitty, foot...): only needed for > commands in Quick"
 bin kitty || bin ghostty && ok "terminal that follows the theme (kitty or ghostty)" || warn "kitty or ghostty: only needed for terminal theming"

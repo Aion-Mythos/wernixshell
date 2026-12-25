@@ -24,7 +24,7 @@ CutShape {
         layer.effect: MultiEffect { maskEnabled: true; maskSource: mask; maskThresholdMin: 0.5; maskSpreadAtMin: 1.0 }
     }
     Hex {
-        visible: art.status !== Image.Ready
+        visible: art.status === Image.Null || art.status === Image.Error
         anchors.centerIn: parent; size: Math.min(220, cover.height * 0.6); fill: Theme.surfaceHigh
         Icon { anchors.centerIn: parent; text: "music_note"; size: parent.size * 0.4; color: Theme.textDim }
     }

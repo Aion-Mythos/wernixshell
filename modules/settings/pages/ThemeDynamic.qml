@@ -29,7 +29,7 @@ PageBase {
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "wallpaper"; size: 26; color: dynamicTile.active ? Theme.textOnAccent : Theme.accent }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Label { text: "Dynamic"; font.pixelSize: 15; color: dynamicTile.active ? Theme.textOnAccent : Theme.text }
+                    Label { text: "Dynamic"; color: dynamicTile.active ? Theme.textOnAccent : Theme.text }
                     Label { text: "Colours generated from your wallpaper"; font.pixelSize: 12; color: dynamicTile.active ? Theme.textOnAccent : Theme.textDim }
                 }
             }

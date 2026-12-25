@@ -153,7 +153,7 @@ Everything that is opened from a file result is reported to wernixd, so the file
 
 ## Files: the wernixd daemon
 
-File and folder search is done by **wernixd** (repository `quick`), a small background program that indexes your files
+File and folder search is done by **wernixd** (source in [wernixd/](../wernixd/README.md), part of the `wernixshell` package), a small background program that indexes your files
 and answers in about a millisecond. Quick only talks to it; if it is not running, Quick shows one quiet row
 ("File search is off — start wernixd", Enter tries `systemctl --user start wernixd`) and every other source keeps working.
 **Settings > Quick** shows whether it runs, how many files and folders it has indexed and its version, and has a

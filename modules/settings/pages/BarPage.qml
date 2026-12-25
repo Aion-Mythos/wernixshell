@@ -15,7 +15,7 @@ PageBase {
         anchors.fill: parent
         BarPreview { anchors { left: parent.left; top: parent.top } width: 384; height: 216 }
         Label { anchors { left: parent.left; leftMargin: 404; right: parent.right; top: parent.top } wrapMode: Text.WordWrap
-                color: Theme.textDim; font.pixelSize: 12; text: "A small picture of the bar: position, style and size." }
+                color: Theme.textDim; text: "A small picture of the bar: position, style and size." }
     }
 
     SectionHeader { text: "Position and look" }

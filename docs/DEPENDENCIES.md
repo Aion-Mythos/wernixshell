@@ -48,7 +48,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Delete a wallpaper to the trash | `glib2` (`gio`) | the file is not deleted |
 | Dark/light mode for GTK apps | `glib2` (`gsettings`) | only the shell changes mode |
 | App icons in the launcher and notifications | `papirus-icon-theme` (any icon theme works) | generic icons |
-| File search in Quick (Alt+Space) | `wernixd`, the file-index daemon (see [quick.md](quick.md)) | Quick shows a hint and every other source keeps working |
+| File search in Quick (Alt+Space) | `wernixd`, the file-index daemon (part of this repository and its package, see [quick.md](quick.md)) | Quick shows a hint and every other source keeps working |
 | Reminders for tasks and calendar events, buttons (Open, Show in folder) after a capture | `libnotify` | no reminders unless Do Not Disturb is on; a short message after a capture |
 | Emoji in Quick (`:fire`) | `noto-fonts-emoji` (any colour emoji font) | empty boxes instead of emoji |
 | `>` commands in Quick, terminal apps (btop, vim...) in the launcher | a terminal: `kitty`, `foot`, `ghostty`, `alacritty`... | the command does not run |
@@ -86,6 +86,7 @@ must be on the `PATH`):
 
 ```bash
 cargo install --locked --path exts --root ~/.local
+cargo install --locked --path wernixd --root ~/.local    # file search, see wernixd/README.md
 ```
 
 Services such as `power-profiles-daemon` also need

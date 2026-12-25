@@ -1,10 +1,9 @@
-// What is playing: finds the music player, follows its position, and (when `wantLyrics` is on) fetches synced lyrics
-// from lrclib.net. Only the artist, title and length of the track are sent. Put one in any card that needs it.
+// What is playing: finds the music player, follows its position, and gives its cover and (when `wantLyrics` is on) its
+// synced lyrics, both kept by the Songs service. Put one in any card that needs it.
 // `lines` is [{ time, text }]; `index` is the line being sung right now.
 import QtQuick
-import Quickshell.Io
 import Quickshell.Services.Mpris
-import "../../utils/Lyrics.js" as Lyrics
+import qs.services
 
 Item {
     id: song
@@ -28,59 +27,29 @@ Item {
         if (all.length < 2) return;
         preferred = all[(all.indexOf(player) + 1) % all.length].dbusName;
     }
-    property var lines: []
-    property string status: ""                 // "" | "loading" | "none"
     property real position: 0                  // seconds into the track
-    property string key: ""                    // the track the lyrics belong to
+    readonly property string key: wantLyrics && player?.trackTitle ? Songs.key(player.trackArtist, player.trackTitle, player.length) : ""      // the track the lyrics belong to
+    readonly property var found: Songs.lyrics[key] ?? null
+    readonly property var lines: found?.lines ?? []
+    readonly property string status: key === "" || lines.length > 0 ? "" : found ? "none" : "loading"
     readonly property int index: {
         let i = -1;
         for (let k = 0; k < lines.length; k++) { if (lines[k].time <= position + 0.3) i = k; else break; }
         return i;
     }
 
-    function load() {
-        if (fetch.running) return;             // the timer asks again, so a quick skip never shows the last track's lyrics
-        const p = player;
-        const k = p ? p.trackArtist + "|" + p.trackTitle : "";
-        if (k === key) return;
-        key = k; lines = [];
-        if (!p || !p.trackTitle) { status = ""; return; }
-        status = "loading";
-        fetch.ask("get", p.trackTitle, ["-d", "duration=" + Math.round(p.length)]);
-    }
-    // First exactly this track; when it is not known, or only without times, a search for its plain title.
-    Process {
-        id: fetch
-        property bool searching: false
-        property string artist: ""
-        property string title: ""
-        property real length: 0
-        function ask(what, name, more) {
-            searching = what === "search";
-            if (!searching) { artist = song.player.trackArtist; title = name; length = song.player.length; }
-            command = ["curl", "-sf", "--max-time", "10", "-G", "https://lrclib.net/api/" + what,
-                "--data-urlencode", "artist_name=" + (searching ? artist.split(/, |;/)[0] : artist), "--data-urlencode", "track_name=" + name, ...more];
-            running = true;
-        }
-        stdout: StdioCollector { id: answer }
-        onExited: {
-            let found = "";
-            try { const j = JSON.parse(answer.text); found = searching ? Lyrics.closest(j, length) : j.syncedLyrics ?? ""; } catch (e) {}      // no answer is no lyrics
-            const lines = Lyrics.parse(found);
-            if (lines.length === 0 && !searching) { ask("search", Lyrics.plain(title), []); return; }
-            song.lines = lines;
-            song.status = lines.length ? "" : "none";
-        }
-    }
-    // Follow the playback position (Mpris does not announce it) and look for a new track. Slower while paused: only a
-    // jump or a new track can change something then.
+    readonly property string art: player?.trackArtUrl ?? ""
+    readonly property string cover: /^https?:/.test(art) ? Songs.covers[art] ?? "" : art      // the picture to show: kept on this computer, so it is downloaded once
+    onArtChanged: Songs.wantCover(art)
+    // A player tells the parts of a new track one by one, so wait until they are all there.
+    onKeyChanged: if (key !== "") settle.restart()
+    Timer { id: settle; interval: 300; onTriggered: if (song.key !== "") Songs.wantLyrics(song.player.trackArtist, song.player.trackTitle, song.player.length) }
+    // Follow the playback position (Mpris does not announce it). Slower while paused: only a
+    // jump can change something then.
     Timer {
         interval: song.player?.isPlaying ? 400 : 2000; repeat: true; running: song.follow && song.player !== null
         onTriggered: {
-            if (song.wantLyrics) song.load();
             if (song.player.positionSupported) { song.player.positionChanged(); song.position = song.player.position; }
         }
     }
-    onPlayerChanged: if (wantLyrics) load()
-    Component.onCompleted: if (wantLyrics) load()
 }

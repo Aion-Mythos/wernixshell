@@ -216,19 +216,21 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
         onLoaded: {
-            const t = JSON.parse(text());
-            theme.themeColours = t.colours;
-            theme.themeMode = t.mode;
+            try {
+                const t = JSON.parse(text());
+                theme.themeColours = t.colours;
+                theme.themeMode = t.mode;
+            } catch (e) { console.warn("theme file is not readable:", theme.filePath, e); }
         }
     }
 
     // The two Wernix base files (see the top of this file).
     FileView {
         path: Quickshell.shellPath("data/themes/wernixos/" + (theme.tinted ? "dark-tinted" : "dark") + ".json")
-        onLoaded: theme.wernixDark = JSON.parse(text()).colours
+        onLoaded: { try { theme.wernixDark = JSON.parse(text()).colours; } catch (e) { console.warn("wernixos theme is not readable:", e); } }
     }
     FileView {
         path: Quickshell.shellPath("data/themes/wernixos/light.json")
-        onLoaded: theme.wernixLight = JSON.parse(text()).colours
+        onLoaded: { try { theme.wernixLight = JSON.parse(text()).colours; } catch (e) { console.warn("wernixos theme is not readable:", e); } }
     }
 }

@@ -5,4 +5,5 @@ packaging/sddm/wernix/face
 /dist/
 pbd/target/
 exts/target/
+wernixd/target/
 __pycache__/

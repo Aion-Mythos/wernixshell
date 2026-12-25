@@ -13,6 +13,7 @@ Singleton {
 
     Process {
         running: root.on
+        onExited: root.on = false      // it failed or was killed: do not stay "on"
         // tail --pid ends with the shell ($PPID of sh), so a crashed shell cannot leave the laptop sleepless.
         command: ["sh", "-c", 'exec systemd-inhibit --what=handle-lid-switch:sleep:idle --who="Wernix Shell" --why="Lid awake is on" --mode=block tail --pid=$PPID -f /dev/null']
     }

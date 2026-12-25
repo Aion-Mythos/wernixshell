@@ -3,7 +3,7 @@
 # a pacman repository there.
 #   bash packaging/build-package.sh                    # the wernixshell and pbd packages end up in ./dist
 #   bash packaging/build-package.sh /srv/wernix-repo   # ...and is added to /srv/wernix-repo/wernix.db.tar.zst
-# Needs: base-devel (makepkg), git, cargo (builds exts and pbd), nodejs (the tests run during the build).
+# Needs: base-devel (makepkg), git, cargo (builds exts, wernixd and pbd), nodejs (the tests run during the build).
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 ver="$(sed -n 's/^pkgver=//p' "$here/packaging/PKGBUILD")"

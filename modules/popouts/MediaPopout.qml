@@ -9,7 +9,7 @@ Column {
     spacing: 14
     width: 280
     Song { id: song }
-    CutCover { width: parent.width; height: width; source: song.player?.trackArtUrl ?? "" }
+    CutCover { width: parent.width; height: width; source: song.cover }
     Column {
         width: parent.width
         spacing: 2

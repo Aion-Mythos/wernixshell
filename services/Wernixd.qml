@@ -1,4 +1,4 @@
-// The connection to wernixd, the file-search daemon (https://github.com/Aion-Mythos/quick). It listens on a Unix socket,
+// The connection to wernixd, the file-search daemon (source in wernixd/). It listens on a Unix socket,
 // $XDG_RUNTIME_DIR/wernixd.sock, and speaks one JSON object per line. Quick asks it for files and folders and tells it
 // what you opened so favourites rise. See docs/quick.md. If the daemon is not running, `connected` stays false and the
 // rest of Quick keeps working.

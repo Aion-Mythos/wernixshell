@@ -70,8 +70,9 @@ PageBase {
         NavRow { label: "Sounds"; subtext: "Drives, windows, switches and alerts"; value: Settings.sounds.on ? "On" : "Off"; page: "pages/Sounds.qml" }
     }
 
-    SectionHeader { text: page.apps.length ? "App volumes" : "No app is playing sound right now" }
+    SectionHeader { text: "App volumes" }
     RowGroup {
+        InfoRow { visible: page.apps.length === 0; label: "No app is playing sound right now" }
         Repeater {
             model: page.apps
             SliderRow {
