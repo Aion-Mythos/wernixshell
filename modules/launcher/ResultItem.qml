@@ -1,62 +1,75 @@
-// One result in list view: icon, name, short description. A star marks favourites.
-// `selected` is driven by the list, `item` is the result data.
+// One tall row: icon, name with the matched letters marked, a dim line under it. The selected row is a solid accent block
+// that offers "New window" for a running app and a button for everything else you can do with it.
 import QtQuick
 import qs.components
 import qs.services
 
-Rectangle {
+CutShape {
     id: row
-    required property var item
+    required property var item          // a launcher item, see services/LauncherSearch
     property bool selected: false
     signal activated()
     signal hovered()
-    signal contextRequested(real x, real y)
+    signal newWindow()
+    signal menuRequested(real x, real y)
 
-    height: 52
-    radius: Theme.radius(10)
-    color: selected ? Qt.alpha(Theme.text, 0.09) : "transparent"          // the selected one is a soft neutral wash, like Settings rows
-    Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
-    Rectangle {      // the accent mark of the selected row, like the Settings sidebar
-        x: 2; anchors.verticalCenter: parent.verticalCenter
-        width: 3; height: row.selected ? 20 : 0; radius: 1.5
-        color: Theme.accent
-        Behavior on height { NumberAnimation { duration: Theme.dur(140); easing.type: Easing.OutCubic } }
-    }
+    readonly property color ink: selected ? Theme.textOnAccent : Theme.text
+    readonly property color dim: selected ? Qt.alpha(Theme.textOnAccent, 0.8) : Theme.textDim
 
-    Row {
-        anchors { fill: parent; leftMargin: 14; rightMargin: 12 }
-        spacing: 12
+    height: 64
+    fill: selected ? Theme.accent : "transparent"
+    topRight: 16
 
-        AppIcon {
-            anchors.verticalCenter: parent.verticalCenter
-            size: 32
-            iconName: row.item.iconName ?? ""; glyph: row.item.glyph ?? ""; label: row.item.name
-        }
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 32 - 12 - 24
-            Label { text: row.item.name; width: parent.width; elide: Text.ElideRight; font.pixelSize: 13 }
-            Label { text: row.item.sub; width: parent.width; elide: Text.ElideRight
-                    color: Theme.textDim; font.pixelSize: 11; visible: text !== "" }
-        }
-        Icon {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: row.item.entry ? Apps.isFavourite(row.item.entry.id) : false
-            text: "star"; size: 16; color: Theme.accent
-        }
-    }
-
-    // hoverEnabled makes onEntered fire, so the list can move the highlight to the row under the mouse.
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onEntered: row.hovered()
+        cursorShape: Qt.PointingHandCursor
+        onPositionChanged: row.hovered()
         onClicked: mouse => {
             if (mouse.button === Qt.RightButton) {
-                const p = row.mapToItem(null, mouse.x, mouse.y);   // null = the window, so the panel can place its menu
-                row.contextRequested(p.x, p.y);
+                const p = row.mapToItem(null, mouse.x, mouse.y);
+                row.menuRequested(p.x, p.y);
             } else row.activated();
+        }
+    }
+
+    AppIcon {
+        id: icon
+        anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
+        size: 36
+        iconName: row.item.iconName ?? ""; glyph: row.item.glyph ?? ""; label: row.item.name
+    }
+    Column {
+        anchors { left: icon.right; leftMargin: 14; right: side.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        HighlightText {
+            plain: row.item.name; hits: row.item.hl; width: parent.width
+            color: row.ink; mark: row.selected ? Theme.textOnAccent : Theme.accent
+            font.family: row.item.kind === "calc" ? Theme.fontTitle : Theme.font
+            font.pixelSize: row.item.kind === "calc" ? 22 : 15
+        }
+        Label { visible: text !== ""; width: parent.width; text: row.item.sub; textFormat: Text.PlainText; elide: Text.ElideRight
+                color: row.dim; font.pixelSize: 13 }
+    }
+    Row {
+        id: side
+        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+        spacing: 6
+        Hex {      // running
+            anchors.verticalCenter: parent.verticalCenter
+            visible: row.item.kind === "app" && row.item.windows.length > 0 && !row.selected
+            size: 10; fill: Theme.accent
+        }
+        LauncherButton {
+            visible: row.selected && row.item.kind === "app" && row.item.windows.length > 0
+            icon: "add"; text: "New"; ink: row.ink
+            onClicked: row.newWindow()
+        }
+        LauncherButton {
+            visible: row.selected && row.item.entry !== null
+            icon: "tune"; ink: row.ink
+            Accessible.name: "Actions"
+            onClicked: { const p = row.mapToItem(null, row.width, 0); row.menuRequested(p.x, p.y); }
         }
     }
 }

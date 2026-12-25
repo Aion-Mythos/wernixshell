@@ -8,22 +8,19 @@ import qs.components
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
+import "../../../utils/Devices.js" as Devices
 
 PageBase {
     id: page
     title: "Network"
 
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-    // Connected first, then strongest signal first.
-    readonly property var networks: wifi ? wifi.networks.values.slice().sort((a, b) =>
-        (b.connected - a.connected) || (b.signalStrength - a.signalStrength)) : []
+    readonly property var networks: wifi ? Devices.sortNetworks(wifi.networks.values) : []
     property string asking: ""              // SSID whose password box is open
 
     // Scan while this page is shown. A Binding applies whenever the Wi-Fi device appears (it may not exist yet
     // when the page opens) and puts scannerEnabled back when the page is closed.
     Binding { target: page.wifi; property: "scannerEnabled"; value: true; when: page.wifi !== null }
-
-    function signalIcon(s) { return s > 0.75 ? "wifi" : s > 0.5 ? "network_wifi_3_bar" : s > 0.25 ? "network_wifi_2_bar" : "network_wifi_1_bar"; }
 
     StatusPage {
         visible: page.wifi === null
@@ -75,7 +72,7 @@ PageBase {
                 Row {
                     id: top
                     height: 60; x: 16; spacing: 14
-                    Icon { text: page.signalIcon(row.modelData.signalStrength); size: 22; color: Theme.textDim; anchors.verticalCenter: parent.verticalCenter }
+                    Icon { text: Devices.signalIcon(row.modelData.signalStrength); size: 22; color: Theme.textDim; anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Label { text: row.modelData.name; width: 260; elide: Text.ElideRight; font.pixelSize: 13 }
@@ -110,7 +107,7 @@ PageBase {
                 Row {
                     visible: page.asking === row.modelData.name
                     x: 56; y: 58; spacing: 8
-                    FieldBox {
+                    TextBox {
                         id: pw
                         width: 300; secret: true
                         onAccepted: t => {

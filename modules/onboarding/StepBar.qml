@@ -7,18 +7,24 @@ import qs.services
 import "../../utils/BarStyles.js" as BarStyles
 
 Item {
-    BarPreview { id: pic; anchors { top: parent.top; horizontalCenter: parent.horizontalCenter } width: 400; height: 225 }
+    BarPreview { id: pic; anchors.top: parent.top; width: 400; height: 225 }
     Segmented {
         id: where
-        anchors { top: pic.bottom; topMargin: 14; horizontalCenter: parent.horizontalCenter }
+        anchors { top: pic.bottom; topMargin: 16 }
         options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }, { value: "left", label: "Left" }, { value: "right", label: "Right" }]
         current: Settings.bar.position
         onPicked: v => Settings.set("bar", "position", v)
     }
     Segmented {
-        anchors { top: where.bottom; topMargin: 14; horizontalCenter: parent.horizontalCenter }
+        id: looks
+        anchors { top: where.bottom; topMargin: 12 }
         options: BarStyles.list
-        current: Settings.bar.style
+        current: BarStyles.current(Settings.bar.style)
         onPicked: v => Settings.set("bar", "style", v)
+    }
+    Label {
+        anchors { top: looks.bottom; topMargin: 12; left: parent.left; right: parent.right }
+        text: BarStyles.list.find(s => s.value === looks.current)?.note ?? ""
+        wrapMode: Text.WordWrap; color: Theme.textDim
     }
 }

@@ -7,8 +7,8 @@ import qs.services
 Item {
     id: icon
     required property var item
-    property bool selected: false
-    property int size: 22
+    property color ink: Theme.textDim
+    property int size: 26
     implicitWidth: size
     implicitHeight: size
     readonly property bool isEmoji: (item.emoji ?? "") !== ""
@@ -24,8 +24,7 @@ Item {
         visible: !icon.isApp && !icon.isEmoji
         anchors.centerIn: parent
         text: icon.item.glyph ?? ""; size: icon.size
-        color: icon.item.risky ? Theme.error : icon.selected ? Theme.text : Theme.textDim
-        Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
+        color: icon.ink
     }
     Text {
         visible: icon.isEmoji

@@ -42,9 +42,8 @@ Item {
         // As tall as the options, but never taller than the window: a long list (fonts) scrolls inside the box.
         readonly property real maxHeight: Math.min((layer.height - 24) / k, 6.5 * 36 + 12)    // about six options, then it scrolls
         height: Math.min(list.implicitHeight + 12, maxHeight)
-        radius: Theme.radius(12)
-        color: SettingsState.popoverFill
-        border { width: 1; color: Theme.c("outline") }
+        color: "transparent"
+        CutShape { anchors.fill: parent; bottomRight: 18; fill: SettingsState.popoverFill; line: Theme.c("outline") }
         x: Math.min(Math.max(8, (layer.menu?.x ?? 0) + (layer.menu?.w ?? 0) - width * k), layer.width - width * k - 8)   // right edges line up
         // Below the row if it fits, else above it, and always inside the window.
         y: {
@@ -80,13 +79,15 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool on: SettingsState.menu !== null && modelData.value === SettingsState.menu.current
-                    width: list.width; height: 36; radius: Theme.radius(8)
-                    color: hover.hovered || layer.hot === index ? Qt.alpha(Theme.text, 0.08) : "transparent"
+                    width: list.width; height: 36
+                    // The keyboard's and the pointer's option is washed, the chosen one solid.
+                    color: on ? Theme.accent : hover.hovered || layer.hot === index ? Qt.alpha(Theme.text, 0.10) : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.dur(100) } }
                     Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: option.modelData.label
-                            width: parent.width - 48; elide: Text.ElideRight; font.weight: option.on ? Font.DemiBold : Font.Normal }
+                            width: parent.width - 48; elide: Text.ElideRight; color: option.on ? Theme.textOnAccent : Theme.text; font.weight: option.on ? Font.Bold : Font.Normal }
+                    Rectangle { visible: option.on && layer.hot === option.index; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 } height: 2; color: Theme.textOnAccent }
                     Icon { visible: option.on; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                           text: "check"; size: 18; color: Theme.text }
+                           text: "check"; size: 18; color: Theme.textOnAccent }
                     HoverHandler { id: hover; onHoveredChanged: if (hovered) layer.hot = option.index }
                     TapHandler {
                         onTapped: {

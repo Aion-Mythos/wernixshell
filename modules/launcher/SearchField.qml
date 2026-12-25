@@ -1,4 +1,4 @@
-// The top row of the launcher: the Wernix mark, the text field, and the grid/list switch (a small two-button track).
+// The top of the launcher: the text you type, very large, over a thick accent line, and in "All apps" the grid/list switch.
 import QtQuick
 import qs.components
 import qs.services
@@ -6,54 +6,48 @@ import qs.services
 Item {
     id: bar
     property alias text: input.text
+    property alias atEnd: input.atEnd
     property string view: "grid"        // "grid" | "list"
-    property bool showViewSwitch: true  // hidden for the > mode, which are always lists
+    property bool showViewSwitch: false
     signal viewPicked(string view)
-    signal keyPressed(var event)        // the panel decides what arrows, Tab and shortcuts do
-    signal accepted()
+    signal keyPressed(var event)        // the panel decides what arrows, Enter, Tab and shortcuts do
 
-    height: 56
+    height: 68
     function focusInput() { input.forceActiveFocus(); }
 
-    WernixMark { id: mark; x: 20; anchors.verticalCenter: parent.verticalCenter; size: 22; ring: Theme.textDim }      // the Wernix mark stands in for the search icon
     TextInput {
         id: input
-        anchors { left: mark.right; leftMargin: 14; right: switchTrack.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+        readonly property bool atEnd: cursorPosition === text.length
+        anchors { left: parent.left; right: parent.right; rightMargin: bar.showViewSwitch ? 90 : 0; top: parent.top; bottom: line.top }
+        verticalAlignment: TextInput.AlignVCenter
         focus: true
         color: Theme.text
         selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
-        font.family: Theme.font
-        font.pixelSize: 18
+        font.family: Theme.fontTitle
+        font.pixelSize: 28
         clip: true
         Text {   // placeholder
             visible: !input.text
-            text: "Search apps…   > actions"
+            anchors.verticalCenter: parent.verticalCenter
+            text: "Search, or > for actions"
             color: Theme.textDim; font: input.font
         }
         Keys.onPressed: e => bar.keyPressed(e)
-        onAccepted: bar.accepted()      // Enter
     }
+    Rectangle { id: line; anchors.bottom: parent.bottom; width: parent.width; height: 4; color: Theme.accent }
 
-    // Grid / list switch, saved in settings by the panel.
-    Rectangle {
-        id: switchTrack
+    Row {
         visible: bar.showViewSwitch
-        anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-        width: 68; height: 32; radius: Theme.radius(10)
-        color: Qt.alpha(Theme.text, 0.07)
-        Rectangle {      // the thumb under the picked button
-            width: 30; height: 26; radius: Theme.radius(8); y: 3
-            x: bar.view === "grid" ? 3 : 35
-            color: Qt.alpha(Theme.text, 0.14)
-            Behavior on x { NumberAnimation { duration: Theme.dur(140); easing.type: Easing.OutCubic } }
-        }
+        anchors { right: parent.right; verticalCenter: input.verticalCenter }
+        spacing: 4
         Repeater {
             model: [{ id: "grid", icon: "grid_view" }, { id: "list", icon: "view_list" }]
-            Item {
+            Rectangle {
                 required property var modelData
-                required property int index
-                x: 2 + index * 32; width: 32; height: 32
-                Icon { anchors.centerIn: parent; text: parent.modelData.icon; size: 18; color: parent.modelData.id === bar.view ? Theme.text : Theme.textDim }
+                width: 40; height: 36; radius: Theme.radius(8)
+                color: modelData.id === bar.view ? Theme.surfaceHigh : "transparent"
+                Icon { anchors.centerIn: parent; text: parent.modelData.icon; size: 20; color: parent.modelData.id === bar.view ? Theme.text : Theme.textDim }
+                HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: bar.viewPicked(parent.modelData.id) }
             }
         }

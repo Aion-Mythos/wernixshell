@@ -21,9 +21,13 @@ The shell offers these global shortcuts. Bind them wherever you like:
 ```lua
 hl.bind("SUPER + Super_L",   hl.dsp.global("wernixshell:launcher"), { release = true })   -- tap Super on its own: app launcher
 hl.bind("ALT + Space",       hl.dsp.global("wernixshell:quick"))        -- Quick: search files, settings, windows, clipboard, calculator and more
-hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- dashboard
+hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- dashboard: performance, you and your music, full screen
+hl.bind("SUPER + T",         hl.dsp.global("wernixshell:today"))        -- your day, tasks and projects (also: click the clock)
+hl.bind("SUPER + SHIFT + D", hl.dsp.global("wernixshell:everything"))   -- the biggest dashboard (also: the button at the top middle)
+hl.bind("SUPER + Tab",       hl.dsp.global("wernixshell:overview"))     -- workspace overview: see, move and close windows
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
+hl.bind("SUPER + CTRL + S",  hl.dsp.global("wernixshell:capture"))      -- capture menu: screenshot, record, pick a colour
 hl.bind("SUPER + F1",        hl.dsp.global("wernixshell:keybinds"))     -- shortcut cheat sheet
 hl.bind("SUPER + L",         hl.dsp.global("wernixshell:lock"))         -- lock (switch it on in Settings > Power first)
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))     -- Settings window
@@ -50,4 +54,15 @@ qs -c wernixshell ipc call launcher toggle
 qs -c wernixshell ipc call themes setMode dark
 qs -c wernixshell ipc call wallpaper random
 qs -c wernixshell ipc call lock lock
+qs -c wernixshell ipc call nightlight toggle
+qs -c wernixshell ipc call capture toggle             # the menu
+qs -c wernixshell ipc call capture screenshot area    # or: window, screen
+qs -c wernixshell ipc call capture record screen      # or: area; end it with: capture stop
+qs -c wernixshell ipc call capture pick               # a colour
+qs -c wernixshell ipc call overview toggle
+qs -c wernixshell ipc call dashboard toggle           # also: open, close
+qs -c wernixshell ipc call everything toggle          # the biggest dashboard; also: open, close
+qs -c wernixshell ipc call today open 1               # 0 the day, 1 your projects; also: toggle, close
+qs -c wernixshell ipc call timers start "10m tea"     # also: timers focus (start or stop a focus session), timers clear
+qs -c wernixshell ipc call planner add "Buy milk"     # also: planner toggle
 ```

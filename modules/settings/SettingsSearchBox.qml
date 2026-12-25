@@ -1,4 +1,4 @@
-// The search field at the top of the sidebar, like macOS. The text lives in SettingsState.query so the window can show results.
+// The search field at the top of the rail. The text lives in SettingsState.query so the window can show results.
 import QtQuick
 import qs.components
 import qs.services
@@ -8,10 +8,9 @@ Rectangle {
     signal accepted()
     function focusInput() { input.forceActiveFocus(); input.selectAll(); }
 
-    height: 36
-    radius: Theme.radius(10)
-    color: Qt.alpha(Theme.text, 0.07)
-    border { width: input.activeFocus ? 2 : 0; color: Theme.accent }
+    height: 38
+    color: Qt.alpha(Theme.textOnAccent, 0.14)
+    Rectangle { visible: input.activeFocus; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 3; color: Theme.textOnAccent }
 
     // Keep the field in step if the query is cleared from elsewhere (picking a result, Esc).
     Connections {
@@ -19,23 +18,23 @@ Rectangle {
         function onQueryChanged() { if (input.text !== SettingsState.query) input.text = SettingsState.query; }
     }
 
-    Icon { id: glass; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "search"; size: 20; color: Theme.textDim }
+    Icon { id: glass; x: 10; anchors.verticalCenter: parent.verticalCenter; text: "search"; size: 20; color: Theme.textOnAccent }
     TextInput {
         id: input
         anchors { left: glass.right; leftMargin: 8; right: clear.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
-        color: Theme.text; font.family: Theme.font; font.pixelSize: 13
-        selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
+        color: Theme.textOnAccent; font.family: Theme.font; font.pixelSize: 13
+        selectionColor: Theme.textOnAccent; selectedTextColor: Theme.accent
         clip: true
         activeFocusOnTab: true
         onTextEdited: SettingsState.query = text
         onAccepted: box.accepted()
-        Text { visible: !input.text; text: "Search"; color: Theme.textDim; font: input.font }
+        Label { visible: !input.text; text: "Search"; color: Theme.textOnAccent }
     }
     Icon {
         id: clear
         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
         visible: SettingsState.query !== ""
-        text: "close"; size: 18; color: Theme.textDim
+        text: "close"; size: 18; color: Theme.textOnAccent
         MouseArea { anchors { fill: parent; margins: -8 } onClicked: SettingsState.query = "" }
     }
 }

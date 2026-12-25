@@ -8,6 +8,7 @@ import Quickshell.Services.Mpris
 Item {
     id: song
     property bool wantLyrics: false
+    property bool follow: true                 // keep `position` up to date; off while nobody sees it
     visible: false
     property string preferred: ""              // dbus name of the player the user chose (empty: the one playing)
     readonly property var player: Mpris.players.values.find(p => p.dbusName === preferred)
@@ -45,6 +46,7 @@ Item {
         return out;
     }
     function load() {
+        if (fetch.running) return;             // the timer asks again, so a quick skip never shows the last track's lyrics
         const p = player;
         const k = p ? p.trackArtist + "|" + p.trackTitle : "";
         if (k === key) return;
@@ -68,9 +70,10 @@ Item {
             }
         }
     }
-    // Follow the playback position (Mpris does not announce it) and look for a new track.
+    // Follow the playback position (Mpris does not announce it) and look for a new track. Slower while paused: only a
+    // jump or a new track can change something then.
     Timer {
-        interval: 400; repeat: true; running: song.player !== null
+        interval: song.player?.isPlaying ? 400 : 2000; repeat: true; running: song.follow && song.player !== null
         onTriggered: {
             if (song.wantLyrics) song.load();
             if (song.player.positionSupported) { song.player.positionChanged(); song.position = song.player.position; }

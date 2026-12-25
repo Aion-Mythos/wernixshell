@@ -1,5 +1,5 @@
-// The sidebar: the search field on top, then the pages in quiet groups (Appearance, Desktop, System, Security, About).
-// Only the selected page is highlighted.
+// The rail of the Settings window, solid accent like the shell's: the search field on top, then the pages in groups
+// (Appearance, Desktop, System, Security, About). The selected page is an inverted block.
 import QtQuick
 import qs.components
 import qs.services
@@ -8,9 +8,8 @@ Rectangle {
     id: nav
     signal searchAccepted()
     function focusSearch() { search.focusInput(); }
-    color: SettingsState.sidebarFill
+    color: Qt.alpha(Theme.accent, Theme.barFill.a)
 
-    Rectangle { anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: 1; color: Theme.outline }     // the hairline to the content
     HoverHandler { onHoveredChanged: SettingsState.navHover = hovered }
     SettingsSearchBox { id: search; x: 12; y: 14; width: parent.width - 24; onAccepted: nav.searchAccepted() }
 
@@ -23,7 +22,7 @@ Rectangle {
 
     Flickable {
         id: navList
-        anchors { top: search.bottom; topMargin: 6; bottom: parent.bottom; left: parent.left; right: parent.right; rightMargin: 1 }
+        anchors { top: search.bottom; topMargin: 6; bottom: parent.bottom; left: parent.left; right: parent.right }
         contentHeight: list.height + 16
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -35,7 +34,7 @@ Rectangle {
 
         Column {
             id: list
-            x: 12; width: parent.width - 24
+            x: 12; width: parent.width - 12
             spacing: 2
 
             Repeater {
@@ -48,8 +47,8 @@ Rectangle {
                     width: list.width
                     spacing: 2
 
-                    Label { visible: entry.groupStart; width: parent.width; height: entry.groupStart ? 30 : 0; leftPadding: 12; verticalAlignment: Text.AlignBottom; bottomPadding: 6
-                            text: SettingsIndex.categories[entry.modelData.category] ?? ""; color: Theme.textDim; font.pixelSize: 12; font.weight: Font.DemiBold }
+                    Label { visible: entry.groupStart; width: parent.width; height: entry.groupStart ? 30 : 0; leftPadding: 14; verticalAlignment: Text.AlignBottom; bottomPadding: 6
+                            text: SettingsIndex.categories[entry.modelData.category] ?? ""; color: Qt.alpha(Theme.textOnAccent, 0.8); font.pixelSize: 12; font.weight: Font.Bold }
                     NavItem {
                         width: entry.width
                         page: entry.modelData

@@ -18,7 +18,6 @@ Item {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: Theme.radius(14)
         color: Theme.background
         clip: true
         LockSurface {
@@ -31,5 +30,5 @@ Item {
             previewSaver: root.mode === "saver"
         }
     }
-    Rectangle { anchors.fill: parent; radius: Theme.radius(14); color: "transparent"; border { width: 1; color: Qt.alpha(Theme.text, 0.18) } }
+    CutCorners {}
 }

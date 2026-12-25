@@ -1,7 +1,6 @@
-// One settings row. Rows that sit together in a RowGroup form a boxed list: the group draws the card, the rows draw
-// only a hairline under themselves and a soft wash on hover. RowGroup sets `first` and `last` so the wash follows the
-// card's rounded corners. With `interactive: true` the whole row reacts to the pointer and to Tab, Enter and Space and
-// emits `clicked`. A `settingId` makes it findable from search; a `settingPath` makes it resettable.
+// One settings row: a flat full-width line. Rows that sit together in a RowGroup are separated by hairlines; with
+// `interactive: true` the whole row reacts to the pointer and to Tab, Enter and Space and emits `clicked`.
+// A `settingId` makes it findable from search; a `settingPath` makes it resettable.
 import QtQuick
 import qs.config
 import qs.services
@@ -11,7 +10,7 @@ Rectangle {
     property bool first: false
     property bool last: false
     property bool interactive: false
-    property bool grouped: false           // set by RowGroup: the group draws the card, the row only its wash and hairline
+    property bool grouped: false           // set by RowGroup: the row has no background of its own
     property string settingId: ""
     property string settingPath: ""         // "group.key" of the setting this row edits: makes it resettable and nameable in the undo toast
     signal clicked()
@@ -22,14 +21,8 @@ Rectangle {
     function resetSetting() { Settings.reset(pathGroup, pathKey); }
     readonly property bool flashing: settingId !== "" && SettingsState.highlight === settingId
     readonly property bool hovered: hover.hovered
-    readonly property int big: Theme.radius(12)      // follows Style > Corner rounding
 
-    color: grouped ? "transparent" : SettingsState.cardFill
-    border { width: grouped ? 0 : 1; color: Theme.outline }
-    topLeftRadius: first ? big : 0
-    topRightRadius: first ? big : 0
-    bottomLeftRadius: last ? big : 0
-    bottomRightRadius: last ? big : 0
+    color: grouped ? "transparent" : Theme.surface
     activeFocusOnTab: interactive
     Keys.onReturnPressed: if (interactive) clicked()
     Keys.onEnterPressed: if (interactive) clicked()
@@ -42,22 +35,21 @@ Rectangle {
     }
     Component.onDestruction: if (settingId !== "" && SettingsState.rows[settingId] === tile) delete SettingsState.rows[settingId]
 
-    // Hover, press and "you found it" wash, drawn over the row with the same corners.
+    // Hover, press and "you found it" wash.
     Rectangle {
         anchors.fill: parent
-        topLeftRadius: tile.topLeftRadius; topRightRadius: tile.topRightRadius
-        bottomLeftRadius: tile.bottomLeftRadius; bottomRightRadius: tile.bottomRightRadius
-        color: tile.flashing ? Qt.alpha(Theme.accent, 0.18)
-             : tile.interactive && tap.pressed ? Qt.alpha(Theme.text, 0.10)
-             : tile.interactive && hover.hovered ? Qt.alpha(Theme.text, 0.05) : "transparent"
+        color: tile.flashing ? Qt.alpha(Theme.accent, 0.22)
+             : tile.interactive && tap.pressed ? Qt.alpha(Theme.text, 0.12)
+             : tile.interactive && hover.hovered ? Qt.alpha(Theme.text, 0.07) : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
     }
+    Rectangle { visible: tile.flashing; width: 4; height: parent.height; color: Theme.accent }
     Rectangle {      // the hairline between rows
         visible: tile.grouped && !tile.last
-        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 16 }
         height: 1; color: Theme.outline
     }
-    FocusRing { active: tile.interactive && tile.activeFocus; inset: 2 }
+    FocusRing { active: tile.interactive && tile.activeFocus; inset: 0 }
     HoverHandler { id: hover }
     TapHandler { id: tap; enabled: tile.interactive; onTapped: tile.clicked() }
 }

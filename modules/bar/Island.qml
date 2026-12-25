@@ -1,6 +1,7 @@
-// One group of the bar: its children in a row, or in a column when the bar is vertical. The islands and notch styles
-// join it to the screen edge, and dock draws it as a capsule. In the other styles the background is BarBacking.
+// One group of the bar: its children in a row, or in a column when the bar is vertical. In the blocks and blade styles it
+// is a solid block joined to the screen edge, with the corners that face the desktop cut. In the others BarBacking is behind it.
 import QtQuick
+import qs.components
 import qs.config
 import qs.services
 
@@ -9,33 +10,23 @@ Item {
     default property alias content: grid.data
     property int padding: 6
     property alias spacing: grid.spacing
+    property bool first: false              // at the left or top end of the screen: that corner stays square
+    property bool last: false               // at the right or bottom end
     readonly property bool vertical: Theme.barVertical
-    readonly property string style: Settings.bar.style
-    readonly property bool joined: style === "islands" || style === "notch"
-    readonly property int thickness: joined ? 36 : 32
-    property alias first: shape.first       // the group at the left or top end of the bar
-    property alias last: shape.last         // the group at the right or bottom end
-    width: vertical ? thickness : grid.implicitWidth + padding * 2
-    height: vertical ? grid.implicitHeight + padding * 2 : thickness
+    width: vertical ? 36 : grid.implicitWidth + padding * 2
+    height: vertical ? grid.implicitHeight + padding * 2 : 36
 
-    Rectangle {
-        visible: island.style === "dock"
+    CutShape {
+        visible: ["blocks", "blade"].includes(Settings.bar.style)
         anchors.fill: parent
-        radius: Theme.radius(16)
-        color: Qt.alpha(Theme.background, 0.85 * Theme.opacity)
-        border { width: 1; color: Qt.alpha(Theme.text, 0.10) }                  // the glass rim
-        Rectangle {                                                            // the sheen: light at the top, fading out
-            anchors { fill: parent; margins: 1 }
-            radius: parent.radius - 1
-            gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.text, 0.07) } GradientStop { position: 0.6; color: "transparent" } }
-        }
-    }
-    NotchShape {
-        id: shape
-        visible: island.joined
-        anchors.centerIn: parent
-        length: island.vertical ? island.height : island.width
-        depth: island.thickness
+        fill: Theme.barFill
+        readonly property string edge: Theme.barPosition
+        readonly property int start: island.first ? 0 : 12
+        readonly property int end: island.last ? 0 : 12
+        topLeft: edge === "right" || Theme.barAtBottom ? start : 0
+        topRight: edge === "left" ? start : Theme.barAtBottom ? end : 0
+        bottomLeft: edge === "right" ? end : edge === "top" ? start : 0
+        bottomRight: edge === "left" || edge === "top" ? end : 0
     }
     Grid {
         id: grid

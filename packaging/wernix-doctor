@@ -32,6 +32,7 @@ bin wpctl && ok "wireplumber / pipewire" || bad "pipewire, wireplumber" "volume 
 bin wpctl || missing+=(wireplumber)
 need_svc upower upower
 need_bin brightnessctl "brightness slider" brightnessctl
+need_bin hyprsunset "night light" hyprsunset
 need_bin powerprofilesctl "battery popout power profiles" power-profiles-daemon
 need_bin systemctl "lock, sleep, restart, shut down" systemd
 [[ -e /etc/pam.d/login ]] && ok "PAM login service (lock screen password check)" || bad "pam" "lock screen" pam
@@ -56,6 +57,14 @@ fc-list 2>/dev/null | grep -qi "emoji" && ok "colour emoji font (Quick, :fire)" 
 for t in kitty foot ghostty alacritty wezterm konsole; do bin "$t" && { ok "terminal for Quick commands ($t)"; break; }; done || warn "a terminal (kitty, foot...): only needed for > commands in Quick"
 bin kitty || bin ghostty && ok "terminal that follows the theme (kitty or ghostty)" || warn "kitty or ghostty: only needed for terminal theming"
 bin lspci && ok "lspci (GPU on the About page)" || warn "pciutils: shows the GPU on the About page"
+bin grim && bin slurp && ok "grim and slurp (screenshots)" || warn "grim, slurp: only needed for screenshots in the capture menu"
+bin swappy && ok "swappy (edit a screenshot)" || warn "swappy: only needed to edit a screenshot"
+bin gpu-screen-recorder && bin slurp && ok "gpu-screen-recorder and slurp (screen recording)" || warn "gpu-screen-recorder, slurp: only needed for screen recording"
+bin hyprpicker && ok "hyprpicker (pick a colour)" || warn "hyprpicker: only needed to pick a colour from the screen"
+bin notify-send && ok "notify-send (planner reminders, buttons after a capture)" || warn "libnotify: needed for planner reminders and the Open and Show in folder buttons after a capture"
+bin xdg-user-dir && ok "xdg-user-dir (your Pictures and Videos folders)" || warn "xdg-user-dirs: only needed when your Pictures or Videos folder has another name"
+bin pw-play && ok "pw-play (sounds)" || warn "pipewire-audio: only needed for the sounds of the shell"
+bin udisksctl && ok "udisksctl (eject a drive from Quick)" || warn "udisks2: only needed to eject a USB drive from Quick"
 bin sddm && ok "SDDM (login screen: packaging/install-boot-themes.sh sddm)" || warn "sddm: only for the Wernix login screen"
 bin plymouth-set-default-theme && ok "Plymouth (boot splash: packaging/install-boot-themes.sh plymouth)" || warn "plymouth: only for the Wernix boot splash"
 

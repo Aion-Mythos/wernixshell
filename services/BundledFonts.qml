@@ -18,7 +18,7 @@ Singleton {
     // icons); the rest wait for your settings so a default you changed is not
     // loaded for nothing. Whatever shows before shell.json is read must be in this first list (see above).
     readonly property var families: {
-        const f = [Theme.font, Theme.fontClock, Theme.fontMono, Theme.fontIcons];
+        const f = [Theme.font, Theme.fontTitle, Theme.fontClock, Theme.fontMono, Theme.fontIcons];
         if (!Settings.ready) return f;
         // The decorative typefaces, or the main font again when they are off (Settings > Fonts).
         f.push(Theme.fontDisplay, Theme.fontSerif, Theme.fontScript, Theme.fontHeading, Theme.fontDramatic);

@@ -7,15 +7,14 @@ import qs.components
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
+import "../../../utils/Devices.js" as Devices
 
 PageBase {
     id: page
     title: "Bluetooth"
 
     readonly property var adapter: Bluetooth.defaultAdapter
-    // Connected first, then paired, then new ones. Nameless strangers are hidden (they're just noise).
-    readonly property var devices: adapter ? adapter.devices.values.filter(d => d.name !== "" || d.paired).sort((a, b) =>
-        (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name)) : []
+    readonly property var devices: adapter ? Devices.sortDevices(adapter.devices.values) : []
 
     Component.onDestruction: if (adapter) adapter.discovering = false     // stop scanning when leaving the page
     Connections {                                                         // ...or closing Settings, which keeps the page loaded
@@ -29,12 +28,6 @@ PageBase {
         running: SettingsState.open && (page.adapter?.enabled ?? false)
         command: ["bluetoothctl", "--agent", "NoInputNoOutput"]
         stdinEnabled: true                                                // it quits when its input closes
-    }
-
-    function glyph(icon) {
-        return icon.includes("headphone") || icon.includes("headset") ? "headphones"
-             : icon.includes("keyboard") ? "keyboard" : icon.includes("mouse") ? "mouse"
-             : icon.includes("phone") ? "smartphone" : icon.includes("audio") ? "speaker" : "bluetooth";
     }
 
     StatusPage {
@@ -82,7 +75,7 @@ PageBase {
 
                 Row {
                     x: 16; height: parent.height; spacing: 14
-                    Icon { text: page.glyph(row.modelData.icon); anchors.verticalCenter: parent.verticalCenter }
+                    Icon { text: Devices.deviceIcon(row.modelData.icon); anchors.verticalCenter: parent.verticalCenter }
                     Column {
                         anchors.verticalCenter: parent.verticalCenter
                         Label { text: row.modelData.name || row.modelData.address }

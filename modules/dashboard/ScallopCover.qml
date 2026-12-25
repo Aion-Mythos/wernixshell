@@ -45,6 +45,6 @@ Item {
     Icon { anchors.centerIn: parent; text: "music_note"; size: cover.width * 0.3; color: Theme.textDim; visible: art.status !== Image.Ready }
     Rectangle {                 // placeholder shape when there is no art
         anchors.fill: parent; z: -1; visible: art.status !== Image.Ready
-        radius: width / 2; color: Theme.surfaceHigh
+        radius: Theme.radius(width / 2); color: Theme.surfaceHigh
     }
 }

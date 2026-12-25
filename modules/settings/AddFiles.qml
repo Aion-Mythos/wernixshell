@@ -15,9 +15,7 @@ Rectangle {
 
     width: parent?.width ?? 400
     height: col.implicitHeight + 32
-    radius: Theme.radius(12)
-    color: drop.containsDrag ? Qt.alpha(Theme.accent, 0.12) : SettingsState.cardFill
-    border { width: drop.containsDrag ? 2 : 1; color: drop.containsDrag ? Theme.accent : Theme.outline }
+    color: drop.containsDrag ? Qt.alpha(Theme.accent, 0.18) : Theme.surface
     Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
 
     function ask(paths) {
@@ -49,7 +47,7 @@ Rectangle {
         Row {
             visible: box.pending.length === 0
             spacing: 14
-            IconChip { icon: "add"; text: "Add"; accent: true; onClicked: dialog.open() }
+            SettingsButton { icon: "add"; text: "Add"; kind: "primary"; onClicked: dialog.open() }
             Label { anchors.verticalCenter: parent.verticalCenter; text: "or drop them here"; color: Theme.textDim }
         }
 
@@ -63,14 +61,14 @@ Rectangle {
         Label {
             visible: box.pending.length > 0
             width: parent.width; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight
-            text: box.pending.map(box.name).join(" · ")
+            text: box.pending.map(box.name).join(", ")
             color: Theme.textDim
         }
         Row {
             visible: box.pending.length > 0
             spacing: 10
-            IconChip { icon: "check"; text: "Add"; accent: true; onClicked: box.confirm() }
-            IconChip { icon: "close"; text: "Cancel"; onClicked: box.pending = [] }
+            SettingsButton { icon: "check"; text: "Add"; kind: "primary"; onClicked: box.confirm() }
+            SettingsButton { icon: "close"; text: "Cancel"; onClicked: box.pending = [] }
         }
 
         // Where the files live, with a way to look or move it.
@@ -90,6 +88,8 @@ Rectangle {
             }
         }
     }
+
+    CutCorners {}
 
     DropArea {
         id: drop

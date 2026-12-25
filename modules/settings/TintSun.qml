@@ -28,7 +28,7 @@ Item {
     }
 
     Rectangle {      // hover wash
-        anchors.fill: parent; radius: width / 2
+        anchors.fill: parent
         color: Qt.alpha(Theme.text, hover.hovered ? 0.08 : 0)
         Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
     }
@@ -53,9 +53,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
         anchors { right: parent.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
         width: tip.implicitWidth + 20; height: tip.implicitHeight + 12
-        radius: Theme.radius(10)
         color: Theme.surfaceHigh
-        border { width: Theme.borderWidth; color: Theme.outline }
-        Label { id: tip; anchors.centerIn: parent; text: "Something warmer…"; color: Theme.textDim; font.pixelSize: 12 }
+        Label { id: tip; anchors.centerIn: parent; text: "Something warmer..."; color: Theme.textDim; font.pixelSize: 12 }
     }
 }

@@ -1,12 +1,12 @@
 # Quick
 
-Quick is the search bar of Wernix Shell, in the spirit of KRunner. Press **Alt + Space** and a small dynamic-island pill
-appears, attached to the top edge of the focused screen: just a search field with a blinking cursor. Start typing and it
-morphs into a slim bar, one search line with a single list of results under it. Clear the text and it shrinks back to the
-pill; Esc morphs it closed. When it is not summoned it is not on screen at all.
+Quick is the search bar of Wernix Shell, in the spirit of KRunner. Press **Alt + Space** and a wide sheet with cut corners
+slides out of the rail, a third of the way down the focused screen: just the search text, large. Start typing and the list
+of results grows below it. Clear the text and the list goes away; Esc slides it back. When it is not summoned it is not on
+screen at all.
 
 It is not a second app launcher. **Apps are not a Quick source**: tap Super for the launcher. Quick is for everything else:
-files and folders, settings, calculations, the clipboard, open windows, commands, the web and emoji.
+files and folders, settings, calculations, timers and tasks, the clipboard, open windows, commands, the web and emoji.
 
 ## Open it
 
@@ -21,21 +21,18 @@ qs -c wernixshell ipc call quick toggle        # also: open, close, state
 qs -c wernixshell ipc call quick query "5 km in mi"   # open it with this text typed
 ```
 
-Opening Quick closes the launcher and the other way round.
+Opening Quick closes an open drawer (the launcher, the clipboard and so on) and the other way round.
 
-## The island and the bar
+## The sheet
 
-* **Pill**: a small search field (search icon, "Search", blinking cursor) in the deepest surface colour of the theme, so on
-  dark themes it reads like a notch and on light themes it stays native. Nothing else is shown until you type.
-* **Morph**: with the first character the pill widens, then drops down into the bar while the corner radius eases. The list
-  fades in as it grows. Clearing the text reverses it (height first, then width). Esc plays the same shrink and then the pill
-  slips back into the top edge. With animations off in Settings > Animations all of this is instant.
-* **Bar**: the search line, a hairline, then one list. Rows are compact (42 px); about eight show, the rest scroll.
-* **Rows**: a small icon for the kind of result (file type, folder, settings, calculator, clipboard, window, terminal, web,
-  emoji), the title with the matching letters picked out in the accent colour, and a dim one-line subtitle (the folder with `~`
-  for your home, the Settings breadcrumb, "Calculator", ...). The best match is first and preselected.
-* **Right edge of the search line**: a small chip for the active prefix ("Command", "Web", "Emoji") and, while file results
-  are on screen, a tiny "0.9 ms - 1,234 files" from wernixd (turn it off in Settings > Quick).
+* **Where**: out of the rail on the left, or on the right when the bar is on the right. With a top or bottom bar it comes
+  from the left screen edge. With animations off in Settings > Animations it appears at once.
+* **Rows**: an icon for the kind of result (file type, folder, settings, calculator, clipboard, window, terminal, web,
+  emoji), the title with the matching letters picked out, and a dim one-line subtitle (the folder with `~` for your home,
+  the Settings breadcrumb, "Calculator", ...). The best match is first and preselected; the selected row is a solid accent
+  block with its action buttons at the right. About eight rows show, the rest scroll.
+* **Right edge of the search line**: the active prefix ("Command", "Web", "Emoji") and, while file results are on screen,
+  a small "0.9 ms - 1,234 files" from wernixd (turn it off in Settings > Quick).
 
 ## What it finds
 
@@ -45,6 +42,10 @@ One mixed list, best match first. There are no tabs, no groups and no preview pa
 |---|---|---|
 | Calculator | `12*7+3`, `20% of 150`, `sqrt(16)`, `2^10`, `pi*2`, `(3+4)*2` | copies the result |
 | Unit conversion | `5 km in mi`, `70f to c`, `2.5 h to min`, `1 gb to mb` | copies the result (length, mass, volume, time, data, speed, area, angle, temperature; no network, so no currencies) |
+| Timers | `timer 10m tea`, `timer 1h 30m`, `timer 25` (minutes) | starts the timer |
+| Tasks | `todo buy milk`, `todo call Ali tomorrow 5pm`, or part of an open task | adds the task to Today, or marks the open one as done |
+| Projects | part of the name of a git project | opens a terminal in it; the buttons open its folder or copy its path (folders: Settings > Timers & work) |
+| Focus session | `focus` | starts one, or stops the one that runs |
 | Files and folders | part of a name | opens it (needs `wernixd`, see below) |
 | Settings | a page or an option: `wallpaper folder`, `dnd` | opens Settings on that page and flashes the row |
 | Clipboard history | text you copied | copies it again (needs `cliphist`) |
@@ -108,7 +109,8 @@ the query covers):
 
 **Order**
 
-1. **Pinned**: an exact calculator or conversion result goes first (and, after `>`, the command you typed).
+1. **Pinned**: an exact calculator or conversion result goes first, and so do a typed timer, a new task and `focus` (and, after `>`, the
+   command you typed).
 2. **Ranked**: everything else by `relevance + source bonus`, highest first. The bonus is small: windows +0.04, files
    +0.03, settings +0.02. It is smaller than the gap between two match classes, so a strong match beats a weak one whatever
    the source, and only breaks near ties.
@@ -116,7 +118,7 @@ the query covers):
 4. **Web search** is always the last row, as a fallback ("Search the web for ...").
 
 Anything below relevance 0.14 is dropped, and at most 30 ranked rows are kept. Ties are broken the same way every time:
-source order (calculator, windows, files, settings, clipboard, commands, emoji), then the shorter title, then the title's
+source order (calculator, timers and tasks, windows, files, settings, clipboard, commands, emoji), then the shorter title, then the title's
 letters, then the result's key. The same input always gives the same list.
 
 ## Actions on a result
@@ -182,7 +184,7 @@ engine, terminal, the wernixd state with a Reindex button, the prefix cheat shee
 
 | Key | Default | |
 |---|---|---|
-| `sources` | all eight, see above | the sources that are on; one missing from the list is off. The order does not matter. An old `apps` entry is ignored |
+| `sources` | all nine (`calc`, `planner`, `windows`, `files`, `settings`, `clipboard`, `commands`, `web`, `emoji`) | the sources that are on; one missing from the list is off. The order does not matter. An old `apps` entry is ignored |
 | `engine` | `duckduckgo` | `google`, `brave`, `startpage`, `bing`, `wikipedia` or `custom` |
 | `customEngine` | a DuckDuckGo address | used with `custom`; `%s` is replaced by the text |
 | `terminal` | `auto` | the terminal for `>` commands and terminal apps |

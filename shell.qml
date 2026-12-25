@@ -14,11 +14,16 @@ import qs.modules.idle
 import qs.modules.popouts
 import qs.modules.osd
 import qs.modules.dashboard
+import qs.modules.everything
+import qs.modules.today
 import qs.modules.toasts
+import qs.modules.sounds
 import qs.modules.lock
 import qs.modules.onboarding
 import qs.modules.clipboard
 import qs.modules.session
+import qs.modules.capture
+import qs.modules.overview
 import qs.modules.keybinds
 import qs.services
 
@@ -36,22 +41,30 @@ ShellRoot {
     Popouts {}
     Osd {}
     Dashboard {}
+    Today {}
+    Everything {}
+    TopButton {}
     Lock {}
     LoginTheme {}                          // writes the login screen colours for packaging/sync-sddm.sh
     Clipboard {}
     Session {}
+    CaptureMenu {}
+    Overview {}
     Keybinds {}
     ToastStack {}
     ToastEvents {}
+    SoundEvents {}
     Popups {}
     Center {}
+    Corners {}
 
     // Singletons load lazily; referencing them here starts them at boot: the bundled fonts, the notification server,
-    // the theme list and the part that applies the theme to other programs (which must run to follow theme changes).
+    // the theme list, the part that applies the theme to other programs (which must run to follow theme changes) and
+    // the night light, and the capture, timer, planner, calendar and app time services (so their IPC calls work before anything shows them).
     // Super + Shift + T (or whatever you bind): the Settings window. hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))
     GlobalShortcut { appid: "wernixshell"; name: "settings"; description: "Open the Settings window"; onPressed: SettingsState.toggle() }
 
-    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors]
+    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready]
 
     // Variants creates one Bar per connected monitor and keeps them in sync on hotplug.
     Variants {

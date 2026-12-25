@@ -116,11 +116,11 @@ Singleton {
         function onRawEvent(event) { if (event.name === "configreloaded") { debounce.restart(); root.layerRules(); } }
     }
 
-    // The launcher, popouts and OSD can be see-through; ask Hyprland to blur what is behind them. (A runtime rule,
-    // applied at start and after each Hyprland reload. Put the same line in hyprland.lua if you prefer.)
+    // Ask Hyprland to blur what is behind the see-through panels. (A runtime rule, applied at start and after each Hyprland
+    // reload.) ignore_alpha leaves out the shade beside a drawer, which is thinner than any panel.
     function layerRules() {
         Quickshell.execDetached(["hyprctl", "eval",
-            'hl.layer_rule({ match = { namespace = "wernixshell-(launcher|quick|popouts|osd|toasts)" }, blur = true, ignore_alpha = 0.2 })']);
+            'hl.layer_rule({ match = { namespace = "wernixshell-(bar|frame|drawer|quick|popouts|osd|picker|toasts)" }, blur = true, ignore_alpha = 0.35 })']);
     }
     Component.onCompleted: layerRules()
 }

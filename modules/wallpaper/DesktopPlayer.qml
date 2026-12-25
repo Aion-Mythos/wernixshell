@@ -1,7 +1,6 @@
 // A small music player on the desktop (behind your windows): cover, title and artist, a progress line you can click or
 // drag to seek, shuffle / previous / play / next / repeat and a switch between players. It shows only while a player exists. Where it sits is a setting.
 import QtQuick
-import Quickshell.Widgets
 import Quickshell.Services.Mpris
 import qs.components
 import qs.config
@@ -11,7 +10,7 @@ import qs.services
 Item {
     id: widget
     anchors.fill: parent
-    Song { id: song }                                   // finds the player and follows its position
+    Song { id: song; follow: Settings.desktop.player }  // finds the player and follows its position
     readonly property var player: song.player
     readonly property string pos: Settings.desktop.playerPosition
     visible: Settings.desktop.player && player !== null
@@ -21,11 +20,9 @@ Item {
     function mmss(s) { s = Math.max(0, Math.round(s)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
     readonly property real length: player?.length ?? 0
 
-    Glass {
+    Item {
         id: card
-        width: 340; height: 176
-        radius: Theme.radius(26)
-        glassLevel: 0.6
+        width: 360; height: 212
         readonly property int margin: 72
         property real dragX: 0
         property real dragY: 0
@@ -44,41 +41,50 @@ Item {
             }
         }
 
+        CutShape { anchors.fill: parent; fill: Theme.panel; topRight: 40; bottomLeft: 40 }
+
         Row {                                             // cover + words
             x: 16; y: 16; spacing: 14
-            ClippingRectangle {
-                width: 64; height: 64; radius: Theme.radius(16); color: Theme.surfaceHigh
+            Rectangle {
+                width: 88; height: 88; color: Theme.surfaceHigh
                 // cache: false for the same reason as in ScallopCover.qml
-                Image { anchors.fill: parent; source: widget.player?.trackArtUrl ?? ""; cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(128, 128) }
-                Icon { anchors.centerIn: parent; visible: !(widget.player?.trackArtUrl); text: "music_note"; size: 28; color: Theme.textDim }
+                Image { anchors.fill: parent; source: widget.player?.trackArtUrl ?? ""; cache: false; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(176, 176) }
+                Icon { anchors.centerIn: parent; visible: !(widget.player?.trackArtUrl); text: "music_note"; size: 36; color: Theme.textDim }
+                CutCorners { size: 20 }
             }
             Column {
-                anchors.verticalCenter: parent.verticalCenter; width: card.width - 32 - 64 - 14; spacing: 2
-                Label { width: parent.width; elide: Text.ElideRight; text: widget.player?.trackTitle || "Unknown track"; font.family: Theme.fontHeading; font.pixelSize: 17; font.weight: Font.DemiBold }
+                anchors.verticalCenter: parent.verticalCenter; width: card.width - 32 - 88 - 14; spacing: 4
+                Label { width: parent.width - 24; elide: Text.ElideRight; text: widget.player?.trackTitle || "Unknown track"; font.family: Theme.fontTitle; font.pixelSize: 18 }
                 Label { width: parent.width; elide: Text.ElideRight; text: widget.player?.trackArtist || widget.player?.identity || ""; color: Theme.textDim; font.pixelSize: 13 }
-                Label { visible: song.playerCount > 1; width: parent.width; elide: Text.ElideRight; text: (widget.player?.identity ?? "") + "  ⇄"; color: Theme.accent; font.pixelSize: 11
-                        TapHandler { onTapped: song.cycle() } }                 // several players open: tap to switch
+                Rectangle {                               // several players open: tap to switch
+                    visible: song.playerCount > 1
+                    width: Math.min(parent.width, name.implicitWidth + 16); height: 22; color: Theme.surfaceTop
+                    Label { id: name; x: 8; width: parent.width - 16; height: parent.height; elide: Text.ElideRight
+                            text: (widget.player?.identity ?? "") + ", switch"; font.pixelSize: 11 }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: song.cycle() }
+                }
             }
         }
 
-        Item {                                            // progress line with the times either side
-            x: 16; y: 96; width: parent.width - 32; height: 16
-            Label { id: played; text: widget.mmss(track.dragging ? track.dragValue * widget.length : song.position); font.family: Theme.fontMono; font.pixelSize: 11; color: Theme.textDim; anchors.verticalCenter: parent.verticalCenter }
-            Label { id: left; anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        Item {                                            // thick progress bar, the times under it
+            x: 16; y: 116; width: parent.width - 32; height: 30
+            Label { text: widget.mmss(track.dragging ? track.dragValue * widget.length : song.position); font.family: Theme.fontMono; font.pixelSize: 11; color: Theme.textDim; anchors.bottom: parent.bottom }
+            Label { anchors { right: parent.right; bottom: parent.bottom }
                     text: "-" + widget.mmss(widget.length - song.position); font.family: Theme.fontMono; font.pixelSize: 11; color: Theme.textDim }
             Rectangle {
                 id: track
-                anchors { left: played.right; right: left.left; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
-                height: 3; radius: 2; color: Qt.alpha(Theme.text, 0.18)
+                width: parent.width; height: 8; color: Theme.surfaceTop
                 property bool dragging: false
                 property real dragValue: 0
                 readonly property real shown: dragging ? dragValue : Math.min(1, song.position / Math.max(1, widget.length))
-                Rectangle { width: parent.width * track.shown; height: parent.height; radius: 2; color: Theme.accent }
-                Rectangle { visible: seek.containsMouse || track.dragging; x: parent.width * track.shown - 5; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: Theme.text }
+                Rectangle { width: parent.width * track.shown; height: parent.height; color: Theme.accent }
+                Rectangle { visible: seek.containsMouse || track.dragging; x: (parent.width - width) * track.shown; y: -3; width: 6; height: 14; color: Theme.text }
                 MouseArea {                                  // click or drag to seek; it lets go of the card's own drag
                     id: seek
-                    anchors { fill: parent; topMargin: -9; bottomMargin: -9 }
+                    anchors { fill: parent; topMargin: -8; bottomMargin: -8 }
                     hoverEnabled: true
+                    preventStealing: true
                     enabled: widget.player?.canSeek ?? false
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                     function at(m) { return Math.max(0, Math.min(1, m.x / Math.max(1, width))); }
@@ -89,10 +95,9 @@ Item {
                 }
             }
         }
-
         Row {                                             // shuffle / previous / play / next / repeat
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 14 }
-            spacing: 18
+            spacing: 16
             Repeater {
                 model: [{ kind: "shuffle", icon: "shuffle", ok: widget.player?.shuffleSupported, on: widget.player?.shuffle },
                         { kind: "prev", icon: "skip_previous", ok: widget.player?.canGoPrevious },
@@ -101,10 +106,12 @@ Item {
                         { kind: "loop", icon: widget.player?.loopState === MprisLoopState.Track ? "repeat_one" : "repeat", ok: widget.player?.loopSupported, on: widget.player?.loopState !== MprisLoopState.None }]
                 Item {
                     required property var modelData
-                    width: 36; height: 36
+                    width: 40; height: 40
+                    readonly property bool play: modelData.kind === "play"
                     readonly property bool minor: modelData.kind === "shuffle" || modelData.kind === "loop"
                     opacity: modelData.ok ? (hover.hovered ? 1 : 0.85) : 0.35
-                    Icon { anchors.centerIn: parent; text: modelData.icon; size: modelData.kind === "play" ? 34 : minor ? 20 : 26; color: modelData.on ? Theme.accent : Theme.text }
+                    Hex { visible: parent.play; anchors.centerIn: parent; size: 44; fill: Theme.accent }
+                    Icon { anchors.centerIn: parent; text: modelData.icon; size: minor ? 20 : 26; color: parent.play ? Theme.textOnAccent : modelData.on ? Theme.accent : Theme.text }
                     HoverHandler { id: hover }
                     TapHandler {
                         onTapped: {

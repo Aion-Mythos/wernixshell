@@ -14,17 +14,10 @@ PageBase {
         SelectRow {
             settingPath: "launcher.view"
             settingId: "lau.view"
-            label: "View"; subtext: "Grid or list."
+            label: "All apps"; subtext: "Show them as a grid or a list."
             options: [{ value: "grid", label: "Grid" }, { value: "list", label: "List" }]
             current: Settings.launcher.view
             onPicked: v => Settings.set("launcher", "view", v)
-        }
-        StepperRow {
-            settingPath: "launcher.maxShown"
-            settingId: "lau.rows"
-            label: "Rows visible"; subtext: "Rows before scrolling."
-            value: Settings.launcher.maxShown; from: 3; to: 15
-            onMoved: v => Settings.set("launcher", "maxShown", v)
         }
     }
     SectionHeader { text: "More" }

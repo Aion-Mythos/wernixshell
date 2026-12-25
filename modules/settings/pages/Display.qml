@@ -1,7 +1,8 @@
-// Display: screen brightness (brightnessctl) and the resolution, refresh rate and scale of each monitor (services/Displays).
+// Display: screen brightness (brightnessctl), the night light (services/NightLight) and the resolution, refresh rate and scale of each monitor (services/Displays).
 import QtQuick
 import Quickshell.Io
 import qs.components
+import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
@@ -13,6 +14,7 @@ PageBase {
 
     property real brightness: 1            // 0..1
     property bool hasBacklight: true
+    Component.onCompleted: NightLight.check()     // hyprsunset may have been installed since the shell started
 
     // `brightnessctl -m` prints one machine-readable line: name,class,value,percent,max
     Process {
@@ -46,6 +48,56 @@ PageBase {
             onMoved: v => page.setBrightness(v)
         }
         InfoRow { visible: !page.hasBacklight; label: "Screen brightness"; subtext: "No adjustable backlight found." }
+    }
+
+    SectionHeader { text: "Night light" }
+    RowGroup {
+        InfoRow { visible: !NightLight.available; label: "Night light"; subtext: "Install the hyprsunset package to use it." }
+        ToggleRow {
+            settingId: "disp.nightLight"
+            visible: NightLight.available
+            text: "Night light"
+            subtext: Settings.nightLight.mode === "manual" ? "Warmer colours on the screen." : "Switching it here lasts until the next scheduled change."
+            checked: NightLight.on
+            onToggled: v => NightLight.set(v)
+        }
+        SelectRow {
+            settingId: "disp.nightMode"
+            settingPath: "nightLight.mode"
+            visible: NightLight.available
+            label: "Turn on"
+            subtext: NightLight.noPlace ? "Your place is not known yet, so it stays off." : "By hand, by hours or by the sun."
+            options: [{ value: "manual", label: "Manual" }, { value: "time", label: "By time" },
+                      { value: "sunset", label: "Sunset to sunrise" }]
+            current: Settings.nightLight.mode
+            onPicked: v => Settings.set("nightLight", "mode", v)
+        }
+        TextFieldRow {
+            settingId: "disp.nightFrom"
+            settingPath: "nightLight.from"
+            visible: NightLight.available && Settings.nightLight.mode === "time"
+            label: "From"; subtext: "e.g. 20:00"
+            text: Settings.nightLight.from
+            onAccepted: t => { if (/^\d{1,2}:\d{2}$/.test(t)) Settings.set("nightLight", "from", t); }
+        }
+        TextFieldRow {
+            settingId: "disp.nightUntil"
+            settingPath: "nightLight.until"
+            visible: NightLight.available && Settings.nightLight.mode === "time"
+            label: "Until"; subtext: "e.g. 07:00"
+            text: Settings.nightLight.until
+            onAccepted: t => { if (/^\d{1,2}:\d{2}$/.test(t)) Settings.set("nightLight", "until", t); }
+        }
+        SliderRow {      // further right is warmer, so fewer kelvin
+            settingId: "disp.nightWarmth"
+            settingPath: "nightLight.temperature"
+            visible: NightLight.available
+            label: "Warmth"
+            to: NightLight.coolest - NightLight.warmest
+            value: NightLight.coolest - NightLight.temperature
+            valueLabel: NightLight.temperature + " K"
+            onMoved: v => Settings.set("nightLight", "temperature", NightLight.coolest - Math.round(v / 50) * 50)
+        }
     }
 
     Repeater {

@@ -66,7 +66,7 @@ Singleton {
     readonly property bool fullscreenActive: Hyprland.focusedWorkspace?.lastIpcObject?.hasfullscreen === true
     readonly property bool videoShouldPause: Settings.wallpaper.videoPaused
         || (Settings.wallpaper.videoPauseFullscreen && fullscreenActive)
-        || (Settings.wallpaper.videoPauseBattery && UPower.onBattery)
+        || (Settings.wallpaper.videoPauseBattery && UPower.onBattery === true)
 
     // The wallpaper folder is created first. Until it exists (or when it cannot be made) the model points at a folder that
     // never holds pictures: a FolderListModel whose folder is missing lists the directory the shell was started from

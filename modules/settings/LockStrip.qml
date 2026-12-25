@@ -13,7 +13,7 @@ Item {
     Column {
         anchors { left: lockPreview.right; leftMargin: 20; top: parent.top; right: parent.right }
         spacing: 10
-        Label { text: "Preview"; color: Theme.textDim; font.pixelSize: 13; font.weight: Font.DemiBold }
+        Label { text: "Preview"; font.family: Theme.fontTitle; font.pixelSize: 18 }
         Segmented {
             options: [{ value: "welcome", label: "Welcome" }, { value: "password", label: "Password" }, { value: "saver", label: "Saver" }]
             current: lockPreview.mode; onPicked: v => lockPreview.mode = v

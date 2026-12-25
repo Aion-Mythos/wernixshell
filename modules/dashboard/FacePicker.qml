@@ -11,9 +11,7 @@ import qs.services
 
 Rectangle {
     id: picker
-    radius: Theme.radius(30)
     color: Theme.background                                   // fully solid: nothing shows through
-    border { width: 1; color: Qt.alpha(Theme.text, 0.10) }
     property string dir: Paths.home + "/Downloads"
     MouseArea { anchors.fill: parent }                      // clicks must not fall through to the tiles underneath
 
@@ -27,7 +25,7 @@ Rectangle {
     }
     property string cropSource: ""                          // the picture being cropped ("" = picking)
     function choose(path) { cropSource = path; }          // clicking a picture goes to the crop step
-    // Save what is inside the circle as ~/.face: the stage is drawn to a 512 px picture and moved into place.
+    // Save what is inside the hexagon as ~/.face: the stage is drawn to a 512 px picture and moved into place.
     function saveCrop() {
         stage.grabToImage(result => {
             const out = Paths.cache + "/face.png";
@@ -42,38 +40,39 @@ Rectangle {
 
     Row {
         id: head
-        x: 24; y: 20; width: parent.width - 48; spacing: 12
-        Label { anchors.verticalCenter: parent.verticalCenter; text: picker.cropSource === "" ? "Choose your picture" : "Crop your picture"; font.pixelSize: 28; width: 290 }
-        Rectangle { width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh      // up one folder
-            Icon { anchors.centerIn: parent; text: "arrow_upward"; size: 18 }
-            TapHandler { onTapped: picker.go(picker.dir.replace(/\/[^\/]+\/?$/, "") || "/") } }
+        width: parent.width; spacing: 12
+        Label { anchors.verticalCenter: parent.verticalCenter; text: picker.cropSource === "" ? "Choose your picture" : "Crop your picture"; font.pixelSize: 22; font.weight: Font.DemiBold; width: 220 }
+        Pill { implicitHeight: 32; padding: 7; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh      // up one folder
+            Icon { text: "arrow_upward"; size: 18 }
+            onClicked: { picker.go(picker.dir.replace(/\/[^\/]+\/?$/, "") || "/") } }
         TextBox {
             id: path
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 290 - 12 * 4 - 32 - 90 - 32
+            width: parent.width - 220 - 12 * 4 - 32 - 90 - 32
             text: picker.dir
             onAccepted: t => { if (t.trim() !== "") picker.dir = t.trim().replace(/^~/, Paths.home); }
         }
-        Rectangle { width: 90; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
-            Label { anchors.centerIn: parent; text: "Remove"; font.pixelSize: 13 }
-            TapHandler { onTapped: { Quickshell.execDetached(["rm", "-f", Paths.home + "/.face"]); DashboardState.faceVersion++; DashboardState.picking = false; } } }
-        Rectangle { width: 32; height: 32; radius: 16; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
-            Icon { anchors.centerIn: parent; text: "close"; size: 18 }
-            TapHandler { onTapped: DashboardState.picking = false } }
+        Pill { width: 90; implicitHeight: 32; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
+            Label { text: "Remove" }
+            onClicked: { Quickshell.execDetached(["rm", "-f", Paths.home + "/.face"]); DashboardState.faceVersion++; DashboardState.picking = false; } }
+        Pill { implicitHeight: 32; padding: 7; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
+            Icon { text: "close"; size: 18 }
+            onClicked: DashboardState.picking = false }
     }
 
     Row {      // shortcuts to the usual folders
         id: places
         visible: picker.cropSource === ""
-        x: 24; y: head.y + head.height + 10; spacing: 8
+        y: head.y + head.height + 16; spacing: 8
         Repeater {
             model: [{ n: "Downloads", p: "/Downloads" }, { n: "Pictures", p: "/Pictures" }, { n: "Home", p: "" }]
             Rectangle {
                 required property var modelData
                 readonly property string target: Paths.home + modelData.p
-                height: 30; width: chipText.implicitWidth + 24; radius: 15
-                color: picker.dir === target ? Theme.c("primaryContainer") : Theme.surfaceHigh
-                Label { id: chipText; anchors.centerIn: parent; text: modelData.n; font.pixelSize: 13 }
+                height: 30; width: chipText.implicitWidth + 24; radius: Theme.radius(8)
+                readonly property bool on: picker.dir === target
+                color: on ? Theme.accent : Theme.surfaceHigh
+                Label { id: chipText; anchors.centerIn: parent; text: modelData.n; color: parent.on ? Theme.textOnAccent : Theme.text }
                 TapHandler { onTapped: picker.go(parent.target) }
             }
         }
@@ -89,8 +88,8 @@ Rectangle {
     }
     GridView {
         id: grid
-        anchors { left: parent.left; right: parent.right; top: places.bottom; bottom: parent.bottom; margins: 24; topMargin: 12 }
-        cellWidth: 118; cellHeight: 118
+        anchors { left: parent.left; right: parent.right; top: places.bottom; bottom: parent.bottom; topMargin: 16 }
+        cellWidth: Math.floor(width / Math.floor(width / 130)); cellHeight: cellWidth
         clip: true
         visible: picker.cropSource === ""
         model: files
@@ -98,10 +97,10 @@ Rectangle {
             required property string filePath
             required property string fileName
             required property bool fileIsDir
-            width: 118; height: 118
+            width: grid.cellWidth; height: width
             ClippingRectangle {
-                anchors { fill: parent; margins: 6 }
-                radius: width / 2; color: fileIsDir ? Theme.c("secondaryContainer") : Theme.surfaceHigh
+                anchors { fill: parent; rightMargin: 8; bottomMargin: 8 }
+                radius: Theme.radius(8); color: fileIsDir ? Theme.c("secondaryContainer") : Theme.surfaceHigh
                 border { width: hover.hovered ? 3 : 0; color: Theme.accent }
                 Image { anchors.fill: parent; visible: !fileIsDir; source: fileIsDir ? "" : Paths.url(filePath); sourceSize: Qt.size(220, 220); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                 Column { anchors.centerIn: parent; visible: fileIsDir; spacing: 2
@@ -115,16 +114,16 @@ Rectangle {
                 text: "No pictures in this folder. Type another folder above and press Enter." }
     }
 
-    // The crop step: drag the picture, zoom with the slider or the mouse wheel; only the circle is kept.
+    // The crop step: drag the picture, zoom with the slider or the mouse wheel; only the hexagon is kept.
     Item {
         id: cropView
         visible: picker.cropSource !== ""
-        anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: 24; topMargin: 16 }
+        anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; topMargin: 24 }
         onVisibleChanged: if (visible) { zoom.value = 0; pic.x = (stage.width - pic.width) / 2; pic.y = (stage.height - pic.height) / 2; }
 
         Item {
-            id: stage                                       // exactly what gets saved (the circle shows the final shape)
-            x: 40; width: 300; height: 300; clip: true
+            id: stage                                       // exactly what gets saved (the hexagon shows the final shape)
+            width: 300; height: 300; clip: true
             Rectangle { anchors.fill: parent; color: Theme.surfaceHigh }
             Image {
                 id: pic
@@ -133,7 +132,7 @@ Rectangle {
                 asynchronous: true
                 fillMode: Image.Stretch
                 onStatusChanged: if (status === Image.Ready) { zoom.value = 0; x = (stage.width - width) / 2; y = (stage.height - height) / 2; }      // centred when it has loaded
-                // At zoom 0 the shorter side of the picture just fills the circle; zoom makes it bigger.
+                // At zoom 0 the shorter side of the picture just fills the stage; zoom makes it bigger.
                 readonly property real base: implicitWidth > 0 ? stage.width / Math.min(implicitWidth, implicitHeight) : 1
                 readonly property real scaleNow: base * (1 + zoom.value * 3)
                 width: implicitWidth * scaleNow; height: implicitHeight * scaleNow
@@ -144,7 +143,7 @@ Rectangle {
             }
             WheelHandler { onWheel: event => zoom.value = Math.max(0, Math.min(1, zoom.value + event.angleDelta.y / 1200)) }
         }
-        Shape {                                              // dims everything outside the circle
+        Shape {                                              // dims everything outside the hexagon
             x: stage.x; width: stage.width; height: stage.height
             preferredRendererType: Shape.CurveRenderer
             ShapePath {
@@ -153,26 +152,26 @@ Rectangle {
                 strokeColor: Qt.alpha(Theme.text, 0.5); strokeWidth: 0
                 startX: 0; startY: 0
                 PathLine { x: 300; y: 0 } PathLine { x: 300; y: 300 } PathLine { x: 0; y: 300 } PathLine { x: 0; y: 0 }
-                PathMove { x: 300; y: 150 }
-                PathArc { x: 0; y: 150; radiusX: 150; radiusY: 150 }
-                PathArc { x: 300; y: 150; radiusX: 150; radiusY: 150 }
+                PathMove { x: 150; y: 0 }
+                PathLine { x: 280; y: 75 } PathLine { x: 280; y: 225 } PathLine { x: 150; y: 300 }
+                PathLine { x: 20; y: 225 } PathLine { x: 20; y: 75 } PathLine { x: 150; y: 0 }
             }
         }
         Column {
-            x: 380; width: parent.width - 380; spacing: 18
+            x: 340; width: parent.width - 340; spacing: 18
             Label { width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; font.pixelSize: 15
-                    text: "Drag the picture to move it. Zoom with the slider or the mouse wheel. Only the part inside the circle is kept." }
+                    text: "Drag the picture to move it. Zoom with the slider or the mouse wheel. Only the part inside the hexagon is kept." }
             Row { spacing: 12; width: parent.width
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "zoom_out"; size: 22; color: Theme.textDim }
                 Slider { id: zoom; width: parent.width - 100; anchors.verticalCenter: parent.verticalCenter; onMoved: v => value = v }
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "zoom_in"; size: 22; color: Theme.textDim } }
             Row { spacing: 10
-                Rectangle { width: 110; height: 44; radius: 22; color: Theme.accent
-                    Label { anchors.centerIn: parent; text: "Use picture"; color: Theme.textOnAccent; font.pixelSize: 15 }
-                    TapHandler { onTapped: picker.saveCrop() } }
-                Rectangle { width: 90; height: 44; radius: 22; color: Theme.surfaceHigh
-                    Label { anchors.centerIn: parent; text: "Back"; font.pixelSize: 15 }
-                    TapHandler { onTapped: picker.cropSource = "" } } }
+                Pill { padding: 18; implicitHeight: 44; color: Theme.accent; ink: Theme.textOnAccent
+                    Label { text: "Use picture"; color: Theme.textOnAccent; font.pixelSize: 15 }
+                    onClicked: picker.saveCrop() }
+                Pill { padding: 18; implicitHeight: 44; color: Theme.surfaceHigh
+                    Label { text: "Back"; font.pixelSize: 15 }
+                    onClicked: picker.cropSource = "" } }
         }
     }
 }

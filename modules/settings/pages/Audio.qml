@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell.Services.Pipewire
 import qs.components
+import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
@@ -62,6 +63,11 @@ PageBase {
             current: Pipewire.defaultAudioSource
             onPicked: v => Pipewire.preferredDefaultAudioSource = v
         }
+    }
+
+    SectionHeader { text: "The shell" }
+    RowGroup {
+        NavRow { label: "Sounds"; subtext: "Drives, windows, switches and alerts"; value: Settings.sounds.on ? "On" : "Off"; page: "pages/Sounds.qml" }
     }
 
     SectionHeader { text: page.apps.length ? "App volumes" : "No app is playing sound right now" }

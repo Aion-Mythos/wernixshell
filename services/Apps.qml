@@ -100,16 +100,18 @@ Singleton {
         }
     }
 
-    function launch(entry) {
+    // Open an app, or one of the actions from its desktop entry ("New private window"), and remember that you did.
+    function launch(entry, action) {
         counts[entry.id] = (counts[entry.id] ?? 0) + 1;
         counts = counts;                                  // reassign so bindings notice the change
         recent = [entry.id, ...recent.filter(r => r !== entry.id)].slice(0, 16);
         file.setText(JSON.stringify({ counts: counts, recent: recent }));
-        start(entry);
+        start(entry, "", action);
     }
     // Start an app, with a file if you give one. Quickshell's own execute() ignores Terminal=true, so those apps would run unseen.
-    function start(entry, file) {
-        const cmd = file ? [...entry.command, file] : entry.command;
+    function start(entry, file, action) {
+        const command = action ? action.command : entry.command;
+        const cmd = file ? [...command, file] : command;
         Quickshell.execDetached({ command: entry.runInTerminal ? Sources.terminalApp(Settings.quick.terminal, cmd) : cmd, workingDirectory: entry.workingDirectory });
     }
 

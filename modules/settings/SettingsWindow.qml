@@ -1,5 +1,5 @@
-// The Settings window: a normal (floating) Wayland window split like libadwaita's navigation split view: a 260 px
-// sidebar (search and the pages, in quiet groups) and the content column, which slides sub-pages in from the right.
+// The Settings window: a normal (floating) Wayland window in two parts: a 240 px accent rail (search and the pages, in
+// groups) and the content column, which slides sub-pages in from the right.
 import QtQuick
 import Quickshell
 import qs.modules.settings.rows    // unused here, but it makes Quickshell register the row types: pages are loaded by path, so nothing else imports them
@@ -12,7 +12,7 @@ FloatingWindow {
     onVisibleChanged: SettingsState.open = visible      // closing the window with its X updates the state
     title: "Wernix Settings"
     implicitWidth: 1120; implicitHeight: 760
-    color: Theme.panel                                  // follows Style > Panel transparency
+    color: Theme.panel
 
     // Everything scales up with the window: a big or full-screen window shows a bigger sidebar, text and rows
     // instead of the same small ones. 1.0 at the default size, at most 2.0.
@@ -26,7 +26,7 @@ FloatingWindow {
 
         SettingsNav {
             id: nav
-            width: 260; height: parent.height
+            width: 240; height: parent.height
             onSearchAccepted: results.openFirst()
         }
 

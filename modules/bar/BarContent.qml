@@ -1,7 +1,5 @@
-// Everything in the bar, for all six styles and all four screen edges. It is laid out for a 36 px bar and scaled to
-// fit, so everything grows together. The preview in Settings shows this same item.
-//   islands: three groups joined to the screen edge, the outer two in the corners. pill, floating, straight: one backing (BarBacking) behind the three groups.
-//   dock: everything in one centred capsule. notch: the dock, joined to the screen edge.
+// Everything in the bar, for all styles (utils/BarStyles.js) and all four screen edges. It is laid out for a 36 px bar and
+// scaled to fit, so everything grows together. The preview in Settings shows this same item.
 import QtQuick
 import qs.config
 import qs.services
@@ -19,28 +17,29 @@ Item {
         scale: bar.unit
         transformOrigin: Item.TopLeft
 
-        BarBacking { visible: ["pill", "floating", "straight"].includes(bar.style); anchors.fill: parent }
+        BarBacking { visible: ["rail", "frame", "slate"].includes(bar.style); anchors.fill: parent }
         Loader {
             anchors.fill: parent
-            sourceComponent: bar.style === "dock" || bar.style === "notch" ? together : apart
+            sourceComponent: bar.style === "blade" ? together : apart
         }
     }
 
+    readonly property int nextRoom: Math.min(220, area.width * 0.16)        // for the title of what is next
+
     Component { id: apart
         Item {
-            id: ends
-            readonly property int inset: ({ pill: 6, floating: 14 })[bar.style] ?? 0          // from the ends of the screen
             Island {
-                x: bar.vertical ? (parent.width - width) / 2 : ends.inset
-                y: bar.vertical ? ends.inset : (parent.height - height) / 2
-                first: true; padding: bar.style === "islands" ? 10 : 6
-                BarStart {}
+                id: start
+                x: bar.vertical ? (parent.width - width) / 2 : 0
+                y: bar.vertical ? 0 : (parent.height - height) / 2
+                first: true; padding: 6
+                BarStart { room: (bar.vertical ? middle.y : middle.x) - start.padding * 2 - 12 }
             }
-            Island { anchors.centerIn: parent; padding: 14; Clock {} }
+            Island { id: middle; anchors.centerIn: parent; padding: 14; BarMiddle { room: bar.nextRoom } }
             Island {
-                x: bar.vertical ? (parent.width - width) / 2 : parent.width - width - ends.inset
-                y: bar.vertical ? parent.height - height - ends.inset : (parent.height - height) / 2
-                last: true; padding: bar.style === "islands" ? 10 : 6
+                x: bar.vertical ? (parent.width - width) / 2 : parent.width - width
+                y: bar.vertical ? parent.height - height : (parent.height - height) / 2
+                last: true; padding: 6
                 BarEnd {}
             }
         }
@@ -48,7 +47,13 @@ Item {
 
     Component { id: together
         Item {
-            Island { anchors.centerIn: parent; padding: 8; spacing: 16; BarStart {} Clock {} BarEnd {} }
+            id: whole
+            Island {
+                anchors.centerIn: parent; padding: 16; spacing: 16
+                BarStart { room: bar.vertical ? whole.height - middle.height - end.height - 80 : whole.width - middle.width - end.width - 80 }
+                BarMiddle { id: middle; room: bar.nextRoom }
+                BarEnd { id: end }
+            }
         }
     }
 }

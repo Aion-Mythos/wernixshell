@@ -17,6 +17,8 @@ import "../utils/Emoji.js" as Emoji
 import "../utils/QuickMatch.js" as Match
 import "../utils/QuickRank.js" as Rank
 import "../utils/QuickSources.js" as Sources
+import "../utils/Timers.js" as TimerText
+import "../utils/Work.js" as WorkText
 
 Singleton {
     id: quick
@@ -40,6 +42,9 @@ Singleton {
         else if (mode === "web") { if (Settings.quick.on("web")) items = text === "" ? [inert("Type what to search the web for", "travel_explore")] : webItems(text); }
         else if (text !== "") {
             if (Settings.quick.on("calc")) items.push(...calcItems(text));
+            if (Settings.quick.on("planner")) items.push(...plannerItems(text));
+            items.push(...driveItems(text));
+            if (Settings.quick.on("projects")) items.push(...projectItems(text));
             if (Settings.quick.on("windows")) items.push(...windowItems(text));
             if (Settings.quick.on("files")) items.push(...fileItems());
             if (Settings.quick.on("settings")) items.push(...settingsItems(text));
@@ -109,6 +114,40 @@ Singleton {
         return [{ key: "calc", source: "calc", title: result, sub: (conv ? conv.from + " · Unit conversion" : q + " · Calculator"), glyph: conv ? "swap_horiz" : "calculate", hl: [],
                   result, expression, rel: 1, first: true, primary: "copy",
                   actions: [{ id: "copy", label: "Copy result", icon: "content_copy" }, { id: "copyexpr", label: "Copy expression", icon: "notes" }] }];
+    }
+
+    // "timer 10m tea" and "todo buy milk" go on top, and so does exactly "focus"; your open tasks are found by name.
+    function plannerItems(q) {
+        const row = (key, title, sub, glyph, more) => Object.assign({ key: "planner:" + key, source: "planner", title, sub, glyph, hl: [], rel: 1, primary: "run", actions: [] }, more);
+        const typed = TimerText.command(q), out = [];
+        if (typed?.timer) out.push(row("timer", "Start a timer: " + TimerText.length(typed.timer.seconds), typed.timer.label || "Timer", "timer", { first: true, run: () => Timers.add("timer", typed.timer.seconds, typed.timer.label) }));
+        else if (typed?.task) out.push(row("task", "Add a task: " + typed.task, Planner.whenTyped(typed.task) || "No day", "add", { first: true, run: () => Planner.add(typed.task) }));
+        else if (typed) out.push(inert(typed.hint, "timer"));
+        const session = Timers.session ? "Stop the " + (Timers.focusing ? "focus session" : "break") : "Start a focus session";
+        for (const [title, sub, glyph, run] of [[session, "Focus session", "target", () => Timers.toggleFocus()], ["Today", "Your day, tasks and a note", "checklist", () => TodayState.show(0)], ["Dashboard", "Performance, you and your music", "monitoring", () => DashboardState.open = true], ["Everything", "The biggest dashboard", "dashboard", () => DashboardState.everything = true]]) {
+            const rel = Math.max(Rank.nameRelevance(q, title), Rank.nameRelevance(q, sub));
+            if (rel >= 0.4) out.push(row(title, title, sub, glyph, { rel, first: glyph === "target" && q.toLowerCase() === "focus", hl: Match.ranges(q, title), run }));
+        }
+        for (const t of Planner.tasks.filter(t => !t.done)) {
+            const rel = Rank.nameRelevance(q, t.text);
+            if (rel >= 0.4) out.push(row("open:" + t.id, t.text, "Task · " + (t.date ? Planner.when(t) + " · " : "") + "Enter marks it as done", "radio_button_unchecked", { rel, hl: Match.ranges(q, t.text), run: () => Planner.toggle(t) }));
+        }
+        return out;
+    }
+
+    // "eject", or the drive's name: take out a USB drive or card safely.
+    function driveItems(q) {
+        const asked = q.length > 2 && ["eject", "safely remove", "unmount", "usb"].some(w => w.startsWith(q.toLowerCase()));
+        if (asked && Drives.list.length === 0 && q.toLowerCase() === "eject") return [inert("No drive to eject", "eject")];
+        return Drives.list.map(d => ({ key: "drive:" + d.path, source: "planner", title: "Eject " + d.name, sub: "Drive · " + d.size, glyph: "eject", hl: [],
+                                       rel: asked ? 1 : Rank.nameRelevance(q, d.name), first: asked, primary: "run", actions: [], run: () => Drives.eject(d) })).filter(r => r.rel >= 0.4);
+    }
+
+    function projectItems(q) {
+        return Work.projects.map(p => ({ key: "project:" + p.path, source: "projects", title: p.name, sub: "Project on " + p.branch + ", " + WorkText.status(p).toLowerCase(),
+                                         hl: Match.ranges(q, p.name), glyph: "terminal", project: p, rel: Rank.nameRelevance(q, p.name), primary: "terminal",
+                                         actions: [{ id: "folder", label: "Open the folder", icon: "folder_open" }, { id: "copy", label: "Copy path", icon: "content_copy" }] }))
+                            .filter(r => r.rel >= 0.4);
     }
 
     function windowClass(t) { return t.lastIpcObject?.class || t.wayland?.appId || ""; }
@@ -201,6 +240,12 @@ Singleton {
             if (item.entry) SettingsState.openEntry(item.entry);
             else { SettingsState.query = ""; SettingsState.page = SettingsIndex.pageIndex(item.page.file); }
             SettingsState.open = true;
+            return true;
+        case "planner": item.run(); return true;
+        case "projects":
+            if (act === "copy") copy(item.project.path);
+            else if (act === "folder") Quickshell.execDetached(["xdg-open", item.project.path]);
+            else Work.openTerminal(item.project);
             return true;
         case "calc": copy(act === "copyexpr" ? item.expression : item.result); return true;
         case "windows":

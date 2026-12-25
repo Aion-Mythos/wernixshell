@@ -1,6 +1,7 @@
-// Idle actions: turn the screen off and/or suspend after no input for N minutes (set on the Power page).
+// Idle actions: lock, turn the screen off and/or suspend after no input for N minutes (set on the Power page).
 // IdleMonitor asks the compositor to tell us when the user has been idle; apps that inhibit idle
-// (video players, presentations) are respected. shortcut: no lock screen exists yet, so there is no "lock" step.
+// (video players, presentations) are respected. Suspending locks first, like every
+// other sleep: see modules/lock/SleepWatch.qml.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland

@@ -1,10 +1,9 @@
-// A full-screen, transparent overlay window that appears on the focused monitor while the
-// launcher is open. Clicking outside the panel closes it.
+// The launcher, in the drawer.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
+import qs.components
 import qs.services
 
 Scope {
@@ -30,51 +29,20 @@ Scope {
 
     Connections {
         target: LauncherState
-        function onOpenChanged() { if (LauncherState.open) QuickState.open = false; }       // one popup at a time
+        function onOpenChanged() { if (LauncherState.open) Hyprland.refreshToplevels(); }        // ask where the windows are
     }
 
     Variants {
         model: Quickshell.screens
-        PanelWindow {
-            required property var modelData
-            screen: modelData
-            // Stay visible while the panel fades out, so closing animates too.
-            visible: (LauncherState.open || panel.opacity > 0) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
-            anchors { top: true; bottom: true; left: true; right: true }
-            color: "transparent"
-            WlrLayershell.namespace: "wernixshell-launcher"      // the blur rule matches this name
-            exclusionMode: ExclusionMode.Ignore                  // don't push other windows around
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.keyboardFocus: LauncherState.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None   // typing reaches us only while open
-
-            // Everything behind the panel is dimmed and (through the Hyprland blur rule in SystemTheme) blurred, and
-            // this area takes every click, so the desktop underneath can't be used while the launcher is open.
-            Rectangle {
-                anchors.fill: parent
-                color: Qt.alpha(Theme.background, 0.40)
-                opacity: LauncherState.open ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(180) } }
-            }
-            MouseArea { anchors.fill: parent; enabled: LauncherState.open; onClicked: LauncherState.open = false }
-
-            // Reset the panel each time it opens: when the window appears, or when it is reopened mid fade-out.
-            onVisibleChanged: if (visible && LauncherState.open) panel.reset()
-            Connections {
-                target: LauncherState
-                function onOpenChanged() { if (LauncherState.open) panel.reset(); }
-            }
-
-            Panel {
-                id: panel
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.16 + (LauncherState.open ? 0 : 14)       // slides up a little as it opens
-                transformOrigin: Item.Top
-                opacity: LauncherState.open ? 1 : 0
-                scale: LauncherState.open ? 1 : 0.96
-                Behavior on y { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(170); easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
-            }
+        DrawerWindow {
+            id: win
+            name: "launcher"; open: LauncherState.open; drawerWidth: 560
+            escapes: false                                // Panel does it: it goes back one step first
+            onCloseRequested: LauncherState.open = false
+            // Reset the panel each time it opens: when the window appears, or when it is reopened while it slides away.
+            onVisibleChanged: if (visible && open) panel.reset()
+            Connections { target: LauncherState; function onOpenChanged() { if (LauncherState.open) panel.reset(); } }
+            Panel { id: panel; anchors.fill: parent }
         }
     }
 }

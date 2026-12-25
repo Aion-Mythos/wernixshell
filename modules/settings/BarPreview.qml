@@ -12,7 +12,7 @@ Item {
     Rectangle {
         id: frame
         anchors.fill: parent
-        radius: Theme.radius(14); color: Theme.surfaceHigh; clip: true
+        color: Theme.surfaceHigh; clip: true
         Image {
             anchors.fill: parent
             source: Wallpapers.current !== "" && !Wallpapers.isVideo(Wallpapers.current) ? Paths.url(Wallpapers.current) : ""
@@ -35,5 +35,5 @@ Item {
             }
         }
     }
-    Rectangle { anchors.fill: parent; radius: Theme.radius(14); color: "transparent"; border { width: 1; color: Qt.alpha(Theme.text, 0.18) } }
+    CutCorners {}
 }

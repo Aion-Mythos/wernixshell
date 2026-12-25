@@ -3,10 +3,31 @@
 // under section comments like   -- Window Actions
 .pragma library
 
-// "kbWindowBorderedFullscreen" -> "Window bordered fullscreen"
+// Short words in the variable names, and what they say in plain English.
+const WORDS = { ws: "workspace", win: "window", prev: "previous", pip: "picture-in-picture", notifs: "notifications",
+                del: "delete", silent: "without switching" };
+
+// Names whose words in order do not read well.
+const TITLES = {
+    kbWindowCycleNext: "Next window", kbWindowCyclePrev: "Previous window", kbWindowGroupCycleNext: "Next window in the group", kbWindowGroupCyclePrev: "Previous window in the group",
+    kbUngroup: "Take the window out of its group", kbToggleGroup: "Make or undo a window group", kbGroupLockActive: "Lock the window group",
+    kbWindowDecreaseWidth: "Make the window narrower", kbWindowIncreaseWidth: "Make the window wider", kbWindowDecreaseHeight: "Make the window shorter", kbWindowIncreaseHeight: "Make the window taller",
+    kbResizeWindow: "Resize the window", kbCenterWindow: "Centre the window", kbNormalizeWindow: "Window back to its normal size", kbWindowPip: "Picture-in-picture", kbPinWindow: "Keep the window on every workspace",
+    kbWindowFullscreen: "Full screen", kbWindowBorderedFullscreen: "Full screen with a border", kbToggleWindowFloating: "Float the window, or tile it again", kbCloseWindow: "Close the window",
+    kbMediaToggle: "Play or pause", kbMediaNext: "Next song", kbMediaPrev: "Previous song", kbMediaStop: "Stop the music", kbVolumeMute: "Mute",
+    kbTodoWs: "Tasks workspace", kbColorPicker: "Pick a colour", kbSession: "Session menu", kbShowPanels: "Dashboard", kbClipboardDel: "Delete from the clipboard", kbClipboardPasteLatest: "Paste the latest copy"
+};
+
+// "kbMoveWinToWsSpecial" -> "Move the window to the special workspace", "kbPrevWs" -> "Previous workspace".
+// Words it does not know stay as they are: "kbFooBar" -> "Foo bar".
 function title(name) {
-    const words = name.replace(/^kb/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase();
-    return words.charAt(0).toUpperCase() + words.slice(1);
+    if (TITLES[name]) return TITLES[name];
+    const words = name.replace(/^kb/, "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().split(" ");
+    let s = words.map(w => WORDS[w] ?? w).join(" ");
+    s = s.replace(/^move window/, "move the window")
+         .replace(/\b(to|from) workspace special\b/, "$1 the special workspace")
+         .replace(/\bworkspace (next|previous)\b/, "the $1 workspace");
+    return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 // "SUPER + ALT + F" -> ["Super", "Alt", "F"]
@@ -32,6 +53,25 @@ function parse(text) {
         if (keys.length === 0) continue;
         if (section === "Other") continue;                  // bare modifiers before the first heading (the workspace number keys)
         out.push({ section: section, title: title(m[1]), combos: keys.map(caps) });
+    }
+    return out;
+}
+
+// Does an entry match the search? Every typed word must start a word of the section, the title or the keys ("super f").
+function matches(entry, query) {
+    const hay = (entry.section + " " + entry.title + " " + entry.combos.map(c => c.join(" ")).join(" ")).toLowerCase().split(/[\s+]+/);
+    return query.toLowerCase().split(/[\s+]+/).filter(t => t !== "").every(t => hay.some(h => h.startsWith(t)));
+}
+
+// Spreads the groups over n columns; each group goes to the shortest column so the columns end at similar heights.
+function columns(groups, n) {
+    const out = [], load = [];
+    for (let i = 0; i < n; i++) { out.push([]); load.push(0); }
+    for (const g of groups) {
+        let k = 0;
+        for (let i = 1; i < n; i++) if (load[i] < load[k]) k = i;
+        out[k].push(g);
+        load[k] += g.items.length + 2;                     // a heading counts as two rows
     }
     return out;
 }

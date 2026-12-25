@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import "../utils/BarStyles.js" as BarStyles
+import "../utils/Synth.js" as Synth
 
 Singleton {
     id: root
@@ -35,9 +36,9 @@ Singleton {
             favourites: [], hidden: [], showHidden: false,          // theme ids you starred / hid
             targets: { hyprland: false, gtk: false, qt: false, terminals: false }   // which other things follow the theme (applied in a later update)
         },
-        launcher: { maxShown: 7, enableDangerousActions: false, view: "grid", hidden: [] },
+        launcher: { enableDangerousActions: false, view: "grid", hidden: [] },
         quick: {                                                    // Quick, the Alt+Space search bar (Settings > Quick)
-            sources: ["calc", "windows", "files", "settings", "clipboard", "commands", "web", "emoji"],   // the sources that are ON (the order does not matter, results are ranked together); a source missing from the list is off. No apps: they belong to the launcher
+            sources: ["calc", "planner", "projects", "windows", "files", "settings", "clipboard", "commands", "web", "emoji"],   // the sources that are ON (the order does not matter, results are ranked together); a source missing from the list is off. No apps: they belong to the launcher
             engine: "duckduckgo",                                   // web search: "duckduckgo" | "google" | "brave" | "startpage" | "bing" | "wikipedia" | "custom"
             customEngine: "https://duckduckgo.com/?q=%s",           // used when engine is "custom"; %s is replaced by what you typed
             terminal: "auto",                                       // terminal for ">" commands: "auto" (first one found) or a command such as "kitty", "foot" or "alacritty -e"
@@ -54,6 +55,8 @@ Singleton {
             videoPlaylist: false, videoPlaylistMinutes: 15,         // change to the next video on a timer
         },
         notifications: { timeout: 5 },                              // seconds
+        timers: { focus: 25, rest: 5, quiet: true, sound: true },   // focus sessions: minutes of work and break, Do Not Disturb meanwhile; a sound when a timer ends, see services/Timers
+        work: { folders: "code, Projects", usage: false },          // where your git projects are (names in your home, or full paths); count the time per app, see services/Work and Usage
         desktop: { clock: true, clockPosition: "topCentre", clockStyle: "poster", clockScale: 1.0, clockColor: "onSurface", clockFont: "auto", player: true, playerPosition: "bottomLeft", clockX: -1, clockY: -1, playerX: -1, playerY: -1 },   // a clock on the wallpaper (Settings > Wallpaper & style)
         lock: {                                                     // the lock screen (Settings > Lock Screen)
             enabled: false,                                         // off until you turn it on
@@ -99,9 +102,21 @@ Singleton {
         },        // 1 = normal, 2 = twice as fast
         fonts: { main: "Adwaita Sans", clock: "Adwaita Sans", mono: "CaskaydiaCove Nerd Font", icons: "Material Symbols Rounded", extras: true },   // see Settings > Fonts
         region: { clock: "24", dataUnits: "binary" },                 // clock "24" | "12"; data sizes "binary" (KiB) | "decimal" (KB)
+        nightLight: {                                               // warmer colours at night, see services/NightLight
+            mode: "manual", on: false,                              // who turns it on: "manual" (then `on` counts) | "time" | "sunset" (the place is theme.latitude and longitude)
+            from: "20:00", until: "07:00", temperature: 4500        // the hours for "time"; kelvin, lower is warmer
+        },
         display: { monitors: {} },                                     // your resolution and scale per monitor name, see services/Displays
+        sounds: { on: true, volume: 0.6, theme: "soft", devices: true, windows: true, shell: true, alerts: true },      // the shell's own sounds and what they are for, see services/Sounds
+        capture: { sound: false },                                     // record what the computer plays along with the screen, see services/Capture
         weather: { mode: "auto", city: "", latitude: null, longitude: null, units: "metric" },   // auto = found from your internet address
-        bar: { height: 36, style: "islands", position: "bottom" }                                         // bar height in pixels; the contents scale with it
+        bar: {
+            height: 52, style: "rail", position: "left",          // bar height in pixels; the contents scale with it
+            appIcons: true,                                         // the icons of the open apps on the workspaces, instead of dots
+            topButton: true,                                        // the button at the top middle of the screen, for the biggest dashboard
+            corners: true,                                          // the right corners of the screen open the control panel
+            media: false, stats: false, title: false                // extras: what is playing, processor and memory, the window's title
+        }
     })
     function get(group, key) {
         const v = data[group]?.[key];
@@ -132,9 +147,8 @@ Singleton {
         readonly property var targets: root.get("theme", "targets")
     }
     readonly property QtObject launcher: QtObject {
-        readonly property int maxShown: root.get("launcher", "maxShown")       // rows visible at once
         readonly property bool enableDangerousActions: root.get("launcher", "enableDangerousActions")
-        readonly property string view: root.get("launcher", "view")            // "grid" | "list"
+        readonly property string view: root.get("launcher", "view")            // "All apps" as "grid" | "list"
         // Favourites start from the old fork's key (favouriteApps) until you change them here.
         readonly property var favourites: root.data.launcher?.favourites ?? root.data.launcher?.favouriteApps ?? []
         readonly property var hidden: root.get("launcher", "hidden")           // app ids you hid from the launcher
@@ -167,6 +181,16 @@ Singleton {
     readonly property QtObject notifications: QtObject {
         readonly property int timeout: root.get("notifications", "timeout")
     }
+    readonly property QtObject timers: QtObject {
+        readonly property int focus: root.get("timers", "focus")
+        readonly property int rest: root.get("timers", "rest")
+        readonly property bool quiet: root.get("timers", "quiet")
+        readonly property bool sound: root.get("timers", "sound")
+    }
+    readonly property QtObject work: QtObject {
+        readonly property string folders: root.get("work", "folders")
+        readonly property bool usage: root.get("work", "usage")
+    }
     readonly property QtObject appearance: QtObject {
         readonly property bool animations: root.get("appearance", "animations")
         readonly property real animationSpeed: root.get("appearance", "animationSpeed")
@@ -174,10 +198,25 @@ Singleton {
         readonly property real rounding: root.get("appearance", "rounding")
         readonly property int borderWidth: root.get("appearance", "borderWidth")
     }
+    readonly property QtObject sounds: QtObject {
+        readonly property bool on: root.get("sounds", "on")
+        readonly property real volume: root.get("sounds", "volume")
+        readonly property string theme: Synth.themes[root.get("sounds", "theme")] ? root.get("sounds", "theme") : "soft"
+        readonly property bool devices: root.get("sounds", "devices")
+        readonly property bool windows: root.get("sounds", "windows")
+        readonly property bool shell: root.get("sounds", "shell")
+        readonly property bool alerts: root.get("sounds", "alerts")
+    }
     readonly property QtObject bar: QtObject {
         readonly property int height: root.get("bar", "height")
         readonly property string position: root.get("bar", "position")   // "top" or "bottom" (an old "Left" value counts as bottom)
         readonly property string style: BarStyles.current(root.get("bar", "style"))      // see utils/BarStyles.js
+        readonly property bool media: root.get("bar", "media")
+        readonly property bool stats: root.get("bar", "stats")
+        readonly property bool title: root.get("bar", "title")
+        readonly property bool appIcons: root.get("bar", "appIcons")
+        readonly property bool corners: root.get("bar", "corners")
+        readonly property bool topButton: root.get("bar", "topButton")
     }
     readonly property QtObject fonts: QtObject {
         // The old short name "CaskaydiaCove NF" still works: it is the same family as the bundled "CaskaydiaCove Nerd Font".
@@ -194,6 +233,16 @@ Singleton {
     }
     // The Qt time format for the chosen clock ("14:05" or "2:05 PM"); use it with Qt.formatTime / formatDateTime.
     readonly property string timeFormat: region.clock === "12" ? "h:mm AP" : "HH:mm"
+    readonly property QtObject nightLight: QtObject {
+        readonly property string mode: root.get("nightLight", "mode")          // "manual" | "time" | "sunset"
+        readonly property bool on: root.get("nightLight", "on")
+        readonly property string from: root.get("nightLight", "from")
+        readonly property string until: root.get("nightLight", "until")
+        readonly property real temperature: root.get("nightLight", "temperature")
+    }
+    readonly property QtObject capture: QtObject {
+        readonly property bool sound: root.get("capture", "sound")
+    }
     readonly property QtObject weather: QtObject {
         readonly property string mode: root.get("weather", "mode")             // "auto" | "manual"
         readonly property string city: root.get("weather", "city")

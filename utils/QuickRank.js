@@ -4,10 +4,10 @@
 .pragma library
 
 // Source order, used only to break exact ties. Calculator and web have their own place (see tierOf).
-const sourceOrder = ["calc", "windows", "files", "settings", "clipboard", "commands", "emoji", "web"];
+const sourceOrder = ["calc", "planner", "projects", "windows", "files", "settings", "clipboard", "commands", "emoji", "web"];
 // A small bonus per source: closing or switching a window and jumping to a file are what people usually mean. It is
 // kept below the gap between two match classes (0.05 < 0.15), so a better match always wins over a source bonus.
-const bias = { windows: 0.04, files: 0.03, settings: 0.02 };
+const bias = { projects: 0.05, windows: 0.04, files: 0.03, settings: 0.02 };
 const minRelevance = 0.14;       // anything weaker than a loose letters-in-order match is not shown
 const maxResults = 30;
 

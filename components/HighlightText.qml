@@ -8,6 +8,7 @@ import "../utils/QuickMatch.js" as Match
 Text {
     property var hits: []
     property string plain: ""
+    property color mark: Theme.accent      // set it where the text sits on an accent block
     text: ""
     textFormat: Text.StyledText
     color: Theme.text
@@ -16,8 +17,9 @@ Text {
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideRight
     // `plain` is the text to show; the rich version is made from it.
-    onPlainChanged: text = Match.markup(plain, hits, String(Theme.accent))
-    onHitsChanged: text = Match.markup(plain, hits, String(Theme.accent))
-    Connections { target: Theme; function onAccentChanged() { text = Match.markup(plain, hits, String(Theme.accent)); } }
-    Component.onCompleted: text = Match.markup(plain, hits, String(Theme.accent))
+    function paint() { text = Match.markup(plain, hits, String(mark)); }
+    onPlainChanged: paint()
+    onHitsChanged: paint()
+    onMarkChanged: paint()
+    Component.onCompleted: paint()
 }

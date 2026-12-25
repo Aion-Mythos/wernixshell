@@ -11,9 +11,16 @@ import "../../../utils/QuickSources.js" as Sources
 PageBase {
     id: page
     title: "Quick"
-    // The daemon is only polled while this page is on screen.
-    Component.onCompleted: Wernixd.ref()
-    Component.onDestruction: Wernixd.unref()
+    // The daemon is only polled while this page is on screen. (Settings keeps the page loaded after closing.)
+    property bool holdingDaemon: false
+    function holdDaemon(on) {
+        if (on === holdingDaemon) return;
+        holdingDaemon = on;
+        if (on) Wernixd.ref(); else Wernixd.unref();
+    }
+    Connections { target: SettingsState; function onOpenChanged() { page.holdDaemon(SettingsState.open); } }
+    Component.onCompleted: holdDaemon(SettingsState.open)
+    Component.onDestruction: holdDaemon(false)
 
     readonly property var daemon: Wernixd.status
     function setSource(id, on) {

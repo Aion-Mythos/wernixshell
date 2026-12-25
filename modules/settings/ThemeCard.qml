@@ -1,5 +1,5 @@
-// One theme in the grid: a big preview tile in the theme's own colours with a strip of accent pills, the name, and a
-// chip per variant (Mocha, Latte, ...). Clicking the tile applies the shown variant; clicking a chip applies that one.
+// One theme in the grid: a big preview tile in the theme's own colours with a strip of its accent colours, the name, and a
+// block per variant (Mocha, Latte, ...). Clicking the tile applies the shown variant; clicking a chip applies that one.
 import QtQuick
 import qs.components
 import qs.config
@@ -20,34 +20,33 @@ Item {
     Rectangle {
         id: tile
         width: parent.width; height: Math.round(width * 0.6)
-        radius: Theme.radius(16)
         color: "#" + card.swatch[0]            // the theme's own background colour
         Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
 
         // The accent strip along the bottom: primary, secondary, tertiary and a surface tone.
         Row {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 10 }
-            spacing: 4
+            spacing: 0
             Repeater {
                 model: [2, 3, 4, 1]
                 Rectangle {
                     required property int modelData
-                    width: (tile.width - 20 - 12) / 4; height: 14; radius: Theme.radius(7)
+                    width: (tile.width - 20) / 4; height: 14
                     color: "#" + card.swatch[modelData]
                     Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
                 }
             }
         }
         Rectangle {   // hover wash
-            anchors.fill: parent; radius: parent.radius
+            anchors.fill: parent
             color: Qt.alpha(Theme.text, hover.hovered ? 0.06 : 0)
             Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
         }
         Rectangle {   // outline for the applied theme
-            anchors.fill: parent; radius: parent.radius; color: "transparent"
-            border { width: 2; color: card.active ? Theme.accent : "transparent" }
-            Behavior on border.color { ColorAnimation { duration: Theme.dur(150) } }
+            anchors.fill: parent; color: "transparent"
+            border { width: 4; color: card.active ? Theme.accent : "transparent" }
         }
+        CutCorners {}
         // Small buttons in the corner while the mouse is over the card: favourite, hide, copy, and (your own themes) edit and delete.
         Row {
             anchors { top: parent.top; right: parent.right; margins: 8 }
@@ -65,8 +64,8 @@ Item {
                 ].filter(a => !a.custom || card.theme.custom)
                 Rectangle {
                     required property var modelData
-                    width: 26; height: 26; radius: Theme.radius(13)
-                    color: Qt.alpha(Theme.background, 0.75)
+                    width: 26; height: 26
+                    color: Theme.background
                     Icon { anchors.centerIn: parent; text: modelData.icon; size: 16; color: Theme.text }
                     TapHandler { onTapped: modelData.run() }
                 }
@@ -80,7 +79,6 @@ Item {
         id: name
         y: tile.height + 8
         width: parent.width; height: 20
-        horizontalAlignment: Text.AlignHCenter
         text: card.theme.label
         color: card.active ? Theme.accent : Theme.textDim
         font.pixelSize: 13; font.weight: Font.Medium
@@ -99,11 +97,11 @@ Item {
             Rectangle {
                 required property var modelData
                 readonly property bool on: card.active && modelData.id === Settings.theme.flavour
-                width: chipLabel.implicitWidth + 16; height: 24; radius: Theme.radius(12)
-                color: on ? Theme.secondaryContainer : Theme.surfaceHigh
+                width: chipLabel.implicitWidth + 16; height: 24
+                color: on ? Theme.accent : Theme.surfaceHigh
                 Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
                 Label { id: chipLabel; anchors.centerIn: parent; text: modelData.label; font.pixelSize: 11
-                        color: parent.on ? Theme.textOnSecondaryContainer : Theme.textDim }
+                        color: parent.on ? Theme.textOnAccent : Theme.textDim }
                 HoverHandler { onHoveredChanged: card.hoverId = hovered ? modelData.id : "" }
                 TapHandler { onTapped: Themes.apply(card.theme.id, modelData.id) }
             }

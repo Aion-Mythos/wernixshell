@@ -20,17 +20,17 @@ PageBase {
             readonly property bool active: Settings.theme.name === "dynamic"
             width: parent.width; height: 64
             interactive: true
-            color: active ? Theme.secondaryContainer : "transparent"
+            color: active ? Theme.accent : "transparent"
             Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
             onClicked: Themes.applyDynamic(Settings.theme.mode)
             Row {
                 anchors { fill: parent; leftMargin: 16 }
                 spacing: 14
-                Icon { anchors.verticalCenter: parent.verticalCenter; text: "wallpaper"; size: 26; color: dynamicTile.active ? Theme.text : Theme.accent }
+                Icon { anchors.verticalCenter: parent.verticalCenter; text: "wallpaper"; size: 26; color: dynamicTile.active ? Theme.textOnAccent : Theme.accent }
                 Column {
                     anchors.verticalCenter: parent.verticalCenter
-                    Label { text: "Dynamic"; font.pixelSize: 15; color: dynamicTile.active ? Theme.text : Theme.text }
-                    Label { text: "Colours generated from your wallpaper"; font.pixelSize: 12; color: dynamicTile.active ? Theme.text : Theme.textDim }
+                    Label { text: "Dynamic"; font.pixelSize: 15; color: dynamicTile.active ? Theme.textOnAccent : Theme.text }
+                    Label { text: "Colours generated from your wallpaper"; font.pixelSize: 12; color: dynamicTile.active ? Theme.textOnAccent : Theme.textDim }
                 }
             }
         }

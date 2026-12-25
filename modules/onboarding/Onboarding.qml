@@ -1,11 +1,12 @@
-// The first-run wizard: a small window with six steps (welcome, theme, wallpaper, clock, bar, done). It opens by itself
-// the first time the shell runs (a flag file in the state folder, see services/OnboardingState.qml), and again from
-// Settings > About > Welcome tour. Every choice is applied at once, so you see it on your desktop as you go; Skip
-// leaves everything as it is.
+// The first-run wizard: a small window with six steps (welcome, theme, wallpaper, clock, bar, done), listed on an accent
+// rail like the Settings window's. It opens by itself the first time the shell runs (a flag file in the state folder, see
+// services/OnboardingState.qml), and again from Settings > About > Welcome tour. Every choice is applied at once, so you
+// see it on your desktop as you go; Skip leaves everything as it is.
 import QtQuick
 import Quickshell
 import qs.components
 import qs.config
+import qs.modules.settings
 import qs.services
 
 FloatingWindow {
@@ -13,7 +14,7 @@ FloatingWindow {
     visible: OnboardingState.open
     onVisibleChanged: if (!visible && OnboardingState.open) OnboardingState.finish()      // closing the window counts as finishing
     title: "Welcome to Wernix"
-    implicitWidth: 760; implicitHeight: 620
+    implicitWidth: 900; implicitHeight: 640
     color: Theme.panel
 
     readonly property var steps: [
@@ -26,41 +27,56 @@ FloatingWindow {
     ]
     readonly property int last: steps.length - 1
     readonly property int step: OnboardingState.step
+    readonly property bool middle: step > 0 && step < last      // the first and last steps have their own big title
+
+    Shortcut { sequence: "Escape"; onActivated: OnboardingState.finish() }
+
+    Rectangle {                                                      // the rail: where you are
+        id: rail
+        width: 200; height: parent.height
+        color: Theme.accent
+        WernixMark { x: 24; y: 24; size: 48; ring: Theme.textOnAccent; core: Theme.textOnAccent }
+        Column {
+            x: 12; y: 104; width: parent.width - 12; spacing: 2
+            Repeater {
+                model: win.steps
+                Item {
+                    id: entry
+                    required property var modelData
+                    required property int index
+                    readonly property bool on: index === win.step
+                    width: parent.width; height: 40
+                    CutShape { visible: entry.on; anchors.fill: parent; topLeft: 12; bottomLeft: 12; fill: Theme.background }
+                    Hex { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 14; lineWidth: 2
+                          line: entry.on ? Theme.accent : Theme.textOnAccent
+                          fill: entry.index < win.step ? Theme.textOnAccent : entry.on ? Theme.accent : "transparent" }
+                    Label { x: 38; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData.title
+                            color: entry.on ? Theme.text : Theme.textOnAccent; font.weight: entry.on ? Font.Bold : Font.Medium }
+                }
+            }
+        }
+    }
 
     Item {
-        anchors { fill: parent; margins: 28 }
+        anchors { left: rail.right; right: parent.right; top: parent.top; bottom: parent.bottom; margins: 28 }
 
-        Row {                                                          // progress dots
-            id: dots
-            anchors { top: parent.top; horizontalCenter: parent.horizontalCenter }
-            spacing: 8
-            Repeater { model: win.steps; Rectangle { required property int index; width: index === win.step ? 24 : 8; height: 8; radius: 4
-                                                      color: index <= win.step ? Theme.accent : Qt.alpha(Theme.text, 0.2)
-                                                      Behavior on width { NumberAnimation { duration: Theme.dur(160) } } } }
-        }
-        Label { id: heading; anchors { top: dots.bottom; topMargin: 22; horizontalCenter: parent.horizontalCenter }
-                visible: win.step > 0 && win.step < win.last; text: win.steps[win.step].title; font.pixelSize: 22; font.weight: Font.DemiBold }
+        Label { id: heading; visible: win.middle; text: win.steps[win.step].title; font.family: Theme.fontTitle; font.pixelSize: 44 }
 
         Loader {
-            id: body
-            anchors { top: dots.bottom; topMargin: win.step > 0 && win.step < win.last ? 70 : 20; bottom: footer.top; bottomMargin: 18; left: parent.left; right: parent.right }
+            anchors { top: parent.top; topMargin: win.middle ? 78 : 0; bottom: footer.top; bottomMargin: 18; left: parent.left; right: parent.right }
             source: win.steps[win.step].file + ".qml"
         }
 
         Item {
             id: footer
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
-            height: 44
-            Label { anchors.verticalCenter: parent.verticalCenter; visible: win.step < win.last; text: "Skip for now"; color: Theme.textDim; font.pixelSize: 13
-                    TapHandler { onTapped: OnboardingState.finish() } }
+            height: 34
+            SettingsButton { visible: win.step < win.last; text: "Skip for now"; onClicked: OnboardingState.finish() }
             Row {
                 anchors.right: parent.right; spacing: 10
-                Rectangle { visible: win.step > 0; width: 90; height: 44; radius: 22; color: Theme.surfaceHigh
-                            Label { anchors.centerIn: parent; text: "Back" }
-                            TapHandler { onTapped: OnboardingState.step = Math.max(0, win.step - 1) } }
-                Rectangle { width: 120; height: 44; radius: 22; color: Theme.accent
-                            Label { anchors.centerIn: parent; text: win.step === 0 ? "Start" : win.step === win.last ? "Finish" : "Next"; color: Theme.textOnAccent; font.weight: Font.Medium }
-                            TapHandler { onTapped: win.step === win.last ? OnboardingState.finish() : OnboardingState.step = win.step + 1 } }
+                SettingsButton { visible: win.step > 0; text: "Back"; onClicked: OnboardingState.step = Math.max(0, win.step - 1) }
+                SettingsButton { kind: "primary"; implicitWidth: 140; text: win.step === 0 ? "Start" : win.step === win.last ? "Finish" : "Next"
+                                 onClicked: win.step === win.last ? OnboardingState.finish() : OnboardingState.step = win.step + 1 }
             }
         }
     }

@@ -28,8 +28,9 @@ Singleton {
 
     // Named shortcuts, re-evaluated whenever `tokens` changes.
     readonly property color background: c("background")
-    readonly property color surface: c("surfaceContainer")
-    readonly property color surfaceHigh: c("surfaceContainerHigh")
+    // Tiles lie on a panel that is see-through itself, so they let through more than it does (solid stays solid).
+    readonly property color surface: Qt.alpha(c("surfaceContainer"), opacity * opacity)
+    readonly property color surfaceHigh: Qt.alpha(c("surfaceContainerHigh"), opacity * opacity)
     readonly property color text: c("onSurface")
     readonly property color textDim: c("onSurfaceVariant")
     readonly property color accent: c("primary")
@@ -39,7 +40,7 @@ Singleton {
     readonly property color textOnTertiaryContainer: c("onTertiaryContainer")
     readonly property color accent2: c("secondary")           // second and third accent colours: used to tell things apart
     readonly property color accent3: c("tertiary")
-    readonly property color surfaceTop: c("surfaceContainerHighest")
+    readonly property color surfaceTop: Qt.alpha(c("surfaceContainerHighest"), opacity * opacity)
     readonly property color textOnAccent: c("onPrimary")
     readonly property color outline: c("outlineVariant")
     readonly property color error: c("error")
@@ -50,9 +51,20 @@ Singleton {
     // Style settings (Settings > Theme Center > Style). `panel` is the background colour made see-through by the
     // transparency setting; use it for big floating surfaces. `radius(n)` scales a corner radius by the rounding setting.
     readonly property real opacity: 1 - (Settings.appearance.transparency || 0)    // 1 = solid; used for panels and tiles
-    readonly property color panel: Qt.alpha(background, 1 - (Settings.appearance.transparency || 0))
+    readonly property color panel: Qt.alpha(background, opacity)
     readonly property int borderWidth: Settings.appearance.borderWidth
-    function radius(n) { return Math.round(n * Settings.appearance.rounding); }
+    // The shell is square with cut corners (components/CutShape), so small parts are only just rounded.
+    function radius(n) { return Math.round(n * Settings.appearance.rounding / 4); }
+
+    // The bar's own colours. It is painted in the accent colour (all styles but slate), so everything on it uses the ink that goes with that.
+    readonly property bool rail: Settings.bar.style !== "slate"
+    readonly property color barFill: rail ? Qt.alpha(accent, Math.max(0.6, opacity)) : panel          // the ink on it must stay readable
+    readonly property color barText: rail ? textOnAccent : text
+    readonly property color barDim: rail ? Qt.alpha(textOnAccent, 0.75) : textDim
+    readonly property color barMark: rail ? textOnAccent : accent           // what is selected or on
+    readonly property color barOnMark: rail ? accent : textOnAccent
+    readonly property color barTile: rail ? Qt.alpha(textOnAccent, 0.16) : surfaceHigh
+    readonly property color barError: !rail ? error : textOnAccent.hslLightness < 0.5 ? Qt.darker(error, 2.4) : Qt.lighter(error, 1.6)
 
     // Height of the top bar in pixels (a setting). Windows that sit under the bar use it to stay clear of it.
     readonly property int barHeight: Settings.bar.height
@@ -71,6 +83,7 @@ Singleton {
     // One typeface for all text (Label.qml sets it); size, weight and colour show what matters. Text sizes come from one
     // short list, checked by tests/typography.test.mjs. The files are loaded by services/BundledFonts.qml.
     readonly property string font: Settings.fonts.main                 // chosen in Settings > Fonts
+    readonly property string fontTitle: "Oxanium"                      // panel titles, the bar's clock and big figures: its corners are cut too
     readonly property string fontClock: Settings.fonts.clock
     readonly property string fontIcons: Settings.fonts.icons
     readonly property string fontMono: Settings.fonts.mono             // commands and code in Quick, times on the desktop player

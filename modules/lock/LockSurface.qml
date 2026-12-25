@@ -226,7 +226,11 @@ Item {
     }
     property bool enterDemo: false             // the Settings page replays the lock-in on request
     NumberAnimation { id: leaveAnim; target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Easing.InCubic }
-    onUnlockingChanged: if (unlocking) { if (Settings.lock.unlockAnim === "none" || Theme.dur(380) === 0) leave = 1; else leaveAnim.restart(); }
+    onUnlockingChanged: {
+        if (!unlocking) { leaveAnim.stop(); leave = 0; }        // locked again before the animation ended: bring everything back
+        else if (Settings.lock.unlockAnim === "none" || Theme.dur(380) === 0) leave = 1;
+        else leaveAnim.restart();
+    }
     // The Settings page: show the unlock animation once, then come back.
     SequentialAnimation {
         id: unlockDemo

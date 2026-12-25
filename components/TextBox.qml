@@ -1,4 +1,4 @@
-// Single-line text input. `accepted(text)` fires on Enter or when focus leaves.
+// Single-line text input, flat, with a thick accent line under it while it has the keyboard. `accepted(text)` fires on Enter or when focus leaves, `entered(text)` only on Enter.
 import QtQuick
 import qs.services
 
@@ -6,11 +6,14 @@ Rectangle {
     id: box
     property alias text: input.text
     property bool secret: false           // true = show dots (passwords)
+    property string placeholder: ""
     signal accepted(string text)
+    signal entered(string text)
+    signal emptyDelete()                  // the Delete key while there is nothing to delete here
     function focusInput() { input.forceActiveFocus(); }   // focus the field itself, not the wrapper
-    implicitWidth: 260; implicitHeight: 32; radius: Theme.radius(8)
+    implicitWidth: 260; implicitHeight: 32
     color: Theme.surfaceHigh
-    border { width: input.activeFocus ? 1 : 0; color: Theme.accent }
+    Rectangle { visible: input.activeFocus; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 3; color: Theme.accent }
     TextInput {
         id: input
         anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
@@ -19,7 +22,9 @@ Rectangle {
         clip: true
         echoMode: box.secret ? TextInput.Password : TextInput.Normal
         selectionColor: Theme.accent
-        onAccepted: box.accepted(text)
+        Keys.onDeletePressed: event => { if (text === "") box.emptyDelete(); else event.accepted = false; }
+        onAccepted: { box.accepted(text); box.entered(text); }
         onActiveFocusChanged: if (!activeFocus) box.accepted(text)
+        Label { visible: input.text === ""; anchors.verticalCenter: parent.verticalCenter; text: box.placeholder; color: Theme.textDim }
     }
 }

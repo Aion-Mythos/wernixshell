@@ -1,5 +1,6 @@
-// Quick: the Alt+Space search bar. One transparent overlay window on the focused monitor that holds the island
-// (QuickIsland): a pill on the top edge that morphs into a KRunner-style bar. Clicking outside closes it. Open it with the global shortcut `wernixshell:quick` or from a terminal:
+// Quick: the Alt+Space search bar. One transparent overlay window on the focused monitor that holds the tongue
+// (QuickTongue), which slides out of the rail a third of the way down the screen. Clicking outside closes it. Open it
+// with the global shortcut `wernixshell:quick` or from a terminal:
 //   qs -c wernixshell ipc call quick toggle | open | close | query "some text"
 import QtQuick
 import Quickshell
@@ -38,7 +39,7 @@ Scope {
         target: QuickState
         function onOpenChanged() {
             if (QuickState.open) {
-                LauncherState.open = false;                 // one popup at a time
+                Drawer.opening("quick");                    // one at a time: the drawers close
                 releaseDaemon.stop();
                 if (!scope.holdingDaemon) { scope.holdingDaemon = true; Wernixd.ref(); }
                 Hyprland.refreshToplevels();
@@ -47,43 +48,39 @@ Scope {
         }
     }
 
+    Connections { target: Drawer; function onOpening(name) { if (name !== "quick") QuickState.open = false; } }
+
     Variants {
         model: Quickshell.screens
         PanelWindow {
             id: win
             required property var modelData
             screen: modelData
-            // Stays up while the island retracts into the top edge, so closing animates too.
-            visible: (!away || island.y > -island.height + 0.5) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
+            readonly property bool right: Theme.barPosition === "right"
+            // Stays up while the tongue goes back into the rail, so closing animates too.
+            visible: (QuickState.open || tongue.shown > 0.001) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
             anchors { top: true; bottom: true; left: true; right: true }
+            margins { top: Theme.barTop; bottom: Theme.barBottom; left: Theme.barLeft; right: Theme.barRight }      // the rail stays in reach
             color: "transparent"
             WlrLayershell.namespace: "wernixshell-quick"         // the blur rule in SystemTheme matches this name
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: QuickState.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-            // `away` follows QuickState.open, a beat late when closing: the bar first morphs back into the pill, then the pill retracts.
-            property bool away: !QuickState.open
-            Timer { id: retract; onTriggered: win.away = true }
-
             // No veil: Quick is a bar, not a modal. A click anywhere else just closes it.
             MouseArea { anchors.fill: parent; enabled: QuickState.open; onClicked: QuickState.open = false }
 
-            Connections {
-                target: QuickState
-                function onOpenChanged() {
-                    if (QuickState.open) { retract.stop(); win.away = false; island.reset(); }
-                    else { retract.interval = island.curHeight > island.pillHeight + 4 ? Theme.dur(330) : 0; retract.restart(); }
-                }
-            }
+            Connections { target: QuickState; function onOpenChanged() { if (QuickState.open) tongue.reset(); } }
 
-            // Attached to the top edge, top centre; slides down out of the edge when summoned and back into it when closed.
-            QuickIsland {
-                id: island
-                screenWidth: win.width
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: win.away ? -(pillHeight + 2) : 0
-                Behavior on y { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
+            QuickTongue {
+                id: tongue
+                property real shown: QuickState.open ? 1 : 0
+                Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
+                fromRight: win.right
+                width: Math.min(720, win.width - 48)
+                x: win.right ? win.width - width * shown : -width * (1 - shown)
+                y: Math.round(win.height * 0.3)
+                maxHeight: win.height - y - 24
             }
         }
     }

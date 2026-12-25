@@ -21,7 +21,7 @@ ConnectedRect {
     RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - 130; title: row.label; subtext: row.subtext; resettable: row.canReset; onReset: row.resetSetting() }
     Row {
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
-        spacing: 4
+        spacing: 0
         Repeater {
             model: [-1, 0, 1]
             Item {
@@ -33,15 +33,14 @@ ConnectedRect {
                 Keys.onReturnPressed: step()
                 Keys.onSpacePressed: step()
                 Rectangle {
-                    anchors.fill: parent; radius: Theme.radius(8)
+                    anchors.fill: parent
                     visible: part.modelData !== 0
-                    color: Qt.alpha(Theme.text, tap.pressed ? 0.16 : hover.hovered ? 0.10 : 0.05)
-                    border { width: 1; color: Theme.outline }
+                    color: tap.pressed || hover.hovered ? Theme.accent : Theme.surfaceTop
                     opacity: (part.modelData < 0 ? row.value > row.from : row.value < row.to) ? 1 : 0.4
                     Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
-                    Icon { anchors.centerIn: parent; text: part.modelData < 0 ? "remove" : "add"; size: 18 }
+                    Icon { anchors.centerIn: parent; text: part.modelData < 0 ? "remove" : "add"; size: 18; color: tap.pressed || hover.hovered ? Theme.textOnAccent : Theme.text }
                 }
-                FocusRing { active: part.activeFocus; inset: -2; radius: Theme.radius(10) }
+                FocusRing { active: part.activeFocus; inset: -2 }
                 HoverHandler { id: hover; enabled: part.modelData !== 0 }
                 TapHandler { id: tap; enabled: part.modelData !== 0; onTapped: part.step() }
                 Label { anchors.centerIn: parent; visible: part.modelData === 0; text: row.value + row.suffix; font.pixelSize: 13 }

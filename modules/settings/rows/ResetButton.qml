@@ -14,7 +14,7 @@ Item {
     Keys.onSpacePressed: button.reset()
 
     Rectangle {
-        anchors.fill: parent; radius: 12
+        anchors.fill: parent
         color: Qt.alpha(Theme.text, hover.hovered ? 0.10 : 0)
         Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
     }
@@ -23,7 +23,7 @@ Item {
         color: hover.hovered || button.activeFocus ? Theme.text : Theme.textDim
         opacity: hover.hovered || button.activeFocus ? 1 : 0.7
     }
-    FocusRing { active: button.activeFocus; inset: 0; radius: 12 }
+    FocusRing { active: button.activeFocus; inset: 0 }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: button.reset() }
 }

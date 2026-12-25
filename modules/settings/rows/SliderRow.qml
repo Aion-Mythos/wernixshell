@@ -39,7 +39,7 @@ ConnectedRect {
                 color: row.value > row.warnAbove ? Theme.error : Theme.textDim; font.pixelSize: 13; }
     }
     SettingsSlider {
-        x: 12; y: 40; width: parent.width - 24
+        x: 16; y: 40; width: parent.width - 32
         value: row.value / row.to
         onMoved: v => row.moved(v * row.to)
         onReleased: row.committed()

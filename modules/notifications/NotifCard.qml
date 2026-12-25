@@ -1,4 +1,6 @@
-// One notification, used both for popups and in the history panel.
+// One notification: a popup, a cut block out of the rail (a solid red one when it is urgent), or a plain row in the control
+// panel. A click does what the app set as its
+// main action, else it shows the whole text.
 // Reads from the live object `rec.n` when there is one (so updates show), else the saved copy.
 import QtQuick
 import Quickshell
@@ -7,107 +9,132 @@ import Quickshell.Widgets
 import qs.components
 import qs.services
 
-Glass {
+Item {
     id: card
     required property var rec
     property bool popup: false           // popup: closing hides it only; panel: removes it
-    readonly property var n: rec.n
+    property bool heading: true          // carries the app's name and icon (in the panel only the newest of each app)
+    property bool current: false         // the arrow keys are on it
+    property bool expanded: false
+    property bool gone: false            // the app has closed it: its buttons no longer work
+    readonly property var n: gone ? null : rec.n ?? null   // a saved one has no `n`
     readonly property string summary: n?.summary ?? rec.summary
-    readonly property string body: n?.body ?? rec.body
+    // Apps send simple HTML; pictures in it are left out, so a message cannot load something from the internet.
+    readonly property string body: (n?.body ?? rec.body).replace(/<img[^>]*>/gi, "").trim().replace(/\n/g, "<br>")
     readonly property string image: n?.image ?? rec.image
-    readonly property string appIcon: n?.appIcon ?? rec.appIcon
-    // Resolved icon file ("" when the theme has no such icon, so we show the bell glyph instead of a broken-image box).
-    readonly property string iconSrc: appIcon === "" ? "" : appIcon.startsWith("/") ? appIcon : Quickshell.iconPath(appIcon, true)
-    readonly property bool critical: rec.urgency === NotificationUrgency.Critical
+    readonly property string appIcon: (n?.appIcon ?? rec.appIcon).replace(/^file:\/\//, "")
+                                      || (DesktopEntries.heuristicLookup(n?.desktopEntry || rec.appName)?.icon ?? "")
+    readonly property bool replying: Notifs.replyCard === card
+    readonly property var mainAction: n?.actions.find(a => a.identifier === "default") ?? null
+    readonly property var buttons: n?.actions.filter(a => a.identifier !== "default") ?? []
+    readonly property bool pressable: mainAction !== null || bodyText.truncated || expanded
+    readonly property bool urgent: rec.urgency === NotificationUrgency.Critical
+    property bool mirrored: false        // a popup at the right edge: its cuts go to the left
+    readonly property int pad: popup ? 16 : 8
+    readonly property color ink: popup && urgent ? Theme.c("onError") : current ? Theme.textOnAccent : Theme.text
+    readonly property color dim: popup && urgent || current ? ink : Theme.textDim
 
-    width: 360
-    implicitHeight: content.implicitHeight + 24
-    radius: Theme.radius(24)
-    tone: critical ? Qt.alpha(Theme.error, 0.35) : Theme.surface        // an urgent one is tinted red
-    border.color: critical ? Theme.error : Qt.alpha(Theme.text, 0.10)
+    // Acting on it can close the notification and delete this card, so take the record first.
+    function run(action) { const r = rec, wasPopup = popup; action.invoke(); Notifs.hidePopup(r); if (!wasPopup) { Notifs.panelOpen = false; DashboardState.everything = false; } }
+    function press() { if (mainAction) run(mainAction); else if (bodyText.truncated || expanded) expanded = !expanded; }
+    function close() { if (popup) Notifs.hidePopup(rec); else Notifs.dismiss(rec); }
 
-    Row {
+    onRecChanged: gone = false
+    Connections { target: card.n; function onClosed() { card.gone = true; } }
+
+    implicitHeight: Math.max(content.implicitHeight, picture.visible ? picture.height : 0) + pad * 2
+
+    CutShape {
+        visible: card.popup
+        anchors.fill: parent
+        fill: card.urgent ? Theme.error : Theme.panel
+        topRight: card.mirrored ? 0 : 24; bottomRight: topRight; topLeft: card.mirrored ? 24 : 0; bottomLeft: topLeft
+    }
+    Rectangle { visible: !card.popup; anchors { fill: parent; leftMargin: -12; rightMargin: -12 } radius: Theme.radius(8)
+                color: card.current ? Theme.accent : Qt.alpha(Theme.text, card.pressable && press.containsMouse ? 0.06 : 0) }
+    MouseArea { id: press; anchors.fill: parent; hoverEnabled: true; onClicked: card.press() }
+
+    // The notification's own picture if it has one, else the app's icon next to its name.
+    Item {
+        id: picture
+        x: card.popup ? 20 : 0; y: card.pad + 2
+        width: 40; height: 40
+        visible: card.heading || photo.status === Image.Ready
+        AppIcon { anchors.centerIn: parent; visible: !frame.visible; size: 36; iconName: card.appIcon; label: card.rec.appName || "?" }
+        ClippingRectangle {
+            id: frame
+            anchors.fill: parent
+            visible: photo.status === Image.Ready
+            radius: Theme.radius(10); color: "transparent"
+            Image { id: photo; anchors.fill: parent; source: card.image; fillMode: Image.PreserveAspectCrop; sourceSize { width: 80; height: 80 } asynchronous: true }
+        }
+    }
+
+    Column {
         id: content
-        x: 12; y: 12
-        width: parent.width - 24
-        spacing: 12
+        x: card.popup ? 74 : 52; y: card.pad
+        width: parent.width - x - (card.popup ? 24 : 0)
+        spacing: 2
 
-        // Picture: the notification's image if any, else the app icon, else a bell glyph.
+        AppHeading { visible: card.heading; width: parent.width - (card.popup ? 24 : 0); rec: card.rec; popup: card.popup; ink: card.ink; dim: card.dim }
         Item {
-            width: 40; height: 40
-            Image {
-                anchors.fill: parent
-                visible: card.image !== ""
-                source: card.image
-                fillMode: Image.PreserveAspectCrop
-            }
-            IconImage {
-                anchors.fill: parent
-                visible: card.image === "" && card.iconSrc !== ""
-                source: card.iconSrc
-            }
-            Icon { anchors.centerIn: parent; visible: card.image === "" && card.iconSrc === ""; text: "notifications"; size: 28 }
+            width: parent.width; height: Math.max(title.height, 20)
+            Label { id: title; width: parent.width - (card.popup ? 0 : when.width + 40); wrapMode: Text.Wrap; maximumLineCount: card.expanded ? 10 : 2; elide: Text.ElideRight
+                    text: card.summary; textFormat: Text.PlainText; font.weight: Font.DemiBold; font.pixelSize: card.popup ? 15 : 13
+                    color: card.urgent && !card.popup && !card.current ? Theme.error : card.ink }
+            Label { id: when; visible: !card.popup; anchors { right: parent.right; rightMargin: 32 } height: 20
+                    text: Notifs.since(card.rec); font.pixelSize: 12; color: card.dim }
+        }
+        Label {
+            id: bodyText
+            visible: card.body !== ""
+            width: parent.width
+            text: card.body; textFormat: Text.StyledText
+            wrapMode: Text.Wrap; maximumLineCount: card.expanded ? (card.popup ? 14 : 100) : 3; elide: Text.ElideRight
+            color: card.dim; linkColor: card.ink
+            onLinkActivated: link => Qt.openUrlExternally(link)
         }
 
-        Column {
-            width: parent.width - 52 - 24
-            spacing: 4
-
-            Row {
-                width: parent.width
-                Label {
-                    text: rec.appName + "  ·  " + Qt.formatDateTime(new Date(rec.time), "HH:mm")
-                    color: Theme.textDim; font.pixelSize: 11
-                    width: parent.width
-                    elide: Text.ElideRight
-                }
+        // Buttons the app asked for (Open, Mark as read...) and an answer without opening the app, while it is still there.
+        Item { visible: choices.visible || reply.visible; width: 1; height: 6 }
+        Flow {
+            id: choices
+            visible: !card.replying && (card.buttons.length > 0 || (card.n?.hasInlineReply ?? false))
+            width: parent.width
+            spacing: 6
+            TextButton { visible: card.n?.hasInlineReply ?? false; ink: card.ink; icon: "reply"; text: "Reply"; onClicked: { Notifs.replyCard = card; reply.focusInput(); } }
+            Repeater {
+                model: card.buttons
+                TextButton { required property var modelData; ink: card.ink; text: modelData.text; onClicked: card.run(modelData) }
             }
-            Label { text: card.summary; width: parent.width; font.weight: Font.DemiBold; font.pixelSize: 13; wrapMode: Text.Wrap }
-            Label {
-                visible: card.body !== ""
-                text: card.body; width: parent.width
-                textFormat: Text.StyledText      // apps send simple HTML (<b>, <i>, <a>)
-                wrapMode: Text.Wrap; maximumLineCount: card.popup ? 4 : 8; elide: Text.ElideRight
-                color: Theme.textDim
-                onLinkActivated: link => Qt.openUrlExternally(link)
-            }
-
-            // Buttons the app asked for (Reply, Open, ...). Only while the notification is live.
-            Flow {
-                width: parent.width
-                spacing: 6
-                visible: (card.n?.actions?.length ?? 0) > 0
-                Repeater {
-                    model: card.n?.actions ?? []
-                    Rectangle {
-                        required property var modelData
-                        width: actionText.implicitWidth + 20; height: 26; radius: Theme.radius(8)
-                        color: Theme.surfaceHigh
-                        Label { id: actionText; anchors.centerIn: parent; text: modelData.text; color: Theme.accent }
-                        MouseArea {
-                            anchors.fill: parent
-                            // invoke() can close the notification and delete this button, so take the record first.
-                            onClicked: { const r = card.rec; modelData.invoke(); Notifs.hidePopup(r); }
-                        }
-                    }
-                }
+        }
+        TextBox {
+            id: reply
+            visible: card.replying
+            width: parent.width
+            placeholder: card.n?.inlineReplyPlaceholder || "Write a reply, Enter sends it"
+            Keys.onEscapePressed: Notifs.replyCard = null
+            // Sending can close the notification and delete this card, so take the record first.
+            onEntered: text => {
+                const r = card.rec;
+                if (text.trim() === "" || !r.n) return;
+                Notifs.replyCard = null;
+                r.n.sendInlineReply(text);
+                Notifs.hidePopup(r);
             }
         }
     }
 
-    // Close button: popup = hide, panel = delete.
-    Icon {
-        anchors { top: parent.top; right: parent.right; margins: 8 }
-        text: "close"; size: 16; color: Theme.textDim
-        MouseArea {
-            anchors { fill: parent; margins: -4 }
-            onClicked: card.popup ? Notifs.hidePopup(card.rec) : Notifs.dismiss(card.rec)
-        }
+    // Popup: hide. Panel: remove. The arrow keys reach it with Delete, so Tab skips it.
+    TextButton {
+        anchors { top: parent.top; topMargin: card.popup ? 16 : card.pad - 4 + (card.heading ? 30 : 0); right: parent.right; rightMargin: card.popup ? 20 : 0 }
+        icon: "close"; tip: card.popup ? "Hide" : "Remove"; quiet: true; implicitHeight: 28; ink: card.dim; activeFocusOnTab: false
+        onClicked: card.close()
     }
 
     // Auto-hide popups. Timer restarts per card; hovering pauses it.
     Timer {
-        running: card.popup && interval > 0 && !hover.hovered
+        running: card.popup && interval > 0 && !hover.hovered && !card.replying
         interval: Notifs.timeoutMs(card.rec)
         onTriggered: Notifs.hidePopup(card.rec)
     }

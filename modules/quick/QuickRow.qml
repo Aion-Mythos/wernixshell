@@ -1,11 +1,11 @@
-// One result in Quick, KRunner density: the source icon, the title with the matched letters picked out, and a dim one-line
-// subtitle. The selected row (a neutral wash) also shows its action buttons at the right. A click runs the default
-// action; a click on a button runs that button's action.
+// One result in Quick: the source icon, the title with the matched letters picked out, and a dim one-line subtitle. The
+// selected row is a solid accent block and also shows its action buttons at the right. A click runs the default action;
+// a click on a button runs that button's action.
 import QtQuick
 import qs.components
 import qs.services
 
-Rectangle {
+CutShape {
     id: row
     required property var item
     property bool selected: false
@@ -15,10 +15,12 @@ Rectangle {
     signal actionTriggered(string id)
     signal hovered(real sx, real sy)
 
-    height: 42
-    radius: Theme.radius(10)
-    color: armed ? Qt.alpha(Theme.error, 0.14) : selected ? Qt.alpha(Theme.text, 0.09) : "transparent"
-    Behavior on color { ColorAnimation { duration: Theme.dur(90) } }
+    readonly property color ink: armed ? Theme.background : selected ? Theme.textOnAccent : Theme.text
+    readonly property color dim: armed || selected ? Qt.alpha(ink, 0.8) : Theme.textDim
+
+    height: 56
+    fill: armed ? Theme.error : selected ? Theme.accent : "transparent"
+    topRight: 16
 
     property int hoverAction: -1
     readonly property var buttons: selected ? item.actions ?? [] : []
@@ -28,38 +30,39 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
-        onPositionChanged: mouse => { const p = row.mapToItem(null, mouse.x, mouse.y); row.hovered(p.x, p.y); }   // the island ignores it unless the pointer really moved
+        onPositionChanged: mouse => { const p = row.mapToItem(null, mouse.x, mouse.y); row.hovered(p.x, p.y); }   // the tongue ignores it unless the pointer really moved
         onClicked: row.activated()
     }
 
-    QuickIcon { x: 14; anchors.verticalCenter: parent.verticalCenter; item: row.item; selected: row.selected }
+    QuickIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; item: row.item; ink: row.selected ? row.ink : row.item.risky ? Theme.error : Theme.textDim }
     Column {
-        x: 48; anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - 48 - (row.buttons.length > 0 ? row.buttons.length * 32 + 12 : 14)
-        spacing: 1
+        x: 56; anchors.verticalCenter: parent.verticalCenter
+        width: parent.width - 56 - (row.buttons.length > 0 ? row.buttons.length * 40 + 20 : 16)
+        spacing: 2
         HighlightText {
             width: parent.width
             plain: row.item.title ?? ""; hits: row.item.hl ?? []
-            font.family: row.item.mono ? Theme.fontMono : Theme.font
-            font.pixelSize: row.item.source === "calc" ? 15 : 13
-            font.weight: row.item.source === "calc" ? Font.DemiBold : Font.Normal
+            color: row.ink; mark: row.selected ? row.ink : Theme.accent
+            font.family: row.item.source === "calc" ? Theme.fontTitle : row.item.mono ? Theme.fontMono : Theme.font
+            font.pixelSize: row.item.source === "calc" ? 22 : 15
             opacity: row.item.hint ? 0.8 : 1
         }
         Label {
             visible: text !== ""
             width: parent.width; text: row.subtitle; elide: Text.ElideMiddle
-            color: row.armed ? Theme.error : row.labelled >= 0 ? Theme.text : Theme.textDim; font.pixelSize: 11
+            color: row.labelled >= 0 ? row.ink : row.dim; font.pixelSize: 13
         }
     }
     Row {
-        anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-        spacing: 2
+        anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+        spacing: 4
         Repeater {
             model: row.buttons
             QuickAction {
                 required property var modelData
                 required property int index
                 icon: modelData.icon
+                ink: row.ink; under: row.fill
                 focused: row.actionFocus === index
                 onTriggered: row.actionTriggered(modelData.id)
                 onHoverChanged: over => { if (over) row.hoverAction = index; else if (row.hoverAction === index) row.hoverAction = -1; }

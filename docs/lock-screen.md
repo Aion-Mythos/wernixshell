@@ -2,8 +2,7 @@
 
 ![Concept render](promo/lock-screen.mp4)
 
-The lock screen is **off** until you turn it on in Settings > Power ("Lock screen (experimental)"). Even then it never
-locks by itself. Lock it with:
+The lock screen is **off** until you turn it on in Settings > Lock Screen ("Lock screen (experimental)"). Lock it with:
 
 ```
 qs -c wernixshell ipc call lock lock
@@ -12,6 +11,20 @@ qs -c wernixshell ipc call lock lock
 or bind a key in `hyprland.lua`: `hl.bind("SUPER + L", hl.dsp.global("wernixshell:lock"))`, or use the "Lock now" button.
 It checks your normal login password through PAM (the `login` service). A concept render of the look is in
 [promo/lock-screen.html](promo/lock-screen.html) (open it in a browser; it is a mockup, not a screenshot).
+
+## When it locks by itself
+
+While the lock screen is on, it also locks:
+
+- **Before sleep**, whatever starts it: closing the lid, the session menu, the idle timer, `systemctl suspend`, hibernate
+  or `suspend-then-hibernate`. The shell holds the sleep back until the lock screen is up, for 4 seconds at most. You can
+  see this as "Wernix Shell ... sleep ... delay" in `systemd-inhibit --list`.
+- **When another program asks for it**: `loginctl lock-session` for your session.
+- **After some time without input**, if you set one in Settings > Power.
+
+A password or fingerprint that is accepted just as the laptop goes to sleep does not unlock it: enter it again after waking.
+Closing the lid while "Lid awake" is on does not sleep, so it does not lock either. With the lock screen off, sleep works
+without any of this. If the shell cannot check passwords (see below), it does not lock and does not hold the sleep back.
 
 ## Lock Screen Studio
 

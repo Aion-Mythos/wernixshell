@@ -1,4 +1,5 @@
-// Which bar popout is open ("volume", "network", "battery", "clock", "quick" or "" for none) and where it hangs.
+// Which bar popout is open ("battery", "media", "timers", "drives" or "" for none) and where it hangs. The control panel
+// (Notifs.panelOpen) is not one of them, but toggle("quick") opens it, and only one of the two is open at a time.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -15,6 +16,8 @@ Singleton {
 
     // A bar item calls this when clicked: opens its popout, or closes it if it is already open.
     function toggle(name, item) {
+        if (name === "quick") { Notifs.panelOpen = !Notifs.panelOpen; return; }
+        Notifs.panelOpen = false;
         if (current === name) { close(); return; }
         hoverOpened = false;
         const pt = item.mapToItem(null, item.width / 2, item.height / 2);
@@ -34,15 +37,19 @@ Singleton {
         screenName = Hyprland.focusedMonitor?.name ?? "";
         hoverOpened = true; current = name;
     }
+    // Opens by itself, for something that just happened, and goes away again unless the pointer comes to it.
+    function peek(name, item) { hoverEnter(name, item); overAnchor = false; closeTimer.stop(); peekTimer.restart(); }
+    Timer { id: peekTimer; interval: 6000; onTriggered: if (root.hoverOpened && !root.overCard && !root.overAnchor) root.close() }
     function hoverLeave() { overAnchor = false; closeTimer.restart(); }
     function cardHover(over) { overCard = over; if (over) closeTimer.stop(); else closeTimer.restart(); }
     Timer { id: closeTimer; interval: 260; onTriggered: if (root.hoverOpened && !root.overCard && !root.overAnchor) root.close() }
     function close() { current = ""; }
 
-    // Open a page of the Settings window (by its file name, e.g. "Audio") and close the popout.
+    // Open a page of the Settings window (by its file name, e.g. "Audio") and close the popout or the control panel.
     function openSettings(file) {
         SettingsState.page = SettingsIndex.pageIndex(file);
         SettingsState.open = true;
         close();
+        Notifs.panelOpen = false;
     }
 }

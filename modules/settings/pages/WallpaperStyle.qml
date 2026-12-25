@@ -1,7 +1,6 @@
 // Wallpaper & style: the current wallpaper, and sub-pages for the desktop clock, the bar and animations.
 // Each row writes with Settings.set(group, key, value), which saves to shell.json.
 import QtQuick
-import Quickshell.Widgets
 import qs.components
 import qs.config
 import qs.modules.settings
@@ -11,8 +10,8 @@ import qs.services
 PageBase {
     title: "Wallpaper & style"
 
-    ClippingRectangle {       // the current wallpaper; rounded corners need a clipping rectangle
-        width: parent.width; height: 200; radius: Theme.radius(20); color: Theme.surface
+    Rectangle {       // the current wallpaper
+        width: parent.width; height: 240; color: Theme.surface
         Image {
             anchors.fill: parent
             visible: !Wallpapers.isVideo(Wallpapers.current) && Wallpapers.current !== ""
@@ -22,8 +21,15 @@ PageBase {
             asynchronous: true
         }
         Icon { anchors.centerIn: parent; visible: Wallpapers.isVideo(Wallpapers.current); text: "movie"; size: 44; color: Theme.textDim }
-        Label { anchors { left: parent.left; bottom: parent.bottom; margins: 14 }
-                text: Wallpapers.current.split("/").pop(); font.pixelSize: 12 }
+        CutCorners { size: 40 }
+        Rectangle {      // its file name, on a block so it reads on any picture
+            anchors { right: parent.right; bottom: parent.bottom }
+            width: Math.min(name.implicitWidth, parent.width - 80) + 24; height: 28
+            visible: Wallpapers.current !== ""
+            color: Theme.accent
+            Label { id: name; x: 12; width: parent.width - 24; height: parent.height; elide: Text.ElideMiddle
+                    text: Wallpapers.current.split("/").pop(); color: Theme.textOnAccent; font.pixelSize: 12 }
+        }
     }
 
     RowGroup {

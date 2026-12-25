@@ -1,4 +1,4 @@
-// Sunrise and sunset for a place and a day, worked out locally (no network). Used for "dark after sunset".
+// Sunrise and sunset for a place and a day, worked out locally (no network). Used for "dark after sunset" and the night light.
 // This is the standard NOAA sunrise equation; the result is accurate to a few minutes.
 .pragma library
 
@@ -33,4 +33,26 @@ function inWindow(now, from, until) {
     const a = mins(from), b = mins(until), n = now.getHours() * 60 + now.getMinutes();
     if (a < 0 || b < 0 || a === b) return false;
     return a < b ? n >= a && n < b : n >= a || n < b;
+}
+
+// ---- the night light (services/NightLight) ----
+// `plan` is { mode: "manual" | "time" | "sunset", on, from, until, latitude, longitude }.
+// What the schedule says at `now`. "sunset" stays off while the place is not known.
+function scheduled(plan, now) {
+    if (plan.mode === "time") return inWindow(now, plan.from, plan.until);
+    return plan.latitude !== null && plan.longitude !== null && isNight(now, plan.latitude, plan.longitude);
+}
+
+// When the schedule next turns on or off (milliseconds). One that does not change (polar night, no place) counts as a day.
+function nextChange(plan, now) {
+    const before = scheduled(plan, now), start = Math.floor(now.getTime() / 60000);
+    let i = 1;
+    while (i < 1440 && scheduled(plan, new Date((start + i) * 60000)) === before) i++;
+    return (start + i) * 60000;
+}
+
+// Is the light on? `override` ({ on, until } or null) is a switch by hand; the schedule takes over again at `until`.
+function isOn(plan, now, override) {
+    if (plan.mode === "manual") return plan.on;
+    return override && now.getTime() < override.until ? override.on : scheduled(plan, now);
 }

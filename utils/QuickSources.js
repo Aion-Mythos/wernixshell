@@ -5,6 +5,8 @@
 
 const all = [
     { id: "calc",      name: "Calculator and units", icon: "calculate",      about: "Maths and conversions, no prefix needed: 12*7, 20% of 150, 5 km in mi, 70f to c" },
+    { id: "planner",   name: "Timers and tasks",     icon: "timer",          about: "timer 10m tea, todo buy milk, focus; finds your open tasks too" },
+    { id: "projects",  name: "Projects",             icon: "folder",         about: "Your git projects: Enter opens a terminal there (folders: Timers & work)" },
     { id: "windows",   name: "Open windows",         icon: "select_window",  about: "Switch to or close a window that is already open" },
     { id: "files",     name: "Files and folders",    icon: "folder",         about: "Found by the wernixd daemon" },
     { id: "settings",  name: "Settings",             icon: "settings",       about: "Settings pages and options" },

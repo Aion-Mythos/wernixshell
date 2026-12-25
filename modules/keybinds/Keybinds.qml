@@ -1,11 +1,10 @@
-// The keybinds cheat sheet: your Hyprland shortcuts, read from ~/.config/hypr/variables.lua, in a searchable glass
-// panel grouped by the section headings in that file, plus the keys you can bind for Wernix Shell itself.
+// The keyboard shortcuts drawer: your Hyprland shortcuts, read from ~/.config/hypr/variables.lua, in two columns of plain
+// English names with the keys as blocks at the right, plus the keys you can bind for Wernix Shell itself. Search by a word or by keys.
 //   qs -c wernixshell ipc call keybinds toggle      or      hl.bind("SUPER + F1", hl.dsp.global("wernixshell:keybinds"))
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
-import Quickshell.Wayland
 import qs.components
 import qs.services
 import "../../utils/Keybinds.js" as Keybinds
@@ -18,13 +17,17 @@ Scope {
     readonly property var shell: [
         { section: "Wernix Shell (bind these yourself)", title: "Launcher", combos: [["wernixshell:launcher"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Dashboard", combos: [["wernixshell:dashboard"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Everything, the biggest dashboard", combos: [["wernixshell:everything"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Your day and tasks", combos: [["wernixshell:today"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Clipboard history", combos: [["wernixshell:clipboard"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Session menu", combos: [["wernixshell:session"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Workspace overview", combos: [["wernixshell:overview"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Capture menu", combos: [["wernixshell:capture"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Lock screen", combos: [["wernixshell:lock"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Keybinds sheet", combos: [["wernixshell:keybinds"]] }
     ]
     readonly property var all: binds.concat(shell)
-    readonly property var matching: all.filter(b => sheet.query === "" || (b.title + " " + b.combos.map(c => c.join(" ")).join(" ")).toLowerCase().includes(sheet.query.toLowerCase()))
+    readonly property var matching: all.filter(b => Keybinds.matches(b, sheet.query))
     // The sections in order, each with its entries.
     readonly property var groups: {
         const order = [], map = {};
@@ -45,90 +48,66 @@ Scope {
 
     Variants {
         model: Quickshell.screens
-        PanelWindow {
-            required property var modelData
-            screen: modelData
-            visible: (KeybindsState.open || panel.opacity > 0) && (Hyprland.focusedMonitor?.name ?? modelData.name) === modelData.name
-            anchors { top: true; bottom: true; left: true; right: true }
-            color: "transparent"
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Overlay
-            WlrLayershell.namespace: "wernixshell-launcher"
-            WlrLayershell.keyboardFocus: KeybindsState.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-            Rectangle { anchors.fill: parent; color: Qt.alpha(Theme.background, 0.5); opacity: KeybindsState.open ? 1 : 0
-                        Behavior on opacity { NumberAnimation { duration: Theme.dur(150) } } }
-            MouseArea { anchors.fill: parent; enabled: KeybindsState.open; onClicked: KeybindsState.open = false }
-            Shortcut { sequence: "Escape"; enabled: KeybindsState.open; onActivated: KeybindsState.open = false }
-
-            Glass {
-                id: panel
-                anchors.centerIn: parent
-                width: Math.min(parent.width - 120, 1000); height: parent.height - 140
-                radius: Theme.radius(32); tone: Theme.background; glassLevel: 0.92
-                opacity: KeybindsState.open ? 1 : 0
-                scale: KeybindsState.open ? 1 : 0.97
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: Theme.dur(170); easing.type: Easing.OutCubic } }
-                MouseArea { anchors.fill: parent }
-
+        DrawerWindow {
+            id: win
+            readonly property int columnCount: 2
+            readonly property int gap: 40
+            name: "keybinds"; title: "Shortcuts"; open: KeybindsState.open; drawerWidth: 1000
+            onCloseRequested: KeybindsState.open = false
+            corner: TextBox {
+                id: search
+                width: 340
+                placeholder: "Search a name or keys, like super f"
+                onTextChanged: sheet.query = text
+                Connections { target: KeybindsState; function onOpenChanged() { if (KeybindsState.open) { search.text = ""; search.focusInput(); } } }
+            }
+            // The rows grow (or shrink) so the longer column fills the height of the page.
+            readonly property var split: Keybinds.columns(sheet.groups, columnCount)
+            readonly property int rowLoad: Math.max(1, ...split.map(groups => groups.reduce((n, g) => n + g.items.length + 2, 0)))
+            Flickable {
+                id: page
+                anchors.fill: parent
+                contentWidth: width; contentHeight: columnsRow.height
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
                 Row {
-                    id: head
-                    x: 28; y: 22; width: parent.width - 56; spacing: 14
-                    Label { anchors.verticalCenter: parent.verticalCenter; text: "Keyboard shortcuts"; font.pixelSize: 28; width: 360 }
-                    TextBox {
-                        id: search
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 360 - 14
-                        onTextChanged: sheet.query = text
-                        Connections { target: KeybindsState; function onOpenChanged() { if (KeybindsState.open) { search.text = ""; search.focusInput(); } } }
-                    }
-                }
-                Flickable {
-                    anchors { left: parent.left; right: parent.right; top: head.bottom; bottom: parent.bottom; margins: 28; topMargin: 18 }
-                    contentWidth: width; contentHeight: groupsColumn.height
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    Column {
-                        id: groupsColumn
-                        width: parent.width; spacing: 22
-                        Repeater {
-                            model: sheet.groups
-                            Column {
-                                id: group
-                                required property var modelData
-                                width: groupsColumn.width; spacing: 10
-                                Label { text: group.modelData.name; font.weight: Font.DemiBold; font.pixelSize: 18; color: Theme.accent }
-                                Flow {
-                                    width: parent.width; spacing: 8
+                    id: columnsRow
+                    width: parent.width; spacing: win.gap
+                    Repeater {
+                        model: win.columnCount
+                        Column {
+                            id: column
+                            required property int index
+                            readonly property var groupsHere: win.split[index]
+                            width: (columnsRow.width - win.gap * (win.columnCount - 1)) / win.columnCount
+                            spacing: 24
+                            Repeater {
+                                model: column.groupsHere
+                                Column {
+                                    id: group
+                                    required property var modelData
+                                    width: column.width
+                                    Label { text: group.modelData.name; font.family: Theme.fontTitle; font.pixelSize: 18; width: group.width; elide: Text.ElideRight }
+                                    Rectangle { width: group.width; height: 4; color: Theme.accent }
+                                    Item { width: 1; height: 6 }
                                     Repeater {
                                         model: group.modelData.items
-                                        Glass {
+                                        Item {
                                             id: entry
                                             required property var modelData
-                                            width: (group.width - 8) / 2; height: 50
-                                            radius: Theme.radius(18); glassLevel: 0.7
-                                            Label { x: 16; width: parent.width - keysRow.width - 40; anchors.verticalCenter: parent.verticalCenter; text: entry.modelData.title; elide: Text.ElideRight; font.pixelSize: 13 }
+                                            width: group.width; height: Math.max(34, Math.min(48, Math.floor(page.height / win.rowLoad)))
+                                            Label {
+                                                anchors { left: parent.left; right: keysRow.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                                                text: entry.modelData.title; elide: Text.ElideRight; font.pixelSize: 15
+                                                wrapMode: Text.Wrap; maximumLineCount: 2; lineHeight: 1
+                                            }
                                             Row {
                                                 id: keysRow
-                                                anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
-                                                spacing: 8
+                                                anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                                                spacing: 4
                                                 Repeater {
-                                                    model: entry.modelData.combos.slice(0, 1)
-                                                    Row {
-                                                        required property var modelData
-                                                        spacing: 3
-                                                        Repeater {
-                                                            model: parent.modelData
-                                                            Rectangle {
-                                                                required property string modelData
-                                                                height: 26; width: Math.max(26, cap.implicitWidth + 14); radius: 8
-                                                                color: Theme.surfaceHigh
-                                                                border { width: 1; color: Qt.alpha(Theme.text, 0.12) }
-                                                                Label { id: cap; anchors.centerIn: parent; text: parent.modelData; font.pixelSize: 11 }
-                                                            }
-                                                        }
-                                                    }
+                                                    model: entry.modelData.combos[0]
+                                                    KeyCap { required property string modelData; text: modelData }
                                                 }
                                             }
                                         }
@@ -136,8 +115,14 @@ Scope {
                                 }
                             }
                         }
-                        Label { visible: sheet.matching.length === 0; text: "No shortcuts match."; color: Theme.textDim; font.pixelSize: 15 }
                     }
+                }
+                Label {
+                    anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 40 }
+                    visible: sheet.matching.length === 0
+                    horizontalAlignment: Text.AlignHCenter
+                    color: Theme.textDim; font.pixelSize: 15
+                    text: sheet.query === "" ? "No shortcuts found." : "Nothing matches \"" + sheet.query + "\"."
                 }
             }
         }

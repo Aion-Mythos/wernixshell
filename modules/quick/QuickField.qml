@@ -1,6 +1,6 @@
-// The search line of Quick: a magnifier, the text with its blinking cursor, and at the right a tiny chip for the active
-// prefix mode (Command, Web, Emoji) and, while file results show, how long the search took. It reports every key to the
-// island first, which decides what arrows, Tab, Enter and Esc do.
+// The search line of Quick: the text you type, very large, over a thick accent line, and at the right the active prefix
+// mode (Command, Web, Emoji) and, while file results show, how long the search took. It reports every key to the tongue
+// first, which decides what arrows, Tab, Enter and Esc do.
 import QtQuick
 import qs.components
 import qs.services
@@ -10,44 +10,43 @@ Item {
     property alias text: input.text
     property alias cursorPosition: input.cursorPosition
     property string placeholder: "Search"
-    property string mode: ""                   // the chip: "Command", "Web", "Emoji", "Open with" or ""
-    property string hint: ""                   // the tiny search-time text
+    property string mode: ""                   // "Command", "Web", "Emoji", "Open with" or ""
+    property string hint: ""                   // the small search-time text
     signal keyPressed(var event)
 
-    height: 50
+    height: 76
     function focusInput() { input.forceActiveFocus(); }
     function clear() { input.text = ""; }
 
-    Icon { id: glass; x: 18; anchors.verticalCenter: parent.verticalCenter; text: "search"; size: 20; color: Theme.textDim }
     TextInput {
         id: input
-        anchors { left: glass.right; leftMargin: 12; right: extras.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+        anchors { left: parent.left; right: extras.left; rightMargin: 12; top: parent.top; bottom: line.top }
+        verticalAlignment: TextInput.AlignVCenter
         focus: true
         color: Theme.text
         selectionColor: Theme.accent; selectedTextColor: Theme.textOnAccent
-        font.family: Theme.font; font.pixelSize: 15
+        font.family: Theme.fontTitle; font.pixelSize: 28
         clip: true
         cursorVisible: activeFocus
         Keys.onPressed: e => field.keyPressed(e)
-        Text { visible: !input.text; text: field.placeholder; color: Theme.textDim; font: input.font; elide: Text.ElideRight; width: parent.width }
+        Text { visible: !input.text; anchors.verticalCenter: parent.verticalCenter; width: parent.width; text: field.placeholder; color: Theme.textDim; font: input.font; elide: Text.ElideRight }
     }
     Row {
         id: extras
-        anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-        spacing: 8
-        opacity: field.mode !== "" || field.hint !== "" ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+        anchors { right: parent.right; verticalCenter: input.verticalCenter }
+        spacing: 12
         Label {
             visible: field.hint !== ""
             anchors.verticalCenter: parent.verticalCenter
-            text: field.hint; color: Theme.textDim; font.pixelSize: 11; opacity: 0.75
+            text: field.hint; color: Theme.textDim; font.pixelSize: 12
         }
         Rectangle {
             visible: field.mode !== ""
             anchors.verticalCenter: parent.verticalCenter
-            width: chipLabel.implicitWidth + 16; height: 22; radius: height / 2
-            color: Qt.alpha(Theme.accent, 0.16)
-            Label { id: chipLabel; anchors.centerIn: parent; text: field.mode; font.pixelSize: 12; font.weight: Font.Medium; color: Theme.accent }
+            width: chipLabel.implicitWidth + 20; height: 30; radius: Theme.radius(8)
+            color: Theme.surfaceHigh
+            Label { id: chipLabel; anchors.centerIn: parent; text: field.mode; color: Theme.accent }
         }
     }
+    Rectangle { id: line; anchors.bottom: parent.bottom; width: parent.width; height: 4; color: Theme.accent }
 }

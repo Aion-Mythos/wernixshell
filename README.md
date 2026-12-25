@@ -5,17 +5,39 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 ![Wernix Shell screenshot](docs/screenshot.png)
 <!-- Screenshot placeholder: save a screenshot as docs/screenshot.png -->
 
-- **Bar**: top, bottom, left or right, in six styles (islands, pill, floating, straight, dock and notch), with
-  workspaces, clock, tray, battery and notifications.
-- **Dashboard**: weather, profile, calendar, system use, a media player, performance and weather tabs.
-- **Launcher** (tap Super): a clean grid or list of apps with categories, favourites, fuzzy search, calculator, power
-  actions, most-used apps first.
-- **Quick** (Alt+Space): a KRunner-style search that starts as a dynamic-island pill on the top edge and morphs into a slim
-  bar as you type. One ranked list of files and folders (from the `wernixd` file index), settings, calculator and unit
-  conversions (no prefix needed), clipboard history, open windows, `>` commands, `?` web and `:` emoji, with action buttons
+- **Rail and drawer**: the bar is a solid strip in your accent colour on the left edge, with the workspaces as hexagons and
+  the time large in the middle. Every panel slides out of it as one full-height drawer. The rail also fits the right, top
+  or bottom edge, and six other bar styles are in Settings. Optional extras: app icons on the workspaces, the song that is
+  playing, processor and memory use, and the window title.
+- **Workspace overview** (Super+Tab): every workspace with live previews of its windows. Click to go there, drag a window to
+  another workspace, middle click to close it, or use the keyboard.
+- **Dashboard** over the whole screen: the processor with every core, memory, network, disk and temperature as live graphs,
+  the busiest programs (with a button to end yours), the battery, app time today, you, and the music with its lyrics.
+- **Everything** (the button at the top middle of the screen): the biggest dashboard comes down over the whole screen beside
+  the rail, with your day, tasks and projects, the computer, the music, the switches and the notifications at once.
+- **Today** (click the clock): your day from top to bottom (tasks, events, weather by the hour), a task list, the month,
+  the week's weather, a focus timer and a note.
+- **Tasks with a day and time**: type "call Ali tomorrow 5pm" or "rent 1 feb every month" and get a reminder then. Events
+  from `.ics` files in `~/.config/wernixshell/calendars` show with your tasks.
+- **Work** (beside Today): your git projects with what is left to commit or push (a click opens a terminal there) and the
+  servers that run on this computer.
+- **Timers and focus sessions**: a countdown in the bar, Do Not Disturb while you focus, then a break.
+- **Launcher** (tap Super): your most-used apps and open windows at once; type for one ranked list that switches to a
+  running app or opens it. All apps by letter or category, favourites, app actions, calculator, power actions.
+- **Quick** (Alt+Space): a KRunner-style search that slides out of the rail and grows as you type. One ranked list of files and folders (from the `wernixd` file index), settings, calculator and unit
+  conversions (no prefix needed), clipboard history, open windows, timers and tasks, `>` commands, `?` web and `:` emoji, with action buttons
   on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
-- **Clipboard history**, **session menu**, **shortcut cheat sheet**, **volume/brightness OSD**, **notifications** with a
-  history panel and Do Not Disturb.
+- **Control panel**: Wi-Fi, Bluetooth, switches, sliders and your notifications by app in one panel. Reply to a message from
+  its popup; Do Not Disturb keeps popups away.
+- **Clipboard history** with a large preview, **session menu**, **searchable shortcut sheet**, **volume/brightness OSD**.
+- **Sounds**, every one calculated by the shell itself (no recordings): a drive or USB device going in or out, the charger,
+  Bluetooth, windows, workspaces, panels, switches, screenshots, the lock screen, notifications and warnings. Loudness, a
+  switch for each group and a button to hear each sound are in Settings > Audio > Sounds. Three sound themes:
+  Soft, Glass and Retro.
+- **USB drives**: a button in the bar while one is plugged in, with the space left, Open and Eject. `eject` in Quick works too.
+- **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, and a colour
+  picker.
+- **Night light**: warmer colours by hand, between two hours or from sunset to sunrise.
 - **Desktop**: wallpapers (images with crossfade, videos), a poster clock, a mini music player (both draggable), a
   music visualiser.
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in

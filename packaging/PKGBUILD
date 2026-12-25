@@ -19,8 +19,9 @@ depends=(
   'cliphist'                   # clipboard history
   'curl'                       # weather and lyrics
   'ffmpeg'                     # wallpaper thumbnails in Settings, and exts reads pictures and videos with it
+  'libnotify'                  # planner reminders, and the buttons after a screenshot or recording
   'xdg-utils'                  # open folders and links
-  'glib2'                      # gio trash, gsettings
+  'glib2'                      # gio trash, gsettings, gdbus (lock before sleep)
   'networkmanager'             # Wi-Fi page and the bar network indicator (nmcli)
   'pipewire'                   # volume, sound page
   'wireplumber'
@@ -33,9 +34,19 @@ depends=(
 )
 optdepends=(
   'cava: music visualiser on the desktop'
+  'hyprsunset: night light'
   'kitty: terminal that follows the theme'
   'ghostty: terminal that follows the theme'
   'pciutils: GPU on the About page'
+  'git: your projects in the Work tab and in Quick'
+  'grim: screenshots'
+  'slurp: choose the area of a screenshot or recording'
+  'swappy: edit a screenshot'
+  'gpu-screen-recorder: screen recording'
+  'hyprpicker: pick a colour from the screen'
+  'xdg-user-dirs: save captures in your own Pictures and Videos folders'
+  'pipewire-audio: the sounds of the shell'
+  'udisks2: ejecting a USB drive from Quick'
   'sddm: Wernix login screen (see /usr/share/wernixshell/packaging)'
   'plymouth: Wernix boot splash (see /usr/share/wernixshell/packaging)'
   'papirus-icon-theme: app icons in the launcher and notifications'

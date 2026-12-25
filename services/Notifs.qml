@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import qs.config
+import "../utils/NotifGroups.js" as Groups
 
 // Notification server + state. Each notification becomes a "record":
 //   { id, appName, appIcon, summary, body, image, urgency, time, n }
@@ -15,8 +16,34 @@ Singleton {
     property var history: []        // all records, newest first (max 50)
     property var popups: []         // records currently shown as popups
     property bool dnd: false        // Do Not Disturb: no popups, history still fills
-    property bool panelOpen: false  // the history panel
+    property bool panelOpen: false  // the control panel (modules/notifications/Center.qml)
+    readonly property bool listed: panelOpen || DashboardState.everything       // something shows them all: no popups
+    property bool panelFromRight: false          // it was opened from a right corner, so it slides out of that side
     property int nextId: 1
+    property Item replyCard: null   // the card you are writing a reply on; its window then takes the keyboard
+
+    // In the control panel: one heading per app, and its older messages only after a click on it.
+    property var openedApps: []
+    readonly property var grouped: Groups.group(history, openedApps)
+    function toggleApp(name) { openedApps = openedApps.includes(name) ? openedApps.filter(a => a !== name) : [...openedApps, name]; }
+    onListedChanged: {
+        openedApps = []; replyCard = null;
+        if (listed) { popups = []; PopoutState.close(); }        // the panel lists them all
+    }
+    function dismissApp(name) {
+        const own = history.filter(r => r.appName === name);
+        history = history.filter(r => r.appName !== name);
+        popups = popups.filter(r => r.appName !== name);
+        own.forEach(r => r.n?.dismiss());
+        persist();
+    }
+
+    // The popups that are on screen: the newest three, and always the one you are writing a reply on. The others wait.
+    readonly property var shownPopups: Groups.shown(popups, 3, replyCard?.popup ? replyCard.rec.id : -1)
+
+    // How long ago it came: "5 min". Follows the clock.
+    function since(rec) { return Groups.since(rec.time, clock.date.getTime()); }
+    SystemClock { id: clock; precision: SystemClock.Minutes }
 
     function persist() {
         // JSON can't hold the live object, so skip `n`.
@@ -40,29 +67,28 @@ Singleton {
         persist();
     }
 
-    // How long a popup stays: critical = until dismissed; else the app's timeout (seconds), else 5s.
-    function timeoutMs(rec) {
-        if (rec.urgency === NotificationUrgency.Critical) return 0;   // 0 = never expires
-        const t = rec.n?.expireTimeout ?? -1;
-        return t === 0 ? 0 : t > 0 ? t * 1000 : Settings.notifications.timeout * 1000;
-    }
+    function timeoutMs(rec) { return Groups.timeout(rec.n?.expireTimeout ?? -1, rec.urgency === NotificationUrgency.Critical, Settings.notifications.timeout); }
 
     NotificationServer {
         bodySupported: true
         bodyMarkupSupported: true
         actionsSupported: true
         imageSupported: true
+        inlineReplySupported: true
 
         onNotification: n => {
             n.tracked = true;                       // keep it alive so we can show/act on it
+            // After a reload the open ones come again: go on with the record they already have.
+            const old = n.lastGeneration ? root.history.find(r => !r.n && r.appName === n.appName && r.summary === n.summary && r.body === n.body) : undefined;
             const rec = {
-                id: root.nextId++, appName: n.appName, appIcon: n.appIcon, summary: n.summary,
-                body: n.body, image: n.image, urgency: n.urgency, time: Date.now(), n: n
+                id: old?.id ?? root.nextId++, appName: n.appName, appIcon: n.appIcon, summary: n.summary,
+                body: n.body, image: n.image, urgency: n.urgency, time: old?.time ?? Date.now(), n: n
             };
             // When the app closes it (or we dismiss it) the live object goes away.
             n.closed.connect(() => { rec.n = null; root.hidePopup(rec); });
-            root.history = [rec, ...root.history].slice(0, 50);
-            if (!root.dnd) root.popups = [rec, ...root.popups];
+            root.history = old ? root.history.map(r => r === old ? rec : r) : [rec, ...root.history].slice(0, 50);
+            if (!old && !root.dnd && !n.hints["suppress-sound"]) Sounds.play(n.urgency === NotificationUrgency.Critical ? "urgent" : "message");
+            if (!root.dnd && !root.listed) root.popups = [rec, ...root.popups];
             root.persist();
         }
     }

@@ -1,8 +1,0 @@
-// Bar button that toggles the wallpaper picker.
-import qs.components
-import qs.services
-
-BarButton {
-    Icon { text: "wallpaper"; color: Wallpapers.pickerOpen ? Theme.accent : Theme.text }
-    onClicked: Wallpapers.pickerOpen = !Wallpapers.pickerOpen
-}

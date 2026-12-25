@@ -5,11 +5,12 @@ import qs.services
 
 Item {
     Column {
-        anchors.centerIn: parent
+        anchors.verticalCenter: parent.verticalCenter
+        width: Math.min(parent.width, 480)
         spacing: 22
-        WernixMark { anchors.horizontalCenter: parent.horizontalCenter; size: 120; spinning: true }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "Welcome to Wernix"; font.pixelSize: 28; font.weight: Font.DemiBold }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; width: 460; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
+        WernixMark { size: 120; spinning: true }
+        Label { width: parent.width; wrapMode: Text.WordWrap; text: "Welcome to Wernix"; font.family: Theme.fontTitle; font.pixelSize: 44 }
+        Label { width: parent.width; wrapMode: Text.WordWrap
                 text: "Four quick choices: theme, wallpaper, clock and bar. It takes a minute, and everything can be changed later in Settings."
                 color: Theme.textDim; font.pixelSize: 15 }
     }

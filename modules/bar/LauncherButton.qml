@@ -4,6 +4,6 @@ import qs.services
 
 BarButton {
     padding: 4
-    WernixMark { size: 20; ring: LauncherState.open ? Theme.accent : Theme.text }
+    WernixMark { size: 24; ring: Theme.barText; core: Theme.barMark; spinning: LauncherState.open }
     onClicked: LauncherState.toggle()
 }

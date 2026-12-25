@@ -34,7 +34,9 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |
 | Power profiles in the battery popout | `power-profiles-daemon` | the profile buttons do nothing |
 | Brightness slider, Display page | `brightnessctl` | no brightness control |
+| Night light | `hyprsunset` | no tile in quick settings; the Display page says to install it |
 | Lock, sleep, restart, shut down | `systemd` | the actions do nothing |
+| Lock before sleep, `loginctl lock-session` | `systemd`, `glib2` (`gdbus`) | the laptop sleeps unlocked |
 | Lock screen password | `pam` (the `login` service) | the screen cannot unlock: keep a text console available the first time |
 | Launcher calculator copy, clipboard, About "Copy" | `wl-clipboard` | copy buttons do nothing |
 | Clipboard history (Super+V) | `cliphist`, plus autostart `wl-paste --watch cliphist store` | the history is empty |
@@ -47,6 +49,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Dark/light mode for GTK apps | `glib2` (`gsettings`) | only the shell changes mode |
 | App icons in the launcher and notifications | `papirus-icon-theme` (any icon theme works) | generic icons |
 | File search in Quick (Alt+Space) | `wernixd`, the file-index daemon (see [quick.md](quick.md)) | Quick shows a hint and every other source keeps working |
+| Reminders for tasks and calendar events, buttons (Open, Show in folder) after a capture | `libnotify` | no reminders unless Do Not Disturb is on; a short message after a capture |
 | Emoji in Quick (`:fire`) | `noto-fonts-emoji` (any colour emoji font) | empty boxes instead of emoji |
 | `>` commands in Quick, terminal apps (btop, vim...) in the launcher | a terminal: `kitty`, `foot`, `ghostty`, `alacritty`... | the command does not run |
 
@@ -56,6 +59,15 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 |---|---|
 | Terminal colours follow the theme | `kitty` and/or `ghostty` |
 | GPU shown on the About page | `pciutils` |
+| Your projects in the Work tab and in Quick | `git` |
+| Local servers and the busiest programs in the Work tab | `iproute2`, `procps-ng` (part of every Arch system) |
+| Screenshots in the capture menu | `grim`, `slurp`, and `wl-clipboard` to copy them |
+| "Edit" on a new screenshot | `swappy` |
+| Screen recording | `gpu-screen-recorder`, `slurp` |
+| Picking a colour | `hyprpicker`, `wl-clipboard` |
+| Your own Pictures and Videos folders for captures | `xdg-user-dirs` (without it `~/Pictures` and `~/Videos` are used) |
+| The shell's sounds | `pipewire-audio` (`pw-play`) |
+| Ejecting a USB drive from Quick | `udisks2` |
 | Wernix login screen | `sddm` (see `packaging/install-boot-themes.sh sddm`) |
 | Wernix boot splash | `plymouth` (see `packaging/install-boot-themes.sh plymouth`) |
 | Rebuilding the Plymouth images | `librsvg`, `python-pillow` |
@@ -64,8 +76,8 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 
 ```bash
 sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpeg \
-  networkmanager bluez bluez-utils pipewire wireplumber upower power-profiles-daemon brightnessctl systemd pam \
-  wl-clipboard cliphist curl ffmpeg cava xdg-utils glib2 papirus-icon-theme
+  networkmanager bluez bluez-utils pipewire wireplumber upower power-profiles-daemon brightnessctl hyprsunset systemd pam \
+  wl-clipboard cliphist curl ffmpeg cava xdg-utils libnotify glib2 papirus-icon-theme
 sudo systemctl enable --now NetworkManager bluetooth upower
 ```
 

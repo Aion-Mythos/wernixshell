@@ -1,5 +1,5 @@
 // The one scrolling list of Quick results: no groups, no headers, best match first. About eight rows show; the rest scroll.
-// The selection (`current`) and the Tab focus on its action buttons belong to the island; this only draws and reports.
+// The selection (`current`) and the Tab focus on its action buttons belong to the tongue; this only draws and reports.
 import QtQuick
 import qs.components
 import qs.services

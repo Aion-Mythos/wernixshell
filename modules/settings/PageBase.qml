@@ -1,4 +1,4 @@
-// The frame of every settings page: a header bar (title, with a back arrow on sub-pages), an optional strip that stays
+// The frame of every settings page: the title (with a back button on sub-pages), an optional strip that stays
 // in view, and a scrolling, centred column of sections (never wider than 740 px). Put SectionHeader and RowGroup items inside it.
 //   PageBase { title: "Sound"; SectionHeader { text: "Output" } RowGroup { ToggleRow { ... } } }
 import QtQuick
@@ -80,7 +80,7 @@ Item {
     // because things inside a Flickable scroll away with the content.)
     Rectangle {
         visible: flick.contentHeight > flick.height
-        x: page.width - 8; width: 4; radius: 2
+        x: page.width - 8; width: 4
         y: flick.y + flick.contentY * flick.height / flick.contentHeight
         height: flick.height * flick.height / flick.contentHeight
         color: Qt.alpha(Theme.text, flick.moving ? 0.35 : 0.15)

@@ -1,5 +1,6 @@
-// The lock screen. OFF until you turn it on in Settings > Power, and it only locks when you ask (keybind, IPC or the
-// "Lock now" button): nothing locks the session on its own.
+// The lock screen. OFF until you turn it on in Settings > Lock Screen. Then it locks when you ask (keybind, IPC or the
+// "Lock now" button), before the laptop sleeps and when another program asks logind to lock (SleepWatch.qml), and after
+// some idle time if you set one (modules/idle).
 //   qs -c wernixshell ipc call lock lock
 //   hl.bind("SUPER + L", hl.dsp.global("wernixshell:lock"))
 // It uses the system's login password through PAM (the "login" service). If the shell ever dies while locked, see
@@ -74,26 +75,34 @@ Scope {
 
     function lockNow() {
         if (!Settings.lock.enabled) {                // the master switch
-            Toasts.show("lock_open", "Not locked", "The lock screen is off. Turn it on in Settings > Lock Screen.", "warning");
+            Toasts.show("warning", "Not locked", "The lock screen is off. Turn it on in Settings > Lock Screen.", "warning");
             return;
         }
         if (!canCheckPassword()) {
-            Toasts.show("lock_open", "Not locked", "This shell cannot check passwords. Restart it from Hyprland.", "warning");
+            Toasts.show("warning", "Not locked", "This shell cannot check passwords. Restart it from Hyprland.", "warning");
             return;
         }
         testMode = false; autoUnlock.stop();         // a real lock never unlocks by itself
+        if (session.locked) {                        // leave a password that is being typed or checked alone
+            if (unlocking) { unlockDelay.stop(); unlocking = false; startFingerprint(); }      // caught while unlocking: stay locked
+            return;
+        }
         notice = ""; checking = false; unlocking = false;
         primaryName = pickPrimary();
         startFingerprint();
         session.locked = true;
+        Sounds.play("lock");
     }
     // Unlock after the animation (a timer always finishes it, so a broken animation can never keep you locked).
     function unlock() {
+        // A check that finishes just as the laptop goes to sleep must not leave it unlocked: ask again after waking up.
+        if (sleepWatch.sleeping) { startFingerprint(); return; }
         if (Settings.lock.unlockAnim === "none" || Theme.dur(420) === 0) { finishUnlock(); return; }
         unlocking = true;
         unlockDelay.restart();
     }
-    function finishUnlock() { testMode = false; autoUnlock.stop(); unlocking = false; stopFingerprint(); session.locked = false; }
+    // `unlocking` goes last: false brings the lock UI back, which must not flash up on the way out.
+    function finishUnlock() { testMode = false; autoUnlock.stop(); stopFingerprint(); session.locked = false; unlocking = false; Sounds.play("unlock"); }
     Timer { id: unlockDelay; interval: 420; onTriggered: lock.finishUnlock() }
 
     GlobalShortcut { appid: "wernixshell"; name: "lock"; description: "Lock the screen"; onPressed: lock.lockNow() }
@@ -111,12 +120,21 @@ Scope {
     }
     Timer { id: autoUnlock; onTriggered: { if (lock.testMode) lock.finishUnlock(); } }
 
+    SleepWatch {
+        id: sleepWatch
+        ready: !session.locked || session.secure     // secure: the compositor confirmed that the lock covers every screen
+        onLockNeeded: lock.lockNow()
+        onSleepingChanged: if (!sleeping && session.locked && !lock.unlocking) lock.startFingerprint()      // the reader stops when the laptop sleeps
+    }
+
+    // A changed file (an update, a git pull) reloads the shell: the new copy would start unlocked and release the lock, and a
+    // screen recording would end without a word.
+    // shortcut: files changed meanwhile are only picked up at the next change or restart, reload afterwards if that matters.
+    Binding { target: Quickshell; property: "watchFiles"; value: !session.locked && !Capture.unfinished }
+
     WlSessionLock {
         id: session
         locked: false
-        // A changed file (an update, a git pull) reloads the shell, and the new copy would start unlocked and release the lock.
-        // shortcut: files changed while locked are only picked up at the next change or restart, reload on unlock if that matters.
-        onLockStateChanged: Quickshell.watchFiles = !locked
         WlSessionLockSurface {
             id: lockSurface
             color: Theme.background
@@ -148,7 +166,7 @@ Scope {
             lock.checking = false;
             pam.password = "";
             if (result === PamResult.Success) lock.unlock();
-            else lock.notice = result === PamResult.Failed ? "Wrong password" : "Could not check the password";
+            else { lock.notice = result === PamResult.Failed ? "Wrong password" : "Could not check the password"; Sounds.play("denied"); }
         }
         onError: { lock.checking = false; pam.password = ""; lock.notice = "Could not check the password"; }
     }

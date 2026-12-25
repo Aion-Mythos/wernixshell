@@ -1,7 +1,6 @@
 // One wallpaper in a grid: a 16:9 thumbnail. Click to use it. On hover a bin appears (remove, asks twice), but not on
 // the pictures that ship with the shell.
 import QtQuick
-import Quickshell.Widgets
 import qs.components
 import qs.services
 
@@ -15,9 +14,8 @@ Item {
 
     height: Math.round(width * 9 / 16)
 
-    ClippingRectangle {
+    Rectangle {
         anchors.fill: parent
-        radius: Theme.radius(14)
         color: Theme.surfaceHigh
         Image {
             anchors.fill: parent
@@ -38,8 +36,8 @@ Item {
             id: bin
             readonly property bool armed: tile.confirmRemove
             visible: !BundledWallpapers.all.includes(tile.path)
-            anchors { top: parent.top; right: parent.right; margins: 8 }
-            width: armed ? 92 : 30; height: 30; radius: Theme.radius(15)
+            anchors { top: parent.top; left: parent.left; margins: 8 }
+            width: armed ? 92 : 30; height: 30
             color: armed ? Theme.error : Theme.background
             opacity: hover.hovered ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
@@ -58,7 +56,7 @@ Item {
             }
         }
         Label {                                              // file name, only while hovered
-            anchors { left: parent.left; bottom: parent.bottom; right: parent.right; margins: 8 }
+            anchors { left: parent.left; bottom: parent.bottom; right: parent.right; margins: 8; leftMargin: 20 }
             text: tile.path.split("/").pop()
             elide: Text.ElideRight; font.pixelSize: 11
             opacity: hover.hovered ? 1 : 0
@@ -67,10 +65,10 @@ Item {
         HoverHandler { id: hover }
         TapHandler { onTapped: Wallpapers.set(tile.path) }
         Rectangle {                                          // outline for the wallpaper in use
-            anchors.fill: parent; radius: Theme.radius(14); color: "transparent"
-            border { width: 3; color: tile.current ? Theme.accent : "transparent" }
-            Behavior on border.color { ColorAnimation { duration: Theme.dur(150) } }
+            anchors.fill: parent; color: "transparent"
+            border { width: 4; color: tile.current ? Theme.accent : "transparent" }
         }
+        CutCorners {}
     }
     Timer { id: resetConfirm; interval: 2500; onTriggered: tile.confirmRemove = false }
 }

@@ -14,7 +14,7 @@ ConnectedRect {
     height: Math.max(52, labels.implicitHeight + 20)
 
     RowText { id: labels; x: 16; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 32 - box.width - 12; title: row.label; subtext: row.subtext; resettable: row.canReset; onReset: row.resetSetting() }
-    FieldBox {
+    TextBox {
         id: box
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         width: Math.min(240, row.width * 0.4)
