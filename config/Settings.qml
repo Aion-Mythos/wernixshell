@@ -106,6 +106,7 @@ Singleton {
             mode: "manual", on: false,                              // who turns it on: "manual" (then `on` counts) | "time" | "sunset" (the place is theme.latitude and longitude)
             from: "20:00", until: "07:00", temperature: 4500        // the hours for "time"; kelvin, lower is warmer
         },
+        saver: { dim: true, refresh: true, keys: true },               // while saving power on battery, see services/PowerSaver
         display: { monitors: {} },                                     // your resolution and scale per monitor name, see services/Displays
         sounds: { on: true, volume: 0.6, theme: "soft", devices: true, windows: true, shell: true, alerts: true },      // the shell's own sounds and what they are for, see services/Sounds
         capture: { sound: false },                                     // record what the computer plays along with the screen, see services/Capture

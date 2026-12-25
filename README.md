@@ -37,6 +37,7 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 - **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, and a colour
   picker.
 - **Night light**: warmer colours by hand, between two hours or from sunset to sunrise.
+- **Power saver**: in Saver on battery the screen dims, its refresh rate drops and the keyboard light goes off.
 - **pbd**, an optional power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,
   and has its own page in Settings. Its package replaces power-profiles-daemon.
 - **Desktop**: wallpapers (images with crossfade, videos), a poster clock, a mini music player (both draggable), a

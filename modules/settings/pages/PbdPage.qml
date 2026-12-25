@@ -4,6 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.components
+import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
@@ -59,6 +60,25 @@ PageBase {
         InfoRow { visible: Pbd.running; label: "Power mode"; value: Pbd.profile }
         InfoRow { visible: Pbd.timeLeft >= 0; label: "Time left"; subtext: "Down to where this battery really gives out."; value: Format.length(Pbd.timeLeft) }
         InfoRow { visible: Pbd.health >= 0; label: "Battery health"; value: Math.round(Pbd.health * 100) + "%" }
+    }
+
+    SectionHeader { text: "While saving power"; description: "When the power mode is Saver on battery. Plugging in puts everything back. This works without pbd too." }
+    RowGroup {
+        ToggleRow {
+            settingPath: "saver.dim"; settingId: "saver.dim"; text: "Dim the screen"; subtext: "Down to 40%."
+            checked: Settings.get("saver", "dim")
+            onToggled: v => Settings.set("saver", "dim", v)
+        }
+        ToggleRow {
+            settingPath: "saver.refresh"; settingId: "saver.refresh"; text: "Lower the refresh rate"; subtext: "Only on screens that offer a slower one."
+            checked: Settings.get("saver", "refresh")
+            onToggled: v => Settings.set("saver", "refresh", v)
+        }
+        ToggleRow {
+            settingPath: "saver.keys"; settingId: "saver.keys"; text: "Keyboard light off"; subtext: "Only on keyboards that have one."
+            checked: Settings.get("saver", "keys")
+            onToggled: v => Settings.set("saver", "keys", v)
+        }
     }
 
     SectionHeader { visible: page.installed; text: "Behaviour" }

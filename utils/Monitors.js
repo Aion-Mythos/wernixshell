@@ -16,6 +16,14 @@ function modes(m) {
     });
 }
 
+// The slowest refresh rate at the resolution in use, not below 40 Hz (slower looks broken); "" when there is none lower.
+function saverMode(m) {
+    const current = currentMode(m), size = current.split("@")[0] + "@";
+    const hz = mode => parseFloat(mode.split("@")[1]);
+    const low = m.availableModes.filter(x => x.startsWith(size) && hz(x) >= 40).sort((a, b) => hz(a) - hz(b))[0];
+    return low && hz(low) < hz(current) - 1 ? low : "";
+}
+
 // Hyprland only takes scales in steps of 1/120 that leave a whole number of pixels, and changes any other one.
 // The smallest result offered is 960 × 540, so Settings itself still fits; 100% is always there.
 function scales(width, height) {

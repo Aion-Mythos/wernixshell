@@ -63,7 +63,7 @@ ShellRoot {
     // Super + Shift + T (or whatever you bind): the Settings window. hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))
     GlobalShortcut { appid: "wernixshell"; name: "settings"; description: "Open the Settings window"; onPressed: SettingsState.toggle() }
 
-    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready]
+    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready, PowerSaver.active]
 
     // Variants creates one Bar per connected monitor and keeps them in sync on hotplug.
     Variants {

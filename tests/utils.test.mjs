@@ -465,3 +465,9 @@ const capped = PB.set(toml, "battery", "charge_stop_threshold", "80");
 ok(PB.get(capped, "battery", "charge_stop_threshold") === "80" && PB.set(capped, "battery", "charge_stop_threshold", null) === toml, "adds and removes a key");
 ok(PB.get(PB.set(toml, "profiles", "battery", '"power-saver"'), "profiles", "battery") === "power-saver" && PB.get(PB.set("", "suspend", "auto_suspend", "false"), "suspend", "auto_suspend") === "false", "changes a key, makes a missing table");
 console.log("ok pbd");
+
+const MO = await load("utils/Monitors.js", "saverMode");
+const panel = (refreshRate, ...availableModes) => ({ width: 1920, height: 1080, refreshRate, availableModes });
+ok(MO.saverMode(panel(144, "1920x1080@144.00Hz", "1920x1080@60.00Hz", "1920x1080@30.00Hz", "1280x720@48.00Hz")) === "1920x1080@60.00Hz", "slower rate, same size, not below 40 Hz");
+ok(MO.saverMode(panel(60, "1920x1080@60.00Hz")) === "" && MO.saverMode(panel(60, "1920x1080@60.00Hz", "1920x1080@59.94Hz")) === "", "nothing worth switching to");
+console.log("ok saver");
