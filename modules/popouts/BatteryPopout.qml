@@ -26,7 +26,10 @@ Column {
         return (h > 0 ? h + " h " : "") + m + " min";
     }
     Process { id: getProfile; command: ["busctl", "--system", "--json=short", "get-property", ...col.ppd]; running: true; stdout: StdioCollector { onStreamFinished: col.profile = text.trim() ? JSON.parse(text).data : "" } }
-    Process { id: setProfile }
+    // Once the mode changed, ask both again.
+    Process { id: setProfile; onExited: { getProfile.running = true; Pbd.refresh(); } }
+    // A picked mode stays until Automatic: only pbd has that, so without it the row is not there.
+    readonly property bool automatic: Pbd.running && !Pbd.manual
 
     Label { text: Math.round(col.pct * 100) + "%"; font.family: Theme.fontTitle; font.pixelSize: 64; lineHeight: 0.9
             color: col.low ? Theme.error : Theme.text }
@@ -39,11 +42,17 @@ Column {
     SolidBar { width: parent.width; value: col.pct; fill: col.low ? Theme.error : Theme.accent }
     Item { width: 1; height: 20 }
     Label { text: "Power mode"; height: 28; font.pixelSize: 15; font.weight: Font.DemiBold }
+    PopoutRow {
+        visible: Pbd.running
+        text: "Automatic"; checked: col.automatic; note: col.automatic ? "pbd chooses" : ""
+        onClicked: { setProfile.command = ["pbctl", "auto"]; setProfile.running = true; }
+    }
     Repeater {
         model: [{ value: "power-saver", label: "Saver" }, { value: "balanced", label: "Balanced" }, { value: "performance", label: "Performance" }]
         PopoutRow {
             required property var modelData
-            text: modelData.label; checked: col.profile === modelData.value
+            text: modelData.label; checked: !col.automatic && col.profile === modelData.value
+            note: col.automatic && col.profile === modelData.value ? "now" : ""
             onClicked: { col.profile = modelData.value; setProfile.command = ["busctl", "--system", "set-property", ...col.ppd, "s", modelData.value]; setProfile.running = true; }
         }
     }
