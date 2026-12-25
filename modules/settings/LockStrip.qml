@@ -29,7 +29,7 @@ Item {
                 }
             }
         }
-        Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 12
+        Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim
                 text: "A scaled copy of the real lock screen. Nothing here locks or unlocks anything." }
     }
 }

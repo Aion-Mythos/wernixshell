@@ -33,7 +33,7 @@ Item {
     Row {
         id: head
         width: parent.width; spacing: 12
-        Label { anchors.verticalCenter: parent.verticalCenter; text: picker.cropSource === "" ? "Choose your picture" : "Crop your picture"; font.pixelSize: 22; font.weight: Font.DemiBold; width: 220 }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: picker.cropSource === "" ? "Choose your picture" : "Crop your picture"; font.family: Theme.fontTitle; font.pixelSize: 18; width: 220 }
         Pill { implicitHeight: 32; padding: 7; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh      // up one folder
             Icon { text: "arrow_upward"; size: 18 }
             onClicked: { picker.go(picker.dir.replace(/\/[^\/]+\/?$/, "") || "/") } }
@@ -45,7 +45,7 @@ Item {
             onAccepted: t => { if (t.trim() !== "") picker.dir = t.trim().replace(/^~/, Paths.home); }
         }
         Pill { width: 90; implicitHeight: 32; anchors.verticalCenter: parent.verticalCenter; color: Theme.surfaceHigh
-            Label { text: "Remove" }
+            Label { text: "Remove"; font.weight: Font.DemiBold }
             onClicked: { Quickshell.execDetached(["rm", "-f", Paths.home + "/.face"]); picker.done(); } }
     }
 
@@ -99,7 +99,7 @@ Item {
                 TapHandler { onTapped: { if (fileIsDir) picker.go(filePath); else picker.choose(filePath); } }
             }
         }
-        Label { anchors.centerIn: parent; visible: files.count === 0; color: Theme.textDim; font.pixelSize: 15
+        Label { anchors.centerIn: parent; visible: files.count === 0; color: Theme.textDim
                 text: "No pictures in this folder. Type another folder above and press Enter." }
     }
 
@@ -148,7 +148,7 @@ Item {
         }
         Column {
             x: 340; width: parent.width - 340; spacing: 18
-            Label { width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; font.pixelSize: 15
+            Label { width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim
                     text: "Drag the picture to move it. Zoom with the slider or the mouse wheel. Only the part inside the hexagon is kept." }
             Row { spacing: 12; width: parent.width
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "zoom_out"; size: 22; color: Theme.textDim }
@@ -156,10 +156,10 @@ Item {
                 Icon { anchors.verticalCenter: parent.verticalCenter; text: "zoom_in"; size: 22; color: Theme.textDim } }
             Row { spacing: 10
                 Pill { padding: 18; implicitHeight: 44; color: Theme.accent; ink: Theme.textOnAccent
-                    Label { text: "Use picture"; color: Theme.textOnAccent; font.pixelSize: 15 }
+                    Label { text: "Use picture"; color: Theme.textOnAccent; font.weight: Font.DemiBold }
                     onClicked: picker.saveCrop() }
                 Pill { padding: 18; implicitHeight: 44; color: Theme.surfaceHigh
-                    Label { text: "Back"; font.pixelSize: 15 }
+                    Label { text: "Back"; font.weight: Font.DemiBold }
                     onClicked: picker.cropSource = "" } }
         }
     }
