@@ -1,8 +1,9 @@
 [Unit]
 Description=Battery-aware power profiles daemon
 Documentation=https://github.com/Aion-Mythos/wernixshell
-# pbd replaces these; systemd stops them when pbd starts.
-Conflicts=power-profiles-daemon.service tlp.service auto-cpufreq.service
+# pbd replaces these; systemd stops them when pbd starts. (power-profiles-daemon is pbd's own
+# alias below; the package conflicts with the real one.)
+Conflicts=tlp.service auto-cpufreq.service
 After=dbus.service
 
 [Service]

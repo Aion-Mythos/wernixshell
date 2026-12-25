@@ -20,6 +20,8 @@ trait Systemd {
 #[proxy(interface = "org.freedesktop.systemd1.Unit", default_service = "org.freedesktop.systemd1")]
 trait Unit {
     #[zbus(property)]
+    fn id(&self) -> zbus::Result<String>;
+    #[zbus(property)]
     fn active_state(&self) -> zbus::Result<String>;
 }
 
@@ -31,13 +33,19 @@ pub async fn active_units(conn: &Connection) -> Vec<&'static str> {
         // GetUnit fails for units that are not loaded: not running.
         let Ok(path) = sd.get_unit(unit).await else { continue };
         let Ok(u) = UnitProxy::builder(conn).path(path).build().await else { continue };
-        if let Ok(state) = u.active_state().await
-            && matches!(state.as_str(), "active" | "activating" | "reloading")
+        if let (Ok(id), Ok(state)) = (u.id().await, u.active_state().await)
+            && is_running(unit, &id, &state)
         {
             found.push(*unit);
         }
     }
     found
+}
+
+/// pbd.service is an alias of power-profiles-daemon.service, so asking for that
+/// name can return pbd itself: only a unit that really has the name counts.
+fn is_running(unit: &str, id: &str, state: &str) -> bool {
+    id == unit && matches!(state, "active" | "activating" | "reloading")
 }
 
 /// Processes whose name matches a conflicting daemon (works without systemd).
@@ -55,7 +63,8 @@ pub fn running_processes(proc_root: &std::path::Path) -> Vec<&'static str> {
         let cmd = String::from_utf8_lossy(&cmdline).replace('\0', " ");
         for (_, prog) in CONFLICTS {
             let hit = comm.trim() == *prog
-                || (*prog != "tlp" && cmd.split(' ').any(|a| a.rsplit('/').next() == Some(prog)));
+                // The program or a script an interpreter runs, not any later argument (`systemctl stop <name>`).
+                || (*prog != "tlp" && cmd.split(' ').take(2).any(|a| a.rsplit('/').next() == Some(prog)));
             if hit && !found.contains(prog) {
                 found.push(*prog);
             }
@@ -84,6 +93,23 @@ mod tests {
         let mut f = running_processes(dir.path());
         f.sort();
         assert_eq!(f, vec!["auto-cpufreq", "power-profiles-daemon"]);
+    }
+
+    #[test]
+    fn a_name_in_the_arguments_is_not_that_daemon() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir(dir.path().join("7")).unwrap();
+        std::fs::write(dir.path().join("7/comm"), "sudo\n").unwrap();
+        std::fs::write(dir.path().join("7/cmdline"), b"sudo\0systemctl\0disable\0power-profiles-daemon\0").unwrap();
+        assert!(running_processes(dir.path()).is_empty());
+    }
+
+    #[test]
+    fn our_own_alias_is_not_a_conflict() {
+        let ppd = "power-profiles-daemon.service";
+        assert!(!is_running(ppd, "pbd.service", "activating"));
+        assert!(is_running(ppd, ppd, "active"));
+        assert!(!is_running(ppd, ppd, "inactive"));
     }
 
     #[test]
