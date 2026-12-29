@@ -24,6 +24,7 @@ import qs.modules.session
 import qs.modules.capture
 import qs.modules.overview
 import qs.modules.keybinds
+import qs.modules.dock
 import qs.services
 
 ShellRoot {
@@ -56,6 +57,7 @@ ShellRoot {
     Center {}
     Corners {}
     CornerButton {}
+    Dock {}
 
     // Singletons load lazily; referencing them here starts them at boot: the bundled fonts, the notification server,
     // the theme list, the part that applies the theme to other programs (which must run to follow theme changes) and

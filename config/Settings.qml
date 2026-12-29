@@ -116,6 +116,7 @@ Singleton {
             side: "auto", lyrics: true,                             // beside the time: "auto" (music, else weather) | "weather" | "graphs" | "programs" | "apps" | "none"
             next: true, figures: true, waves: true, user: true      // what is next today, the four figures, hexagons that move with the music, user profile
         },
+        dock: { on: true, pins: null },                             // the dock at the bottom; pins are app ids, null = not chosen yet
         bar: {
             height: 52, style: "rail", position: "left",          // bar height in pixels; the contents scale with it
             appIcons: true,                                         // the icons of the open apps on the workspaces, instead of dots
@@ -234,6 +235,10 @@ Singleton {
         readonly property bool corners: root.get("bar", "corners")
         readonly property bool topButton: root.get("bar", "topButton")
     }
+    readonly property QtObject dock: QtObject {
+        readonly property bool on: root.get("dock", "on")
+        readonly property var pins: root.get("dock", "pins")
+    }
     readonly property QtObject fonts: QtObject {
         // The old short name "CaskaydiaCove NF" still works: it is the same family as the bundled "CaskaydiaCove Nerd Font".
         function family(name) { return name === "CaskaydiaCove NF" ? "CaskaydiaCove Nerd Font" : name; }
@@ -331,7 +336,7 @@ Singleton {
     // mode, the tint sun in Theme Center, which has its own toast) are not remembered.
     property var lastChange: null                // { group, keys, before: { key: oldValue }, time }
     property bool undoing: false
-    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "display.monitors", "theme.mode", "theme.themeVariant"]
+    readonly property var untracked: ["desktop.clockX", "desktop.clockY", "desktop.playerX", "desktop.playerY", "display.monitors", "theme.mode", "theme.themeVariant", "dock.pins"]
     function defaultOf(group, key) { return defaults[group]?.[key]; }
     function isDefault(group, key) { return JSON.stringify(get(group, key)) === JSON.stringify(defaultOf(group, key)); }
     function reset(group, key) { setMany(group, { [key]: undefined }); }       // an undefined value is left out of the file: the default applies

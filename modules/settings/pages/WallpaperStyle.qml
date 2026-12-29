@@ -34,7 +34,7 @@ PageBase {
 
     RowGroup {
         NavRow { label: "Wallpapers"; subtext: "Pictures and videos"; page: "pages/Wallpapers.qml" }
-        NavRow { label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
+        NavRow { label: "Desktop"; subtext: "Dock, clock, player, visualiser"; page: "pages/DesktopPage.qml" }
         NavRow { label: "Bar"; subtext: "Position, style, size"; page: "pages/BarPage.qml" }
         NavRow { label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }
     }

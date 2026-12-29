@@ -71,6 +71,7 @@ Singleton {
         { id: "desk.playerPos",  page: "WallpaperStyle", sub: "pages/DesktopPage.qml", title: "Player position", description: "Which corner the mini player sits in", keywords: "widget music" },
         { id: "wall.visualiser", page: "WallpaperStyle", sub: "pages/DesktopPage.qml", title: "Music visualiser", description: "Bars on the desktop that move with the music", keywords: "cava audio spectrum" },
         { id: "desk.clock", page: "WallpaperStyle", sub: "pages/DesktopPage.qml", title: "Desktop clock", description: "A clock on the wallpaper", keywords: "widget time desktop" },
+        { id: "desk.dock", page: "WallpaperStyle", sub: "pages/DesktopPage.qml", title: "Dock", description: "Pinned and running apps at the bottom edge of the screen", keywords: "taskbar apps launcher pin" },
         { id: "pow.autolock", page: "Power", title: "Lock when idle", description: "Lock after no input", keywords: "auto lock screen idle" },
         { id: "bar.position", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar position", description: "Which screen edge the bar is on", keywords: "bar panel move" },
         { id: "bar.style", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar style", description: "Rail, frame, blocks, blade or slate", keywords: "bar panel rail frame border blocks" },

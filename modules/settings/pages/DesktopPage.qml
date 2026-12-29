@@ -1,4 +1,4 @@
-// Desktop: the desktop clock (position, style, size, colour, font) and the music visualiser.
+// Desktop: the dock, the desktop clock (position, style, size, colour, font) and the music visualiser.
 import QtQuick
 import qs.components
 import qs.config
@@ -23,6 +23,17 @@ PageBase {
             Item { width: 1920; height: 1080; scale: frame.width / 1920; transformOrigin: Item.TopLeft; enabled: false
                    DesktopClock {} }
             CutCorners {}
+        }
+    }
+
+    SectionHeader { text: "Dock" }
+    RowGroup {
+        ToggleRow {
+            settingPath: "dock.on"
+            settingId: "desk.dock"
+            text: "Dock"; subtext: "Touch the bottom edge to show it. Right click an app to pin it. Off while the bar is at the bottom."
+            checked: Settings.dock.on
+            onToggled: v => Settings.set("dock", "on", v)
         }
     }
 
