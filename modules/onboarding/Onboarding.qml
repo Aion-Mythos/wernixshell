@@ -1,4 +1,4 @@
-// The first-run wizard: a small window with six steps (welcome, theme, wallpaper, clock, bar, done), listed on an accent
+// The first-run wizard: a small window with steps (welcome, layout, theme, wallpaper, clock, bar, done), listed on an accent
 // rail like the Settings window's. It opens by itself the first time the shell runs (a flag file in the state folder, see
 // services/OnboardingState.qml), and again from Settings > About > Welcome tour. Every choice is applied at once, so you
 // see it on your desktop as you go; Skip leaves everything as it is.
@@ -8,6 +8,7 @@ import qs.components
 import qs.config
 import qs.modules.settings
 import qs.services
+import "../../utils/Layout.js" as Layout
 
 FloatingWindow {
     id: win
@@ -17,14 +18,15 @@ FloatingWindow {
     implicitWidth: 900; implicitHeight: 640
     color: Theme.panel
 
-    readonly property var steps: [
+    readonly property var steps: Layout.steps([
         { title: "Welcome", file: "StepWelcome" },
+        { title: "Layout", file: "StepLayout" },
         { title: "Colour theme", file: "StepTheme" },
         { title: "Wallpaper", file: "StepWallpaper" },
         { title: "Clock", file: "StepClock" },
         { title: "Bar", file: "StepBar" },
         { title: "All done", file: "StepDone" }
-    ]
+    ], Settings.shell.layout)
     readonly property int last: steps.length - 1
     readonly property int step: OnboardingState.step
     readonly property bool middle: step > 0 && step < last      // the first and last steps have their own big title

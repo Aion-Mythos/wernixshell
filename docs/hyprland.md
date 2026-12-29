@@ -14,6 +14,15 @@ end)
 The shell must be reachable by name: clone it to `~/.config/quickshell/wernixshell` (or link it there). The Arch package
 (`packaging/PKGBUILD`) installs it as a system config, so `qs -c wernixshell` works without a link.
 
+## Layouts
+
+The shell has two: Ricer's Dream (the rail) and Beginner Friendly (a taskbar and Start menu). Switch in Settings >
+Wallpaper & style > Layout. If the taskbar ever fails to show, this puts the rail back:
+
+```bash
+qs -c wernixshell ipc call settings set shell layout ricer
+```
+
 ## Keybinds
 
 The shell offers these global shortcuts. Bind them wherever you like:

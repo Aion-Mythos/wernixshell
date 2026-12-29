@@ -4,6 +4,14 @@ The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshe
 
 ![Wernix Shell screenshot](docs/screenshot.png)
 
+It has two layouts, picked in the welcome tour or in Settings > Wallpaper & style > Layout:
+
+- **Ricer's Dream** (the default): the rail, the drawer and every option described below.
+- **Beginner Friendly**: a taskbar at the bottom with a Start menu, pinned and running apps, quick settings and
+  notifications beside the clock, and a settings window that starts from large category tiles.
+
+The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen, wallpapers and the other tools work in both.
+
 - **Rail and drawer**: the bar is a solid strip in your accent colour on the left edge, with the workspaces as hexagons and
   the time large in the middle. Every panel slides out of it as one full-height drawer. The rail also fits the right, top
   or bottom edge, and six other bar styles are in Settings. Optional extras: app icons on the workspaces, the song that is

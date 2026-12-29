@@ -11,7 +11,7 @@ Item {
         WernixMark { size: 120; spinning: true }
         Label { width: parent.width; wrapMode: Text.WordWrap; text: "Welcome to Wernix"; font.family: Theme.fontTitle; font.pixelSize: 44 }
         Label { width: parent.width; wrapMode: Text.WordWrap
-                text: "Four quick choices: theme, wallpaper, clock and bar. It takes a minute, and everything can be changed later in Settings."
+                text: "A few quick choices: layout, colours, wallpaper and clock. It takes a minute, and everything can be changed later in Settings."
                 color: Theme.textDim; font.pixelSize: 15 }
     }
 }

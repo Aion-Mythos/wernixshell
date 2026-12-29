@@ -38,3 +38,6 @@ function visible(entries, layout) {
     return entries.filter(e => beginner ? e.sub !== "pages/BarPage.qml" && e.sub !== "pages/DockPage.qml" && e.id !== "bar.topButton"
                                         : !e.id.startsWith("beginner."));
 }
+
+// The welcome tour: the bar step styles the rail, which the taskbar layout does not have.
+function steps(all, layout) { return current(layout) === "beginner" ? all.filter(s => s.file !== "StepBar") : all; }
