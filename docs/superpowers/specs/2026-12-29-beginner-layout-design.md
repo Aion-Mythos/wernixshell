@@ -1,6 +1,6 @@
 # Beginner Friendly layout: design
 
-Date: 2026-12-29. Status: waiting for approval.
+Date: 2026-12-29. Status: approved.
 
 ## Intent
 
