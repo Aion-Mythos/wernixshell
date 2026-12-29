@@ -12,13 +12,13 @@ Item {
         anchors.fill: parent
         topLeft: 7; bottomRight: 7
         fill: sw.checked ? Theme.accent : Theme.surfaceTop
-        Behavior on fill { ColorAnimation { duration: Theme.dur(120) } }
+        Behavior on fill { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
     }
     Hex {
         size: 20; anchors.verticalCenter: parent.verticalCenter
         x: sw.checked ? parent.width - width - 4 : 4
         fill: sw.checked ? Theme.textOnAccent : Theme.textDim
-        Behavior on x { NumberAnimation { duration: Theme.dur(120); easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
     }
     MouseArea { anchors.fill: parent; onClicked: sw.toggled(!sw.checked) }
 }

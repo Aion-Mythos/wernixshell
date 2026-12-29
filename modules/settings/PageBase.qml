@@ -28,7 +28,7 @@ Item {
     Rectangle {      // a hairline under the header once content scrolls beneath it
         y: flick.y - 1; width: parent.width; height: 1; color: Theme.outline
         opacity: flick.contentY > 2 ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
     }
 
     Item { id: stickyBox; x: page.columnX; y: header.height; width: page.columnWidth; height: page.stickyHeight; visible: page.stickyHeight > 0 }
@@ -57,7 +57,7 @@ Item {
         scrollAnim.to = Math.max(0, Math.min(max, flick.contentY + dy));
         scrollAnim.restart();
     }
-    NumberAnimation { id: scrollAnim; target: flick; property: "contentY"; duration: Theme.dur(140); easing.type: Easing.OutCubic }
+    NumberAnimation { id: scrollAnim; target: flick; property: "contentY"; duration: Theme.dur(140); easing.type: Theme.ease }
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "Down"; onActivated: page.scrollBy(90) }
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "Up"; onActivated: page.scrollBy(-90) }
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "PgDown"; onActivated: page.scrollBy(flick.height * 0.85) }
@@ -84,6 +84,6 @@ Item {
         y: flick.y + flick.contentY * flick.height / flick.contentHeight
         height: flick.height * flick.height / flick.contentHeight
         color: Qt.alpha(Theme.text, flick.moving ? 0.35 : 0.15)
-        Behavior on color { ColorAnimation { duration: Theme.dur(200) } }
+        Behavior on color { ColorAnimation { duration: Theme.dur(200); easing.type: Theme.ease } }
     }
 }

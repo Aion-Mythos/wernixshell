@@ -11,7 +11,7 @@ FocusScope {
     readonly property bool lyrical: song.wantLyrics && height > 480 && ((song.lines?.length ?? 0) > 0 || song.status === "loading")      // its place is kept while they are looked up
     Component.onCompleted: Qt.callLater(() => controls.focusPlay())          // Space plays and pauses at once
 
-    CutCover { id: cover; width: Math.min(parent.width, (parent.height - 216) * (view.lyrical ? 0.55 : 1)); height: width; Behavior on width { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
+    CutCover { id: cover; width: Math.min(parent.width, (parent.height - 216) * (view.lyrical ? 0.55 : 1)); height: width; Behavior on width { NumberAnimation { duration: Theme.dur(300); easing.type: Theme.ease } }
                cut: width / 7; source: view.song.cover }
     Column {
         id: words

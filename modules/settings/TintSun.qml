@@ -30,7 +30,7 @@ Item {
     Rectangle {      // hover wash
         anchors.fill: parent
         color: Qt.alpha(Theme.text, hover.hovered ? 0.08 : 0)
-        Behavior on color { ColorAnimation { duration: Theme.dur(140) } }
+        Behavior on color { ColorAnimation { duration: Theme.dur(140); easing.type: Theme.ease } }
     }
     Icon {
         id: glyph
@@ -38,8 +38,8 @@ Item {
         text: "sunny"; size: 16
         // faint at rest (a touch warmer once Tinted is on), clearer under the mouse
         color: hover.hovered ? Qt.alpha(Theme.text, 0.6) : sun.tinted ? Qt.alpha(Theme.c("warning"), 0.5) : Qt.alpha(Theme.text, 0.2)
-        Behavior on color { ColorAnimation { duration: Theme.dur(160) } }
-        NumberAnimation on rotation { id: spin; running: false; from: 0; to: 360; duration: Theme.dur(700); easing.type: Easing.OutCubic }
+        Behavior on color { ColorAnimation { duration: Theme.dur(160); easing.type: Theme.ease } }
+        NumberAnimation on rotation { id: spin; running: false; from: 0; to: 360; duration: Theme.dur(700); easing.type: Theme.ease }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: sun.toggle() }
@@ -50,7 +50,7 @@ Item {
     Rectangle {
         visible: opacity > 0
         opacity: sun.tipShown && hover.hovered ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(140) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(140); easing.type: Theme.ease } }
         anchors { right: parent.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
         width: tip.implicitWidth + 20; height: tip.implicitHeight + 12
         color: Theme.surfaceHigh

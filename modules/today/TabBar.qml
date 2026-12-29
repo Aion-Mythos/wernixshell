@@ -18,7 +18,7 @@ Item {
                 height: names.height
                 text: modelData; font.family: Theme.fontTitle; font.pixelSize: 28
                 color: TodayState.view === index ? Theme.text : Qt.alpha(Theme.textDim, over.hovered ? 1 : 0.55)
-                Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
+                Behavior on color { ColorAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
                 HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                 TapHandler { margin: 10; onTapped: TodayState.view = name.index }
             }

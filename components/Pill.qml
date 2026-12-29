@@ -27,7 +27,7 @@ Rectangle {
         anchors.fill: parent
         radius: parent.radius
         color: Qt.alpha(pill.ink, hover.hovered ? 0.1 : 0)
-        Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+        Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
     }
     HoverHandler { id: hover }
 

@@ -65,7 +65,7 @@ Item {
             Keys.onReturnPressed: row.opened()
             Keys.onEnterPressed: row.opened()
             Keys.onSpacePressed: row.opened()
-            Icon { anchors.centerIn: parent; text: "chevron_right"; size: 22; rotation: row.unfolded ? 90 : 0; Behavior on rotation { NumberAnimation { duration: Theme.dur(160) } } }
+            Icon { anchors.centerIn: parent; text: "chevron_right"; size: 22; rotation: row.unfolded ? 90 : 0; Behavior on rotation { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.ease } } }
             MouseArea { id: open; anchors.fill: parent; hoverEnabled: true; onClicked: row.opened() }
         }
     }

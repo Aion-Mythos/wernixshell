@@ -52,7 +52,7 @@ Item {
             return Math.max(12, Math.min(want, layer.height - vh - 12));
         }
         opacity: layer.menu !== null ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
 
         Flickable {
             id: scroller
@@ -82,7 +82,7 @@ Item {
                     width: list.width; height: 36
                     // The keyboard's and the pointer's option is washed, the chosen one solid.
                     color: on ? Theme.accent : hover.hovered || layer.hot === index ? Qt.alpha(Theme.text, 0.10) : "transparent"
-                    Behavior on color { ColorAnimation { duration: Theme.dur(100) } }
+                    Behavior on color { ColorAnimation { duration: Theme.dur(100); easing.type: Theme.ease } }
                     Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: option.modelData.label
                             width: parent.width - 48; elide: Text.ElideRight; color: option.on ? Theme.textOnAccent : Theme.text; font.weight: option.on ? Font.Bold : Font.Normal }
                     Rectangle { visible: option.on && layer.hot === option.index; anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 } height: 2; color: Theme.textOnAccent }

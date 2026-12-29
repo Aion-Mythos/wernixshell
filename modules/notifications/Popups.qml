@@ -59,7 +59,7 @@ Variants {
                     onWantedChanged: out = wanted ? 1 : 0
                     onOutChanged: if (out === 0 && ready && !wanted) Qt.callLater(win.drop, modelData.id)
                     enabled: wanted
-                    Behavior on out { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutQuint } }
+                    Behavior on out { NumberAnimation { duration: Theme.dur(300); easing.type: Theme.ease } }
                     transform: Translate { x: (win.right ? 1 : -1) * card.width * (1 - card.out) }
                     rec: modelData; popup: true; mirrored: win.right; width: stack.width
                 }

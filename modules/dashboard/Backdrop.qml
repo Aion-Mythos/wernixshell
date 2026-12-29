@@ -69,7 +69,7 @@ Item {
                 id: lit
                 function light(at) { x = at.x - width / 2; y = at.y - height / 2; fade.restart(); }
                 size: comb.cell - 6; fill: Theme.accent; opacity: 0
-                NumberAnimation { id: fade; target: lit; property: "opacity"; from: 0.28; to: 0; duration: Theme.dur(1400); easing.type: Easing.OutQuad }
+                NumberAnimation { id: fade; target: lit; property: "opacity"; from: 0.28; to: 0; duration: Theme.dur(1400); easing.type: Theme.ease }
             }
         }
     }
@@ -81,7 +81,7 @@ Item {
         readonly property int rows: 8
         anchors.bottom: parent.bottom
         opacity: on ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(400) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(400); easing.type: Theme.ease } }
         CavaFeed { id: feed; bars: 64; active: waves.on }
         Repeater {
             model: waves.on ? feed.bars : 0

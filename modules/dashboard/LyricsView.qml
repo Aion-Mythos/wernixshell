@@ -34,7 +34,7 @@ Item {
             opacity: sung ? 1 : away < 2 ? 0.85 : away < 4 ? 0.55 : 0.35
             HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: view.picked(modelData.time) }
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(200) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(200); easing.type: Theme.ease } }
         }
     }
     Label { y: 12; visible: view.loading; text: "Looking for lyrics…"; color: Theme.textDim; font.pixelSize: 15 }

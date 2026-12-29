@@ -21,7 +21,7 @@ ListView {
     model: items
 
     // Glide instead of jump: keyboard moves and wheel notches scroll smoothly.
-    NumberAnimation { id: glide; target: view; property: "contentY"; duration: Theme.dur(150); easing.type: Easing.OutCubic }
+    NumberAnimation { id: glide; target: view; property: "contentY"; duration: Theme.dur(150); easing.type: Theme.ease }
     function glideTo(y) {
         const max = Math.max(0, contentHeight - height) + originY;
         glide.stop();

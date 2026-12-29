@@ -34,7 +34,7 @@ Scope {
                 id: card
                 // Beside a vertical bar the card hangs from the side, level with the clicked item.
                 property real shown: PopoutState.current !== "" ? 1 : 0
-                Behavior on shown { NumberAnimation { duration: Theme.dur(240); easing.type: Easing.OutQuint } }
+                Behavior on shown { NumberAnimation { duration: Theme.dur(240); easing.type: Theme.ease } }
                 x: Theme.barVertical ? (Theme.barPosition === "left" ? -width * (1 - shown) : win.width - width * shown)
                                      : Math.max(8, Math.min(win.width - width - 8, PopoutState.anchorX - width / 2))
                 y: Theme.barVertical ? Math.max(8, Math.min(win.height - height - 8, PopoutState.anchorY - Theme.barTop - height / 2))

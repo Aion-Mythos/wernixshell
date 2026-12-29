@@ -41,7 +41,7 @@ Rectangle {
         color: tile.flashing ? Qt.alpha(Theme.accent, 0.22)
              : tile.interactive && tap.pressed ? Qt.alpha(Theme.text, 0.12)
              : tile.interactive && hover.hovered ? Qt.alpha(Theme.text, 0.07) : "transparent"
-        Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+        Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
     }
     Rectangle { visible: tile.flashing; width: 4; height: parent.height; color: Theme.accent }
     Rectangle {      // the hairline between rows

@@ -81,7 +81,8 @@ Singleton {
 
     // Animation lengths follow the animation settings: `dur(150)` is 150 ms at normal speed, shorter when you pick a
     // faster speed, and 0 (no animation) when animations are turned off.
-    function dur(ms) { return Settings.appearance.animations ? Math.round(ms / Settings.appearance.animationSpeed) : 0; }
+    function dur(ms) { return Settings.appearance.animations ? Math.round(ms * 1.25 / Settings.appearance.animationSpeed) : 0; }
+    readonly property int ease: Easing.InOutSine      // calm: every transition eases in and out the same way
 
     // One typeface for all text (Label.qml sets it); size, weight and colour show what matters. Text sizes come from one
     // short list, checked by tests/typography.test.mjs. The files are loaded by services/BundledFonts.qml.

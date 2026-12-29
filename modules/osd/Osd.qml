@@ -66,7 +66,7 @@ Scope {
             CutShape {
                 id: sheet
                 property real shown: win.open ? 1 : 0
-                Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
+                Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Theme.ease } }
                 width: win.width; height: win.height
                 x: (root.rightEdge ? 1 : -1) * width * (1 - shown)
                 fill: Theme.panel

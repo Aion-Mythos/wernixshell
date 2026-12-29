@@ -66,7 +66,7 @@ Scope {
                 // A shape made before the window is on the screen is sometimes never painted, so it waits for it.
                 Loader {
                     property real shown: win.open ? 1 : 0
-                    Behavior on shown { NumberAnimation { duration: Theme.dur(220) } }
+                    Behavior on shown { NumberAnimation { duration: Theme.dur(220); easing.type: Theme.ease } }
                     anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: -win.height * (1 - shown) }
                     width: win.wide + 40; height: win.height
                     visible: shown > 0

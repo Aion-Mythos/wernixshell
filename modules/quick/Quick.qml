@@ -74,7 +74,7 @@ Scope {
             QuickTongue {
                 id: tongue
                 property real shown: QuickState.open ? 1 : 0
-                Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
+                Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Theme.ease } }
                 maxWidth: win.width - 48
                 x: Math.round((win.width - width + Theme.barRight - Theme.barLeft) / 2)      // the middle of the screen, not of the room beside the bar
                 y: -height * (1 - shown)

@@ -41,7 +41,7 @@ Scope {
                 y: header.height + 20; width: parent.width; height: parent.height - y
                 source: ["TodayTab.qml", "WorkTab.qml"][TodayState.view]
                 onLoaded: fade.restart()
-                NumberAnimation { id: fade; target: views; property: "opacity"; from: 0; to: 1; duration: Theme.dur(200); easing.type: Easing.OutCubic }
+                NumberAnimation { id: fade; target: views; property: "opacity"; from: 0; to: 1; duration: Theme.dur(200); easing.type: Theme.ease }
             }
         }
     }

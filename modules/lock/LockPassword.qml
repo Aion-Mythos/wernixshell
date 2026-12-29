@@ -33,10 +33,10 @@ Item {
         width: parent.width; height: 52 * pw.s
         transform: Translate { id: shiftX }
         SequentialAnimation { id: shakeAnim                                    // a wrong password shakes the field
-            NumberAnimation { target: shiftX; property: "x"; to: 16 * pw.s; duration: Theme.dur(70) }
-            NumberAnimation { target: shiftX; property: "x"; to: -14 * pw.s; duration: Theme.dur(90) }
-            NumberAnimation { target: shiftX; property: "x"; to: 8 * pw.s; duration: Theme.dur(80) }
-            NumberAnimation { target: shiftX; property: "x"; to: 0; duration: Theme.dur(70) } }
+            NumberAnimation { target: shiftX; property: "x"; to: 16 * pw.s; duration: Theme.dur(70); easing.type: Theme.ease }
+            NumberAnimation { target: shiftX; property: "x"; to: -14 * pw.s; duration: Theme.dur(90); easing.type: Theme.ease }
+            NumberAnimation { target: shiftX; property: "x"; to: 8 * pw.s; duration: Theme.dur(80); easing.type: Theme.ease }
+            NumberAnimation { target: shiftX; property: "x"; to: 0; duration: Theme.dur(70); easing.type: Theme.ease } }
 
         // pill: the box
         CutShape {
@@ -45,7 +45,7 @@ Item {
             anchors.centerIn: parent
             height: 52 * pw.s; topRight: 16 * pw.s; bottomLeft: topRight
             width: (pw.count > 0 || pw.checking ? 360 : 300) * pw.s
-            Behavior on width { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutBack } }
+            Behavior on width { NumberAnimation { duration: Theme.dur(300); easing.type: Theme.ease } }
             fill: Theme.surfaceHigh; lineWidth: 2; line: pw.notice !== "" ? Theme.error : "transparent"
             Hex { anchors { left: parent.left; leftMargin: 16 * pw.s; verticalCenter: parent.verticalCenter }
                   size: 18 * pw.s; fill: "transparent"; line: pw.checking ? Theme.accent : Qt.alpha(Theme.text, 0.6); lineWidth: 2
@@ -63,7 +63,7 @@ Item {
             anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 4 * pw.s }
             width: 340 * pw.s; height: Math.max(2, 2 * pw.s); radius: height / 2
             color: pw.notice !== "" ? Theme.error : pw.count > 0 || pw.checking ? Theme.accent : Qt.alpha(Theme.text, 0.35)
-            Behavior on color { ColorAnimation { duration: Theme.dur(200) } }
+            Behavior on color { ColorAnimation { duration: Theme.dur(200); easing.type: Theme.ease } }
         }
 
         // the hint, the checking spinner and the typed characters: placed per style
@@ -79,7 +79,7 @@ Item {
             spacing: 5 * pw.s
             Repeater { model: pw.count
                        Hex { size: (pw.style === "dots" ? 18 : 14) * pw.s; scale: 0; Component.onCompleted: scale = 1
-                             Behavior on scale { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutBack } } } }
+                             Behavior on scale { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.ease } } } }
         }
         Hex { visible: pw.style === "dots" && pw.checking                                // dots style: a turning hexagon while checking
               anchors { horizontalCenter: parent.horizontalCenter; top: parent.bottom; topMargin: 2 * pw.s }

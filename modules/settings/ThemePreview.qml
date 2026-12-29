@@ -8,7 +8,7 @@ Rectangle {
     id: mock
     height: 190
     color: Theme.c("surfaceContainerLowest")             // the "desktop" behind everything
-    Behavior on color { ColorAnimation { duration: Theme.dur(200) } }
+    Behavior on color { ColorAnimation { duration: Theme.dur(200); easing.type: Theme.ease } }
 
     Rectangle {                                          // the rail
         id: rail

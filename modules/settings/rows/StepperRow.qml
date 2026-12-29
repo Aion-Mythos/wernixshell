@@ -37,7 +37,7 @@ ConnectedRect {
                     visible: part.modelData !== 0
                     color: tap.pressed || hover.hovered ? Theme.accent : Theme.surfaceTop
                     opacity: (part.modelData < 0 ? row.value > row.from : row.value < row.to) ? 1 : 0.4
-                    Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+                    Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
                     Icon { anchors.centerIn: parent; text: part.modelData < 0 ? "remove" : "add"; size: 18; color: tap.pressed || hover.hovered ? Theme.textOnAccent : Theme.text }
                 }
                 FocusRing { active: part.activeFocus; inset: -2 }

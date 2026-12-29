@@ -16,7 +16,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Qt.alpha(Theme.text, hover.hovered ? 0.10 : 0)
-        Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+        Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
     }
     Icon {
         anchors.centerIn: parent; text: "restart_alt"; size: 16

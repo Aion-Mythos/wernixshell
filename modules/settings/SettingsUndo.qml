@@ -20,8 +20,8 @@ Rectangle {
     color: "transparent"
     opacity: shown ? 1 : 0; visible: opacity > 0.01
     y: shown ? 0 : 14
-    Behavior on opacity { NumberAnimation { duration: Theme.dur(160) } }
-    Behavior on y { NumberAnimation { duration: Theme.dur(200); easing.type: Easing.OutCubic } }
+    Behavior on opacity { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.ease } }
+    Behavior on y { NumberAnimation { duration: Theme.dur(200); easing.type: Theme.ease } }
 
     CutShape { anchors.fill: parent; bottomRight: 16; topLeft: 16; fill: Theme.text }
 

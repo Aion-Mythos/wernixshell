@@ -108,7 +108,7 @@ Scope {
                 id: view
                 anchors.fill: parent
                 opacity: win.shown ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
+                Behavior on opacity { NumberAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
                 function step(d) { win.selected = Math.max(0, Math.min(win.workspaces.length - 1, win.selected + d)); }
                 Keys.onPressed: event => {
                     const key = event.key;

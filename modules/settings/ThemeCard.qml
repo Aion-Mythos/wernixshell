@@ -21,7 +21,7 @@ Item {
         id: tile
         width: parent.width; height: Math.round(width * 0.6)
         color: "#" + card.swatch[0]            // the theme's own background colour
-        Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
+        Behavior on color { ColorAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
 
         // The accent strip along the bottom: primary, secondary, tertiary and a surface tone.
         Row {
@@ -33,14 +33,14 @@ Item {
                     required property int modelData
                     width: (tile.width - 20) / 4; height: 14
                     color: "#" + card.swatch[modelData]
-                    Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
+                    Behavior on color { ColorAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
                 }
             }
         }
         Rectangle {   // hover wash
             anchors.fill: parent
             color: Qt.alpha(Theme.text, hover.hovered ? 0.06 : 0)
-            Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+            Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
         }
         Rectangle {   // outline for the applied theme
             anchors.fill: parent; color: "transparent"
@@ -52,7 +52,7 @@ Item {
             anchors { top: parent.top; right: parent.right; margins: 8 }
             spacing: 4
             opacity: hover.hovered || actionHover.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
             HoverHandler { id: actionHover }
             Repeater {
                 model: [
@@ -99,7 +99,7 @@ Item {
                 readonly property bool on: card.active && modelData.id === Settings.theme.flavour
                 width: chipLabel.implicitWidth + 16; height: 24
                 color: on ? Theme.accent : Theme.surfaceHigh
-                Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+                Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
                 Label { id: chipLabel; anchors.centerIn: parent; text: modelData.label; font.pixelSize: 11
                         color: parent.on ? Theme.textOnAccent : Theme.textDim }
                 HoverHandler { onHoveredChanged: card.hoverId = hovered ? modelData.id : "" }

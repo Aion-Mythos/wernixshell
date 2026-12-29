@@ -42,8 +42,8 @@ Item {
     readonly property real listHeight: items.length === 0 ? rowHeight : Math.min(rows, items.length) * rowHeight
     height: field.height + (expanded ? listHeight + pad * 2 : 0)
     width: Math.min(expanded ? 680 : 380, maxWidth)
-    Behavior on width { NumberAnimation { duration: Theme.dur(240); easing.type: Easing.OutQuint } }
-    Behavior on height { NumberAnimation { duration: Theme.dur(240); easing.type: Easing.OutQuint } }
+    Behavior on width { NumberAnimation { duration: Theme.dur(240); easing.type: Theme.ease } }
+    Behavior on height { NumberAnimation { duration: Theme.dur(240); easing.type: Theme.ease } }
 
     CutShape {
         anchors.fill: parent; fill: Theme.panel
@@ -71,7 +71,7 @@ Item {
         width: parent.width; height: Math.max(0, parent.height - field.height)
         opacity: tongue.expanded ? 1 : 0
         clip: true
-        Behavior on opacity { NumberAnimation { duration: Theme.dur(tongue.expanded ? 200 : 80) } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur(tongue.expanded ? 200 : 80); easing.type: Theme.ease } }
 
         QuickList {
             id: list

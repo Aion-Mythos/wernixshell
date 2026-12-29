@@ -16,7 +16,7 @@ Rectangle {
     width: parent?.width ?? 400
     height: col.implicitHeight + 32
     color: drop.containsDrag ? Qt.alpha(Theme.accent, 0.18) : Theme.surface
-    Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+    Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
 
     function ask(paths) {
         pending = paths.filter(p => /\.(jpe?g|png|webp|mp4|webm|mkv)$/i.test(p));

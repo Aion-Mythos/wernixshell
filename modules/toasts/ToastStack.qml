@@ -36,7 +36,7 @@ Variants {
                     readonly property color ink: warning ? Theme.c("onError") : Theme.text
                     property real shown: 0
                     Component.onCompleted: shown = 1
-                    Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Easing.OutQuint } }
+                    Behavior on shown { NumberAnimation { duration: Theme.dur(260); easing.type: Theme.ease } }
                     transform: Translate { y: 40 * (1 - toast.shown) }
                     opacity: shown
                     width: words.x + words.width + 28; height: Math.max(60, words.implicitHeight + 24)

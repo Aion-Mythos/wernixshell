@@ -12,7 +12,7 @@ Item {
     readonly property bool on: Settings.wallpaper.visualiser && playing
     anchors.fill: parent
     opacity: on ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.dur(400) } }
+    Behavior on opacity { NumberAnimation { duration: Theme.dur(400); easing.type: Theme.ease } }
     CavaFeed { id: feed; bars: 64; active: vis.on }
 
     Row {

@@ -44,7 +44,7 @@ PanelWindow {
     Item {
         id: sheet
         property real shown: win.open ? 1 : 0
-        Behavior on shown { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutQuint } }
+        Behavior on shown { NumberAnimation { duration: Theme.dur(300); easing.type: Theme.ease } }
         width: win.full ? win.width : Math.min(win.drawerWidth, win.width - 40); height: win.height
         y: win.fromTop ? -height * (1 - shown) : 0
         x: win.fromTop ? 0 : win.right ? win.width - width * shown : -width * (1 - shown)

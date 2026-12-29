@@ -21,7 +21,7 @@ PageBase {
             width: parent.width; height: 64
             interactive: true
             color: active ? Theme.accent : "transparent"
-            Behavior on color { ColorAnimation { duration: Theme.dur(150) } }
+            Behavior on color { ColorAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
             onClicked: Themes.applyDynamic(Settings.theme.mode)
             Row {
                 anchors { fill: parent; leftMargin: 16 }

@@ -69,8 +69,8 @@ Grid {
             height: spaces.vertical ? along : across
             radius: Theme.radius(8)
             color: icons.length === 0 ? "transparent" : active ? Qt.alpha(Theme.barMark, 0.3) : Theme.barTile
-            Behavior on width { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
-            Behavior on height { NumberAnimation { duration: Theme.dur(150); easing.type: Easing.OutCubic } }
+            Behavior on width { NumberAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
+            Behavior on height { NumberAnimation { duration: Theme.dur(150); easing.type: Theme.ease } }
 
             // Without icons a hexagon: small and hollow when empty, solid when in use.
             Hex {
@@ -113,7 +113,7 @@ Grid {
             readonly property bool shown: modelData.name === spaces.shownSpecial
             width: 22; height: 22; radius: Theme.radius(8)
             color: shown ? Theme.barMark : Theme.barTile
-            Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+            Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
             Icon { anchors.centerIn: parent; text: spaces.specialIcons[sp.shortName] ?? "star"; size: 13; color: sp.shown ? Theme.barOnMark : Theme.barDim }
             MouseArea {
                 anchors.fill: parent

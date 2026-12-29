@@ -35,7 +35,7 @@ Item {
     property bool open: false
     readonly property bool shown: secondary ? false : preview ? previewOpen : open
     property real reveal: shown ? 1 : 0
-    Behavior on reveal { NumberAnimation { duration: Theme.dur(450); easing.type: Easing.OutCubic } }
+    Behavior on reveal { NumberAnimation { duration: Theme.dur(450); easing.type: Theme.ease } }
     readonly property var quote: Quotes.random()      // [text, author]
 
     // ---- idle screensaver: after a while without a key or mouse move the screen goes dark (any input wakes it) --------
@@ -124,8 +124,8 @@ Item {
                 readonly property real wantedY: at[1] * surface.height - (Settings.lock.clockPosition.startsWith("top") ? 0 : 0.12 * surface.height * surface.reveal)
                 readonly property real fittedY: Math.max(bandTop + implicitHeight * scale / 2, Math.min(bandBottom - implicitHeight * scale / 2, wantedY))
                 y: wantedY + (fittedY - wantedY) * avoid - height / 2
-                Behavior on x { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
-                Behavior on y { NumberAnimation { duration: Theme.dur(300); easing.type: Easing.OutCubic } }
+                Behavior on x { NumberAnimation { duration: Theme.dur(300); easing.type: Theme.ease } }
+                Behavior on y { NumberAnimation { duration: Theme.dur(300); easing.type: Theme.ease } }
             }
 
             Column {
@@ -218,14 +218,14 @@ Item {
     Component.onCompleted: { if (!preview) surface.forceActiveFocus(); playEnter(); }
 
     // ---- lock-in and unlock animations (they honour Settings > Animations: reduced motion = instant) ---------------
-    NumberAnimation { id: enterAnim; target: surface; property: "enter"; from: 0; to: 1; duration: Theme.dur(900); easing.type: Easing.OutCubic }
+    NumberAnimation { id: enterAnim; target: surface; property: "enter"; from: 0; to: 1; duration: Theme.dur(900); easing.type: Theme.ease }
     function playEnter() {
         if (preview && !enterDemo) { enter = 1; return; }
         if (Settings.lock.enterAnim === "none" || Theme.dur(900) === 0) { enter = 1; return; }
         enter = 0; enterAnim.restart();
     }
     property bool enterDemo: false             // the Settings page replays the lock-in on request
-    NumberAnimation { id: leaveAnim; target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Easing.InCubic }
+    NumberAnimation { id: leaveAnim; target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Theme.ease }
     onUnlockingChanged: {
         if (!unlocking) { leaveAnim.stop(); leave = 0; }        // locked again before the animation ended: bring everything back
         else if (Settings.lock.unlockAnim === "none" || Theme.dur(380) === 0) leave = 1;
@@ -234,7 +234,7 @@ Item {
     // The Settings page: show the unlock animation once, then come back.
     SequentialAnimation {
         id: unlockDemo
-        NumberAnimation { target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Easing.InCubic }
+        NumberAnimation { target: surface; property: "leave"; from: 0; to: 1; duration: Theme.dur(380); easing.type: Theme.ease }
         PauseAnimation { duration: 500 }
         PropertyAction { target: surface; property: "leave"; value: 0 }
     }

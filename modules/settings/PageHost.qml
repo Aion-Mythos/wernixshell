@@ -20,7 +20,7 @@ Item {
 
     SequentialAnimation {
         id: swap
-        NumberAnimation { target: loader; property: "opacity"; to: 0; duration: Theme.dur(80) }
+        NumberAnimation { target: loader; property: "opacity"; to: 0; duration: Theme.dur(80); easing.type: Theme.ease }
         ScriptAction {
             script: {
                 const dir = host.depth - host.shownDepth;          // +1 deeper, -1 back, 0 a different page
@@ -32,9 +32,9 @@ Item {
             }
         }
         ParallelAnimation {
-            NumberAnimation { target: loader; property: "opacity"; to: 1; duration: Theme.dur(220) }
-            NumberAnimation { target: loader; property: "x"; to: 0; duration: Theme.dur(280); easing.type: Easing.OutCubic }
-            NumberAnimation { target: loader; property: "y"; to: 0; duration: Theme.dur(240); easing.type: Easing.OutCubic }
+            NumberAnimation { target: loader; property: "opacity"; to: 1; duration: Theme.dur(220); easing.type: Theme.ease }
+            NumberAnimation { target: loader; property: "x"; to: 0; duration: Theme.dur(280); easing.type: Theme.ease }
+            NumberAnimation { target: loader; property: "y"; to: 0; duration: Theme.dur(240); easing.type: Theme.ease }
         }
     }
 

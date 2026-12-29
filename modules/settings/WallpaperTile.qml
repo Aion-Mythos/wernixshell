@@ -23,14 +23,14 @@ Item {
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             opacity: status === Image.Ready ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(200) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(200); easing.type: Theme.ease } }
         }
         Icon { anchors.centerIn: parent; visible: tile.isVideo; text: "play_circle"; size: 34; color: Qt.alpha(Theme.text, 0.85) }
 
         Rectangle {                                          // hover wash
             anchors.fill: parent
             color: Qt.alpha(Theme.text, hover.hovered ? 0.08 : 0)
-            Behavior on color { ColorAnimation { duration: Theme.dur(120) } }
+            Behavior on color { ColorAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
         }
         Rectangle {                                          // the bin, only while hovered
             id: bin
@@ -40,8 +40,8 @@ Item {
             width: armed ? 92 : 30; height: 30
             color: armed ? Theme.error : Theme.background
             opacity: hover.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
-            Behavior on width { NumberAnimation { duration: Theme.dur(120) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
+            Behavior on width { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
             Row {
                 anchors.centerIn: parent
                 spacing: 4
@@ -60,7 +60,7 @@ Item {
             text: tile.path.split("/").pop()
             elide: Text.ElideRight; font.pixelSize: 11
             opacity: hover.hovered ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.dur(120) } }
+            Behavior on opacity { NumberAnimation { duration: Theme.dur(120); easing.type: Theme.ease } }
         }
         HoverHandler { id: hover }
         TapHandler { onTapped: Wallpapers.set(tile.path) }

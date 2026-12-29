@@ -23,7 +23,7 @@ Variants {
         EdgeTab {
             id: tab
             height: hovered ? win.height : 10
-            Behavior on height { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutCubic } }
+            Behavior on height { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.ease } }
             icon: "dashboard"; tip: "Open the dashboard"
             onClicked: DashboardState.open = true
         }

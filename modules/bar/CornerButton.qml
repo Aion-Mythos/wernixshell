@@ -35,7 +35,7 @@ Variants {
             Loader {
                 property real away: over.containsMouse ? 0 : 60
                 x: away; y: away
-                Behavior on away { NumberAnimation { duration: Theme.dur(160); easing.type: Easing.OutCubic } }
+                Behavior on away { NumberAnimation { duration: Theme.dur(160); easing.type: Theme.ease } }
                 active: win.backingWindowVisible
                 sourceComponent: CutShape {
                     width: 60; height: 60; topLeft: 24; fill: Theme.accent
