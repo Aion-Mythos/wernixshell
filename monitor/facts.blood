@@ -1,0 +1,200 @@
+// The figures of the stats column, read from /proc and /sys. What cannot be read stays empty or
+// zero and is left out of the window.
+namespace monitor
+
+pub struct DiskFact { pub name: str, pub model: str, pub size_kb: u64, pub ssd: bool }
+
+pub struct IfFact {
+    pub name: str
+    pub wifi: bool
+    pub state: str
+    pub mtu: str
+    pub mbit: u64
+    pub signal: str
+}
+
+pub struct Facts {
+    pub model: str = ""
+    pub sockets: u64 = 0
+    pub cores: u64 = 0
+    /// Label and total size per cache.
+    pub caches: Vec<(str, str)> = []
+    pub khz: u64 = 0
+    pub base_khz: u64 = 0
+    pub max_khz: u64 = 0
+    pub governor: str = ""
+    pub uptime: u64 = 0
+    pub threads: u64 = 0
+    pub load_average: str = ""
+    pub committed: u64 = 0
+    pub commit_limit: u64 = 0
+    pub shared: u64 = 0
+    pub slab: u64 = 0
+    pub page_tables: u64 = 0
+    pub dirty: u64 = 0
+    pub disks: Vec<monitor.DiskFact> = []
+    pub ifs: Vec<monitor.IfFact> = []
+}
+
+/// The value of one `Name:  123 kB` line.
+pub fn kb(text: str, name: str) -> u64 {
+    for line in text.lines() {
+        let f = fields(line)
+        if f.len() > 1 && f[0] == name { return num(f[1]) }
+    }
+    0
+}
+
+priv fn after_colon(line: str) -> str {
+    let at = line.find(":") ?? line.len()
+    if at >= line.len() { return "" }
+    line[(at + 1)..line.len()].trim().clone()
+}
+
+/// Model name, sockets and physical cores from /proc/cpuinfo.
+pub fn parse_cpuinfo(text: str) -> (str, u64, u64) {
+    let model = ""
+    let socket = ""
+    let sockets: Vec<str> = []
+    let cores: Vec<str> = []
+    for line in text.lines() {
+        if line.starts_with("model name") && model.is_empty() { model = after_colon(line) }
+        if line.starts_with("physical id") {
+            socket = after_colon(line)
+            if !sockets.contains(socket) { sockets.push(socket.clone()) }
+        }
+        if line.starts_with("core id") {
+            let core = "$socket ${after_colon(line)}"
+            if !cores.contains(core) { cores.push(core) }
+        }
+    }
+    (model, sockets.len(), cores.len())
+}
+
+/// Threads on the machine and the three load averages of /proc/loadavg.
+pub fn parse_loadavg(text: str) -> (u64, str) {
+    let f = fields(text.trim())
+    if f.len() < 4 { return (0, "") }
+    let of = f[3].split("/")
+    let threads: u64 = if of.len() > 1 { num(of[1]) } else { 0 }
+    (threads, "${f[0]} ${f[1]} ${f[2]}")
+}
+
+pub fn uptime_text(secs: u64) -> str {
+    let minutes = secs / 60 % 60
+    let hours = secs / 3600 % 24
+    if secs >= 86400 { return "${secs / 86400}d ${hours}h ${minutes}m" }
+    if secs >= 3600 { return "${hours}h ${minutes}m" }
+    "${minutes}m"
+}
+
+/// The signal of `name` in /proc/net/wireless, as dBm; empty when it is not listed.
+pub fn parse_signal(text: str, name: str) -> str {
+    for line in text.lines() {
+        let f = fields(line)
+        if f.len() > 3 && f[0] == "$name:" { return "${f[3].replace(".", "")} dBm" }
+    }
+    ""
+}
+
+priv fn word(path: str) -> str needs { std.sys.Fs } { slurp(path).trim().clone() }
+
+/// One entry per distinct cache, added up per level and kind.
+priv fn read_caches(cpus: u64) -> Vec<(str, str)> needs { std.sys.Fs } {
+    let seen: Vec<str> = []
+    let labels: Vec<str> = []
+    let sizes: Vec<u64> = []
+    for cpu in 0..cpus {
+        for i in 0..8u64 {
+            let dir = "/sys/devices/system/cpu/cpu$cpu/cache/index$i"
+            let level = word("$dir/level")
+            if level.is_empty() { break }
+            let kind = word("$dir/type")
+            let short = if kind == "Data" { "d" } else if kind == "Instruction" { "i" } else { "" }
+            let label = "L$level$short cache"
+            let id = "$label ${word("$dir/shared_cpu_list")}"
+            if seen.contains(id) { continue }
+            seen.push(id)
+            let size = num(word("$dir/size").replace("K", ""))
+            let found = false
+            for k in 0..labels.len() {
+                if labels[k] == label {
+                    sizes[k] = sizes[k] + size
+                    found = true
+                }
+            }
+            if !found {
+                labels.push(label)
+                sizes.push(size)
+            }
+        }
+    }
+    let out: Vec<(str, str)> = []
+    for k in 0..labels.len() {
+        if sizes[k] > 0 { out.push((labels[k].clone(), human_kb(sizes[k]))) }
+    }
+    out
+}
+
+priv fn read_clock(cpus: u64) -> u64 needs { std.sys.Fs } {
+    let sum: u64 = 0
+    let n: u64 = 0
+    for cpu in 0..cpus {
+        let khz = num(word("/sys/devices/system/cpu/cpu$cpu/cpufreq/scaling_cur_freq"))
+        if khz > 0 {
+            sum += khz
+            n += 1
+        }
+    }
+    if n == 0 { 0 } else { sum / n }
+}
+
+/// Fills `s.facts`; what never changes is read the first time only.
+pub fn read_facts(mut s: monitor.State) needs { std.sys.Fs } {
+    let cpus = delta(s.cpus.len(), 1)
+    let cpu0 = "/sys/devices/system/cpu/cpu0/cpufreq"
+    if s.samples == 0 {
+        let info = parse_cpuinfo(slurp("/proc/cpuinfo"))
+        s.facts.model = info.0.clone()
+        s.facts.sockets = info.1
+        s.facts.cores = info.2
+        s.facts.caches = read_caches(cpus)
+        s.facts.base_khz = num(word("$cpu0/base_frequency"))
+        s.facts.max_khz = num(word("$cpu0/cpuinfo_max_freq"))
+        for e in std.sys.Fs.list("/sys/block") ?? [] {
+            let dir = "/sys/block/${e.name}"
+            if !(std.sys.Fs.exists("$dir/device") ?? false) { continue }
+            // Sectors of 512 bytes; an empty card reader has none.
+            let size_kb = num(word("$dir/size")) / 2
+            if size_kb == 0 { continue }
+            s.facts.disks.push(monitor.DiskFact {
+                name: e.name.clone(), model: word("$dir/device/model"), size_kb, ssd: word("$dir/queue/rotational") == "0",
+            })
+        }
+    }
+    s.facts.khz = read_clock(cpus)
+    s.facts.governor = word("$cpu0/scaling_governor")
+    let up = word("/proc/uptime")
+    s.facts.uptime = num(up[0..(up.find(".") ?? up.len())])
+    let load = parse_loadavg(slurp("/proc/loadavg"))
+    s.facts.threads = load.0
+    s.facts.load_average = load.1.clone()
+    let mem = slurp("/proc/meminfo")
+    s.facts.committed = kb(mem, "Committed_AS:")
+    s.facts.commit_limit = kb(mem, "CommitLimit:")
+    s.facts.shared = kb(mem, "Shmem:")
+    s.facts.slab = kb(mem, "Slab:")
+    s.facts.page_tables = kb(mem, "PageTables:")
+    s.facts.dirty = kb(mem, "Dirty:") + kb(mem, "Writeback:")
+    let wireless = slurp("/proc/net/wireless")
+    let ifs: Vec<monitor.IfFact> = []
+    for i in s.net {
+        let dir = "/sys/class/net/${i.name}"
+        ifs.push(monitor.IfFact {
+            name: i.name.clone(), wifi: std.sys.Fs.exists("$dir/wireless") ?? false, state: word("$dir/operstate"),
+            // Wi-Fi gives no speed, and a cable that is out gives -1.
+            mtu: word("$dir/mtu"), mbit: num(word("$dir/speed")), signal: parse_signal(wireless, i.name),
+        })
+    }
+    s.facts.ifs = move ifs
+}

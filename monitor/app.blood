@@ -1,0 +1,487 @@
+// Sampling, ending processes, and the window.
+namespace monitor
+
+const ROW_LIMIT: u64 = 200
+const SIGKILL: i32 = 9
+/// The window samples twice a second and graphs one minute; processes are read once a second.
+const TICK_MS: i64 = 500
+const LIVE_SAMPLES: u64 = 120
+/// Ticks a "Sure?" button stays armed: 4 seconds, as in the shell.
+const SURE_TICKS: u64 = 8
+
+@derive(Copy, Eq, Show)
+pub enum Page {
+    Processor
+    Memory
+    Disk
+    Network
+    Processes
+    History
+}
+
+pub enum Msg {
+    Tick
+    Go(monitor.Page)
+    Select(u64)
+    SortByCpu
+    SortByMem
+    /// Opens or closes an app's processes.
+    Toggle(str)
+    Filter(str)
+    /// The End or Force kill button of a row: the first press arms it, the second signals.
+    Press(u64, i32)
+    Cancel
+    Range(u64)
+    Reload
+    Look(u64)
+    Pin(u64)
+    EventFilter(str)
+}
+
+pub struct Proc {
+    pub pid: u64
+    pub start: u64
+    pub name: str
+    pub user: str
+    pub ticks: u64
+    pub cpu: f64
+    pub rss_kb: u64
+    /// Executable name, for grouping.
+    pub app: str = ""
+    /// Bytes read and written so far and per second; None for another user's process.
+    pub io: Option<u64> = .None
+    pub disk: Option<u64> = .None
+}
+
+/// The process the user picked. `start` tells it apart from a later process with the same pid.
+pub struct Picked {
+    pub pid: u64
+    pub start: u64
+    pub name: str
+}
+
+@derive(Copy)
+pub struct Armed {
+    pub pid: u64
+    pub start: u64
+    pub sig: i32
+    pub at: u64
+}
+
+pub struct State {
+    pub colours: monitor.Palette
+    pub users: Map<u64, str> = Map.new()
+    pub cpus: Vec<monitor.Cpu> = []
+    pub load: Vec<f64> = []
+    pub mem: monitor.Mem = monitor.Mem {}
+    pub disks: Vec<monitor.Disk> = []
+    pub net: Vec<monitor.Iface> = []
+    pub net_rates: Vec<monitor.NetRate> = []
+    pub io: Vec<monitor.DiskIo> = []
+    pub rd_rate: u64 = 0
+    pub wr_rate: u64 = 0
+    pub temp_path: str = ""
+    pub temp: u64 = 0
+    pub sampled_ns: u64 = 0
+    pub samples: u64 = 0
+    pub procs: Vec<monitor.Proc> = []
+    pub procs_ns: u64 = 0
+    pub procs_total: u64 = 0
+    pub open: Vec<str> = []
+    pub facts: monitor.Facts = monitor.Facts {}
+    /// Busy share and time per request of the busiest physical disk.
+    pub active: f64 = 0.0
+    pub response_ms: f64 = 0.0
+    pub active_live: Vec<f64> = []
+    pub by_mem: bool = false
+    pub filter: str = ""
+    pub picked: Option<monitor.Picked> = .None
+    pub armed: Option<monitor.Armed> = .None
+    pub note: str = ""
+    /// Recording needs no disk usage and no live graphs.
+    pub recorder: bool = false
+    pub page: monitor.Page = monitor.Page.Processor
+    pub live: Vec<monitor.Sample> = []
+    pub now: u64 = 0
+    pub zone: i64 = 0
+    pub dir: str = ""
+    pub range: u64 = 3600
+    pub records: Vec<monitor.Record> = []
+    pub past: Vec<monitor.Sample> = []
+    pub events: Vec<monitor.Event> = []
+    pub loaded_at: u64 = 0
+    pub look: u64 = 0
+    pub pinned: bool = false
+    pub event_filter: str = ""
+}
+
+fn slurp(path: str) -> str needs { std.sys.Fs } {
+    std.text.from_utf8_lossy(std.sys.Fs.read(path) ?? [])
+}
+
+pub fn tenths(x: f64) -> u64 { if x > 0.0 { (x * 10.0 + 0.5).to_u64() } else { 0 } }
+
+/// The newest reading as a storable sample.
+pub fn State.latest(s: monitor.State) -> monitor.Sample {
+    let cores: Vec<u64> = []
+    for i in 1..s.load.len() { cores.push(tenths(s.load[i])) }
+    let ifs: Vec<monitor.NetRate> = []
+    for r in s.net_rates { ifs.push(monitor.NetRate { n: r.n.clone(), rx: r.rx, tx: r.tx }) }
+    monitor.Sample {
+        t: s.now
+        cpu: if s.load.is_empty() { 0 } else { tenths(s.load[0]) }
+        cores
+        mem: delta(s.mem.total, s.mem.avail)
+        mem_total: s.mem.total
+        cache: s.mem.cached
+        swap: delta(s.mem.swap_total, s.mem.swap_free)
+        swap_total: s.mem.swap_total
+        temp: s.temp
+        ifs
+        rd: s.rd_rate
+        wr: s.wr_rate
+    }
+}
+
+/// Sends `sig` to `pid` only while it is still the process that started at `start`.
+pub fn end_process(pid: u64, start: u64, sig: i32) -> str needs { std.sys.Fs, std.sys.Process } {
+    // 0 would signal a whole process group and 1 is init.
+    if pid <= 1 { return "Refusing to signal pid $pid" }
+    let same = if parse_stat(slurp("/proc/$pid/stat")) is .Some(s) { s.start == start } else { false }
+    if !same { return "Process $pid has already exited" }
+    try { std.sys.Process.kill(pid, sig)? } catch {
+        std.os.Errno { code } => return "Could not signal pid $pid (errno $code; not yours?)"
+    }
+    let name = if sig == SIGKILL { "SIGKILL" } else { "SIGTERM" }
+    "Sent $name to pid $pid"
+}
+
+priv fn read_procs(mut s: monitor.State, total_ticks: u64, secs: f64) needs { std.sys.Fs } {
+    let before: Map<u64, (u64, u64)> = Map.new()
+    let known: Map<u64, (u64, str, str, Option<u64>)> = Map.new()
+    for p in s.procs {
+        before.insert(p.pid, (p.start, p.ticks))
+        known.insert(p.pid, (p.start, p.name.clone(), p.app.clone(), p.io))
+    }
+    let entries = std.sys.Fs.list("/proc") ?? []
+    let procs: Vec<monitor.Proc> = []
+    for e in entries {
+        let .Some(pid) = (try std.num.parse_u64(e.name)).ok() else { continue }
+        let .Some(stat) = parse_stat(slurp("/proc/$pid/stat")) else { continue }
+        let status = parse_status(slurp("/proc/$pid/status"))
+        let cpu: f64 = 0.0
+        if before.lookup(pid) is .Some(old) {
+            if old.0 == stat.start { cpu = percent(delta(stat.ticks, old.1), total_ticks) }
+        }
+        let user = s.users.get_cloned(status.uid) ?? "${status.uid}"
+        let proc = monitor.Proc {
+            pid, start: stat.start, name: stat.name.clone(), user, ticks: stat.ticks, cpu, rss_kb: status.rss_kb,
+        }
+        // The recorder neither groups nor records disk use.
+        if !s.recorder {
+            proc.io = parse_io(slurp("/proc/$pid/io"))
+            if known.lookup(pid) is .Some(old) {
+                if old.0 == stat.start {
+                    if old.1 == stat.name { proc.app = old.2.clone() }
+                    if proc.io is .Some(now) {
+                        if old.3 is .Some(then) { proc.disk = .Some(per_second(delta(now, then), secs)) }
+                    }
+                }
+            }
+            if proc.io.is_some() && proc.disk.is_none() { proc.disk = .Some(0) }
+            if proc.app.is_empty() {
+                proc.app = app_name((try std.sys.Fs.read_link("/proc/$pid/exe")).ok() ?? "", stat.name)
+            }
+        }
+        procs.push(move proc)
+    }
+    if s.by_mem { sort_mem(mut procs) } else { sort_cpu(mut procs) }
+    s.procs = move procs
+}
+
+pub fn sort_cpu(mut procs: Vec<monitor.Proc>) {
+    procs.sort_by { a, b =>
+        if a.cpu > b.cpu {
+            Ordering.Less
+        } else if a.cpu < b.cpu {
+            Ordering.Greater
+        } else {
+            b.rss_kb.cmp(a.rss_kb)
+        }
+    }
+}
+
+pub fn sort_mem(mut procs: Vec<monitor.Proc>) {
+    procs.sort_by { a, b => b.rss_kb.cmp(a.rss_kb) }
+}
+
+/// Name, user or pid contains the filter, ignoring ASCII case.
+pub fn matches(p: monitor.Proc, wanted: str) -> bool {
+    wanted.is_empty() || lower(p.name).contains(wanted) || lower(p.user).contains(wanted) || "${p.pid}".contains(wanted)
+}
+
+priv fn read_disks(mut s: monitor.State) needs { std.sys.Process } {
+    let cmd = std.sys.command("df")
+    std.sys.arg(mut cmd, "-PkTl")
+    cmd.timeout_ns = 2000000000
+    // df exits non-zero when one mount is unreadable but still prints the others.
+    if (try std.sys.Process.run_status(cmd)).ok() is .Some(out) { s.disks = parse_df(out.stdout) }
+}
+
+priv fn per_second(bytes: u64, secs: f64) -> u64 { if secs > 0.0 { (bytes.to_f64() / secs).to_u64() } else { 0 } }
+
+/// Physical interfaces only, so bridges and tunnels are not counted twice.
+priv fn read_net(mut s: monitor.State, secs: f64) needs { std.sys.Fs } {
+    let all = parse_net(slurp("/proc/net/dev"))
+    let real: Vec<monitor.Iface> = []
+    for i in all {
+        if std.sys.Fs.exists("/sys/class/net/${i.name}/device") ?? false {
+            real.push(monitor.Iface { name: i.name.clone(), rx: i.rx, tx: i.tx })
+        }
+    }
+    if real.is_empty() { real = move all }
+    let rates: Vec<monitor.NetRate> = []
+    for now in real {
+        let rx: u64 = 0
+        let tx: u64 = 0
+        for old in s.net {
+            if old.name == now.name {
+                rx = delta(now.rx, old.rx)
+                tx = delta(now.tx, old.tx)
+            }
+        }
+        rates.push(monitor.NetRate { n: now.name.clone(), rx: per_second(rx, secs), tx: per_second(tx, secs) })
+    }
+    s.net_rates = move rates
+    s.net = move real
+}
+
+/// Read and write rates of the physical disks together (no zram, loop or mapper double counting).
+priv fn read_io(mut s: monitor.State, secs: f64) needs { std.sys.Fs } {
+    let real: Vec<monitor.DiskIo> = []
+    for d in parse_diskstats(slurp("/proc/diskstats")) {
+        if std.sys.Fs.exists("/sys/block/${d.name}/device") ?? false {
+            real.push(monitor.DiskIo { name: d.name.clone(), read: d.read, written: d.written, ios: d.ios, wait_ms: d.wait_ms, busy_ms: d.busy_ms })
+        }
+    }
+    let rd: u64 = 0
+    let wr: u64 = 0
+    let ios: u64 = 0
+    let wait: u64 = 0
+    let busy: u64 = 0
+    for now in real {
+        for old in s.io {
+            if old.name == now.name {
+                rd += delta(now.read, old.read)
+                wr += delta(now.written, old.written)
+                ios += delta(now.ios, old.ios)
+                wait += delta(now.wait_ms, old.wait_ms)
+                busy = std.num.max(busy, delta(now.busy_ms, old.busy_ms))
+            }
+        }
+    }
+    s.active = if secs > 0.0 { std.num.min(busy.to_f64() / (secs * 10.0), 100.0) } else { 0.0 }
+    s.response_ms = if ios > 0 { wait.to_f64() / ios.to_f64() } else { 0.0 }
+    s.rd_rate = per_second(rd, secs)
+    s.wr_rate = per_second(wr, secs)
+    s.io = move real
+}
+
+/// The CPU package sensor, else any thermal zone, else nothing.
+priv fn find_temp() -> str needs { std.sys.Fs } {
+    for e in std.sys.Fs.list("/sys/class/hwmon") ?? [] {
+        let dir = "/sys/class/hwmon/${e.name}"
+        let name = slurp("$dir/name").trim().clone()
+        if name == "coretemp" || name == "k10temp" || name == "cpu_thermal" { return "$dir/temp1_input" }
+    }
+    let zone = "/sys/class/thermal/thermal_zone0/temp"
+    if std.sys.Fs.exists(zone) ?? false { zone } else { "" }
+}
+
+pub fn sample(mut s: monitor.State) needs { std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    let now = std.perf.now_ns()
+    let secs = if s.sampled_ns == 0 { 0.0 } else { delta(now, s.sampled_ns).to_f64() / 1000000000.0 }
+    s.sampled_ns = now
+    s.now = (std.sys.Clock.wall().ns / 1000000000).to_u64()
+    let cpus = parse_cpu(slurp("/proc/stat"))
+    let load: Vec<f64> = []
+    let total_ticks: u64 = 0
+    for i in 0..cpus.len() {
+        if i < s.cpus.len() {
+            load.push(busy_percent(s.cpus[i], cpus[i]))
+            if i == 0 { total_ticks = delta(cpus[0].total, s.cpus[0].total) }
+        } else {
+            load.push(0.0)
+        }
+    }
+    s.cpus = move cpus
+    s.load = move load
+    s.mem = parse_mem(slurp("/proc/meminfo"))
+    if s.samples == 0 { s.temp_path = find_temp() }
+    // The kernel gives thousandths of a degree.
+    s.temp = if s.temp_path.is_empty() { 0 } else { num(slurp(s.temp_path).trim()) / 100 }
+    read_net(mut s, secs)
+    read_io(mut s, secs)
+    // Every other tick in the window; CPU and disk rates then span both ticks.
+    if s.recorder || s.samples % 2 == 0 {
+        let total = if s.cpus.is_empty() { 0 } else { s.cpus[0].total }
+        let since = if s.procs_ns == 0 { 0.0 } else { delta(now, s.procs_ns).to_f64() / 1000000000.0 }
+        read_procs(mut s, if s.procs_total == 0 { total_ticks } else { delta(total, s.procs_total) }, since)
+        s.procs_ns = now
+        s.procs_total = total
+        if !s.recorder { read_facts(mut s) }
+    }
+    // Disks change slowly and cost a process each time.
+    if !s.recorder && s.samples % 20 == 0 { read_disks(mut s) }
+    // The very first reading has no rates yet.
+    if !s.recorder && s.samples > 0 {
+        s.live.push(s.latest())
+        if s.live.len() > LIVE_SAMPLES { s.live = s.live.slice(1, s.live.len()) }
+        s.active_live.push(s.active)
+        if s.active_live.len() > LIVE_SAMPLES { s.active_live = s.active_live.slice(1, s.active_live.len()) }
+    }
+    s.samples += 1
+}
+
+priv fn load_history(mut s: monitor.State) needs { std.sys.Fs } {
+    s.records = load_records(s.dir, s.now, s.range)
+    s.events = events(s.records)
+    let past: Vec<monitor.Sample> = []
+    for r in s.records { past.push(r.s.clone()) }
+    s.past = move past
+    s.loaded_at = s.samples
+}
+
+pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, std.sys.Process, std.sys.Clock } {
+    match move msg {
+        .Tick => {
+            sample(mut s)
+            if s.armed is .Some(a) {
+                if s.samples >= a.at + SURE_TICKS { s.armed = .None }
+            }
+            // shortcut: a longer range is many megabytes read on the window's thread, so only Reload
+            // reads it again; load in a thread if the wait for 7 days (a few seconds) matters.
+            if s.page == .History && s.range <= 3600 && s.samples >= s.loaded_at + 60 { load_history(mut s) }
+        }
+        .Go(page) => {
+            s.page = page
+            s.armed = .None
+            if page == .History { load_history(mut s) }
+        }
+        .Select(pid) => {
+            s.armed = .None
+            s.note = ""
+            s.picked = .None
+            for p in s.procs {
+                if p.pid == pid { s.picked = .Some(monitor.Picked { pid, start: p.start, name: p.name.clone() }) }
+            }
+        }
+        .SortByCpu => {
+            s.by_mem = false
+            sort_cpu(mut s.procs)
+        }
+        .Toggle(app) => {
+            // A button that goes out of sight must not stay armed.
+            s.armed = .None
+            let open: Vec<str> = []
+            for name in s.open {
+                if name != app { open.push(name.clone()) }
+            }
+            if open.len() == s.open.len() { open.push(app.clone()) }
+            s.open = move open
+        }
+        .SortByMem => {
+            s.by_mem = true
+            sort_mem(mut s.procs)
+        }
+        .Filter(text) => s.filter = text
+        .Press(pid, sig) => {
+            let confirmed = if s.armed is .Some(a) { a.pid == pid && a.sig == sig } else { false }
+            if confirmed {
+                // The start time kept from the first press, not the one in the list now.
+                if s.armed is .Some(a) { s.note = end_process(a.pid, a.start, a.sig) }
+                s.armed = .None
+                s.picked = .None
+            } else {
+                s.armed = .None
+                s.note = ""
+                for p in s.procs {
+                    if p.pid == pid {
+                        s.armed = .Some(monitor.Armed { pid, start: p.start, sig, at: s.samples })
+                        s.picked = .Some(monitor.Picked { pid, start: p.start, name: p.name.clone() })
+                    }
+                }
+            }
+        }
+        .Cancel => {
+            if s.armed.is_some() { s.armed = .None } else { s.picked = .None }
+            s.pinned = false
+        }
+        .Range(seconds) => {
+            s.range = seconds
+            s.pinned = false
+            s.look = 0
+            load_history(mut s)
+        }
+        .Reload => load_history(mut s)
+        .Look(t) => {
+            if !s.pinned { s.look = t }
+        }
+        .Pin(t) => {
+            s.pinned = true
+            s.look = t
+        }
+        .EventFilter(text) => s.event_filter = text
+    }
+}
+
+/// Oxanium as the shell ships it (assets/fonts) and Adwaita Sans from the system.
+priv fn font_file() -> str needs { std.sys.Fs, std.sys.Env } {
+    let home = std.sys.Env.var("HOME") ?? ""
+    let shell = std.sys.Env.var("WERNIXSHELL_DIR") ?? "$home/.config/quickshell/wernixshell"
+    let path = "$shell/assets/fonts/oxanium-latin-700-normal.woff2"
+    if std.sys.Fs.exists(path) ?? false { path } else { "" }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        if std.os.args().contains("--record") { return record() }
+    }
+    provide { std.sys.Host, ui.WindowHost } {
+        let state = monitor.State { colours: load_palette(), users: parse_passwd(slurp("/etc/passwd")) }
+        state.dir = state_dir()
+        sample(mut state)
+        // `--page N` opens on the page its number key shows.
+        let args = std.os.args()
+        for i in 0..args.len() {
+            if args[i] == "--page" && i + 1 < args.len() {
+                let n = num(args[i + 1])
+                if n >= 1 && n <= pages().len() { update(mut state, .Go(pages()[n - 1].0)) }
+            }
+        }
+        state.zone = std.sys.Clock.zone_offset(std.sys.Clock.wall()) catch { std.sys.IoError { .. } => 0 }
+        let window = ui.app.Runner.open<ui.app.Main, monitor.Msg>()
+        defer window.close()
+        let title = font_file()
+        if title.is_empty() {
+            std.sys.Stdio.eprintln("font: Oxanium not found in the shell's assets, using the system sans")
+        } else {
+            window.font(FACE_TITLE, title, 3)
+        }
+        window.font(FACE_TEXT, "Adwaita Sans", 0)
+        window.font(FACE_HEADING, "Adwaita Sans", 2)
+        let opened = false
+        while window.next(
+            mut state,
+            { _s, mut shell =>
+                shell.window(ui.app.MAIN, "wernix monitor", 1200.0, 800.0)
+                shell.every("sample", std.time.millis(TICK_MS), monitor.Msg.Tick)
+            },
+            { _id, s, mut v => draw(s, mut v) },
+            { mut s, move msg, mut _cmds => update(mut s, move msg) },
+        ) {
+            opened = true
+        }
+        if opened { 0u8 } else { 2u8 }
+    }
+}

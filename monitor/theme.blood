@@ -1,0 +1,253 @@
+// Colours of the current wernixshell theme, with the shell's own surface ladder (utils/Colours.js).
+namespace monitor
+
+@derive(Copy)
+pub struct Palette {
+    pub panel: ui.Color
+    pub surface: ui.Color
+    pub high: ui.Color
+    pub top: ui.Color
+    pub outline: ui.Color
+    pub text: ui.Color
+    pub dim: ui.Color
+    pub accent: ui.Color
+    pub on_accent: ui.Color
+    pub error: ui.Color
+}
+
+/// The theme file's colours as `rrggbb` numbers. Defaults are data/themes/wernixos/dark.json.
+@derive(Copy)
+pub struct Base {
+    pub background: u32 = 658194
+    pub container: u32 = 1120026
+    pub container_high: u32 = 1646116
+    pub container_top: u32 = 2238256
+    pub outline: u32 = 3027005
+    pub text: u32 = 15133421
+    pub muted: u32 = 12436680
+    pub accent: u32 = 10402251
+    pub on_accent: u32 = 658194
+    pub error: u32 = 12290116
+}
+
+pub fn hex_rgb(s: str) -> Option<u32> {
+    let start = if s.starts_with("#") { 1 } else { 0 }
+    if s.len() != start + 6 { return .None }
+    let out: u32 = 0
+    for i in start..s.len() {
+        let c = s.byte(i)
+        let d = if c >= '0' && c <= '9' {
+            c - '0'
+        } else if c >= 'a' && c <= 'f' {
+            c - 'a' + 10
+        } else if c >= 'A' && c <= 'F' {
+            c - 'A' + 10
+        } else {
+            return .None
+        }
+        out = out * 16 + d.to_u32()
+    }
+    .Some(out)
+}
+
+priv fn channel(c: u32, shift: u32) -> u32 { (c >> shift) % 256 }
+
+/// Gap between the strongest and weakest channel.
+pub fn chroma(c: u32) -> u32 {
+    let r = channel(c, 16)
+    let g = channel(c, 8)
+    let b = channel(c, 0)
+    std.num.max(r, std.num.max(g, b)) - std.num.min(r, std.num.min(g, b))
+}
+
+pub fn is_light(c: u32) -> bool { channel(c, 16) * 3 + channel(c, 8) * 6 + channel(c, 0) > 1280 }
+
+/// Reads a colour object. Theme files use `surfaceContainer`, `exts` uses `surface_container`.
+pub fn read_colours(obj: std.json.Cursor, mut b: monitor.Base) fails { std.json.Bad } {
+    b.background = colour(obj, "background", "background", b.background)?
+    b.container = colour(obj, "surfaceContainer", "surface_container", b.container)?
+    b.container_high = colour(obj, "surfaceContainerHigh", "surface_container_high", b.container_high)?
+    b.container_top = colour(obj, "surfaceContainerHighest", "surface_container_highest", b.container_top)?
+    b.outline = colour(obj, "outlineVariant", "outline_variant", b.outline)?
+    b.text = colour(obj, "onSurface", "on_surface", b.text)?
+    b.muted = colour(obj, "onSurfaceVariant", "on_surface_variant", b.muted)?
+    b.accent = colour(obj, "primary", "primary", b.accent)?
+    b.on_accent = colour(obj, "onPrimary", "on_primary", b.on_accent)?
+    b.error = colour(obj, "error", "error", b.error)?
+}
+
+priv fn colour(obj: std.json.Cursor, camel: str, snake: str, fallback: u32) -> u32 fails { std.json.Bad } {
+    let found = obj.opt_str(camel)?
+    let value = match found {
+        .Some(v) => v
+        .None => obj.opt_str(snake)? ?? ""
+    }
+    hex_rgb(value) ?? fallback
+}
+
+priv fn rgb(c: u32) -> ui.Color { ui.Color.from_rgb(c, 1.0) }
+
+priv fn linear(v: u32) -> f64 {
+    let x = v.to_f64() / 255.0
+    if x <= 0.04045 { x / 12.92 } else { std.f64.pow((x + 0.055) / 1.055, 2.4) }
+}
+
+priv fn encoded(x: f64) -> u32 {
+    let v = if x <= 0.0031308 { 12.92 * x } else { 1.055 * std.f64.pow(x, 1.0 / 2.4) - 0.055 }
+    (std.num.clamp(v, 0.0, 1.0) * 255.0 + 0.5).to_u32()
+}
+
+/// OKLab lightness, green-red and blue-yellow.
+pub fn oklab(c: u32) -> (f64, f64, f64) {
+    let r = linear(channel(c, 16))
+    let g = linear(channel(c, 8))
+    let b = linear(channel(c, 0))
+    let l = std.f64.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
+    let m = std.f64.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
+    let s = std.f64.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    (
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    )
+}
+
+priv fn cube(x: f64) -> f64 { x * x * x }
+
+/// `c` with its OKLab lightness replaced.
+pub fn at_lightness(c: u32, light: f64) -> u32 {
+    let lab = oklab(c)
+    let l = cube(light + 0.3963377774 * lab.1 + 0.2158037573 * lab.2)
+    let m = cube(light - 0.1055613458 * lab.1 - 0.0638541728 * lab.2)
+    let s = cube(light - 0.0894841775 * lab.1 - 1.291485548 * lab.2)
+    let r = encoded(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s)
+    let g = encoded(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s)
+    let b = encoded(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s)
+    r * 65536 + g * 256 + b
+}
+
+/// utils/Colours.js `ladder()`, so the window and the shell have the same surfaces.
+pub fn palette(b: monitor.Base) -> monitor.Palette {
+    let dark = !is_light(b.background)
+    let bg = oklab(b.background).0
+    let k = if dark && bg > 0.28 { 0.8 } else { 1.0 }
+    let p = if dark { std.num.max(bg, 0.215) } else { std.num.min(bg - 0.02, 0.92) }
+    let tile = p + (if dark { 0.06 * k } else { 0.035 })
+    let line = oklab(b.outline).0
+    let edge = if dark { std.num.max(line, tile + 0.08) } else { std.num.min(line, tile - 0.1) }
+    let text = rgb(b.text)
+    monitor.Palette {
+        panel: rgb(at_lightness(b.background, p))
+        surface: rgb(at_lightness(b.container, tile))
+        high: rgb(at_lightness(b.container_high, p + (if dark { 0.11 * k } else { 0.065 })))
+        top: rgb(at_lightness(b.container_top, p + (if dark { 0.155 * k } else { -0.05 })))
+        outline: rgb(at_lightness(b.outline, edge))
+        text
+        // Closer to the text colour than the shell's dim, to stay readable at 12-13px.
+        dim: ui.Color.mix_srgb(rgb(b.muted), text, 0.35)
+        accent: rgb(b.accent)
+        on_accent: rgb(b.on_accent)
+        error: rgb(b.error)
+    }
+}
+
+priv fn read_string(path: str) -> str needs { std.sys.Fs } {
+    std.sys.Fs.read_text(path) ?? ""
+}
+
+/// Runs `exts` the way services/Theme.qml does for the "dynamic" theme. `exts` only prints.
+priv fn exts_colours(
+    wallpaper: str, settings: std.json.Cursor, mode: str, mut b: monitor.Base,
+) needs { std.sys.Process } fails { std.json.Bad, std.sys.IoError } {
+    let scheme = settings.str_or("variant", "scheme-tonal-spot")?.replace("scheme-", "")
+    let contrast = settings.f64_or("contrast", 0.0)?
+    let source = settings.str_or("source", "")?
+    if source.is_empty() { source = wallpaper.clone() }
+    for _attempt in 0..2u64 {
+        let cmd = std.sys.command("exts")
+        std.sys.arg(mut cmd, source)
+        std.sys.arg(mut cmd, "--json")
+        std.sys.arg(mut cmd, "-m")
+        std.sys.arg(mut cmd, mode)
+        std.sys.arg(mut cmd, "-s")
+        std.sys.arg(mut cmd, scheme)
+        std.sys.arg(mut cmd, "--contrast")
+        std.sys.arg(mut cmd, "$contrast")
+        cmd.timeout_ns = 8000000000
+        let out = std.sys.Process.run_status(cmd)?
+        let root = std.json.Cursor.new(std.bytes.of_str(out.stdout))
+        // exts puts the best-scoring colour first; the shell starts over from the most vivid one.
+        let sources = root.field("source_colors")?
+        let first = ""
+        let vivid = ""
+        let best: u32 = 0
+        while sources.next_elem()? is .Some(item) {
+            let hex = item.as_str()?
+            if first.is_empty() {
+                first = hex.clone()
+                vivid = hex.clone()
+                best = chroma(hex_rgb(hex) ?? 0)
+            } else if chroma(hex_rgb(hex) ?? 0) > best {
+                vivid = hex.clone()
+                best = chroma(hex_rgb(hex) ?? 0)
+            }
+        }
+        if vivid == first {
+            read_colours(root.field("colors")?.field(mode)?, mut b)?
+            return
+        }
+        source = vivid
+    }
+}
+
+priv fn load_into(mut b: monitor.Base, home: str, shell_dir: str) needs { std.sys.Fs, std.sys.Process } fails { std.json.Bad, std.sys.IoError } {
+    let config = "$home/.config/wernixshell"
+    let state = "$home/.local/state/wernixshell"
+    let text = read_string("$config/shell.json")
+    if text.is_empty() { text = read_string("$config/settings.json") }
+    let root = std.json.Cursor.new(std.bytes.of_str(text))
+    let settings = root.field("theme")?
+    let name = settings.str_or("name", "wernixos")?
+    let flavour = settings.str_or("flavour", "dark")?
+    if name == "dynamic" {
+        if settings.bool_or("locked", false)? {
+            let locked = read_string("$state/dynamic-locked.json")
+            read_colours(std.json.Cursor.new(std.bytes.of_str(locked)).field("colours")?, mut b)?
+        } else {
+            let mode = settings.str_or("mode", "dark")?
+            let wallpaper = read_string("$state/wallpaper/path.txt").trim().clone()
+            exts_colours(wallpaper, settings, mode, mut b)?
+        }
+        let accent = settings.str_or("accentOverride", "")?
+        if hex_rgb(accent) is .Some(a) {
+            b.accent = a
+            b.on_accent = if is_light(a) { 658194 } else { 16777215 }
+        }
+        return
+    }
+    let file = if name.starts_with("custom:") {
+        "$config/themes/${name[7..name.len()]}.json"
+    } else {
+        let tinted = settings.str_or("themeVariant", "deep")? == "tinted" && flavour == "dark"
+        let tint = "$shell_dir/data/themes/$name/dark-tinted.json"
+        if tinted && (std.sys.Fs.exists(tint) ?? false) { tint } else { "$shell_dir/data/themes/$name/$flavour.json" }
+    }
+    let theme = read_string(file)
+    read_colours(std.json.Cursor.new(std.bytes.of_str(theme)).field("colours")?, mut b)?
+}
+
+priv fn warn(line: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln(line)
+}
+
+/// The current theme, or wernixos dark for whatever cannot be read.
+pub fn load_palette() -> monitor.Palette needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    let home = std.sys.Env.var("HOME") ?? ""
+    let shell_dir = std.sys.Env.var("WERNIXSHELL_DIR") ?? "$home/.config/quickshell/wernixshell"
+    let base = monitor.Base {}
+    try { load_into(mut base, home, shell_dir)? } catch {
+        std.json.Bad { .. } => warn("theme: unreadable settings or theme file, using wernixos dark")
+        std.sys.IoError { .. } => warn("theme: exts did not run, using wernixos dark")
+    }
+    palette(base)
+}

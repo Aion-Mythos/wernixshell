@@ -1,0 +1,853 @@
+// The window: an accent rail of devices and pages, one page at a time beside it.
+namespace monitor
+
+const RAIL: f32 = 224.0
+const PAD: f32 = 20.0
+const GAP: f32 = 16.0
+const HEAD: f32 = 36.0
+/// The column of figures right of a device page's graphs.
+const STATS: f32 = 232.0
+const POINTS: u64 = 120
+const KEY_W: f32 = 70.0
+/// A fixed line height makes a long name end in an ellipsis instead of wrapping.
+const LINE: f32 = 20.0
+
+pub fn pages() -> Vec<(monitor.Page, str)> {
+    [
+        (monitor.Page.Processor, "Processor"), (monitor.Page.Memory, "Memory"), (monitor.Page.Disk, "Disk"),
+        (monitor.Page.Network, "Network"), (monitor.Page.Processes, "Processes"), (monitor.Page.History, "History"),
+    ]
+}
+
+priv fn ink(mut v: ui.View<monitor.Msg>, colour: ui.Color, size: f32, face: u8) -> ui.StyleId {
+    v.style(ui.Style { color: .Some(colour), font: ui.Font.sized(size, face) })
+}
+
+priv fn right(mut v: ui.View<monitor.Msg>, colour: ui.Color, size: f32, face: u8) -> ui.StyleId {
+    v.style(ui.Style { color: .Some(colour), font: ui.Font.sized(size, face), text_align: .Some(.Right) })
+}
+
+/// The local wall clock: `HH:MM:SS`, or `MM-DD HH:MM` for long ranges.
+pub fn clock(t: u64, zone: i64, dated: bool) -> str {
+    let local = t.to_i64() + zone
+    let stamp = std.time.format_rfc3339(std.time.Timestamp { ns: local * 1000000000 })
+    if dated { "${stamp[5..10]} ${stamp[11..16]}" } else { stamp[11..19].clone() }
+}
+
+priv fn degrees(t: u64) -> str { "${t / 10}" }
+
+priv fn ghz(khz: u64) -> str { if khz == 0 { "" } else { "${fixed1(khz.to_f64() / 1000000.0)} GHz" } }
+
+priv fn rate_text(bytes: u64) -> str {
+    let r = rate(bytes)
+    "${r.0} ${r.1}"
+}
+
+/// A rate short enough for a graph's scale.
+priv fn scale_text(bytes: u64) -> str {
+    if bytes >= 10485760 { return "${bytes / 1048576} MiB/s" }
+    if bytes >= 1048576 { return "${fixed1(bytes.to_f64() / 1048576.0)} MiB/s" }
+    "${bytes / 1024} KiB/s"
+}
+
+priv fn percent_text(t: u64) -> str { "${t / 10}.${t % 10}%" }
+
+/// Scale ceiling for a rate graph, never under 10 KiB/s.
+priv fn ceiling(a: u64, b: u64) -> u64 { std.num.max(std.num.max(a, b), 9310) * 11 / 10 }
+
+/// The last minute, oldest first; negative where the window has not sampled yet.
+priv fn live(s: monitor.State, value: |monitor.Sample| -> u64) -> Vec<f64> {
+    let out: Vec<f64> = []
+    for _ in s.live.len()..POINTS { out.push(-1.0) }
+    for x in s.live { out.push(value(x).to_f64()) }
+    out
+}
+
+priv fn live_active(s: monitor.State) -> Vec<f64> {
+    let out: Vec<f64> = []
+    for _ in s.active_live.len()..POINTS { out.push(-1.0) }
+    for x in s.active_live { out.push(x) }
+    out
+}
+
+priv fn legend(mut v: ui.View<monitor.Msg>, c: monitor.Palette, keys: Vec<str>) {
+    let dim = ink(mut v, c.text, 12.0, FACE_TEXT)
+    for i in 0..keys.len() {
+        v.row_ix(i, ui.Box { w: .Fixed(KEY_W), gap: 6.0, align: .Center }) { mut v =>
+            let swatch = v.style(ui.Style { bg: .Some(if i == 0 { c.accent } else { c.text }) })
+            v.rect("swatch", ui.Box { w: .Fixed(14.0), h: .Fixed(3.0), style: swatch })
+            v.text_box("key", keys[i], .Fixed(KEY_W - 20.0), .Hug, dim)
+        }
+    }
+}
+
+/// The words around a boxed graph.
+struct Label {
+    title: str
+    /// Top of the scale, or the current value on a small graph.
+    top: str = ""
+    keys: Vec<str> = []
+    /// No time axis under the small graphs.
+    axis: bool = true
+}
+
+priv fn graph(
+    mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, l: monitor.Label, series: Vec<monitor.Series>, ceil: f64,
+    w: f32, h: f32,
+) {
+    let name = ink(mut v, c.text, 13.0, FACE_HEADING)
+    let top = right(mut v, c.dim, 12.0, FACE_TEXT)
+    let time = ink(mut v, c.dim, 11.0, FACE_TEXT)
+    let under: f32 = if l.axis { 16.0 } else { 0.0 }
+    let gh = std.num.max(h - 20.0 - under, 30.0)
+    let legend_w = l.keys.len().to_f32() * KEY_W
+    let top_w = std.num.min(96.0f32, w * 0.4)
+    v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
+        v.row("name", ui.Box { w: .Fixed(w), h: .Fixed(20.0), align: .Center }) { mut v =>
+            v.text_box("title", l.title, .Fixed(std.num.max(w - legend_w - top_w, 40.0)), .Fixed(18.0), name)
+            v.row("legend", ui.Box { w: .Fixed(legend_w), h: .Fixed(18.0) }) { mut v => legend(mut v, c, l.keys) }
+            v.text_box("top", l.top, .Fixed(top_w), .Fixed(16.0), top)
+        }
+        plot(mut v, "plot", c, w, gh, series, ceil, -1.0)
+        if l.axis {
+            v.row("time", ui.Box { w: .Fixed(w), h: .Fixed(under) }) { mut v =>
+                v.text("from", "60 seconds", time)
+                v.space()
+                v.text("to", "now", time)
+            }
+        }
+    }
+}
+
+/// The right column of a device page: big figures two by two, then one fact a line. A figure or
+/// fact with no value is one the machine does not give, and is left out.
+priv fn stats(mut v: ui.View<monitor.Msg>, c: monitor.Palette, big: Vec<(str, str)>, facts: Vec<(str, str)>, h: f32) {
+    let label = ink(mut v, c.dim, 12.0, FACE_TEXT)
+    let figure = ink(mut v, c.text, 21.0, FACE_TITLE)
+    let value = right(mut v, c.text, 13.0, FACE_HEADING)
+    let rule = v.style(ui.Style { bg: .Some(c.outline) })
+    let shown: Vec<u64> = []
+    for i in 0..big.len() {
+        if !big[i].1.is_empty() { shown.push(i) }
+    }
+    v.scroll("stats", ui.Box { w: .Fixed(STATS), h: .Fixed(h), gap: 2.0 }) { mut v =>
+        for r in 0..((shown.len() + 1) / 2) {
+            v.row_ix(r, ui.Box { w: .Fixed(STATS), h: .Fixed(46.0), gap: 8.0 }) { mut v =>
+                for k in 0..2u64 {
+                    if r * 2 + k >= shown.len() { break }
+                    let i = shown[r * 2 + k]
+                    v.col_ix(k, ui.Box { w: .Fixed((STATS - 8.0) * 0.5), h: .Fixed(46.0) }) { mut v =>
+                        v.text_box("label", big[i].0, .Fixed((STATS - 8.0) * 0.5), .Fixed(16.0), label)
+                        v.text_box("value", big[i].1, .Fixed((STATS - 8.0) * 0.5), .Fixed(28.0), figure)
+                    }
+                }
+            }
+        }
+        v.rect("rule", ui.Box { w: .Fixed(STATS), h: .Fixed(1.0), style: rule })
+        for i in 0..facts.len() {
+            if facts[i].1.is_empty() { continue }
+            v.row_ix(i, ui.Box { w: .Fixed(STATS), h: .Fixed(21.0), align: .Center }) { mut v =>
+                v.text_box("label", facts[i].0, .Fixed(104.0), .Fixed(18.0), label)
+                v.text_box("value", facts[i].1, .Fixed(STATS - 104.0), .Fixed(18.0), value)
+            }
+        }
+    }
+}
+
+priv fn count(n: u64) -> str { if n == 0 { "" } else { "$n" } }
+
+priv fn size_text(kb: u64) -> str { if kb == 0 { "" } else { human_kb(kb) } }
+
+priv fn processor(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let f = s.facts
+    let gw = w - STATS - GAP
+    let n = delta(s.load.len(), 1)
+    // As many columns as stay wide enough to read, never more than there are threads.
+    let fit: u64 = if gw >= 1200.0 && n > 16 { 8 } else if gw >= 560.0 { 4 } else { 2 }
+    let across = std.num.max(std.num.min(fit, n), 1)
+    let down = std.num.max((n + across - 1) / across, 1)
+    let first = std.f32.floor(h * (if down > 2 { 0.36 } else { 0.5 }))
+    let rest = h - first - GAP
+    let cell_h = std.num.max(std.f32.floor((rest - 8.0 * (down - 1).to_f32()) / down.to_f32()), 70.0)
+    let cell_w = std.f32.floor((gw - 8.0 * (across - 1).to_f32()) / across.to_f32())
+    let now = if s.load.is_empty() { 0 } else { tenths(s.load[0]) }
+    v.row("device", ui.Box { gap: GAP }) { mut v =>
+        v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
+            graph(mut v, "cpu", c, monitor.Label { title: "Utilisation", top: "100%" },
+                [monitor.Series { values: live(s, { x => x.cpu }), ink: c.accent }], 1000.0, gw, first)
+            v.scroll("threads", ui.Box { w: .Fixed(gw), h: .Fixed(rest), gap: 8.0 }) { mut v =>
+                for r in 0..down {
+                    v.row_ix(r, ui.Box { w: .Fixed(gw), h: .Fixed(cell_h), gap: 8.0 }) { mut v =>
+                        for k in 0..across {
+                            let i = r * across + k
+                            if i >= n { break }
+                            let values = live(s, { x => if i < x.cores.len() { x.cores[i] } else { 0 } })
+                            v.col_ix(k, ui.Box { w: .Fixed(cell_w), h: .Fixed(cell_h) }) { mut v =>
+                                graph(mut v, "thread", c,
+                                    monitor.Label { title: "Thread $i", top: "${fixed1(s.load[i + 1])}%", axis: false },
+                                    [monitor.Series { values, ink: c.accent }], 1000.0, cell_w, cell_h)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let facts: Vec<(str, str)> = [
+            ("Base speed", ghz(f.base_khz)), ("Max speed", ghz(f.max_khz)), ("Sockets", count(f.sockets)),
+            ("Cores", count(f.cores)), ("Threads per CPU", count(n)),
+        ]
+        for cache in f.caches { facts.push((cache.0.clone(), cache.1.clone())) }
+        facts.push(("Governor", f.governor.clone()))
+        facts.push(("Load average", f.load_average.clone()))
+        facts.push(("Temperature", if s.temp == 0 { "" } else { "${degrees(s.temp)} °C" }))
+        stats(mut v, c, [
+            ("Utilisation", percent_text(now)), ("Speed", ghz(f.khz)), ("Processes", count(s.procs.len())),
+            ("Threads", count(f.threads)), ("Uptime", if f.uptime == 0 { "" } else { uptime_text(f.uptime) }),
+        ], facts, h)
+    }
+}
+
+/// One bar of the whole memory: used, then cache that can be taken back, then free.
+priv fn bar(mut v: ui.View<monitor.Msg>, c: monitor.Palette, m: monitor.Mem, w: f32) {
+    let parts = composition(m)
+    let name = ink(mut v, c.text, 13.0, FACE_HEADING)
+    let dim = ink(mut v, c.text, 12.0, FACE_TEXT)
+    let cache = ui.Color.mix_srgb(c.accent, c.surface, 0.55)
+    let total = std.num.max(m.total, 1).to_f32()
+    let used_w = parts.0.to_f32() / total * w
+    let cached_w = parts.1.to_f32() / total * w
+    let tris: Vec<ui.engine.TriInst> = []
+    poly(mut tris, cut(w, 30.0, 0.0, 10.0, 0.0, 10.0), c.high, 1.0)
+    poly(mut tris, cut(used_w, 30.0, 0.0, 0.0, 0.0, 10.0), c.accent, 1.0)
+    poly(mut tris, [pt(used_w, 0.0), pt(used_w + cached_w, 0.0), pt(used_w + cached_w, 30.0), pt(used_w, 30.0)], cache, 1.0)
+    let keys: [str; 3] = ["Used ${human_kb(parts.0)}", "Cached ${human_kb(parts.1)}", "Free ${human_kb(parts.2)}"]
+    v.col("bar", ui.Box { w: .Fixed(w), h: .Fixed(72.0), gap: 4.0 }) { mut v =>
+        v.text_box("title", "Composition", .Fixed(w), .Fixed(18.0), name)
+        v.col("fill", ui.Box { w: .Fixed(w), h: .Fixed(30.0) }) { mut v => v.tris(tris) }
+        v.row("keys", ui.Box { w: .Fixed(w), h: .Fixed(16.0), gap: 16.0 }) { mut v =>
+            for i in 0..3u64 {
+                v.row_ix(i, ui.Box { w: .Fixed(140.0), h: .Fixed(16.0), gap: 6.0, align: .Center }) { mut v =>
+                    let swatch = v.style(ui.Style { bg: .Some(if i == 0 { c.accent } else if i == 1 { cache } else { c.high }) })
+                    v.rect("swatch", ui.Box { w: .Fixed(10.0), h: .Fixed(10.0), style: swatch })
+                    v.text_box("key", keys[i], .Fixed(124.0), .Fixed(16.0), dim)
+                }
+            }
+        }
+    }
+}
+
+priv fn memory(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let f = s.facts
+    let gw = w - STATS - GAP
+    let used = delta(s.mem.total, s.mem.avail)
+    let swap = delta(s.mem.swap_total, s.mem.swap_free)
+    let room = h - 72.0 - GAP * 2.0
+    let first = std.f32.floor(room * 0.66)
+    v.row("device", ui.Box { gap: GAP }) { mut v =>
+        v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
+            graph(mut v, "mem", c, monitor.Label { title: "Memory use", top: human_kb(s.mem.total), keys: ["Used", "Cached"] }, [
+                monitor.Series { values: live(s, { x => x.mem }), ink: c.accent },
+                monitor.Series { values: live(s, { x => x.cache }), ink: c.text },
+            ], std.num.max(s.mem.total, 1).to_f64(), gw, first)
+            bar(mut v, c, s.mem, gw)
+            graph(mut v, "swap", c, monitor.Label { title: "Swap", top: human_kb(s.mem.swap_total) },
+                [monitor.Series { values: live(s, { x => x.swap }), ink: c.accent }],
+                std.num.max(s.mem.swap_total, 1).to_f64(), gw, room - first)
+        }
+        stats(mut v, c, [
+            ("In use", human_kb(used)), ("Available", human_kb(s.mem.avail)), ("Cached", human_kb(composition(s.mem).1)),
+            ("Free", human_kb(s.mem.free)),
+        ], [
+            ("Total", human_kb(s.mem.total)), ("Swap used", human_kb(swap)), ("Swap total", human_kb(s.mem.swap_total)),
+            ("Committed", size_text(f.committed)), ("Commit limit", size_text(f.commit_limit)), ("Shared", size_text(f.shared)),
+            ("Slab", size_text(f.slab)), ("Page tables", size_text(f.page_tables)), ("Dirty", human_kb(f.dirty)),
+        ], h)
+    }
+}
+
+priv fn disk(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let gw = w - STATS - GAP
+    let name = ink(mut v, c.text, 13.0, FACE_HEADING)
+    let dim = ink(mut v, c.dim, 12.0, FACE_TEXT)
+    let value = right(mut v, c.text, 18.0, FACE_TITLE)
+    let top = ceiling(peak(s.live, 0, { x => x.rd }), peak(s.live, 0, { x => x.wr }))
+    let mounts = std.num.clamp(s.disks.len().to_f32() * 44.0, 44.0f32, 140.0f32)
+    let room = h - mounts - GAP * 2.0
+    let first = std.f32.floor(room * 0.45)
+    v.row("device", ui.Box { gap: GAP }) { mut v =>
+        v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
+            graph(mut v, "active", c, monitor.Label { title: "Active time", top: "100%" },
+                [monitor.Series { values: live_active(s), ink: c.accent }], 100.0, gw, first)
+            graph(mut v, "rate", c, monitor.Label { title: "Transfer rate", top: scale_text(top), keys: ["Read", "Write"] }, [
+                monitor.Series { values: live(s, { x => x.rd }), ink: c.accent },
+                monitor.Series { values: live(s, { x => x.wr }), ink: c.text },
+            ], top.to_f64(), gw, room - first)
+            v.scroll("mounts", ui.Box { w: .Fixed(gw), h: .Fixed(mounts), gap: 8.0 }) { mut v =>
+                for i in 0..s.disks.len() {
+                    let share = percent(s.disks[i].used_kb, s.disks[i].total_kb)
+                    v.row_ix(i, ui.Box { w: .Fixed(gw), h: .Fixed(36.0), gap: 12.0, align: .Center }) { mut v =>
+                        hex_row(mut v, "hex", c, 36.0, [share])
+                        v.col("what", ui.Box { w: .Fixed(std.num.max(gw - 36.0 - 90.0 - 40.0, 60.0)), h: .Fixed(34.0) }) { mut v =>
+                            v.text("mount", s.disks[i].mount, name)
+                            v.text("size", "${human_kb(s.disks[i].used_kb)} used of ${human_kb(s.disks[i].total_kb)}", dim)
+                        }
+                        v.space()
+                        v.text_box("share", "${fixed1(share)}%", .Fixed(90.0), .Fixed(24.0), value)
+                    }
+                }
+            }
+        }
+        let read: u64 = 0
+        let written: u64 = 0
+        for d in s.io {
+            read += d.read
+            written += d.written
+        }
+        let facts: Vec<(str, str)> = [("Total read", human_kb(read / 1024)), ("Total written", human_kb(written / 1024))]
+        for d in s.facts.disks {
+            facts.push(("Device", d.name.clone()))
+            facts.push(("Capacity", human_kb(d.size_kb)))
+            facts.push(("Type", if d.ssd { "SSD" } else { "Hard disk" }))
+        }
+        for d in s.disks {
+            if d.mount == "/" { facts.push(("Free on /", human_kb(delta(d.total_kb, d.used_kb)))) }
+        }
+        stats(mut v, c, [
+            ("Active time", "${fixed1(s.active)}%"), ("Response", "${fixed1(s.response_ms)} ms"),
+            ("Read", rate_text(s.rd_rate)), ("Write", rate_text(s.wr_rate)),
+        ], facts, h)
+    }
+}
+
+priv fn iface(x: monitor.Sample, name: str, out: bool) -> u64 {
+    for r in x.ifs {
+        if r.n == name { return if out { r.tx } else { r.rx } }
+    }
+    0
+}
+
+priv fn network(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let gw = w - STATS - GAP
+    let latest = s.latest()
+    let rx_top = ceiling(peak(s.live, 0, net_rx), 0)
+    let tx_top = ceiling(peak(s.live, 0, net_tx), 0)
+    let many = s.net_rates.len() > 1
+    let room = if many { std.f32.floor(h * 0.66) } else { h }
+    let first = std.f32.floor((room - GAP) * 0.6)
+    v.row("device", ui.Box { gap: GAP }) { mut v =>
+        v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
+            graph(mut v, "rx", c, monitor.Label { title: "Received", top: scale_text(rx_top) },
+                [monitor.Series { values: live(s, net_rx), ink: c.accent }], rx_top.to_f64(), gw, first)
+            graph(mut v, "tx", c, monitor.Label { title: "Sent", top: scale_text(tx_top) },
+                [monitor.Series { values: live(s, net_tx), ink: c.accent }], tx_top.to_f64(), gw, room - first - GAP)
+            if many {
+                v.scroll("each", ui.Box { w: .Fixed(gw), h: .Fixed(h - room - GAP), gap: 8.0 }) { mut v =>
+                    for i in 0..s.net_rates.len() {
+                        let name = s.net_rates[i].n.clone()
+                        let top = ceiling(peak(s.live, 0, { x => iface(x, name, false) }), peak(s.live, 0, { x => iface(x, name, true) }))
+                        v.col_ix(i, ui.Box { w: .Fixed(gw), h: .Fixed(120.0) }) { mut v =>
+                            graph(mut v, "if", c, monitor.Label { title: name.clone(), top: scale_text(top), keys: ["In", "Out"] }, [
+                                monitor.Series { values: live(s, { x => iface(x, name, false) }), ink: c.accent },
+                                monitor.Series { values: live(s, { x => iface(x, name, true) }), ink: c.text },
+                            ], top.to_f64(), gw, 120.0)
+                        }
+                    }
+                }
+            }
+        }
+        let rx: u64 = 0
+        let tx: u64 = 0
+        for i in s.net {
+            rx += i.rx
+            tx += i.tx
+        }
+        let facts: Vec<(str, str)> = []
+        for i in s.facts.ifs {
+            facts.push(("Interface", i.name.clone()))
+            facts.push(("Type", if i.wifi { "Wi-Fi" } else { "Wired" }))
+            facts.push(("State", i.state.clone()))
+            facts.push(("Signal", i.signal.clone()))
+            facts.push(("Link speed", if i.mbit == 0 { "" } else { "${i.mbit} Mb/s" }))
+            facts.push(("MTU", i.mtu.clone()))
+        }
+        stats(mut v, c, [
+            ("Receive", rate_text(net_rx(latest))), ("Send", rate_text(net_tx(latest))),
+            ("Received", human_kb(rx / 1024)), ("Sent", human_kb(tx / 1024)),
+        ], facts, h)
+    }
+}
+
+/// A choice strip like components/Segmented.qml: the first and last block have a cut corner.
+priv fn segmented(mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, labels: Vec<str>, on: u64, pick: |u64| -> monitor.Msg) {
+    let text = ink(mut v, c.text, 13.0, FACE_HEADING)
+    let lit = ink(mut v, c.on_accent, 13.0, FACE_HEADING)
+    v.row(key, ui.Box { gap: 2.0 }) { mut v =>
+        for i in 0..labels.len() {
+            let first: f32 = if i == 0 { 8.0 } else { 0.0 }
+            let last: f32 = if i + 1 == labels.len() { 8.0 } else { 0.0 }
+            let corners: (f32, f32, f32, f32) = (first, 0.0, last, 0.0)
+            let fill = if i == on { c.accent } else { c.top }
+            let hover: Option<ui.Color> = if i == on { .None } else { .Some(ui.Color.mix_srgb(c.top, c.text, 0.1)) }
+            v.col_ix(i, ui.Box { w: .Fixed(92.0), h: .Fixed(32.0) }) { mut v =>
+                block(mut v, "block", 92.0, 32.0, corners, fill, hover) { mut v =>
+                    v.on_click(pick(i))
+                    v.text("label", labels[i], if i == on { lit } else { text })
+                }
+            }
+        }
+    }
+}
+
+/// The small cut-corner button of a row; armed, it is error-coloured and says "Sure?".
+priv fn press(mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, label: str, asking: bool, current: bool, msg: monitor.Msg) {
+    let fill = if asking { c.error } else if current { ui.Color.mix_srgb(c.accent, c.on_accent, 0.18) } else { c.high }
+    let over = ui.Color.mix_srgb(fill, if current { c.on_accent } else { c.text }, 0.14)
+    // The panel colour on the error fill, as the shell's "Sure?" has it.
+    let words = if asking { c.panel } else if current { c.on_accent } else { c.text }
+    let style = ink(mut v, words, 13.0, FACE_HEADING)
+    let width = if label.len() > 5 { 92.0 } else { 60.0 }
+    block(mut v, key, width, 24.0, (0.0, 7.0, 0.0, 7.0), fill, .Some(over)) { mut v =>
+        v.on_click(msg.clone())
+        v.text("label", if asking { "Sure?" } else { label }, style)
+    }
+}
+
+priv fn disk_text(d: Option<u64>) -> str {
+    if d is .Some(bytes) { scale_text(bytes) } else { "-" }
+}
+
+/// One line of the process table: an app's heading, or one process.
+@derive(Copy)
+struct Line {
+    group: u64
+    /// The process, or none for a heading.
+    proc: Option<u64>
+    child: bool
+}
+
+priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let head = ink(mut v, c.dim, 12.0, FACE_HEADING)
+    let head_r = right(mut v, c.dim, 12.0, FACE_HEADING)
+    let dim = ink(mut v, c.dim, 13.0, FACE_TEXT)
+    let row_base = ui.Style { pad: ui.Insets.xy(8.0, 0.0) }
+    let plain = v.style(ui.Style { hover_bg: .Some(c.surface), ..row_base })
+    let inside = v.style(ui.Style { bg: .Some(c.surface), hover_bg: .Some(c.high), ..row_base })
+    let current = v.style(ui.Style { bg: .Some(c.accent), ..row_base })
+    let cell = ink(mut v, c.text, 14.0, FACE_TEXT)
+    let app = ink(mut v, c.text, 14.0, FACE_HEADING)
+    let number = right(mut v, c.text, 13.0, ui.FACE_TABULAR_MONO)
+    let cell_on = ink(mut v, c.on_accent, 14.0, FACE_TEXT)
+    let number_on = right(mut v, c.on_accent, 13.0, ui.FACE_TABULAR_MONO)
+    let input = v.style(ui.Style { bg: .Some(c.surface), color: .Some(c.text), pad: ui.Insets.xy(10.0, 7.0), font: ui.Font.sized(14.0, FACE_TEXT) })
+
+    let groups = group(s.procs, lower(s.filter), s.by_mem)
+    let lines: Vec<monitor.Line> = []
+    let found: u64 = 0
+    for g in 0..groups.len() {
+        let n = groups[g].rows.len()
+        found += n
+        // shortcut: rows are not virtualised; use v.list if more than ROW_LIMIT must be reachable unfiltered.
+        if lines.len() >= ROW_LIMIT { continue }
+        if n == 1 {
+            lines.push(monitor.Line { group: g, proc: .Some(groups[g].rows[0]), child: false })
+            continue
+        }
+        lines.push(monitor.Line { group: g, proc: .None, child: false })
+        if !s.open.contains(groups[g].name) { continue }
+        for i in groups[g].rows {
+            if lines.len() < ROW_LIMIT { lines.push(monitor.Line { group: g, proc: .Some(i), child: true }) }
+        }
+    }
+    let picked: u64 = if s.picked is .Some(p) { p.pid } else { 0 }
+    // A narrow window has no room for the user column.
+    let user_w: f32 = if w >= 760.0 { 76.0 } else { 0.0 }
+    let name_w = std.num.max(w - 16.0 - 62.0 - user_w - 52.0 - 80.0 - 90.0 - 160.0 - 8.0 * 6.0, 80.0)
+
+    v.col("table", ui.Box { w: .Fixed(w), h: .Fixed(h), gap: 8.0 }) { mut v =>
+        v.row("tools", ui.Box { w: .Fixed(w), h: .Fixed(32.0), gap: 16.0, align: .Center }) { mut v =>
+            v.field("filter", "Filter by name, user or PID", s.filter, ui.FieldSpec { w: .Fixed(260.0), h: .Fixed(32.0), style: input }) { move text: str =>
+                monitor.Msg.Filter(text)
+            }
+            segmented(mut v, "sort", c, ["CPU", "Memory"], if s.by_mem { 1 } else { 0 }, { i =>
+                if i == 0 { monitor.Msg.SortByCpu } else { monitor.Msg.SortByMem }
+            })
+            v.text_box("note", if s.note.is_empty() { "$found processes in ${groups.len()} apps" } else { s.note.clone() },
+                .Fixed(std.num.max(w - 260.0 - 186.0 - 32.0, 60.0)), .Fixed(LINE), if s.note.is_empty() { dim } else { cell })
+        }
+        v.row("head", ui.Box { w: .Fixed(w), gap: 8.0, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
+            v.text_box("pid", "PID", .Fixed(62.0), .Hug, head)
+            v.text_box("name", "App", .Fixed(name_w), .Hug, head)
+            v.text_box("user", if user_w > 0.0 { "User" } else { "" }, .Fixed(user_w), .Hug, head)
+            v.text_box("cpu", "CPU %", .Fixed(52.0), .Hug, head_r)
+            v.text_box("mem", "Memory", .Fixed(80.0), .Hug, head_r)
+            v.text_box("disk", "Disk", .Fixed(90.0), .Hug, head_r)
+        }
+        v.scroll("rows", ui.Box { w: .Fixed(w), h: .Fill }) { mut v =>
+            for k in 0..lines.len() {
+                let g = lines[k].group
+                if lines[k].proc is .None {
+                    let name = groups[g].name.clone()
+                    let open = s.open.contains(name)
+                    // The lowest pid keeps a heading's identity while the order changes.
+                    let id = s.procs[groups[g].rows[0]].pid
+                    for i in groups[g].rows { id = std.num.min(id, s.procs[i].pid) }
+                    v.row_at("g", id, ui.Box { w: .Fixed(w), h: .Fixed(30.0), gap: 8.0, align: .Center, style: plain }) { mut v =>
+                        v.on_click(.Toggle(name.clone()))
+                        v.col("arrow", ui.Box { w: .Fixed(62.0), h: .Fixed(14.0) }) { mut v =>
+                            let tris: Vec<ui.engine.TriInst> = []
+                            let arrow: Vec<ui.canvas.Pt> = if open {
+                                [pt(2.0, 4.0), pt(12.0, 4.0), pt(7.0, 11.0)]
+                            } else {
+                                [pt(4.0, 2.0), pt(11.0, 7.0), pt(4.0, 12.0)]
+                            }
+                            poly(mut tris, arrow, c.accent, 1.0)
+                            v.tris(tris)
+                        }
+                        v.text_box("name", "$name (${groups[g].rows.len()})", .Fixed(name_w), .Fixed(LINE), app)
+                        v.text_box("user", if user_w > 0.0 { groups[g].user.clone() } else { "" }, .Fixed(user_w), .Fixed(LINE), cell)
+                        v.text_box("cpu", fixed1(groups[g].cpu), .Fixed(52.0), .Fixed(LINE), number)
+                        v.text_box("mem", human_kb(groups[g].rss_kb), .Fixed(80.0), .Fixed(LINE), number)
+                        v.text_box("disk", disk_text(groups[g].disk), .Fixed(90.0), .Fixed(LINE), number)
+                    }
+                    continue
+                }
+                let i = lines[k].proc ?? 0
+                let pid = s.procs[i].pid
+                let on = pid == picked
+                let text = if on { cell_on } else { cell }
+                let num_style = if on { number_on } else { number }
+                let style = if on { current } else if lines[k].child { inside } else { plain }
+                v.row_at("p", pid, ui.Box { w: .Fixed(w), h: .Fixed(30.0), gap: 8.0, align: .Center, style }) { mut v =>
+                    v.on_click(.Select(pid))
+                    v.text_box("pid", "$pid", .Fixed(62.0), .Hug, if on { cell_on } else { dim })
+                    let shown = if lines[k].child { "  ${s.procs[i].name}" } else { s.procs[i].name.clone() }
+                    v.text_box("name", shown, .Fixed(name_w), .Fixed(LINE), text)
+                    v.text_box("user", if user_w > 0.0 { s.procs[i].user.clone() } else { "" }, .Fixed(user_w), .Fixed(LINE), text)
+                    v.text_box("cpu", fixed1(s.procs[i].cpu), .Fixed(52.0), .Fixed(LINE), num_style)
+                    v.text_box("mem", human_kb(s.procs[i].rss_kb), .Fixed(80.0), .Fixed(LINE), num_style)
+                    v.text_box("disk", disk_text(s.procs[i].disk), .Fixed(90.0), .Fixed(LINE), num_style)
+                    let asked: i32 = if s.armed is .Some(a) { if a.pid == pid { a.sig } else { 0 } } else { 0 }
+                    v.row("buttons", ui.Box { w: .Fixed(160.0), h: .Fixed(24.0), gap: 8.0, justify: .End }) { mut v =>
+                        if on { press(mut v, "kill", c, "Force kill", asked == SIGKILL, on, .Press(pid, SIGKILL)) }
+                        press(mut v, "end", c, "End", asked == std.os.SIGTERM, on, .Press(pid, std.os.SIGTERM))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The time under `x` in a history graph `width` wide.
+pub fn moment(x: f32, width: f32, from: u64, to: u64) -> u64 {
+    from + (std.num.clamp(x / width, 0.0f32, 1.0f32) * (to - from).to_f32()).to_u64()
+}
+
+priv fn past_graph(
+    s: monitor.State, mut v: ui.View<monitor.Msg>, key: str, title: str, keys: Vec<str>, top: str, series: Vec<monitor.Series>,
+    ceil: f64, w: f32, h: f32,
+) {
+    let c = s.colours
+    let name = ink(mut v, c.text, 13.0, FACE_HEADING)
+    let small = ink(mut v, c.dim, 12.0, FACE_TEXT)
+    let from = delta(s.now, s.range)
+    let to = s.now
+    let gh = h - 22.0 - 18.0
+    let inner = w - INSET
+    let mark_at = if s.look >= from && s.look <= to && s.look > 0 {
+        (s.look - from).to_f32() / s.range.to_f32() * inner
+    } else {
+        -1.0
+    }
+    v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h), gap: 2.0 }) { mut v =>
+        v.row("name", ui.Box { w: .Fixed(w), h: .Fixed(20.0), gap: 12.0, align: .Center }) { mut v =>
+            v.text("name", title, name)
+            v.text("top", "0 to $top", small)
+            v.space()
+            v.row("legend", ui.Box { w: .Fixed(keys.len().to_f32() * KEY_W), h: .Fixed(20.0) }) { mut v => legend(mut v, c, keys) }
+        }
+        v.col("hit", ui.Box { w: .Fixed(w), h: .Fixed(gh) }) { mut v => plot(mut v, "plot", c, w, gh, series, ceil, mark_at) }
+        // After the box closes: on_input takes the node just closed.
+        v.on_input { move ev =>
+            match ev.kind {
+                .Move => .Send(monitor.Msg.Look(moment(ev.x, inner, from, to)))
+                .Down { .. } => .Send(monitor.Msg.Pin(moment(ev.x, inner, from, to)))
+                _ => .Pass
+            }
+        }
+        v.row("time", ui.Box { w: .Fixed(w), h: .Fixed(16.0) }) { mut v =>
+            v.text("from", clock(from, s.zone, true), small)
+            v.space()
+            v.text("mid", clock(from + s.range / 2, s.zone, true), small)
+            v.space()
+            v.text("to", clock(to, s.zone, true), small)
+        }
+    }
+}
+
+priv fn past(s: monitor.State, value: |monitor.Sample| -> u64) -> Vec<f64> {
+    buckets(s.past, delta(s.now, s.range), s.now, POINTS, value)
+}
+
+priv fn top_list(mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, title: str, list: Vec<monitor.Top>, w: f32) {
+    let head = ink(mut v, c.dim, 12.0, FACE_HEADING)
+    let head_r = right(mut v, c.dim, 12.0, FACE_HEADING)
+    let cell = ink(mut v, c.text, 13.0, FACE_TEXT)
+    let number = right(mut v, c.text, 12.0, ui.FACE_TABULAR_MONO)
+    let name_w = w - 56.0 - 60.0 - 84.0 - 24.0
+    v.col(key, ui.Box { w: .Fixed(w), gap: 3.0 }) { mut v =>
+        v.row("head", ui.Box { gap: 8.0 }) { mut v =>
+            v.text_box("pid", "PID", .Fixed(56.0), .Hug, head)
+            v.text_box("name", title, .Fixed(name_w), .Hug, head)
+            v.text_box("cpu", "CPU %", .Fixed(60.0), .Hug, head_r)
+            v.text_box("mem", "Memory", .Fixed(84.0), .Hug, head_r)
+        }
+        for i in 0..std.num.min(list.len(), 5) {
+            v.row_ix(i, ui.Box { gap: 8.0 }) { mut v =>
+                v.text_box("pid", "${list[i].pid}", .Fixed(56.0), .Fixed(LINE), cell)
+                v.text_box("name", list[i].name, .Fixed(name_w), .Fixed(LINE), cell)
+                v.text_box("cpu", "${list[i].cpu / 10}.${list[i].cpu % 10}", .Fixed(60.0), .Fixed(LINE), number)
+                v.text_box("mem", human_kb(list[i].rss), .Fixed(84.0), .Fixed(LINE), number)
+            }
+        }
+    }
+}
+
+priv fn history(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let dim = ink(mut v, c.dim, 13.0, FACE_TEXT)
+    let cell = ink(mut v, c.text, 13.0, FACE_TEXT)
+    let title = ink(mut v, c.text, 14.0, FACE_HEADING)
+    let input = v.style(ui.Style { bg: .Some(c.surface), color: .Some(c.text), pad: ui.Insets.xy(10.0, 6.0), font: ui.Font.sized(13.0, FACE_TEXT) })
+    let from = delta(s.now, s.range)
+    let half = (w - GAP) * 0.5
+    let gh = std.num.max((h - 32.0 - GAP * 3.0) * 0.27, 110.0)
+    let bottom = std.num.max(h - 32.0 - gh * 2.0 - GAP * 3.0, 150.0)
+    let net_top = ceiling(peak(s.past, from, net_rx), peak(s.past, from, net_tx))
+    let io_top = ceiling(peak(s.past, from, { x => x.rd }), peak(s.past, from, { x => x.wr }))
+    let mem_top = if s.mem.total > 0 { s.mem.total } else { 1 }
+    let ranges: [u64; 3] = [3600, 86400, 604800]
+    let chosen: u64 = if s.range == 3600 { 0 } else if s.range == 86400 { 1 } else { 2 }
+    v.col("history", ui.Box { gap: GAP }) { mut v =>
+        v.row("tools", ui.Box { w: .Fixed(w), h: .Fixed(32.0), gap: 16.0, align: .Center }) { mut v =>
+            segmented(mut v, "range", c, ["1 hour", "24 hours", "7 days"], chosen, { i => monitor.Msg.Range(ranges[i]) })
+            block(mut v, "reload", 92.0, 32.0, (0.0, 8.0, 0.0, 8.0), c.top, .Some(ui.Color.mix_srgb(c.top, c.text, 0.1))) { mut v =>
+                v.on_click(.Reload)
+                v.text("label", "Reload", title)
+            }
+            let said = if s.records.is_empty() {
+                "Nothing recorded. Run: wernix-monitor --record"
+            } else {
+                "${s.records.len()} samples. Click a graph to hold."
+            }
+            // Fixed so that a long sentence cannot squeeze the buttons.
+            v.text_box("said", said, .Fixed(std.num.max(w - 280.0 - 92.0 - 32.0, 60.0)), .Fixed(LINE), dim)
+        }
+        v.row("one", ui.Box { gap: GAP }) { mut v =>
+            past_graph(s, mut v, "cpu", "Processor", [], "100%", [monitor.Series { values: past(s, { x => x.cpu }), ink: c.accent }], 1000.0, half, gh)
+            past_graph(s, mut v, "mem", "Memory", ["Used", "Swap"], human_kb(mem_top), [
+                monitor.Series { values: past(s, { x => x.mem }), ink: c.accent },
+                monitor.Series { values: past(s, { x => x.swap }), ink: c.text },
+            ], mem_top.to_f64(), half, gh)
+        }
+        v.row("two", ui.Box { gap: GAP }) { mut v =>
+            past_graph(s, mut v, "net", "Network", ["In", "Out"], scale_text(net_top), [
+                monitor.Series { values: past(s, net_rx), ink: c.accent },
+                monitor.Series { values: past(s, net_tx), ink: c.text },
+            ], net_top.to_f64(), half, gh)
+            past_graph(s, mut v, "disk", "Disk", ["Read", "Write"], scale_text(io_top), [
+                monitor.Series { values: past(s, { x => x.rd }), ink: c.accent },
+                monitor.Series { values: past(s, { x => x.wr }), ink: c.text },
+            ], io_top.to_f64(), half, gh)
+        }
+        v.row("detail", ui.Box { gap: GAP }) { mut v =>
+            v.col("then", ui.Box { w: .Fixed(half), h: .Fixed(bottom), gap: 8.0 }) { mut v =>
+                // With nothing pointed at, the newest moment.
+                let found: Option<u64> = if s.look != 0 {
+                    record_at(s.records, s.look)
+                } else if s.records.is_empty() {
+                    .None
+                } else {
+                    .Some(s.records.len() - 1)
+                }
+                if found is .Some(i) {
+                    let held = if s.pinned { "Held. Escape releases." } else { "" }
+                    let heat = if s.records[i].s.temp == 0 { "" } else { ", ${degrees(s.records[i].s.temp)} °C" }
+                    v.text("at", "${clock(s.records[i].s.t, s.zone, true)}  CPU ${percent_text(s.records[i].s.cpu)}  mem ${human_kb(s.records[i].s.mem)}$heat", title)
+                    v.text("held", held, dim)
+                    v.scroll("lists", ui.Box { h: .Fill, gap: 8.0 }) { mut v =>
+                        top_list(mut v, "bycpu", c, "Most processor", s.records[i].by_cpu, half)
+                        top_list(mut v, "bymem", c, "Most memory", s.records[i].by_mem, half)
+                    }
+                } else {
+                    v.text("at", "What was running", title)
+                    v.text("hint", "Nothing was recorded at that moment.", dim)
+                }
+            }
+            v.col("events", ui.Box { w: .Fixed(half), h: .Fixed(bottom), gap: 8.0 }) { mut v =>
+                v.row("head", ui.Box { w: .Fixed(half), gap: 12.0, align: .Center }) { mut v =>
+                    v.text("title", "Starts, exits", title)
+                    v.space()
+                    v.field("find", "Search name, user or PID", s.event_filter, ui.FieldSpec { w: .Fixed(200.0), h: .Fixed(30.0), style: input }) { move text: str =>
+                        monitor.Msg.EventFilter(text)
+                    }
+                }
+                let wanted = lower(s.event_filter)
+                v.scroll("list", ui.Box { h: .Fill, gap: 2.0 }) { mut v =>
+                    let shown: u64 = 0
+                    for i in 0..s.events.len() {
+                        if shown == ROW_LIMIT { break }
+                        if !wanted.is_empty() && !lower(s.events[i].name).contains(wanted)
+                            && !lower(s.events[i].user).contains(wanted) && !"${s.events[i].pid}".contains(wanted) { continue }
+                        shown += 1
+                        v.row_ix(i, ui.Box { w: .Fixed(half), gap: 10.0 }) { mut v =>
+                            v.text_box("t", clock(s.events[i].t, s.zone, s.range > 86400), .Fixed(if s.range > 86400 { 80.0 } else { 62.0 }), .Fixed(LINE), dim)
+                            v.text_box("what", if s.events[i].start { "started" } else { "exited" }, .Fixed(56.0), .Fixed(LINE), if s.events[i].start { cell } else { dim })
+                            v.text_box("pid", "${s.events[i].pid}", .Fixed(56.0), .Fixed(LINE), dim)
+                            v.text_box("name", "${s.events[i].name}  ${s.events[i].user}", .Fill, .Fixed(LINE), cell)
+                        }
+                    }
+                    if shown == 0 { v.text("none", "No events. Processes shorter than $INTERVAL_S s can be missed.", dim) }
+                }
+            }
+        }
+    }
+}
+
+/// A device in the sidebar: its name and value beside the last minute of it.
+priv fn device(
+    s: monitor.State, mut v: ui.View<monitor.Msg>, at: u64, title: str, first: str, second: str,
+    values: Vec<f64>, top: f64,
+) {
+    let c = s.colours
+    let page = pages()[at].0
+    let here = page == s.page
+    let lift = v.style(ui.Style { hover_bg: .Some(ui.Color.mix_srgb(c.accent, c.on_accent, 0.14)) })
+    let bare = v.style(ui.Style {})
+    let fg = if here { c.text } else { c.on_accent }
+    let name = ink(mut v, fg, 14.0, FACE_HEADING)
+    let value = ink(mut v, fg, 14.0, FACE_TITLE)
+    let under = ink(mut v, fg, 11.0, FACE_TEXT)
+    let width = RAIL - 16.0
+    v.col_ix(at, ui.Box { w: .Fixed(width), h: .Fixed(68.0), style: if here { bare } else { lift } }) { mut v =>
+        v.on_click(.Go(page))
+        let tris: Vec<ui.engine.TriInst> = []
+        if here { poly(mut tris, cut(width, 68.0, 0.0, 12.0, 0.0, 12.0), c.panel, 1.0) }
+        v.tris(tris)
+        v.row("in", ui.Box { w: .Fixed(width), h: .Fixed(68.0), gap: 8.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0) }) { mut v =>
+            v.col("words", ui.Box { w: .Fixed(96.0), h: .Fixed(54.0) }) { mut v =>
+                v.text_box("name", title, .Fixed(96.0), .Fixed(19.0), name)
+                v.text_box("first", first, .Fixed(96.0), .Fixed(19.0), value)
+                v.text_box("second", second, .Fixed(96.0), .Fixed(16.0), under)
+            }
+            spark(mut v, "spark", width - 20.0 - 96.0 - 8.0, 48.0, values, top, if here { c.accent } else { c.on_accent })
+        }
+    }
+}
+
+priv fn rail(s: monitor.State, mut v: ui.View<monitor.Msg>) {
+    let c = s.colours
+    let ground = v.style(ui.Style { bg: .Some(c.accent), pad: ui.Insets.xy(8.0, 12.0) })
+    let lift = v.style(ui.Style { hover_bg: .Some(ui.Color.mix_srgb(c.accent, c.on_accent, 0.14)) })
+    let bare = v.style(ui.Style {})
+    let brand = ink(mut v, c.on_accent, 20.0, FACE_TITLE)
+    let on = ink(mut v, c.text, 14.0, FACE_HEADING)
+    let off = ink(mut v, c.on_accent, 14.0, FACE_HEADING)
+    let rule = v.style(ui.Style { bg: .Some(ui.Color.with_alpha(c.on_accent, 0.4)) })
+    let width = RAIL - 16.0
+    let cpu = if s.load.is_empty() { 0 } else { tenths(s.load[0]) }
+    let used = delta(s.mem.total, s.mem.avail)
+    let latest = s.latest()
+    let disk_top = ceiling(peak(s.live, 0, { x => x.rd }), peak(s.live, 0, { x => x.wr }))
+    let net_top = ceiling(peak(s.live, 0, { x => net_rx(x) + net_tx(x) }), 0)
+    v.col("rail", ui.Box { w: .Fixed(RAIL), h: .Fill, gap: 4.0, style: ground }) { mut v =>
+        v.row("brand", ui.Box { w: .Fixed(width), h: .Fixed(44.0), gap: 10.0, align: .Center }) { mut v =>
+            mark(mut v, "mark", 38.0, c.on_accent)
+            v.text("name", "Wernix", brand)
+        }
+        device(s, mut v, 0, "CPU", percent_text(cpu), ghz(s.facts.khz), live(s, { x => x.cpu }), 1000.0)
+        device(s, mut v, 1, "Memory", "${fixed1(percent(used, s.mem.total))}%", human_kb(used),
+            live(s, { x => x.mem }), std.num.max(s.mem.total, 1).to_f64())
+        device(s, mut v, 2, "Disk", "${fixed1(s.active)}%", rate_text(s.rd_rate + s.wr_rate),
+            live(s, { x => x.rd + x.wr }), disk_top.to_f64())
+        device(s, mut v, 3, "Network", "in ${scale_text(net_rx(latest))}", "out ${scale_text(net_tx(latest))}",
+            live(s, { x => net_rx(x) + net_tx(x) }), net_top.to_f64())
+        v.rect("rule", ui.Box { w: .Fixed(width), h: .Fixed(1.0), style: rule })
+        let lists: [(monitor.Page, str); 2] = [(monitor.Page.Processes, "Processes"), (monitor.Page.History, "History")]
+        for i in 0..2u64 {
+            let page = lists[i].0
+            let here = page == s.page
+            v.col_ix(4 + i, ui.Box { w: .Fixed(width), h: .Fixed(38.0), style: if here { bare } else { lift } }) { mut v =>
+                v.on_click(.Go(page))
+                let tris: Vec<ui.engine.TriInst> = []
+                if here { poly(mut tris, cut(width, 38.0, 0.0, 10.0, 0.0, 10.0), c.panel, 1.0) }
+                poly(mut tris, hexagon(20.0, 19.0, 12.0), if here { c.accent } else { c.on_accent }, 1.0)
+                v.tris(tris)
+                v.row("label", ui.Box { w: .Fixed(width), h: .Fixed(38.0), align: .Center, pad: ui.Insets.xy(36.0, 0.0) }) { mut v =>
+                    v.text("text", lists[i].1, if here { on } else { off })
+                }
+            }
+        }
+        v.space()
+        v.text("hint", "Keys 1 to 6", ink(mut v, c.on_accent, 12.0, FACE_TEXT))
+    }
+}
+
+/// What the page is about, said beside its heading.
+priv fn subject(s: monitor.State) -> str {
+    match s.page {
+        .Processor => s.facts.model.clone()
+        .Memory => "${human_kb(s.mem.total)} of memory"
+        .Disk => {
+            let names: Vec<str> = []
+            for d in s.facts.disks { names.push(d.model.clone()) }
+            std.text.join(names, ", ")
+        }
+        .Network => {
+            let names: Vec<str> = []
+            for n in s.net { names.push(n.name.clone()) }
+            std.text.join(names, ", ")
+        }
+        .Processes => ""
+        .History => ""
+    }
+}
+
+pub fn draw(s: monitor.State, mut v: ui.View<monitor.Msg>) {
+    let c = s.colours
+    let vp = v.vp()
+    let w = std.num.max(vp.w - RAIL - PAD * 2.0, 600.0)
+    let h = std.num.max(vp.h - PAD * 2.0 - HEAD - 12.0, 420.0)
+    let root = v.style(ui.Style { bg: .Some(c.panel), color: .Some(c.text), font: ui.Font.sized(14.0, FACE_TEXT) })
+    let body = v.style(ui.Style { pad: ui.Insets.all(PAD), clip_children: true })
+    let heading = ink(mut v, c.text, 26.0, FACE_TITLE)
+    let all = pages()
+    v.key(ui.KeyIn.Escape, ui.Mods {}, .Cancel)
+    for i in 0..all.len() {
+        v.key(ui.KeyIn.Char { ch: 49 + i.to_u32() }, ui.Mods {}, .Go(all[i].0))
+    }
+    v.row("root", ui.Box { w: .Fill, h: .Fill, style: root }) { mut v =>
+        rail(s, mut v)
+        v.col("body", ui.Box { w: .Fill, h: .Fill, gap: 12.0, style: body }) { mut v =>
+            v.row("title", ui.Box { w: .Fixed(w), h: .Fixed(HEAD), align: .Center }) { mut v =>
+                for p in all {
+                    if p.0 == s.page { v.text("title", p.1, heading) }
+                }
+                v.space()
+                v.text_box("subject", subject(s), .Fixed(w - 180.0), .Fixed(LINE), right(mut v, c.dim, 13.0, FACE_TEXT))
+            }
+            match s.page {
+                .Processor => processor(s, mut v, w, h)
+                .Memory => memory(s, mut v, w, h)
+                .Network => network(s, mut v, w, h)
+                .Disk => disk(s, mut v, w, h)
+                .Processes => processes(s, mut v, w, h)
+                .History => history(s, mut v, w, h)
+            }
+        }
+    }
+}

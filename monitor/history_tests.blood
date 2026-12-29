@@ -1,0 +1,63 @@
+namespace monitor
+
+priv fn at(t: u64, cpu: u64) -> monitor.Sample { monitor.Sample { t, cpu } }
+
+test "only day files older than seven days are dropped" {
+    // 1700000000 is 2023-11-14 UTC.
+    let now: u64 = 1700000000
+    assert day_name(now) == "2023-11-14.jsonl"
+    let names: Vec<str> = ["2023-11-06.jsonl", "2023-11-07.jsonl", "2023-11-14.jsonl", "lock", "notes.jsonl"]
+    let old = expired(names, now)
+    assert old.len() == 1 && old[0] == "2023-11-06.jsonl"
+}
+
+test "records survive a round trip and a half written last line" {
+    let rec = monitor.Record { s: monitor.Sample { t: 50, cpu: 125, cores: [1, 2], ifs: [monitor.NetRate { n: "e0", rx: 3, tx: 4 }] } }
+    rec.started.push(monitor.Seen { pid: 7, name: "a \"b\"\tc", user: "me" })
+    rec.by_cpu.push(monitor.Top { pid: 7, name: "a", user: "me", cpu: 10, rss: 20 })
+    let line = std.json.encode(rec)
+    assert !line.contains("\n")
+    let out: Vec<monitor.Record> = []
+    parse_records("$line\n${line[0..(line.len() / 2)]}\n$line\n${line[0..9]}", 0, mut out)
+    assert out.len() == 2
+    assert out[0].s.cpu == 125 && out[0].s.ifs[0].tx == 4 && out[0].started[0].name == "a \"b\"\tc"
+    parse_records(line, 51, mut out)
+    assert out.len() == 2
+    assert record_at(out, 60) == .Some(0) && record_at(out, 500).is_none()
+    assert events(out).len() == 2 && events(out)[0].pid == 7
+}
+
+test "downsampling averages each slice and leaves gaps" {
+    let s: Vec<monitor.Sample> = [at(100, 10), at(110, 30), at(190, 50), at(999, 70)]
+    let out = buckets(s, 100, 200, 4, { x => x.cpu })
+    assert out[0] == 20.0 && out[1] == -1.0 && out[2] == -1.0 && out[3] == 50.0
+    assert peak(s, 150, { x => x.cpu }) == 70
+}
+
+priv fn proc_of(pid: u64, start: u64) -> monitor.Proc {
+    monitor.Proc { pid, start, name: "x", user: "me", ticks: 0, cpu: 0.0, rss_kb: 1 }
+}
+
+test "starts and exits come from comparing pids and start times" {
+    let known: Map<u64, (u64, str, str)> = Map.new()
+    let rec = monitor.Record { s: monitor.Sample {} }
+    changes(mut known, [proc_of(1, 1), proc_of(2, 1)], mut rec, true)
+    assert rec.started.is_empty() && rec.ended.is_empty()
+    // pid 2 was reused by a new process, pid 1 stayed.
+    changes(mut known, [proc_of(1, 1), proc_of(2, 9)], mut rec, false)
+    assert rec.started.len() == 1 && rec.started[0].pid == 2 && rec.ended.len() == 1 && rec.ended[0].pid == 2
+}
+
+test "surfaces follow the shell's lightness ladder" {
+    // A near-black theme background is lifted to 0.215, as in utils/Colours.js.
+    let c = at_lightness(658194, 0.215)
+    let l = oklab(c).0
+    assert l > 0.205 && l < 0.225
+    assert at_lightness(16777215, oklab(16777215).0) == 16777215
+}
+
+test "a hex gauge is cut off at its level" {
+    let half = below(hexagon(10.0, 10.0, 20.0), 10.0)
+    assert half.len() == 5
+    for p in half { assert p.y >= 10.0 }
+}

@@ -1,0 +1,53 @@
+// Processes gathered into apps by executable name.
+namespace monitor
+
+pub struct Group {
+    pub name: str
+    /// Indices into the process list, in its order.
+    pub rows: Vec<u64>
+    pub cpu: f64 = 0.0
+    pub rss_kb: u64 = 0
+    /// None when no member's disk use can be read.
+    pub disk: Option<u64> = .None
+    pub user: str = ""
+}
+
+/// The executable's file name. A name that is only a version number says nothing, so then the
+/// process's own name is used, as when the executable cannot be read.
+pub fn app_name(exe: str, comm: str) -> str {
+    let base = ""
+    for part in exe.replace(" (deleted)", "").split("/") { base = part.clone() }
+    if base.is_empty() || (base.byte(0) >= '0' && base.byte(0) <= '9') { comm.clone() } else { base }
+}
+
+/// The matching processes by app, the biggest first.
+pub fn group(procs: Vec<monitor.Proc>, wanted: str, by_mem: bool) -> Vec<monitor.Group> {
+    let at: Map<str, u64> = Map.new()
+    let out: Vec<monitor.Group> = []
+    for i in 0..procs.len() {
+        let app = if procs[i].app.is_empty() { procs[i].name.clone() } else { procs[i].app.clone() }
+        if !matches(procs[i], wanted) && !lower(app).contains(wanted) { continue }
+        let k: u64 = if at.get_cloned(app) is .Some(found) {
+            found
+        } else {
+            at.insert(app.clone(), out.len())
+            out.push(monitor.Group { name: app.clone(), rows: [], user: procs[i].user.clone() })
+            out.len() - 1
+        }
+        out[k].rows.push(i)
+        out[k].cpu = out[k].cpu + procs[i].cpu
+        out[k].rss_kb = out[k].rss_kb + procs[i].rss_kb
+        if procs[i].disk is .Some(rate) { out[k].disk = .Some((out[k].disk ?? 0) + rate) }
+        if out[k].user != procs[i].user { out[k].user = "several" }
+    }
+    out.sort_by { a, b =>
+        if !by_mem && a.cpu > b.cpu {
+            Ordering.Less
+        } else if !by_mem && a.cpu < b.cpu {
+            Ordering.Greater
+        } else {
+            b.rss_kb.cmp(a.rss_kb)
+        }
+    }
+    out
+}

@@ -1,0 +1,23 @@
+namespace monitor
+
+test "cpuinfo gives model, sockets and physical cores" {
+    let one = "processor\t: 0\nmodel name\t: Some CPU @ 3GHz\nphysical id\t: 0\ncore id\t\t: 0\n"
+    let two = "processor\t: 1\nmodel name\t: Some CPU @ 3GHz\nphysical id\t: 0\ncore id\t\t: 1\n"
+    let c = parse_cpuinfo("$one\n$two\n$one")
+    assert c.0 == "Some CPU @ 3GHz" && c.1 == 1 && c.2 == 2
+}
+
+test "load, uptime, signal, io and memory parts" {
+    let l = parse_loadavg("2.22 0.91 0.43 2/1586 44799\n")
+    assert l.0 == 1586 && l.1 == "2.22 0.91 0.43"
+    assert uptime_text(91658) == "1d 1h 27m" && uptime_text(3660) == "1h 1m" && uptime_text(59) == "0m"
+    let wireless = "Inter-| sta-|\n face | tus |\nwlp1: 0000   64.  -46.  -256        0\n"
+    assert parse_signal(wireless, "wlp1") == "-46 dBm" && parse_signal(wireless, "eth0") == ""
+    assert parse_io("rchar: 9\nread_bytes: 4096\nwrite_bytes: 8192\ncancelled_write_bytes: 1\n") == .Some(12288)
+    assert parse_io("").is_none()
+    let d = parse_diskstats(" 259 0 nvme0n1 10 0 80 30 20 0 160 70 0 55 100\n")
+    assert d[0].read == 40960 && d[0].written == 81920 && d[0].ios == 30 && d[0].wait_ms == 100 && d[0].busy_ms == 55
+    let m = parse_mem("MemTotal: 100 kB\nMemFree: 10 kB\nMemAvailable: 40 kB\n")
+    let p = composition(m)
+    assert p.0 == 60 && p.1 == 30 && p.2 == 10 && p.0 + p.1 + p.2 == m.total
+}

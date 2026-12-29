@@ -1,0 +1,49 @@
+namespace monitor
+
+test "cpu percent from two /proc/stat samples" {
+    let a = parse_cpu("cpu  100 0 100 700 100 0 0 0 50 0\ncpu0 50 0 50 350 50 0 0 0\nintr 1 2\n")
+    let b = parse_cpu("cpu  200 0 150 800 150 0 0 0 90 0\ncpu0 50 0 50 450 50 0 0 0\n")
+    assert a.len() == 2
+    assert a[0].total == 1000 && a[0].idle == 800
+    assert busy_percent(a[0], b[0]) == 50.0
+    assert busy_percent(a[1], b[1]) == 0.0
+    assert busy_percent(a[0], a[0]) == 0.0
+    assert percent(25, 100) == 25.0 && percent(5, 0) == 0.0 && percent(200, 100) == 100.0
+}
+
+test "stat names with spaces and parentheses" {
+    let s = parse_stat("42 (a ) (b) S 1 42 42 0 -1 4194304 1 0 0 0 7 5 0 0 20 0 1 0 999 1000 10")
+    assert s.is_some()
+    if s is .Some(v) {
+        assert v.name == "a ) (b"
+        assert v.ticks == 12
+        assert v.start == 999
+    }
+    assert parse_stat("garbage").is_none()
+    assert parse_stat("1 (x) S 1").is_none()
+}
+
+test "meminfo, status, net, passwd" {
+    let m = parse_mem("MemTotal: 1000 kB\nMemFree: 1 kB\nMemAvailable: 400 kB\nSwapTotal: 50 kB\nSwapFree: 20 kB\n")
+    assert m.total == 1000 && m.avail == 400 && m.swap_total == 50 && m.swap_free == 20
+    let s = parse_status("Name:\tx\nUid:\t1000\t1000\t1000\t1000\nVmRSS:\t  2048 kB\n")
+    assert s.uid == 1000 && s.rss_kb == 2048
+    let n = parse_net("Inter-|   Receive\n face |bytes\n    lo: 5 0 0 0 0 0 0 0 5 0\n  eth0:100 1 0 0 0 0 0 0 200 1 0 0\n")
+    assert n.len() == 1
+    assert n[0].name == "eth0" && n[0].rx == 100 && n[0].tx == 200
+    assert parse_passwd("root:x:0:0::/root:/bin/sh\n").lookup(0) is .Some(_)
+}
+
+test "df keeps one row per real device" {
+    let d = parse_df("Filesystem Type 1024-blocks Used Available Capacity Mounted on\n/dev/sda2 btrfs 1000 250 700 27% /\n/dev/sda2 btrfs 1000 250 700 27% /home\ntmpfs tmpfs 10 0 10 0% /tmp\n/dev/sdb1 ext4 100 50 50 50% /mnt/my disk\n")
+    assert d.len() == 2
+    assert d[0].mount == "/" && d[0].total_kb == 950 && d[0].used_kb == 250
+    assert d[1].mount == "/mnt/my disk"
+}
+
+test "formatting" {
+    assert fixed1(12.34) == "12.3"
+    assert human_kb(1536) == "1.5 MiB"
+    assert human_kb(12) == "12 KiB"
+    assert lower("FireFox") == "firefox"
+}

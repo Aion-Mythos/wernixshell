@@ -1,0 +1,223 @@
+// The shell's shapes on a window: cut corners, point-up hexagons, the mark and the live graph.
+namespace monitor
+
+const FACE_TITLE: u8 = 16
+const FACE_TEXT: u8 = 17
+const FACE_HEADING: u8 = 18
+
+pub fn pt(x: f32, y: f32) -> ui.canvas.Pt { ui.canvas.Pt.new(x, y) }
+
+priv fn tri(mut into: Vec<ui.engine.TriInst>, a: ui.canvas.Pt, b: ui.canvas.Pt, c: ui.canvas.Pt, ink: ui.Color, alpha: f32) {
+    into.push(ui.engine.tri_solid(a.x, a.y, b.x, b.y, c.x, c.y, ink, alpha, ui.engine.NO_CLIP, 0u32))
+}
+
+/// A filled convex polygon.
+pub fn poly(mut into: Vec<ui.engine.TriInst>, p: Vec<ui.canvas.Pt>, ink: ui.Color, alpha: f32) {
+    if p.len() < 3 { return }
+    for i in 1..(p.len() - 1) { tri(mut into, p[0], p[i], p[i + 1], ink, alpha) }
+}
+
+/// A box with cut corners, sizes clockwise from the top left (components/CutShape.qml).
+pub fn cut(w: f32, h: f32, tl: f32, top_right: f32, br: f32, bl: f32) -> Vec<ui.canvas.Pt> {
+    [pt(tl, 0.0), pt(w - top_right, 0.0), pt(w, top_right), pt(w, h - br), pt(w - br, h), pt(bl, h), pt(0.0, h - bl), pt(0.0, tl)]
+}
+
+/// A hexagon with a point at the top, `size` tall (components/Hex.qml).
+pub fn hexagon(cx: f32, cy: f32, size: f32) -> Vec<ui.canvas.Pt> {
+    let r = size * 0.5
+    let w = r * 0.8660254
+    [pt(cx, cy - r), pt(cx + w, cy - r * 0.5), pt(cx + w, cy + r * 0.5), pt(cx, cy + r), pt(cx - w, cy + r * 0.5), pt(cx - w, cy - r * 0.5)]
+}
+
+/// The part of `p` at or below the line `y`: a gauge filling from the bottom.
+pub fn below(p: Vec<ui.canvas.Pt>, y: f32) -> Vec<ui.canvas.Pt> {
+    let out: Vec<ui.canvas.Pt> = []
+    for i in 0..p.len() {
+        let a = p[i]
+        let b = p[(i + 1) % p.len()]
+        if a.y >= y { out.push(a) }
+        if (a.y >= y) != (b.y >= y) {
+            let t = (y - a.y) / (b.y - a.y)
+            out.push(pt(a.x + (b.x - a.x) * t, y))
+        }
+    }
+    out
+}
+
+/// A cut-corner block painted behind whatever `body` puts in it.
+pub fn block(
+    mut v: ui.View<monitor.Msg>, key: str, w: f32, h: f32, corners: (f32, f32, f32, f32), ink: ui.Color,
+    hover: Option<ui.Color>, body: |mut ui.View<monitor.Msg>| -> (),
+) {
+    let fill = ink
+    if hover is .Some(h_ink) {
+        let id = v.scope_id().child(key)
+        if v.is_hovered(id) { fill = h_ink }
+    }
+    let tris: Vec<ui.engine.TriInst> = []
+    poly(mut tris, cut(w, h, corners.0, corners.1, corners.2, corners.3), fill, 1.0)
+    v.row(key, ui.Box { w: .Fixed(w), h: .Fixed(h), align: .Center, justify: .Center }) { mut v =>
+        v.tris(tris)
+        body(mut v)
+    }
+}
+
+priv fn gauge(mut into: Vec<ui.engine.TriInst>, c: monitor.Palette, x: f32, size: f32, share: f64) {
+    let shape = hexagon(x + size * 0.4330127, size * 0.5, size)
+    poly(mut into, shape, c.high, 1.0)
+    let frac = std.num.clamp((share / 100.0).to_f32(), 0.0f32, 1.0f32)
+    if frac > 0.0 {
+        poly(mut into, below(shape, size * (1.0 - frac)), if share >= 90.0 { c.error } else { c.accent }, 1.0)
+    }
+}
+
+/// Hexagons side by side, one box so the layout cannot squeeze them into each other.
+pub fn hex_row(mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, size: f32, shares: Vec<f64>) {
+    let pitch = size * 0.8660254 + 4.0
+    let tris: Vec<ui.engine.TriInst> = []
+    for i in 0..shares.len() { gauge(mut tris, c, i.to_f32() * pitch, size, shares[i]) }
+    v.row(key, ui.Box { w: .Fixed(pitch * shares.len().to_f32()), h: .Fixed(size) }) { mut v => v.tris(tris) }
+}
+
+/// A point of the mark, given around its centre in a 228 unit square.
+priv fn spot(k: f32, x: f32, y: f32) -> ui.canvas.Pt { pt((114.0 + x) * k, (114.0 + y) * k) }
+
+/// Where a graph of height `h` puts `value` on a scale up to `ceiling`.
+priv fn y_of(value: f64, ceiling: f64, h: f32) -> f32 {
+    h - 2.0 - std.num.clamp((value / ceiling).to_f32(), 0.0f32, 1.0f32) * (h - 10.0)
+}
+
+/// The Wernix mark (components/WernixMark.qml): three hexagon rings and a solid core.
+pub fn mark(mut v: ui.View<monitor.Msg>, key: str, size: f32, ink: ui.Color) {
+    let k = size / 228.0
+    let rings: [[f32; 12]; 3] = [
+        [0.0, -100.0, 86.6, -50.0, 86.6, 50.0, 0.0, 100.0, -86.6, 50.0, -86.6, -50.0],
+        [12.16, -68.94, 65.78, -23.94, 53.62, 45.0, -12.16, 68.94, -65.78, 23.94, -53.62, -45.0],
+        [15.05, -41.35, 43.33, -7.64, 28.28, 33.71, -15.05, 41.35, -43.33, 7.64, -28.28, -33.71],
+    ]
+    let tris: Vec<ui.engine.TriInst> = []
+    let core: Vec<ui.canvas.Pt> = [spot(k, 12.0, -20.78), spot(k, 24.0, 0.0), spot(k, 12.0, 20.78), spot(k, -12.0, 20.78), spot(k, -24.0, 0.0), spot(k, -12.0, -20.78)]
+    poly(mut tris, core, ink, 1.0)
+    v.col(key, ui.Box { w: .Fixed(size), h: .Fixed(size) }) { mut v =>
+        v.tris(tris)
+        v.canvas("rings", ui.Size { w: size, h: size }) { mut g, _ =>
+            let st = ui.canvas.StrokeStyle { width: std.num.max(10.0 * k, 1.2), ink, caps: ui.CAP_ROUND }
+            for r in 0..3u64 {
+                for i in 0..6u64 {
+                    let j = (i + 1) % 6
+                    g.line(spot(k, rings[r][i * 2], rings[r][i * 2 + 1]), spot(k, rings[r][j * 2], rings[r][j * 2 + 1]), st)
+                }
+            }
+        }
+    }
+}
+
+priv fn fade(ink: ui.Color, y: f32, h: f32) -> ui.Color { ui.Color.with_alpha(ink, 0.04 + 0.46 * (1.0 - y / h)) }
+
+/// One line of a graph: values oldest first, negative where nothing was measured.
+pub struct Series {
+    pub values: Vec<f64>
+    pub ink: ui.Color
+}
+
+/// Space a graph keeps free right of its newest point.
+pub const INSET: f32 = 6.0
+
+priv fn quad(mut into: Vec<ui.engine.TriInst>, x: f32, y: f32, w: f32, h: f32, ink: ui.Color, alpha: f32) {
+    poly(mut into, [pt(x, y), pt(x + w, y), pt(x + w, y + h), pt(x, y + h)], ink, alpha)
+}
+
+/// The box of a graph: an outline with two cut corners around a surface, with a grid.
+priv fn frame(mut into: Vec<ui.engine.TriInst>, c: monitor.Palette, w: f32, h: f32) {
+    poly(mut into, cut(w, h, 0.0, 9.0, 0.0, 9.0), c.outline, 1.0)
+    let inner = cut(w - 2.0, h - 2.0, 0.0, 8.6, 0.0, 8.6)
+    let moved: Vec<ui.canvas.Pt> = []
+    for p in inner { moved.push(pt(p.x + 1.0, p.y + 1.0)) }
+    poly(mut into, moved, c.surface, 1.0)
+    for share in [0.25f64, 0.5, 0.75] {
+        quad(mut into, 1.0, y_of(share, 1.0, h), w - 2.0, 1.0, c.text, 0.09)
+    }
+    for i in 1..6u64 {
+        quad(mut into, (w * i.to_f32() / 6.0).floor(), 1.0, 1.0, h - 2.0, c.text, 0.09)
+    }
+}
+
+/// A boxed graph: a gradient fill under the first series, a line per series and a hexagon on the
+/// newest point. At most 120 values a series keep within one canvas's strokes.
+pub fn plot(
+    mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, w: f32, h: f32, series: Vec<monitor.Series>, top: f64,
+    mark_at: f32,
+) {
+    let fill: Vec<ui.engine.TriInst> = []
+    frame(mut fill, c, w, h)
+    let dots: Vec<ui.engine.TriInst> = []
+    let lines: Vec<(ui.canvas.Pt, ui.canvas.Pt, u64)> = []
+    let ceiling = if top > 0.0 { top } else { 1.0 }
+    for k in 0..series.len() {
+        let n = series[k].values.len()
+        if n < 2 { continue }
+        let step = (w - INSET) / (n - 1).to_f32()
+        let prev: Option<ui.canvas.Pt> = .None
+        let newest: Option<ui.canvas.Pt> = .None
+        for i in 0..n {
+            let value = series[k].values[i]
+            if value < 0.0 {
+                prev = .None
+                continue
+            }
+            let p = pt(i.to_f32() * step, y_of(value, ceiling, h))
+            if prev is .Some(q) {
+                lines.push((q, p, k))
+                if k == 0 {
+                    // Alpha fades from the line to the floor, by height.
+                    let base = ui.Color.with_alpha(series[0].ink, 0.04)
+                    fill.push(ui.engine.tri_inst(q.x, q.y, p.x, p.y, p.x, h, fade(series[0].ink, q.y, h), fade(series[0].ink, p.y, h), base, 1.0, ui.engine.NO_CLIP, 0u32))
+                    fill.push(ui.engine.tri_inst(q.x, q.y, p.x, h, q.x, h, fade(series[0].ink, q.y, h), base, base, 1.0, ui.engine.NO_CLIP, 0u32))
+                }
+            }
+            prev = .Some(p)
+            newest = .Some(p)
+        }
+        // Shifted up by `h`: the box that carries the dots sits under the canvas.
+        if newest is .Some(p) { poly(mut dots, hexagon(p.x, p.y - h, 9.0), series[k].ink, 1.0) }
+    }
+    v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
+        v.tris(fill)
+        v.canvas("lines", ui.Size { w, h }) { mut g, _ =>
+            for l in lines {
+                let width = if l.2 == 0 { 2.0 } else { 1.5 }
+                g.line(l.0, l.1, ui.canvas.StrokeStyle { width, ink: series[l.2].ink, caps: ui.CAP_ROUND })
+            }
+            if mark_at >= 0.0 {
+                g.line(pt(mark_at, 0.0), pt(mark_at, h), ui.canvas.StrokeStyle { width: 1.0, ink: c.text })
+            }
+        }
+        // Declared after the canvas so the newest point sits on its line.
+        v.col("dots", ui.Box { w: .Fixed(0.0), h: .Fixed(0.0) }) { mut v => v.tris(dots) }
+    }
+}
+
+/// The sidebar's tiny graph: an outline, the line and a faint fill, all in one ink.
+pub fn spark(mut v: ui.View<monitor.Msg>, key: str, w: f32, h: f32, values: Vec<f64>, top: f64, ink: ui.Color) {
+    let fill: Vec<ui.engine.TriInst> = []
+    quad(mut fill, 0.0, 0.0, w, 1.0, ink, 0.4)
+    quad(mut fill, 0.0, h - 1.0, w, 1.0, ink, 0.4)
+    quad(mut fill, 0.0, 0.0, 1.0, h, ink, 0.4)
+    quad(mut fill, w - 1.0, 0.0, 1.0, h, ink, 0.4)
+    let lines: Vec<(ui.canvas.Pt, ui.canvas.Pt)> = []
+    let n = values.len()
+    for i in 1..n {
+        if values[i - 1] < 0.0 || values[i] < 0.0 { continue }
+        let step = (w - 2.0) / (n - 1).to_f32()
+        let a = pt(1.0 + (i - 1).to_f32() * step, h - 1.0 - std.num.clamp((values[i - 1] / top).to_f32(), 0.0f32, 1.0f32) * (h - 3.0))
+        let b = pt(1.0 + i.to_f32() * step, h - 1.0 - std.num.clamp((values[i] / top).to_f32(), 0.0f32, 1.0f32) * (h - 3.0))
+        poly(mut fill, [a, b, pt(b.x, h - 1.0), pt(a.x, h - 1.0)], ink, 0.22)
+        lines.push((a, b))
+    }
+    v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
+        v.tris(fill)
+        v.canvas("line", ui.Size { w, h }) { mut g, _ =>
+            for l in lines { g.line(l.0, l.1, ui.canvas.StrokeStyle { width: 1.4, ink, caps: ui.CAP_ROUND }) }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+# The 7-day recorder. Not installed or enabled by anything; see README.md.
+[Unit]
+Description=wernix monitor recorder
+
+[Service]
+# Point this at where the binary lives.
+ExecStart=%h/code/wernixshell/monitor/wernix-monitor --record
+Restart=on-failure
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,53 @@
+namespace monitor
+
+priv fn member(pid: u64, name: str, app: str, cpu: f64, rss_kb: u64) -> monitor.Proc {
+    monitor.Proc { pid, start: 1, name: name.clone(), user: "me", ticks: 0, cpu, rss_kb, app: app.clone() }
+}
+
+test "processes are grouped by executable and their figures added up" {
+    let p: Vec<monitor.Proc> = [
+        member(10, "firefox", "firefox", 1.0, 100), member(11, "Web Content", "firefox", 2.0, 50),
+        member(12, "kworker", "", 2.5, 0), member(13, "sh", "bash", 0.0, 10),
+    ]
+    p[1].disk = .Some(7)
+    p[3].user = "root"
+    let g = group(p, "", false)
+    assert g.len() == 3
+    assert g[0].name == "firefox" && g[0].rows.len() == 2 && g[0].cpu == 3.0 && g[0].rss_kb == 150
+    assert g[0].disk == .Some(7) && g[0].user == "me"
+    assert g[1].name == "kworker" && g[1].disk.is_none()
+    assert group(p, "", true)[2].name == "kworker"
+    // The filter matches the app as well as the process.
+    let found = group(p, "firefox", false)
+    assert found.len() == 1 && found[0].rows.len() == 2
+    assert group(p, "content", false)[0].rows.len() == 1
+    assert app_name("/usr/lib/firefox/firefox (deleted)", "x") == "firefox"
+    assert app_name("/opt/claude/versions/2.1.4", "claude") == "claude"
+    assert app_name("", "kthreadd") == "kthreadd"
+}
+
+// The heading of an app has no kill button; opened, each process has its own.
+test "a group is opened before one of its processes can be ended" {
+    provide { std.sys.Host } {
+        let s = monitor.State { colours: palette(monitor.Base {}), page: monitor.Page.Processes }
+        // Made-up pids beyond the kernel's limit: nothing can be signalled.
+        s.procs.push(member(4194305, "a", "app", 1.0, 1))
+        s.procs.push(member(4194306, "b", "app", 2.0, 1))
+        let w = ui.Scene.open<monitor.Msg>(2048, 1200.0, 800.0)
+        let sh = ui.FakeShell {}
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+        let rows = ui.key("root").child("body").child("table").child("rows")
+        assert w.rect_of(rows.child("p").index(4194305).child("buttons").child("end")).is_none()
+        for id in [rows.child("g").index(4194305), rows.child("p").index(4194306).child("buttons").child("end")] {
+            w.input_with(mut s, .Activate { id }, draw, { mut s, move msg, move cmds =>
+                update(mut s, move msg)
+                move cmds
+            })
+            let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+        }
+        let armed: u64 = if s.armed is .Some(a) { a.pid } else { 0 }
+        assert armed == 4194306
+        update(mut s, .Toggle("app"))
+        assert s.armed.is_none() && s.open.is_empty()
+    }
+}
