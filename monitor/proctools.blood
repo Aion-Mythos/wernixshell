@@ -30,7 +30,8 @@ pub fn command_line(pid: u64, start: u64) -> str needs { std.sys.Fs } {
 
 priv fn guarded(name: str) -> bool {
     let n = lower(name)
-    n == "hyprland" || n == "xwayland" || n == "qs" || n == "quickshell" || n.starts_with("pipewire") || n.starts_with("systemd")
+    n == "hyprland" || n == "start-hyprland" || n == "xwayland" || n == "qs" || n == "quickshell" || n == "wireplumber"
+        || n.starts_with("dbus-") || n.starts_with("pipewire") || n.starts_with("systemd")
 }
 
 /// Why `pid` must not be paused, if it must not: stopping it would freeze this window or the desktop.

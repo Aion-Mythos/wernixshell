@@ -42,7 +42,7 @@ from `/proc` and `/sys`. A figure the machine does not give is left out.
    Picking a process opens a panel under the table with its full command line (read live, kept only in
    memory, never written to disk) and:
    - **Pause** (SIGSTOP, pressed again on **Sure?**) and **Resume** (SIGCONT). Paused processes are marked.
-     The monitor, the programs it runs under, Hyprland, Xwayland, the shell (`qs`), pipewire and systemd are
+     The monitor, the programs it runs under, Hyprland, Xwayland, the shell (`qs`), pipewire, wireplumber, dbus and systemd are
      refused, since pausing them freezes the desktop.
    - **Lower** and **Raise** priority: nice +5 or -5 on every thread of that one process, through `renice`
      (util-linux). Without administrator rights the system refuses to raise it, including back to where it

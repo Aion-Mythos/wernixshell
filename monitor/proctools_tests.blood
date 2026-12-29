@@ -49,7 +49,7 @@ test "pausing the monitor, its ancestors and the desktop's processes is refused"
         assert pause_refusal(parent).is_some()
         let dir = std.r#test.TempDir.with_prefix("guard")?
         defer dir.close_quiet()
-        for name in ["qs", "Hyprland", "Xwayland", "pipewire-pulse", "systemd"] {
+        for name in ["qs", "Hyprland", "Xwayland", "pipewire-pulse", "systemd", "dbus-broker", "wireplumber", "start-hyprland"] {
             let fake = std.path.join(dir.path(), name)
             let cp = std.sys.command("cp")
             std.sys.arg(mut cp, "/usr/bin/sleep")
