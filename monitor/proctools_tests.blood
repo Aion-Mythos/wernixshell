@@ -1,0 +1,108 @@
+namespace monitor
+
+// Starts `exe` (a sleep, maybe under another name) in the background; only such pids are ever signalled.
+priv fn spawn(exe: str) -> (u64, u64) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let cmd = std.sys.command("sh")
+    std.sys.arg(mut cmd, "-c")
+    std.sys.arg(mut cmd, "$exe 30 >/dev/null 2>&1 & echo $!")
+    let pid = std.num.parse_u64(std.sys.Process.run_status(cmd)?.stdout.trim())?
+    pause()
+    let start: u64 = if parse_stat(std.sys.Fs.read_text("/proc/$pid/stat")?) is .Some(s) { s.start } else { 0 }
+    (pid, start)
+}
+
+priv fn pause() needs { std.sys.Process } {
+    let wait = std.sys.command("sleep")
+    std.sys.arg(mut wait, "0.2")
+    let _ = try std.sys.Process.run_status(wait)
+}
+
+test "pause, resume, priority and command line of our own sleep" {
+    provide { std.sys.Host } {
+        let p = spawn("sleep")?
+        assert command_line(p.0, p.1) == "sleep 30"
+        assert command_line(p.0, p.1 + 1) == ""
+        assert end_process(p.0, p.1 + 1, std.os.SIGSTOP) == "Process ${p.0} has already exited"
+        assert pause_refusal(p.0).is_none()
+        assert end_process(p.0, p.1, std.os.SIGSTOP) == "Paused pid ${p.0}"
+        pause()
+        assert if alive(p.0, p.1) is .Some(s) { s.stopped } else { false }
+        assert end_process(p.0, p.1, std.os.SIGCONT) == "Resumed pid ${p.0}"
+        pause()
+        assert if alive(p.0, p.1) is .Some(s) { !s.stopped } else { false }
+        let before: i64 = if alive(p.0, p.1) is .Some(s) { s.nice } else { 0 }
+        assert renice_process(p.0, p.1 + 1, NICE_STEP) == "Process ${p.0} has already exited"
+        assert renice_process(p.0, p.1, NICE_STEP) == "pid ${p.0} is now nice ${before + 5}; raising it again may need root"
+        // Refused without privilege, done with it (root or a raised RLIMIT_NICE).
+        let back = renice_process(p.0, p.1, -NICE_STEP)
+        assert back == "Refused: raising priority needs administrator rights" || back == "pid ${p.0} is now nice $before"
+        assert end_process(p.0, p.1, std.os.SIGTERM) == "Sent SIGTERM to pid ${p.0}"
+    }
+}
+
+test "pausing the monitor, its ancestors and the desktop's processes is refused" {
+    provide { std.sys.Host } {
+        // Only asked, never signalled: a mistake here would freeze the test run or the desktop.
+        let me = std.sys.Process.pid().to_u64()
+        assert pause_refusal(me).is_some()
+        let parent: u64 = if parse_stat(std.sys.Fs.read_text("/proc/$me/stat")?) is .Some(s) { s.parent } else { 0 }
+        assert pause_refusal(parent).is_some()
+        let dir = std.r#test.TempDir.with_prefix("guard")?
+        defer dir.close_quiet()
+        for name in ["qs", "Hyprland", "Xwayland", "pipewire-pulse", "systemd"] {
+            let fake = std.path.join(dir.path(), name)
+            let cp = std.sys.command("cp")
+            std.sys.arg(mut cp, "/usr/bin/sleep")
+            std.sys.arg(mut cp, fake)
+            let _ = std.sys.Process.run_status(cp)?
+            let p = spawn(fake)?
+            assert end_process(p.0, p.1, std.os.SIGSTOP) == "Not pausing $name: the desktop would freeze"
+            assert if alive(p.0, p.1) is .Some(s) { !s.stopped } else { false }
+            assert end_process(p.0, p.1, std.os.SIGTERM).starts_with("Sent")
+        }
+    }
+}
+
+test "disk sort puts unreadable rates last" {
+    let p: Vec<monitor.Proc> = []
+    for i in 0..3u64 { p.push(monitor.Proc { pid: i, start: 1, name: "p", user: "me", ticks: 0, cpu: 0.0, rss_kb: i }) }
+    p[0].disk = .Some(0)
+    p[2].disk = .Some(9)
+    sort_disk(mut p)
+    assert p[0].pid == 2 && p[1].pid == 0 && p[2].pid == 1
+}
+
+// The real window, headless: pick, Pause, Sure?, Resume. The only row is our own `sleep`.
+test "clicking through Pause and Resume" {
+    provide { std.sys.Host } {
+        let p = spawn("sleep")?
+        let s = monitor.State { colours: palette(monitor.Base {}), page: monitor.Page.Processes }
+        s.procs.push(monitor.Proc { pid: p.0, start: p.1, name: "sleep", user: "me", ticks: 0, cpu: 0.0, rss_kb: 1 })
+        let w = ui.Scene.open<monitor.Msg>(2048, 1200.0, 800.0)
+        let sh = ui.FakeShell {}
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+        let row = ui.key("root").child("body").child("table").child("rows").child("p").index(p.0)
+        w.input_with(mut s, .Activate { id: row }, draw, { mut s, move msg, move cmds =>
+            update(mut s, move msg)
+            move cmds
+        })
+        assert s.cmdline == "sleep 30"
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+        let detail = ui.key("root").child("body").child("table").child("detail")
+        assert w.rect_of(detail.child("command").child("line")).is_some()
+        let button = detail.child("actions").child("pause")
+        for press in 0..3u64 {
+            w.input_with(mut s, .Activate { id: button }, draw, { mut s, move msg, move cmds =>
+                update(mut s, move msg)
+                move cmds
+            })
+            let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+            pause()
+            if press == 0 { assert s.armed.is_some() && !s.procs[0].stopped }
+            if press == 1 { assert s.note == "Paused pid ${p.0}" && s.picked.is_some() }
+        }
+        assert s.note == "Resumed pid ${p.0}"
+        assert if alive(p.0, p.1) is .Some(v) { !v.stopped } else { false }
+        assert end_process(p.0, p.1, std.os.SIGTERM).starts_with("Sent")
+    }
+}

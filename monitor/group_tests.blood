@@ -11,16 +11,18 @@ test "processes are grouped by executable and their figures added up" {
     ]
     p[1].disk = .Some(7)
     p[3].user = "root"
-    let g = group(p, "", false)
+    let g = group(p, "", .Cpu)
     assert g.len() == 3
     assert g[0].name == "firefox" && g[0].rows.len() == 2 && g[0].cpu == 3.0 && g[0].rss_kb == 150
     assert g[0].disk == .Some(7) && g[0].user == "me"
     assert g[1].name == "kworker" && g[1].disk.is_none()
-    assert group(p, "", true)[2].name == "kworker"
+    assert group(p, "", .Mem)[2].name == "kworker"
+    // By disk: the only app with a readable rate comes first.
+    assert group(p, "", .Disk)[0].name == "firefox"
     // The filter matches the app as well as the process.
-    let found = group(p, "firefox", false)
+    let found = group(p, "firefox", .Cpu)
     assert found.len() == 1 && found[0].rows.len() == 2
-    assert group(p, "content", false)[0].rows.len() == 1
+    assert group(p, "content", .Cpu)[0].rows.len() == 1
     assert app_name("/usr/lib/firefox/firefox (deleted)", "x") == "firefox"
     assert app_name("/opt/claude/versions/2.1.4", "claude") == "claude"
     assert app_name("", "kthreadd") == "kthreadd"

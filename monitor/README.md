@@ -28,10 +28,19 @@ from `/proc` and `/sys`. A figure the machine does not give is left out.
 4. **Network**: received and sent, plus a graph per interface when there is more than one.
 5. **Processes**: grouped by executable name; click an app to open it. CPU % (share of the whole machine),
    resident memory and disk rate. The disk rate of another user's process cannot be read and shows as `-`.
-   Sort by CPU or memory, filter by name, app, user or PID; the first 200 rows are listed. An app's row has
+   Sort by CPU, memory or disk rate, filter by name, app, user or PID; the first 200 rows are listed. An app's row has
    no kill button: **End** on a process sends SIGTERM to that PID, **Force kill** on the selected one sends
    SIGKILL. Each needs a second press on **Sure?** within 4 seconds. Escape cancels. The start time is
    checked first, so a recycled PID is never signalled.
+
+   Picking a process opens a panel under the table with its full command line (read live, kept only in
+   memory, never written to disk) and:
+   - **Pause** (SIGSTOP, pressed again on **Sure?**) and **Resume** (SIGCONT). Paused processes are marked.
+     The monitor, the programs it runs under, Hyprland, Xwayland, the shell (`qs`), pipewire and systemd are
+     refused, since pausing them freezes the desktop.
+   - **Lower** and **Raise** priority: nice +5 or -5 on every thread of that one process, through `renice`
+     (util-linux). Without administrator rights the system refuses to raise it, including back to where it
+     was, and the page says so.
 6. **History**: 1 hour, 24 hours or 7 days of what the recorder saved. Breaks in a line were not recorded.
    Point at a graph to see what was running then, click to hold it. Search the start and exit events.
    A full week takes about 3 s to load (the window waits); only the 1 hour view refreshes by itself.
