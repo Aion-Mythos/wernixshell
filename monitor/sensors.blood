@@ -1,0 +1,184 @@
+// GPU and battery, from /sys without root. Hardware that is not there gets no page.
+namespace monitor
+
+/// Frequencies in MHz.
+pub struct Gpu {
+    pub cur_mhz: u64 = 0
+    pub act_mhz: u64 = 0
+    pub min_mhz: u64 = 0
+    pub max_mhz: u64 = 0
+    pub boost_mhz: u64 = 0
+    pub efficient_mhz: u64 = 0
+    pub driver: str = ""
+    pub pci_id: str = ""
+}
+
+/// Charge (µAh, µA) or energy (µWh, µW), as the firmware reports it; `energy` says which.
+pub struct Battery {
+    pub state: str = ""
+    pub percent: u64 = 0
+    pub cycles: u64 = 0
+    pub energy: bool = false
+    pub now: u64 = 0
+    pub full: u64 = 0
+    pub design: u64 = 0
+    /// Current or power, without sign.
+    pub flow: u64 = 0
+    /// Microwatts; 0 when not given.
+    pub power_uw: u64 = 0
+    pub voltage_uv: u64 = 0
+    pub technology: str = ""
+    pub maker: str = ""
+    pub model: str = ""
+}
+
+pub struct Sensors {
+    /// `/sys/class/drm/cardN` of an Intel (i915) GPU, or empty.
+    pub card: str = ""
+    /// The first system battery's directory, or empty.
+    pub supply: str = ""
+    pub gpu: monitor.Gpu = monitor.Gpu {}
+    pub bat: monitor.Battery = monitor.Battery {}
+    /// Busy share of the last tick, estimated from the RC6 residency counter; negative when unknown.
+    pub busy: f64 = -1.0
+    pub rc6_ms: Option<u64> = .None
+    /// The last minute, a value a tick.
+    pub busy_live: Vec<f64> = []
+    pub cur_live: Vec<f64> = []
+    pub act_live: Vec<f64> = []
+    pub level_live: Vec<f64> = []
+    pub watts_live: Vec<f64> = []
+}
+
+/// The share of `elapsed_ms` the GPU was not in its sleep state (RC6).
+pub fn gpu_busy(before_ms: u64, after_ms: u64, elapsed_ms: f64) -> f64 {
+    if elapsed_ms <= 0.0 { return -1.0 }
+    std.num.clamp(100.0 - delta(after_ms, before_ms).to_f64() * 100.0 / elapsed_ms, 0.0, 100.0)
+}
+
+/// A power_supply `uevent` file.
+pub fn parse_battery(text: str) -> monitor.Battery {
+    let b = monitor.Battery {}
+    let current: u64 = 0
+    let power: u64 = 0
+    for line in text.lines() {
+        let pair = line.split("=")
+        if pair.len() != 2 { continue }
+        let key = pair[0].replace("POWER_SUPPLY_", "").clone()
+        let value = pair[1].trim().clone()
+        // Some firmware reports a discharging current as negative.
+        let n = num(value.replace("-", ""))
+        if key == "STATUS" { b.state = value.clone() }
+        if key == "CAPACITY" { b.percent = n }
+        if key == "CYCLE_COUNT" { b.cycles = n }
+        if key == "ENERGY_NOW" || key == "ENERGY_FULL" || key == "ENERGY_FULL_DESIGN" { b.energy = true }
+        if key == "ENERGY_NOW" || key == "CHARGE_NOW" { b.now = n }
+        if key == "ENERGY_FULL" || key == "CHARGE_FULL" { b.full = n }
+        if key == "ENERGY_FULL_DESIGN" || key == "CHARGE_FULL_DESIGN" { b.design = n }
+        if key == "CURRENT_NOW" { current = n }
+        if key == "POWER_NOW" { power = n }
+        if key == "VOLTAGE_NOW" { b.voltage_uv = n }
+        if key == "TECHNOLOGY" { b.technology = value.clone() }
+        if key == "MANUFACTURER" { b.maker = value.clone() }
+        if key == "MODEL_NAME" { b.model = value.clone() }
+    }
+    b.power_uw = if power > 0 {
+        power
+    } else {
+        (current.to_f64() * b.voltage_uv.to_f64() / 1000000.0).to_u64()
+    }
+    // What `now` and `full` are measured against: power for energy, current for charge.
+    b.flow = if !b.energy {
+        current
+    } else {
+        b.power_uw
+    }
+    b
+}
+
+/// Seconds until empty or full at the present rate; 0 when neither is happening or the rate is unknown.
+pub fn time_left(b: monitor.Battery) -> u64 {
+    let amount = if b.state == "Discharging" {
+        b.now
+    } else if b.state == "Charging" {
+        delta(b.full, b.now)
+    } else {
+        0
+    }
+    if b.flow == 0 { return 0 }
+    (amount.to_f64() * 3600.0 / b.flow.to_f64()).to_u64()
+}
+
+/// The first i915 card under `class` (/sys/class/drm). Connectors such as `card1-DP-1` are not cards.
+pub fn find_gpu(class: str) -> str needs { std.sys.Fs } {
+    for e in std.sys.Fs.list(class) ?? [] {
+        if !e.name.starts_with("card") || e.name.contains("-") { continue }
+        if std.sys.Fs.exists("$class/${e.name}/gt_cur_freq_mhz") ?? false { return "$class/${e.name}" }
+    }
+    ""
+}
+
+/// The first battery under `class` (/sys/class/power_supply) that powers the machine, not a mouse.
+pub fn find_battery(class: str) -> str needs { std.sys.Fs } {
+    // shortcut: a second battery is not shown; add a page each if a machine has two.
+    for e in std.sys.Fs.list(class) ?? [] {
+        let dir = "$class/${e.name}"
+        if slurp("$dir/type").trim() != "Battery" || slurp("$dir/scope").trim() == "Device" { continue }
+        if slurp("$dir/present").trim() == "0" { continue }
+        return dir
+    }
+    ""
+}
+
+priv fn value(path: str) -> str needs { std.sys.Fs } { slurp(path).trim().clone() }
+
+priv fn read_gpu(mut x: monitor.Sensors, secs: f64) needs { std.sys.Fs } {
+    let dir = x.card.clone()
+    if x.gpu.driver.is_empty() {
+        x.gpu.min_mhz = num(value("$dir/gt_min_freq_mhz"))
+        x.gpu.max_mhz = num(value("$dir/gt_max_freq_mhz"))
+        x.gpu.boost_mhz = num(value("$dir/gt_boost_freq_mhz"))
+        x.gpu.efficient_mhz = num(value("$dir/gt_RP1_freq_mhz"))
+        for line in slurp("$dir/device/uevent").lines() {
+            if line.starts_with("DRIVER=") { x.gpu.driver = line.replace("DRIVER=", "").clone() }
+            if line.starts_with("PCI_ID=") { x.gpu.pci_id = line.replace("PCI_ID=", "").clone() }
+        }
+    }
+    x.gpu.cur_mhz = num(value("$dir/gt_cur_freq_mhz"))
+    x.gpu.act_mhz = num(value("$dir/gt_act_freq_mhz"))
+    // With RC6 off the counter stands still, which would read as fully busy.
+    let counter = if value("$dir/power/rc6_enable") == "0" { "" } else { value("$dir/power/rc6_residency_ms") }
+    let rc6 = (try std.num.parse_u64(counter)).ok()
+    x.busy = -1.0
+    if rc6 is .Some(after) {
+        if x.rc6_ms is .Some(before) { x.busy = gpu_busy(before, after, secs * 1000.0) }
+    }
+    x.rc6_ms = rc6
+}
+
+priv fn keep(mut live: Vec<f64>, x: f64) {
+    live.push(x)
+    if live.len() > LIVE_SAMPLES { live = live.slice(1, live.len()) }
+}
+
+/// One tick. `secs` is the time since the last one and `n` the number of ticks before this one.
+pub fn read_sensors(mut x: monitor.Sensors, secs: f64, n: u64) needs { std.sys.Fs } {
+    if n == 0 {
+        x.card = find_gpu("/sys/class/drm")
+        x.supply = find_battery("/sys/class/power_supply")
+    }
+    // The battery asks the embedded controller, so every 5 seconds is enough.
+    if !x.supply.is_empty() && n % 10 == 0 { x.bat = parse_battery(slurp("${x.supply}/uevent")) }
+    if !x.card.is_empty() { read_gpu(mut x, secs) }
+    // As for the other graphs, the first tick is left out.
+    if n == 0 { return }
+    if !x.card.is_empty() {
+        keep(mut x.busy_live, x.busy)
+        keep(mut x.cur_live, x.gpu.cur_mhz.to_f64())
+        keep(mut x.act_live, x.gpu.act_mhz.to_f64())
+    }
+    if !x.supply.is_empty() {
+        keep(mut x.level_live, x.bat.percent.to_f64())
+        keep(mut x.watts_live, x.bat.power_uw.to_f64() / 1000000.0)
+    }
+}

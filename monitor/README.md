@@ -16,8 +16,10 @@ puts a Clang wrapper in `.toolchain/` so that the wgpu headers count as one.
 
 ## Pages
 
-The sidebar has a row per device with a one-minute graph and its current value, so all four can be seen from
-any page; below them are Processes and History. Keys 1 to 6 switch pages (`--page N` opens on one).
+The sidebar has a row per device with a one-minute graph and its current value, so all of them can be seen from
+any page; a GPU and a
+battery row appear when the machine has them; below those are Processes and History. The number keys switch
+pages in sidebar order (`--page N` opens on one): with both, 5 is GPU, 6 Battery, 7 Processes, 8 History.
 
 Device pages hold boxed graphs of the last minute, sampled twice a second, and a column of figures read
 from `/proc` and `/sys`. A figure the machine does not give is left out.
@@ -26,13 +28,17 @@ from `/proc` and `/sys`. A figure the machine does not give is left out.
 2. **Memory**: use and swap, and a bar of used, cached and free.
 3. **Disk**: active time and transfer rate of the physical disks, and how full each mount is.
 4. **Network**: received and sent, plus a graph per interface when there is more than one.
-5. **Processes**: grouped by executable name; click an app to open it. CPU % (share of the whole machine),
+5. **GPU** (Intel with the i915 driver only): frequency, and busy time **estimated** from how long the GPU
+   was not in its RC6 sleep state. No memory, temperature or per-process figures.
+6. **Battery**: charge, state, power draw, time left at the present rate, health (full / design capacity),
+   cycles. The first system battery only; read every 5 s. GPU and battery are live only, not in History.
+7. **Processes**: grouped by executable name; click an app to open it. CPU % (share of the whole machine),
    resident memory and disk rate. The disk rate of another user's process cannot be read and shows as `-`.
    Sort by CPU or memory, filter by name, app, user or PID; the first 200 rows are listed. An app's row has
    no kill button: **End** on a process sends SIGTERM to that PID, **Force kill** on the selected one sends
    SIGKILL. Each needs a second press on **Sure?** within 4 seconds. Escape cancels. The start time is
    checked first, so a recycled PID is never signalled.
-6. **History**: 1 hour, 24 hours or 7 days of what the recorder saved. Breaks in a line were not recorded.
+8. **History**: 1 hour, 24 hours or 7 days of what the recorder saved. Breaks in a line were not recorded.
    Point at a graph to see what was running then, click to hold it. Search the start and exit events.
    A full week takes about 3 s to load (the window waits); only the 1 hour view refreshes by itself.
 

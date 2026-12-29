@@ -12,11 +12,17 @@ const KEY_W: f32 = 70.0
 /// A fixed line height makes a long name end in an ellipsis instead of wrapping.
 const LINE: f32 = 20.0
 
-pub fn pages() -> Vec<(monitor.Page, str)> {
-    [
+/// The pages in sidebar order, which is also the order of the number keys.
+pub fn pages(s: monitor.State) -> Vec<(monitor.Page, str)> {
+    let out: Vec<(monitor.Page, str)> = [
         (monitor.Page.Processor, "Processor"), (monitor.Page.Memory, "Memory"), (monitor.Page.Disk, "Disk"),
-        (monitor.Page.Network, "Network"), (monitor.Page.Processes, "Processes"), (monitor.Page.History, "History"),
+        (monitor.Page.Network, "Network"),
     ]
+    if !s.sensors.card.is_empty() { out.push((monitor.Page.Gpu, "GPU")) }
+    if !s.sensors.supply.is_empty() { out.push((monitor.Page.Battery, "Battery")) }
+    out.push((monitor.Page.Processes, "Processes"))
+    out.push((monitor.Page.History, "History"))
+    out
 }
 
 priv fn ink(mut v: ui.View<monitor.Msg>, colour: ui.Color, size: f32, face: u8) -> ui.StyleId {
@@ -60,13 +66,6 @@ priv fn live(s: monitor.State, value: |monitor.Sample| -> u64) -> Vec<f64> {
     let out: Vec<f64> = []
     for _ in s.live.len()..POINTS { out.push(-1.0) }
     for x in s.live { out.push(value(x).to_f64()) }
-    out
-}
-
-priv fn live_active(s: monitor.State) -> Vec<f64> {
-    let out: Vec<f64> = []
-    for _ in s.active_live.len()..POINTS { out.push(-1.0) }
-    for x in s.active_live { out.push(x) }
     out
 }
 
@@ -280,7 +279,7 @@ priv fn disk(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
     v.row("device", ui.Box { gap: GAP }) { mut v =>
         v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
             graph(mut v, "active", c, monitor.Label { title: "Active time", top: "100%" },
-                [monitor.Series { values: live_active(s), ink: c.accent }], 100.0, gw, first)
+                [monitor.Series { values: padded(s.active_live), ink: c.accent }], 100.0, gw, first)
             graph(mut v, "rate", c, monitor.Label { title: "Transfer rate", top: scale_text(top), keys: ["Read", "Write"] }, [
                 monitor.Series { values: live(s, { x => x.rd }), ink: c.accent },
                 monitor.Series { values: live(s, { x => x.wr }), ink: c.text },
@@ -720,11 +719,10 @@ priv fn history(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
 
 /// A device in the sidebar: its name and value beside the last minute of it.
 priv fn device(
-    s: monitor.State, mut v: ui.View<monitor.Msg>, at: u64, title: str, first: str, second: str,
+    s: monitor.State, mut v: ui.View<monitor.Msg>, page: monitor.Page, title: str, first: str, second: str,
     values: Vec<f64>, top: f64,
 ) {
     let c = s.colours
-    let page = pages()[at].0
     let here = page == s.page
     let lift = v.style(ui.Style { hover_bg: .Some(ui.Color.mix_srgb(c.accent, c.on_accent, 0.14)) })
     let bare = v.style(ui.Style {})
@@ -733,7 +731,7 @@ priv fn device(
     let value = ink(mut v, fg, 14.0, FACE_TITLE)
     let under = ink(mut v, fg, 11.0, FACE_TEXT)
     let width = RAIL - 16.0
-    v.col_ix(at, ui.Box { w: .Fixed(width), h: .Fixed(68.0), style: if here { bare } else { lift } }) { mut v =>
+    v.col_ix(page_key(page), ui.Box { w: .Fixed(width), h: .Fixed(68.0), style: if here { bare } else { lift } }) { mut v =>
         v.on_click(.Go(page))
         let tris: Vec<ui.engine.TriInst> = []
         if here { poly(mut tris, cut(width, 68.0, 0.0, 12.0, 0.0, 12.0), c.panel, 1.0) }
@@ -746,6 +744,20 @@ priv fn device(
             }
             spark(mut v, "spark", width - 20.0 - 96.0 - 8.0, 48.0, values, top, if here { c.accent } else { c.on_accent })
         }
+    }
+}
+
+/// A sidebar row's identity, the same whether or not other rows are shown.
+priv fn page_key(p: monitor.Page) -> u64 {
+    match p {
+        .Processor => 0
+        .Memory => 1
+        .Disk => 2
+        .Network => 3
+        .Gpu => 4
+        .Battery => 5
+        .Processes => 6
+        .History => 7
     }
 }
 
@@ -769,19 +781,29 @@ priv fn rail(s: monitor.State, mut v: ui.View<monitor.Msg>) {
             mark(mut v, "mark", 38.0, c.on_accent)
             v.text("name", "Wernix", brand)
         }
-        device(s, mut v, 0, "CPU", percent_text(cpu), ghz(s.facts.khz), live(s, { x => x.cpu }), 1000.0)
-        device(s, mut v, 1, "Memory", "${fixed1(percent(used, s.mem.total))}%", human_kb(used),
+        device(s, mut v, .Processor, "CPU", percent_text(cpu), ghz(s.facts.khz), live(s, { x => x.cpu }), 1000.0)
+        device(s, mut v, .Memory, "Memory", "${fixed1(percent(used, s.mem.total))}%", human_kb(used),
             live(s, { x => x.mem }), std.num.max(s.mem.total, 1).to_f64())
-        device(s, mut v, 2, "Disk", "${fixed1(s.active)}%", rate_text(s.rd_rate + s.wr_rate),
+        device(s, mut v, .Disk, "Disk", "${fixed1(s.active)}%", rate_text(s.rd_rate + s.wr_rate),
             live(s, { x => x.rd + x.wr }), disk_top.to_f64())
-        device(s, mut v, 3, "Network", "in ${scale_text(net_rx(latest))}", "out ${scale_text(net_tx(latest))}",
+        device(s, mut v, .Network, "Network", "in ${scale_text(net_rx(latest))}", "out ${scale_text(net_tx(latest))}",
             live(s, { x => net_rx(x) + net_tx(x) }), net_top.to_f64())
+        if !s.sensors.card.is_empty() {
+            let words = gpu_words(s.sensors)
+            let line = gpu_spark(s.sensors)
+            device(s, mut v, .Gpu, "GPU", words.0, words.1, line.0, line.1)
+        }
+        if !s.sensors.supply.is_empty() {
+            let words = battery_words(s.sensors)
+            let line = battery_spark(s.sensors)
+            device(s, mut v, .Battery, "Battery", words.0, words.1, line.0, line.1)
+        }
         v.rect("rule", ui.Box { w: .Fixed(width), h: .Fixed(1.0), style: rule })
         let lists: [(monitor.Page, str); 2] = [(monitor.Page.Processes, "Processes"), (monitor.Page.History, "History")]
         for i in 0..2u64 {
             let page = lists[i].0
             let here = page == s.page
-            v.col_ix(4 + i, ui.Box { w: .Fixed(width), h: .Fixed(38.0), style: if here { bare } else { lift } }) { mut v =>
+            v.col_ix(page_key(page), ui.Box { w: .Fixed(width), h: .Fixed(38.0), style: if here { bare } else { lift } }) { mut v =>
                 v.on_click(.Go(page))
                 let tris: Vec<ui.engine.TriInst> = []
                 if here { poly(mut tris, cut(width, 38.0, 0.0, 10.0, 0.0, 10.0), c.panel, 1.0) }
@@ -793,7 +815,7 @@ priv fn rail(s: monitor.State, mut v: ui.View<monitor.Msg>) {
             }
         }
         v.space()
-        v.text("hint", "Keys 1 to 6", ink(mut v, c.on_accent, 12.0, FACE_TEXT))
+        v.text("hint", "Keys 1 to ${pages(s).len()}", ink(mut v, c.on_accent, 12.0, FACE_TEXT))
     }
 }
 
@@ -812,6 +834,9 @@ priv fn subject(s: monitor.State) -> str {
             for n in s.net { names.push(n.name.clone()) }
             std.text.join(names, ", ")
         }
+        // The page's own graph titles and figures say the rest.
+        .Gpu => "Intel graphics"
+        .Battery => "${s.sensors.bat.maker} ${s.sensors.bat.model}".trim().clone()
         .Processes => ""
         .History => ""
     }
@@ -825,7 +850,7 @@ pub fn draw(s: monitor.State, mut v: ui.View<monitor.Msg>) {
     let root = v.style(ui.Style { bg: .Some(c.panel), color: .Some(c.text), font: ui.Font.sized(14.0, FACE_TEXT) })
     let body = v.style(ui.Style { pad: ui.Insets.all(PAD), clip_children: true })
     let heading = ink(mut v, c.text, 26.0, FACE_TITLE)
-    let all = pages()
+    let all = pages(s)
     v.key(ui.KeyIn.Escape, ui.Mods {}, .Cancel)
     for i in 0..all.len() {
         v.key(ui.KeyIn.Char { ch: 49 + i.to_u32() }, ui.Mods {}, .Go(all[i].0))
@@ -845,6 +870,8 @@ pub fn draw(s: monitor.State, mut v: ui.View<monitor.Msg>) {
                 .Memory => memory(s, mut v, w, h)
                 .Network => network(s, mut v, w, h)
                 .Disk => disk(s, mut v, w, h)
+                .Gpu => gpu_page(s, mut v, w, h)
+                .Battery => battery_page(s, mut v, w, h)
                 .Processes => processes(s, mut v, w, h)
                 .History => history(s, mut v, w, h)
             }
