@@ -477,8 +477,9 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
             segmented(mut v, "sort", c, ["CPU", "Memory", "Disk"], on, { i => monitor.Msg.SortBy(sorts[i]) })
             // With a process picked, the panel below says it instead, where there is room.
             let quiet = s.note.is_empty() || picked_at(s).is_some()
-            v.text_box("note", if quiet { "$found processes in ${groups.len()} apps" } else { s.note.clone() },
-                .Fixed(std.num.max(w - 260.0 - 280.0 - 32.0, 60.0)), .Fixed(LINE), if quiet { dim } else { cell })
+            let room = std.num.max(w - 260.0 - 280.0 - 32.0, 60.0)
+            let count = if room < 200.0 { "$found procs" } else { "$found processes in ${groups.len()} apps" }
+            v.text_box("note", if quiet { count } else { s.note.clone() }, .Fixed(room), .Fixed(LINE), if quiet { dim } else { cell })
         }
         v.row("head", ui.Box { w: .Fixed(w), gap: 8.0, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
             v.text_box("pid", "PID", .Fixed(62.0), .Hug, head)
@@ -707,9 +708,17 @@ priv fn history(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
                     v.text("at", "${clock(d.s.t, s.zone, true)}:${clock(d.s.t, s.zone, false)[6..8]}  CPU ${percent_text(d.s.cpu)}  mem ${human_kb(d.s.mem)}$heat", title)
                     v.text("held", if s.pinned { "Held. Escape releases." } else { "" }, dim)
                     v.scroll("lists", ui.Box { h: .Fill }) { mut v =>
-                        v.row("both", ui.Box { w: .Fixed(half), gap: GAP }) { mut v =>
-                            top_list(mut v, "bycpu", c, "Busiest apps", d.by_cpu, false, (half - GAP) * 0.5)
-                            top_list(mut v, "bymem", c, "Biggest apps", d.by_mem, true, (half - GAP) * 0.5)
+                        // Side by side only where both names still fit; otherwise one under the other.
+                        if half < 440.0 {
+                            v.col("both", ui.Box { w: .Fixed(half), gap: GAP }) { mut v =>
+                                top_list(mut v, "bycpu", c, "Busiest apps", d.by_cpu, false, half)
+                                top_list(mut v, "bymem", c, "Biggest apps", d.by_mem, true, half)
+                            }
+                        } else {
+                            v.row("both", ui.Box { w: .Fixed(half), gap: GAP }) { mut v =>
+                                top_list(mut v, "bycpu", c, "Busiest apps", d.by_cpu, false, (half - GAP) * 0.5)
+                                top_list(mut v, "bymem", c, "Biggest apps", d.by_mem, true, (half - GAP) * 0.5)
+                            }
                         }
                     }
                 } else {
