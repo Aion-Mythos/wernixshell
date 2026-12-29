@@ -39,7 +39,7 @@ Column {
     property bool mediaPage: false
     function unfold(name) { menu = menu === name ? "" : name; }
     function fold() {                        // with Escape: the keyboard goes back to the line it hangs under
-        ({ wifi: wifiRow, bluetooth: bluetoothRow, mic: micRow, layout: layoutRow, more: moreRow })[menu].forceActiveFocus();
+        ({ volume: mixer.head, wifi: wifiRow, bluetooth: bluetoothRow, mic: micRow, layout: layoutRow, more: moreRow })[menu].forceActiveFocus();
         menu = "";
     }
 
@@ -92,6 +92,7 @@ Column {
                 }
             }
         }
+        AppMixer { id: mixer; width: parent.width; line: col.line; unfolded: col.menu === "volume"; onToggled: col.unfold("volume") }
         PanelSlider { visible: Brightness.available; width: parent.width - 44; text: "Brightness"; icon: "brightness_6"; value: Brightness.value; onMoved: v => Brightness.set(v) }
     }
 
