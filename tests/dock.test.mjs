@@ -1,0 +1,14 @@
+// Run: node tests/dock.test.mjs
+import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+const d = mkdtempSync(tmpdir() + "/w-"), p = d + "/m.mjs";
+writeFileSync(p, readFileSync("utils/Dock.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport { items, next, toggle }");
+const D = await import(p);
+const ok = (c, m) => { if (!c) throw new Error("FAIL " + m); };
+const wins = [{ appId: "term", address: "c" }, { appId: "web", address: "b" }, { appId: "term", address: "a" }, { appId: "", address: "d" }];
+const got = D.items(["files", "web"], wins);
+ok(got.map(i => i.id).join() === "files,web,term" && got.map(i => i.pinned).join() === "true,true,false", "pins first, then running, each once");
+ok(got[0].windows.length === 0 && got[2].windows.join() === "c,a", "windows stay most recent first");
+ok(D.next(["c", "a"], "x") === "c" && D.next(["c", "a"], "a") === "c" && D.next(["c", "a"], "c") === "a" && D.next([], "a") === "", "most recent, then cycle");
+ok(D.toggle(["a"], "b").join() === "a,b" && D.toggle(["a", "b"], "a").join() === "b", "pin and unpin");
+console.log("ok dock");
