@@ -113,7 +113,7 @@ PageBase {
             settingId: "pow.lock"
             label: "Lock screen"; subtext: Settings.lock.enabled ? "On. Look and options are in Lock Screen." : "Off. Turn it on in Lock Screen."
             buttonText: "Open"
-            onActivated: { SettingsState.query = ""; SettingsState.page = SettingsIndex.pageIndex("LockStudio"); }
+            onActivated: SettingsState.show("LockStudio")
         }
     }
 

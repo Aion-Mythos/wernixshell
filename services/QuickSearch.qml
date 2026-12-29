@@ -256,7 +256,7 @@ Singleton {
         }
         case "settings":
             if (item.entry) SettingsState.openEntry(item.entry);
-            else { SettingsState.query = ""; SettingsState.page = SettingsIndex.pageIndex(item.page.file); }
+            else SettingsState.show(item.page.file);
             SettingsState.open = true;
             return true;
         case "planner": item.run(); return true;

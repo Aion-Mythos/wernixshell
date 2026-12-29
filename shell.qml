@@ -36,7 +36,6 @@ ShellRoot {
     Background {}
     Quick {}
     Picker {}
-    SettingsWindow {}
     Onboarding {}                          // the first-run wizard (also: Settings > About > Welcome tour)
     Idle {}
     Popouts {}
@@ -80,6 +79,7 @@ ShellRoot {
             Dock {}
             Launcher {}
             Center {}
+            SettingsWindow {}
         }
     }
     // Only in Beginner Friendly. Loaded by path, so a mistake in there cannot stop the other layout from starting.

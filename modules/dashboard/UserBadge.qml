@@ -16,8 +16,7 @@ Row {
     TapHandler {
         onTapped: {
             DashboardState.open = false;
-            SettingsState.query = "";
-            SettingsState.page = SettingsIndex.pageIndex("LockStudio");
+            SettingsState.show("LockStudio");
             SettingsState.open = true;
         }
     }

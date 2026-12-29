@@ -10,7 +10,7 @@ import qs.services
 FloatingWindow {
     id: win
     visible: SettingsState.open
-    onVisibleChanged: SettingsState.open = visible      // closing the window with its X updates the state
+    onVisibleChanged: if (!Theme.beginner) SettingsState.open = visible      // closing it updates the state; a layout switch does not
     title: "Wernix Settings"
     implicitWidth: 1120; implicitHeight: 760
     color: Theme.panel

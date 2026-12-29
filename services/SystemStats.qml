@@ -13,7 +13,7 @@ Singleton {
     // Worked out from what is open instead of counted, so it can never get stuck on. Settings keeps its page loaded after
     // closing, so the page alone is not enough.
     readonly property bool active: DashboardState.showing || Settings.bar.stats || (SettingsState.open && SettingsState.query === ""
-        && SettingsState.subPages.length === 0 && SettingsIndex.pages[SettingsState.page]?.file === "About")
+        && SettingsState.subPages.length === 0 && !(Theme.beginner && SettingsState.atHome) && SettingsIndex.pages[SettingsState.page]?.file === "About")
     property real cpu: 0               // 0..1
     property real memory: 0            // 0..1
     property real memoryUsedGb: 0

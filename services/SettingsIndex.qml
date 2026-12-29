@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import "../utils/SettingsSearch.js" as SettingsSearch
+import "../utils/Layout.js" as Layout
 
 Singleton {
     // The map of the Settings window: its pages, and every setting you can search for.
@@ -79,6 +80,8 @@ Singleton {
         { id: "dock.running", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Running apps in the dock", description: "Show open apps that are not pinned", keywords: "taskbar windows" },
         { id: "dock.marks", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Dock marks", description: "Marks for running and focused apps", keywords: "indicator dot" },
         { id: "shell.layout", page: "WallpaperStyle", title: "Layout", description: "Ricer's Dream or Beginner Friendly", keywords: "taskbar start menu windows simple desktop" },
+        { id: "beginner.taskbarSize", page: "WallpaperStyle", title: "Taskbar size", description: "How tall the taskbar is", keywords: "panel bar height small large bigger" },
+        { id: "beginner.centred", page: "WallpaperStyle", title: "Centre taskbar icons", description: "Start and apps in the middle, or at the left", keywords: "panel bar alignment left center" },
         { id: "bar.style", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar style", description: "Rail, frame, blocks, blade or slate", keywords: "bar panel rail frame border blocks" },
         { id: "dashboard.open", page: "DashboardPage", title: "Open the dashboard", description: "See it over the whole screen", keywords: "show panel big" },
         { id: "dashboard.look", page: "DashboardPage", title: "Dashboard look", description: "Nine clocks: hexagons, dials, words...", keywords: "style clock time big panel" },
@@ -246,5 +249,5 @@ Singleton {
 
     function pageOf(file) { return pages.find(p => p.file === file) ?? pages[0]; }
     function pageIndex(file) { return Math.max(0, pages.findIndex(p => p.file === file)); }
-    function search(query) { return SettingsSearch.search(entries, query); }
+    function search(query) { return SettingsSearch.search(Layout.visible(entries, Theme.beginner ? "beginner" : "ricer"), query); }
 }

@@ -20,6 +20,23 @@ PageBase {
             current: Settings.shell.layout
             onPicked: v => Settings.set("shell", "layout", v)
         }
+        SelectRow {
+            visible: Theme.beginner
+            settingPath: "beginner.taskbarSize"
+            settingId: "beginner.taskbarSize"
+            label: "Taskbar size"
+            options: [{ value: 40, label: "Small" }, { value: 48, label: "Medium" }, { value: 56, label: "Large" }]
+            current: Settings.beginner.taskbarSize
+            onPicked: v => Settings.set("beginner", "taskbarSize", v)
+        }
+        ToggleRow {
+            visible: Theme.beginner
+            settingPath: "beginner.centred"
+            settingId: "beginner.centred"
+            text: "Centre taskbar icons"; subtext: "Start and apps in the middle of the taskbar."
+            checked: Settings.beginner.centred
+            onToggled: v => Settings.set("beginner", "centred", v)
+        }
     }
 
     Rectangle {       // the current wallpaper
@@ -47,8 +64,8 @@ PageBase {
     RowGroup {
         NavRow { label: "Wallpapers"; subtext: "Pictures and videos"; page: "pages/Wallpapers.qml" }
         NavRow { label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
-        NavRow { label: "Dock"; subtext: "When it shows, size, pinned apps"; page: "pages/DockPage.qml" }
-        NavRow { label: "Bar"; subtext: "Style, size"; page: "pages/BarPage.qml" }
+        NavRow { visible: !Theme.beginner; label: "Dock"; subtext: "When it shows, size, pinned apps"; page: "pages/DockPage.qml" }
+        NavRow { visible: !Theme.beginner; label: "Bar"; subtext: "Style, size"; page: "pages/BarPage.qml" }
         NavRow { label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }
     }
 }

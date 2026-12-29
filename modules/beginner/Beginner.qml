@@ -6,6 +6,7 @@ import qs.services
 
 Scope {
     StartMenu {}
+    SettingsHome {}
     QuickFlyout {}
     NotificationsFlyout {}
 

@@ -63,8 +63,9 @@ PageBase {
                     checked: Settings.dashboard.user; onToggled: v => page.put("user", v) }
     }
 
-    SectionHeader { text: "Opening it" }
+    SectionHeader { visible: !Theme.beginner; text: "Opening it" }
     RowGroup {
+        visible: !Theme.beginner
         ToggleRow { settingPath: "bar.topButton"; settingId: "bar.topButton"; text: "Top middle button"; subtext: "A small button at the top middle of the screen."
                     checked: Settings.bar.topButton; onToggled: v => Settings.set("bar", "topButton", v) }
     }

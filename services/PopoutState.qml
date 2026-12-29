@@ -47,7 +47,7 @@ Singleton {
 
     // Open a page of the Settings window (by its file name, e.g. "Audio") and close the popout or the control panel.
     function openSettings(file) {
-        SettingsState.page = SettingsIndex.pageIndex(file);
+        SettingsState.show(file);
         SettingsState.open = true;
         close();
         Notifs.panelOpen = false;

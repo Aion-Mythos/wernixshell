@@ -8,6 +8,8 @@ import qs.config
 
 Singleton {
     property bool open: false
+    property bool atHome: true         // Beginner: the tiles are shown; going to a page leaves them, closing comes back to them
+    onOpenChanged: if (!open) atHome = true
     property int page: 0               // index into SettingsIndex.pages
     property var subPages: []          // page files pushed on top of the page, e.g. ["pages/WallpaperPicker.qml"]
     property string query: ""          // text in the search box
@@ -26,9 +28,14 @@ Singleton {
     function toggle() { open = !open; }
     function pushPage(source) { subPages = [...subPages, source]; }
     function popPage() { subPages = subPages.slice(0, -1); }
-    function openEntry(entry) {             // open the page of a search result and flash its tile
+    function show(file) {                   // go to a page, from anywhere
         query = "";
-        page = SettingsIndex.pageIndex(entry.page);
+        page = SettingsIndex.pageIndex(file);
+        subPages = [];
+        atHome = false;
+    }
+    function openEntry(entry) {             // open the page of a search result and flash its tile
+        show(entry.page);
         if (entry.sub) pushPage(entry.sub);       // some settings live on a sub-page of their page
         highlight = entry.id;
         highlightTimer.restart();
@@ -47,7 +54,7 @@ Singleton {
     IpcHandler {
         target: "settings"
         function toggle(): void { SettingsState.toggle(); }
-        function openPage(index: int): void { SettingsState.page = index; SettingsState.open = true; }
+        function openPage(index: int): void { SettingsState.page = index; SettingsState.atHome = false; SettingsState.open = true; }
         function search(text: string): void { SettingsState.query = text; }                // type into the search box (for testing)
         function push(source: string): void { SettingsState.pushPage(source); }          // e.g. "pages/Wallpapers.qml"
         function scrollBy(dy: int): void { SettingsState.currentPage?.scrollBy(dy); }                // scroll the page (for testing)
