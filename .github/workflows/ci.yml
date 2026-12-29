@@ -28,6 +28,8 @@ jobs:
         run: node tests/qml-hygiene.test.mjs
       - name: Utils
         run: node tests/utils.test.mjs
+      - name: Layout
+        run: node tests/layout.test.mjs
 
   qmllint:
     name: qmllint (syntax)

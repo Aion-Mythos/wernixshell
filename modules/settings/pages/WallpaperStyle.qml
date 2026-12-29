@@ -6,9 +6,21 @@ import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
+import "../../../utils/Layout.js" as Layout
 
 PageBase {
     title: "Wallpaper & style"
+
+    RowGroup {
+        SelectRow {
+            settingPath: "shell.layout"
+            settingId: "shell.layout"
+            label: "Layout"; subtext: Layout.list.find(l => l.value === current)?.note ?? ""
+            options: Layout.list
+            current: Settings.shell.layout
+            onPicked: v => Settings.set("shell", "layout", v)
+        }
+    }
 
     Rectangle {       // the current wallpaper
         width: parent.width; height: 240; color: Theme.surface

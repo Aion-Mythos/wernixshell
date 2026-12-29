@@ -9,6 +9,7 @@ import Quickshell
 import Quickshell.Io
 import qs.services
 import "../utils/BarStyles.js" as BarStyles
+import "../utils/Layout.js" as Layout
 import "../utils/Synth.js" as Synth
 
 Singleton {
@@ -116,6 +117,9 @@ Singleton {
             side: "auto", lyrics: true,                             // beside the time: "auto" (music, else weather) | "weather" | "graphs" | "programs" | "apps" | "none"
             next: true, figures: true, waves: true, user: true      // what is next today, the four figures, hexagons that move with the music, user profile
         },
+        shell: { layout: "ricer" },                                // "ricer" or "beginner", see utils/Layout.js
+        // what only the Beginner Friendly layout remembers; pins are app ids, null = the same as the dock's
+        beginner: { taskbarSize: 48, centred: true, pins: null },
         // the dock at the bottom; show is "hide", "empty" or "always"; size is the icon's; pins are app ids, null = not chosen yet
         dock: { on: true, show: "hide", delay: 350, size: 36, running: true, marks: true, pins: null },
         bar: {
@@ -234,6 +238,14 @@ Singleton {
         readonly property bool appIcons: root.get("bar", "appIcons")
         readonly property bool corners: root.get("bar", "corners")
         readonly property bool topButton: root.get("bar", "topButton")
+    }
+    readonly property QtObject shell: QtObject {
+        readonly property string layout: Layout.current(root.get("shell", "layout"))
+    }
+    readonly property QtObject beginner: QtObject {
+        readonly property int taskbarSize: root.get("beginner", "taskbarSize")
+        readonly property bool centred: root.get("beginner", "centred")
+        readonly property var pins: root.get("beginner", "pins")
     }
     readonly property QtObject dock: QtObject {
         readonly property bool on: root.get("dock", "on")

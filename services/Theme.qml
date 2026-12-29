@@ -60,7 +60,8 @@ Singleton {
     function radius(n) { return Math.round(n * Settings.appearance.rounding / 4); }
 
     // The bar's own colours. It is painted in the accent colour (all styles but slate), so everything on it uses the ink that goes with that.
-    readonly property bool rail: Settings.bar.style !== "slate"
+    readonly property bool beginner: Settings.shell.layout === "beginner"
+    readonly property bool rail: !beginner && Settings.bar.style !== "slate"
     readonly property color barFill: rail ? Qt.alpha(accent, Math.max(0.6, opacity)) : panel          // the ink on it must stay readable
     readonly property color barText: rail ? textOnAccent : text
     readonly property color barDim: rail ? Qt.alpha(textOnAccent, 0.75) : textDim
@@ -70,8 +71,8 @@ Singleton {
     readonly property color barError: !rail ? error : textOnAccent.hslLightness < 0.5 ? Qt.darker(error, 2.4) : Qt.lighter(error, 1.6)
 
     // Height of the top bar in pixels (a setting). Windows that sit under the bar use it to stay clear of it.
-    readonly property int barHeight: Settings.bar.height
-    readonly property string barPosition: "left"                   // fixed: the bar is always on the left
+    readonly property int barHeight: beginner ? Settings.beginner.taskbarSize : Settings.bar.height
+    readonly property string barPosition: beginner ? "bottom" : "left"      // the rail is always on the left, the taskbar at the bottom
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
     readonly property bool barAtBottom: !barVertical && barPosition !== "top"      // anything else (even an old value) means bottom
     readonly property int barTop: barPosition === "top" ? barHeight : 0          // space the bar takes on each edge

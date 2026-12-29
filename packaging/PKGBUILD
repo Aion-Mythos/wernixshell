@@ -76,6 +76,7 @@ check() {
   node tests/utils.test.mjs
   node tests/qml-hygiene.test.mjs
   node tests/fonts.test.mjs
+  node tests/layout.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml
   # The D-Bus tests spawn a bus and processes, which some clean chroots do not allow: run them with `cargo test` in pbd/.

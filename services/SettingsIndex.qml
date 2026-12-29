@@ -78,6 +78,7 @@ Singleton {
         { id: "dock.size", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Dock icon size", description: "How big the dock's icons are", keywords: "bigger smaller taskbar" },
         { id: "dock.running", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Running apps in the dock", description: "Show open apps that are not pinned", keywords: "taskbar windows" },
         { id: "dock.marks", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Dock marks", description: "Marks for running and focused apps", keywords: "indicator dot" },
+        { id: "shell.layout", page: "WallpaperStyle", title: "Layout", description: "Ricer's Dream or Beginner Friendly", keywords: "taskbar start menu windows simple desktop" },
         { id: "bar.style", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Bar style", description: "Rail, frame, blocks, blade or slate", keywords: "bar panel rail frame border blocks" },
         { id: "dashboard.open", page: "DashboardPage", title: "Open the dashboard", description: "See it over the whole screen", keywords: "show panel big" },
         { id: "dashboard.look", page: "DashboardPage", title: "Dashboard look", description: "Nine clocks: hexagons, dials, words...", keywords: "style clock time big panel" },
