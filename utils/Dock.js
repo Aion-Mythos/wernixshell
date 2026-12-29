@@ -19,4 +19,13 @@ function next(addresses, active) {
     return ring[(ring.indexOf(active) + 1) % ring.length];
 }
 
+// The pins with `id` moved `by` places (-1 is left), or unchanged at either end.
+function move(pins, id, by) {
+    const from = pins.indexOf(id), to = from + by;
+    if (from < 0 || to < 0 || to >= pins.length) return pins;
+    const out = pins.slice();
+    out.splice(from, 1); out.splice(to, 0, id);
+    return out;
+}
+
 function toggle(pins, id) { return pins.includes(id) ? pins.filter(p => p !== id) : [...pins, id]; }

@@ -6,6 +6,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.config
+import "../utils/LaunchRank.js" as Rank
 import "../utils/QuickSources.js" as Sources
 
 Singleton {
@@ -21,6 +22,8 @@ Singleton {
     readonly property var entries: visibleEntries.filter(e => !Settings.launcher.hidden.includes(e.id))
     readonly property var hiddenByUser: visibleEntries.filter(e => Settings.launcher.hidden.includes(e.id))
 
+    // The dock's pins; until they are saved, the apps you use most.
+    readonly property var dockPins: Settings.dock.pins ?? Rank.home(entries, Settings.launcher.favourites, counts, 6).map(e => e.id)
     function byId(id) { return visibleEntries.find(e => e.id === id) ?? null; }
     function isFavourite(id) { return Settings.launcher.favourites.includes(id); }
     function toggleFavourite(id) {

@@ -116,9 +116,10 @@ Singleton {
             side: "auto", lyrics: true,                             // beside the time: "auto" (music, else weather) | "weather" | "graphs" | "programs" | "apps" | "none"
             next: true, figures: true, waves: true, user: true      // what is next today, the four figures, hexagons that move with the music, user profile
         },
-        dock: { on: true, pins: null },                             // the dock at the bottom; pins are app ids, null = not chosen yet
+        // the dock at the bottom; show is "hide", "empty" or "always"; size is the icon's; pins are app ids, null = not chosen yet
+        dock: { on: true, show: "hide", delay: 350, size: 36, running: true, marks: true, pins: null },
         bar: {
-            height: 52, style: "rail", position: "left",          // bar height in pixels; the contents scale with it
+            height: 52, style: "rail",                            // bar height in pixels; the contents scale with it
             appIcons: true,                                         // the icons of the open apps on the workspaces, instead of dots
             topButton: true,                                        // the button at the top middle of the screen, for the dashboard
             corners: true,                                          // the right corners of the screen open the control panel; a button appears at the bottom one
@@ -226,7 +227,6 @@ Singleton {
     }
     readonly property QtObject bar: QtObject {
         readonly property int height: root.get("bar", "height")
-        readonly property string position: root.get("bar", "position")   // "top" or "bottom" (an old "Left" value counts as bottom)
         readonly property string style: BarStyles.current(root.get("bar", "style"))      // see utils/BarStyles.js
         readonly property bool media: root.get("bar", "media")
         readonly property bool stats: root.get("bar", "stats")
@@ -237,6 +237,11 @@ Singleton {
     }
     readonly property QtObject dock: QtObject {
         readonly property bool on: root.get("dock", "on")
+        readonly property string show: root.get("dock", "show")
+        readonly property int delay: root.get("dock", "delay")
+        readonly property int size: root.get("dock", "size")
+        readonly property bool running: root.get("dock", "running")
+        readonly property bool marks: root.get("dock", "marks")
         readonly property var pins: root.get("dock", "pins")
     }
     readonly property QtObject fonts: QtObject {

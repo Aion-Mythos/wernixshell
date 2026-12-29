@@ -11,6 +11,7 @@ Item {
     property string iconName
     property bool running
     property bool focused
+    property bool marks: true
     signal clicked()
     signal pinClicked()
 
@@ -24,14 +25,14 @@ Item {
         topLeft: 12; bottomRight: 12
         fill: over.containsMouse ? Theme.surfaceHigh : "transparent"
     }
-    AppIcon { anchors { centerIn: parent; verticalCenterOffset: -4 } size: 36; iconName: root.iconName; label: root.name }
+    AppIcon { anchors { centerIn: parent; verticalCenterOffset: -4 } size: root.size - 20; iconName: root.iconName; label: root.name }
     Hex {
-        visible: root.running && !root.focused
+        visible: root.marks && root.running && !root.focused
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 }
         size: 7; fill: Theme.textDim
     }
     Rectangle {
-        visible: root.focused
+        visible: root.marks && root.focused
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 3 }
         width: 18; height: 4; color: Theme.accent
     }

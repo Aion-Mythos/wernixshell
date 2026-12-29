@@ -1,4 +1,4 @@
-// Wallpaper & style: the current wallpaper, and sub-pages for the desktop clock, the bar and animations.
+// Wallpaper & style: the current wallpaper, and sub-pages for the desktop clock, the dock, the bar and animations.
 // Each row writes with Settings.set(group, key, value), which saves to shell.json.
 import QtQuick
 import qs.components
@@ -34,8 +34,9 @@ PageBase {
 
     RowGroup {
         NavRow { label: "Wallpapers"; subtext: "Pictures and videos"; page: "pages/Wallpapers.qml" }
-        NavRow { label: "Desktop"; subtext: "Dock, clock, player, visualiser"; page: "pages/DesktopPage.qml" }
-        NavRow { label: "Bar"; subtext: "Position, style, size"; page: "pages/BarPage.qml" }
+        NavRow { label: "Desktop"; subtext: "Clock, player, visualiser"; page: "pages/DesktopPage.qml" }
+        NavRow { label: "Dock"; subtext: "When it shows, size, pinned apps"; page: "pages/DockPage.qml" }
+        NavRow { label: "Bar"; subtext: "Style, size"; page: "pages/BarPage.qml" }
         NavRow { label: "Animations"; subtext: "Motion and speed"; page: "pages/AnimationsPage.qml" }
     }
 }

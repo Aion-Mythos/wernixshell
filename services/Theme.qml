@@ -71,7 +71,7 @@ Singleton {
 
     // Height of the top bar in pixels (a setting). Windows that sit under the bar use it to stay clear of it.
     readonly property int barHeight: Settings.bar.height
-    readonly property string barPosition: Settings.bar.position     // "top" | "bottom" | "left" | "right"
+    readonly property string barPosition: "left"                   // fixed: the bar is always on the left
     readonly property bool barVertical: barPosition === "left" || barPosition === "right"
     readonly property bool barAtBottom: !barVertical && barPosition !== "top"      // anything else (even an old value) means bottom
     readonly property int barTop: barPosition === "top" ? barHeight : 0          // space the bar takes on each edge

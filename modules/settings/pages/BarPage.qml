@@ -1,4 +1,4 @@
-// Bar: where the bar sits, how it looks, how big it is, and the extras you can add to it.
+// Bar: how it looks, how big it is, and the extras you can add to it.
 import QtQuick
 import qs.components
 import qs.config
@@ -15,19 +15,11 @@ PageBase {
         anchors.fill: parent
         BarPreview { anchors { left: parent.left; top: parent.top } width: 384; height: 216 }
         Label { anchors { left: parent.left; leftMargin: 404; right: parent.right; top: parent.top } wrapMode: Text.WordWrap
-                color: Theme.textDim; text: "A small picture of the bar: position, style and size." }
+                color: Theme.textDim; text: "A small picture of the bar: style and size." }
     }
 
-    SectionHeader { text: "Position and look" }
+    SectionHeader { text: "Look" }
     RowGroup {
-        SelectRow {
-            settingPath: "bar.position"
-            settingId: "bar.position"
-            label: "Bar position"; subtext: "Screen edge."
-            options: [{ value: "top", label: "Top" }, { value: "bottom", label: "Bottom" }, { value: "left", label: "Left (vertical)" }, { value: "right", label: "Right (vertical)" }]
-            current: Settings.bar.position
-            onPicked: v => Settings.set("bar", "position", v)
-        }
         SelectRow {
             settingPath: "bar.style"
             settingId: "bar.style"
@@ -83,13 +75,6 @@ PageBase {
             text: "Processor and memory"; subtext: "How busy they are, in percent."
             checked: Settings.bar.stats
             onToggled: v => Settings.set("bar", "stats", v)
-        }
-        ToggleRow {
-            settingPath: "bar.title"
-            settingId: "bar.title"
-            text: "Window title"; subtext: "The name of the window you are in. Not in a vertical bar."
-            checked: Settings.bar.title
-            onToggled: v => Settings.set("bar", "title", v)
         }
     }
 }
