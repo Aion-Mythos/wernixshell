@@ -1,0 +1,17 @@
+[package]
+name = "wrx"
+version = "0.1.2"
+edition = "2024"
+license = "MIT"
+description = "System manager for Wernix OS"
+repository = "https://github.com/Aion-Mythos/wernixshell"
+
+[dependencies]
+anyhow = "1.0.104"
+clap = { version = "4.6.7", features = ["derive"] }
+libc = "0.2.191"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+tempfile = "3.27.0"

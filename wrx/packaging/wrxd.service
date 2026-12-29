@@ -1,0 +1,10 @@
+[Unit]
+Description=wrx root daemon (pacman, snapshots)
+After=local-fs.target
+
+[Service]
+ExecStart=/usr/bin/wrx daemon
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
