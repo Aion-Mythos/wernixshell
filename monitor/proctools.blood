@@ -1,0 +1,96 @@
+// What the Processes page does to one picked process besides ending it: its command line, pause and priority.
+namespace monitor
+
+/// Nice levels one press of Lower or Raise moves.
+pub const NICE_STEP: i64 = 5
+/// Far past any real command line, short enough to lay out every frame.
+const CMDLINE_LIMIT: u64 = 8192
+
+/// The stat of `pid` while it is still the process that started at `start`.
+pub fn alive(pid: u64, start: u64) -> Option<monitor.Stat> needs { std.sys.Fs } {
+    let .Some(s) = parse_stat(slurp("/proc/$pid/stat")) else { return .None }
+    if s.start == start { .Some(move s) } else { .None }
+}
+
+/// The arguments of the process, read now and kept only in memory: they can hold secrets.
+pub fn command_line(pid: u64, start: u64) -> str needs { std.sys.Fs } {
+    let raw = std.sys.Fs.read("/proc/$pid/cmdline") ?? []
+    // Checked after the read, so a recycled pid's arguments are never shown under the old name.
+    if alive(pid, start).is_none() { return "" }
+    let out = std.bytes.Bytes.new()
+    for i in 0..std.num.min(raw.len(), CMDLINE_LIMIT) {
+        // NULs separate the arguments; a newline inside one would break the box.
+        out.push_byte(if raw[i] < 32 { ' ' } else { raw[i] })
+    }
+    let text = std.text.from_utf8_lossy(std.bytes.Bytes.into_vec(move out)).trim().clone()
+    if text.is_empty() { return "(none: a kernel thread or a process that has ended)" }
+    if raw.len() > CMDLINE_LIMIT { text.push(" ...") }
+    text
+}
+
+priv fn guarded(name: str) -> bool {
+    let n = lower(name)
+    n == "hyprland" || n == "xwayland" || n == "qs" || n == "quickshell" || n.starts_with("pipewire") || n.starts_with("systemd")
+}
+
+/// Why `pid` must not be paused, if it must not: stopping it would freeze this window or the desktop.
+pub fn pause_refusal(pid: u64) -> Option<str> needs { std.sys.Fs, std.sys.Process } {
+    let at = std.sys.Process.pid().to_u64()
+    loop {
+        if at == pid { return .Some("Not pausing pid $pid: the monitor runs under it") }
+        let .Some(s) = parse_stat(slurp("/proc/$at/stat")) else { break }
+        if s.parent <= 1 { break }
+        at = s.parent
+    }
+    let comm = if parse_stat(slurp("/proc/$pid/stat")) is .Some(s) { s.name.clone() } else { "" }
+    // The process can rename itself, so the executable counts too.
+    let exe = app_name((try std.sys.Fs.read_link("/proc/$pid/exe")).ok() ?? "", comm)
+    if guarded(comm) || guarded(exe) { return .Some("Not pausing $comm: the desktop would freeze") }
+    .None
+}
+
+/// Moves the nice value of every thread of `pid` by `step`: Linux keeps one per thread.
+pub fn renice_process(pid: u64, start: u64, step: i64) -> str needs { std.sys.Fs, std.sys.Process } {
+    if pid <= 1 { return "Refusing to change pid $pid" }
+    let .Some(before) = alive(pid, start) else { return "Process $pid has already exited" }
+    if step > 0 && before.nice >= 19 { return "pid $pid is already at the lowest priority" }
+    if step < 0 && before.nice <= -20 { return "pid $pid is already at the highest priority" }
+    let cmd = std.sys.command("renice")
+    std.sys.arg(mut cmd, "--relative")
+    std.sys.arg(mut cmd, "$step")
+    std.sys.arg(mut cmd, "-p")
+    for e in std.sys.Fs.list("/proc/$pid/task") ?? [] { std.sys.arg(mut cmd, e.name) }
+    cmd.timeout_ns = 2000000000
+    let .Some(out) = (try std.sys.Process.run_status(cmd)).ok() else { return "Could not run renice" }
+    let said = std.text.from_utf8_lossy(out.stderr)
+    if said.contains("ermission denied") { return "Refused: raising priority needs administrator rights" }
+    if said.contains("not permitted") { return "Refused: pid $pid is not your process" }
+    let .Some(after) = alive(pid, start) else { return "Process $pid has already exited" }
+    if after.nice == before.nice { return "Could not change the priority of pid $pid" }
+    let warn = if step > 0 { "; raising it again may need root" } else { "" }
+    "pid $pid is now nice ${after.nice}$warn"
+}
+
+/// Marks the row at once: a signal is delivered a moment after `kill` returns, so /proc may lag.
+pub fn mark_stopped(mut s: monitor.State, pid: u64, stopped: bool) {
+    for i in 0..s.procs.len() {
+        if s.procs[i].pid == pid { s.procs[i].stopped = stopped }
+    }
+}
+
+/// Shows a renice at once instead of at the next reading.
+pub fn refresh(mut s: monitor.State, pid: u64) needs { std.sys.Fs } {
+    for i in 0..s.procs.len() {
+        if s.procs[i].pid != pid { continue }
+        if alive(pid, s.procs[i].start) is .Some(now) { s.procs[i].nice = now.nice }
+    }
+}
+
+/// The picked process's place in the list, while it is still running.
+pub fn picked_at(s: monitor.State) -> Option<u64> {
+    let .Some(p) = s.picked else { return .None }
+    for i in 0..s.procs.len() {
+        if s.procs[i].pid == p.pid && s.procs[i].start == p.start { return .Some(i) }
+    }
+    .None
+}

@@ -444,7 +444,7 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
     let number_on = right(mut v, c.on_accent, 13.0, ui.FACE_TABULAR_MONO)
     let input = v.style(ui.Style { bg: .Some(c.surface), color: .Some(c.text), pad: ui.Insets.xy(10.0, 7.0), font: ui.Font.sized(14.0, FACE_TEXT) })
 
-    let groups = group(s.procs, lower(s.filter), s.by_mem)
+    let groups = group(s.procs, lower(s.filter), s.sort)
     let lines: Vec<monitor.Line> = []
     let found: u64 = 0
     for g in 0..groups.len() {
@@ -472,11 +472,13 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
             v.field("filter", "Filter by name, user or PID", s.filter, ui.FieldSpec { w: .Fixed(260.0), h: .Fixed(32.0), style: input }) { move text: str =>
                 monitor.Msg.Filter(text)
             }
-            segmented(mut v, "sort", c, ["CPU", "Memory"], if s.by_mem { 1 } else { 0 }, { i =>
-                if i == 0 { monitor.Msg.SortByCpu } else { monitor.Msg.SortByMem }
-            })
-            v.text_box("note", if s.note.is_empty() { "$found processes in ${groups.len()} apps" } else { s.note.clone() },
-                .Fixed(std.num.max(w - 260.0 - 186.0 - 32.0, 60.0)), .Fixed(LINE), if s.note.is_empty() { dim } else { cell })
+            let sorts: [monitor.Sort; 3] = [monitor.Sort.Cpu, monitor.Sort.Mem, monitor.Sort.Disk]
+            let on: u64 = match s.sort { .Cpu => 0, .Mem => 1, .Disk => 2 }
+            segmented(mut v, "sort", c, ["CPU", "Memory", "Disk"], on, { i => monitor.Msg.SortBy(sorts[i]) })
+            // With a process picked, the panel below says it instead, where there is room.
+            let quiet = s.note.is_empty() || picked_at(s).is_some()
+            v.text_box("note", if quiet { "$found processes in ${groups.len()} apps" } else { s.note.clone() },
+                .Fixed(std.num.max(w - 260.0 - 280.0 - 32.0, 60.0)), .Fixed(LINE), if quiet { dim } else { cell })
         }
         v.row("head", ui.Box { w: .Fixed(w), gap: 8.0, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
             v.text_box("pid", "PID", .Fixed(62.0), .Hug, head)
@@ -495,6 +497,11 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
                     // The lowest pid keeps a heading's identity while the order changes.
                     let id = s.procs[groups[g].rows[0]].pid
                     for i in groups[g].rows { id = std.num.min(id, s.procs[i].pid) }
+                    let held: u64 = 0
+                    for i in groups[g].rows {
+                        if s.procs[i].stopped { held += 1 }
+                    }
+                    let paused = if held == 0 { "" } else { ", $held paused" }
                     v.row_at("g", id, ui.Box { w: .Fixed(w), h: .Fixed(30.0), gap: 8.0, align: .Center, style: plain }) { mut v =>
                         v.on_click(.Toggle(name.clone()))
                         v.col("arrow", ui.Box { w: .Fixed(62.0), h: .Fixed(14.0) }) { mut v =>
@@ -507,7 +514,7 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
                             poly(mut tris, arrow, c.accent, 1.0)
                             v.tris(tris)
                         }
-                        v.text_box("name", "$name (${groups[g].rows.len()})", .Fixed(name_w), .Fixed(LINE), app)
+                        v.text_box("name", "$name (${groups[g].rows.len()}$paused)", .Fixed(name_w), .Fixed(LINE), app)
                         v.text_box("user", if user_w > 0.0 { groups[g].user.clone() } else { "" }, .Fixed(user_w), .Fixed(LINE), cell)
                         v.text_box("cpu", fixed1(groups[g].cpu), .Fixed(52.0), .Fixed(LINE), number)
                         v.text_box("mem", human_kb(groups[g].rss_kb), .Fixed(80.0), .Fixed(LINE), number)
@@ -524,7 +531,8 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
                 v.row_at("p", pid, ui.Box { w: .Fixed(w), h: .Fixed(30.0), gap: 8.0, align: .Center, style }) { mut v =>
                     v.on_click(.Select(pid))
                     v.text_box("pid", "$pid", .Fixed(62.0), .Hug, if on { cell_on } else { dim })
-                    let shown = if lines[k].child { "  ${s.procs[i].name}" } else { s.procs[i].name.clone() }
+                    let mark = if s.procs[i].stopped { " (paused)" } else { "" }
+                    let shown = if lines[k].child { "  ${s.procs[i].name}$mark" } else { "${s.procs[i].name}$mark" }
                     v.text_box("name", shown, .Fixed(name_w), .Fixed(LINE), text)
                     v.text_box("user", if user_w > 0.0 { s.procs[i].user.clone() } else { "" }, .Fixed(user_w), .Fixed(LINE), text)
                     v.text_box("cpu", fixed1(s.procs[i].cpu), .Fixed(52.0), .Fixed(LINE), num_style)
@@ -537,6 +545,34 @@ priv fn processes(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32)
                     }
                 }
             }
+        }
+        if picked_at(s) is .Some(i) { detail(s, mut v, i, w) }
+    }
+}
+
+/// The picked process below the table: pause, priority and its command line.
+priv fn detail(s: monitor.State, mut v: ui.View<monitor.Msg>, i: u64, w: f32) {
+    let c = s.colours
+    let name = ink(mut v, c.text, 14.0, FACE_HEADING)
+    let dim = ink(mut v, c.dim, 13.0, FACE_TEXT)
+    let mono = ink(mut v, c.text, 12.0, ui.FACE_TABULAR_MONO)
+    let pid = s.procs[i].pid
+    let stopped = s.procs[i].stopped
+    let asking = if s.armed is .Some(a) { a.pid == pid && a.sig == std.os.SIGSTOP } else { false }
+    let state = if stopped { "Paused" } else { "Running" }
+    v.col("detail", ui.Box { w: .Fixed(w), h: .Fixed(146.0), gap: 8.0 }) { mut v =>
+        v.row("actions", ui.Box { w: .Fixed(w), h: .Fixed(24.0), gap: 8.0, align: .Center }) { mut v =>
+            v.text_box("name", "${s.procs[i].name}  $pid", .Fixed(std.num.max(w - 500.0, 80.0)), .Fixed(LINE), name)
+            v.text_box("state", state, .Fixed(64.0), .Fixed(LINE), if stopped { name } else { dim })
+            press(mut v, "pause", c, if stopped { "Resume" } else { "Pause" }, asking, stopped,
+                if stopped { monitor.Msg.Resume(pid) } else { monitor.Msg.Press(pid, std.os.SIGSTOP) })
+            v.text_box("nice", "Priority: nice ${s.procs[i].nice}", .Fixed(130.0), .Fixed(LINE), dim)
+            press(mut v, "lower", c, "Lower", false, false, .Renice(pid, NICE_STEP))
+            press(mut v, "raise", c, "Raise", false, false, .Renice(pid, -NICE_STEP))
+        }
+        v.text_box("said", s.note, .Fixed(w), .Fixed(LINE), name)
+        v.scroll("command", ui.Box { w: .Fixed(w), h: .Fixed(86.0) }) { mut v =>
+            v.text_box("line", s.cmdline, .Fixed(w - 12.0), .Hug, mono)
         }
     }
 }

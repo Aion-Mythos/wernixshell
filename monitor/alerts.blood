@@ -59,7 +59,7 @@ pub fn due(mut a: monitor.Alerts, s: monitor.Sample) -> Vec<monitor.Cause> {
 
 /// The busiest app by processor time, or the largest by memory.
 priv fn busiest(procs: Vec<monitor.Proc>, by_mem: bool) -> str {
-    let apps = group(procs, "", by_mem)
+    let apps = group(procs, "", if by_mem { .Mem } else { .Cpu })
     if apps.is_empty() { return "unknown" }
     // A process picks its own name, and notification bodies may read markup.
     apps[0].name.replace("<", "").replace(">", "")

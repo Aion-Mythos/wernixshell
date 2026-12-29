@@ -6,7 +6,15 @@ pub struct Cpu { pub total: u64, pub idle: u64 }
 @derive(Copy)
 pub struct Mem { pub total: u64 = 0, pub avail: u64 = 0, pub cached: u64 = 0, pub free: u64 = 0, pub swap_total: u64 = 0, pub swap_free: u64 = 0 }
 pub struct Iface { pub name: str, pub rx: u64, pub tx: u64 }
-pub struct Stat { pub name: str, pub ticks: u64, pub start: u64 }
+pub struct Stat {
+    pub name: str
+    pub ticks: u64
+    pub start: u64
+    pub parent: u64 = 0
+    /// Stopped by a signal, as after Pause.
+    pub stopped: bool = false
+    pub nice: i64 = 0
+}
 @derive(Copy)
 pub struct Status { pub uid: u64 = 0, pub rss_kb: u64 = 0 }
 pub struct Disk { pub mount: str, pub total_kb: u64, pub used_kb: u64 }
@@ -94,7 +102,10 @@ pub fn parse_stat(text: str) -> Option<monitor.Stat> {
     // rest starts at field 3 (state): utime is field 14, stime 15, starttime 22.
     let f = fields(rest.trim())
     if f.len() < 20 { return .None }
-    .Some(monitor.Stat { name, ticks: num(f[11]) + num(f[12]), start: num(f[19]) })
+    .Some(monitor.Stat {
+        name, ticks: num(f[11]) + num(f[12]), start: num(f[19]), parent: num(f[1]), stopped: f[0] == "T",
+        nice: std.num.parse_i64(f[16]) ?? 0,
+    })
 }
 
 pub fn parse_status(text: str) -> monitor.Status {

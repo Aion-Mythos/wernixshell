@@ -21,7 +21,7 @@ pub fn app_name(exe: str, comm: str) -> str {
 }
 
 /// The matching processes by app, the biggest first.
-pub fn group(procs: Vec<monitor.Proc>, wanted: str, by_mem: bool) -> Vec<monitor.Group> {
+pub fn group(procs: Vec<monitor.Proc>, wanted: str, by: monitor.Sort) -> Vec<monitor.Group> {
     let at: Map<str, u64> = Map.new()
     let out: Vec<monitor.Group> = []
     for i in 0..procs.len() {
@@ -41,10 +41,12 @@ pub fn group(procs: Vec<monitor.Proc>, wanted: str, by_mem: bool) -> Vec<monitor
         if out[k].user != procs[i].user { out[k].user = "several" }
     }
     out.sort_by { a, b =>
-        if !by_mem && a.cpu > b.cpu {
+        if by == .Cpu && a.cpu > b.cpu {
             Ordering.Less
-        } else if !by_mem && a.cpu < b.cpu {
+        } else if by == .Cpu && a.cpu < b.cpu {
             Ordering.Greater
+        } else if by == .Disk && disk_rank(a.disk) != disk_rank(b.disk) {
+            disk_rank(b.disk).cmp(disk_rank(a.disk))
         } else {
             b.rss_kb.cmp(a.rss_kb)
         }

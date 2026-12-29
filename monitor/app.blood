@@ -21,12 +21,22 @@ pub enum Page {
     History
 }
 
+@derive(Copy, Eq)
+pub enum Sort {
+    Cpu
+    Mem
+    Disk
+}
+
 pub enum Msg {
     Tick
     Go(monitor.Page)
     Select(u64)
-    SortByCpu
-    SortByMem
+    SortBy(monitor.Sort)
+    /// Continues a paused process.
+    Resume(u64)
+    /// Moves a process's nice value.
+    Renice(u64, i64)
     /// Opens or closes an app's processes.
     Toggle(str)
     Filter(str)
@@ -55,6 +65,8 @@ pub struct Proc {
     /// Bytes read and written so far and per second; None for another user's process.
     pub io: Option<u64> = .None
     pub disk: Option<u64> = .None
+    pub stopped: bool = false
+    pub nice: i64 = 0
 }
 
 /// The process the user picked. `start` tells it apart from a later process with the same pid.
@@ -98,9 +110,11 @@ pub struct State {
     pub response_ms: f64 = 0.0
     pub active_live: Vec<f64> = []
     pub sensors: monitor.Sensors = monitor.Sensors {}
-    pub by_mem: bool = false
+    pub sort: monitor.Sort = monitor.Sort.Cpu
     pub filter: str = ""
     pub picked: Option<monitor.Picked> = .None
+    /// The picked process's arguments; only ever in memory.
+    pub cmdline: str = ""
     pub armed: Option<monitor.Armed> = .None
     pub note: str = ""
     /// Recording needs no disk usage and no live graphs.
@@ -156,13 +170,18 @@ pub fn State.latest(s: monitor.State) -> monitor.Sample {
 pub fn end_process(pid: u64, start: u64, sig: i32) -> str needs { std.sys.Fs, std.sys.Process } {
     // 0 would signal a whole process group and 1 is init.
     if pid <= 1 { return "Refusing to signal pid $pid" }
-    let same = if parse_stat(slurp("/proc/$pid/stat")) is .Some(s) { s.start == start } else { false }
-    if !same { return "Process $pid has already exited" }
+    let .Some(stat) = alive(pid, start) else { return "Process $pid has already exited" }
+    if sig == std.os.SIGSTOP {
+        if pause_refusal(pid) is .Some(why) { return why.clone() }
+    }
     try { std.sys.Process.kill(pid, sig)? } catch {
         std.os.Errno { code } => return "Could not signal pid $pid (errno $code; not yours?)"
     }
+    if sig == std.os.SIGSTOP { return "Paused pid $pid" }
+    if sig == std.os.SIGCONT { return "Resumed pid $pid" }
     let name = if sig == SIGKILL { "SIGKILL" } else { "SIGTERM" }
-    "Sent $name to pid $pid"
+    let later = if stat.stopped && sig != SIGKILL { "; paused, so it acts on resume" } else { "" }
+    "Sent $name to pid $pid$later"
 }
 
 priv fn read_procs(mut s: monitor.State, total_ticks: u64, secs: f64) needs { std.sys.Fs } {
@@ -185,6 +204,7 @@ priv fn read_procs(mut s: monitor.State, total_ticks: u64, secs: f64) needs { st
         let user = s.users.get_cloned(status.uid) ?? "${status.uid}"
         let proc = monitor.Proc {
             pid, start: stat.start, name: stat.name.clone(), user, ticks: stat.ticks, cpu, rss_kb: status.rss_kb,
+            stopped: stat.stopped, nice: stat.nice,
         }
         // The recorder neither groups nor records disk use.
         if !s.recorder {
@@ -204,7 +224,7 @@ priv fn read_procs(mut s: monitor.State, total_ticks: u64, secs: f64) needs { st
         }
         procs.push(move proc)
     }
-    if s.by_mem { sort_mem(mut procs) } else { sort_cpu(mut procs) }
+    sort_procs(mut procs, s.sort)
     s.procs = move procs
 }
 
@@ -222,6 +242,23 @@ pub fn sort_cpu(mut procs: Vec<monitor.Proc>) {
 
 pub fn sort_mem(mut procs: Vec<monitor.Proc>) {
     procs.sort_by { a, b => b.rss_kb.cmp(a.rss_kb) }
+}
+
+/// The busiest disk users first; those whose disk use cannot be read come last.
+pub fn sort_disk(mut procs: Vec<monitor.Proc>) {
+    procs.sort_by { a, b =>
+        if disk_rank(b.disk) == disk_rank(a.disk) { b.rss_kb.cmp(a.rss_kb) } else { disk_rank(b.disk).cmp(disk_rank(a.disk)) }
+    }
+}
+
+pub fn disk_rank(d: Option<u64>) -> u64 { if d is .Some(bytes) { bytes + 1 } else { 0 } }
+
+priv fn sort_procs(mut procs: Vec<monitor.Proc>, by: monitor.Sort) {
+    match by {
+        .Cpu => sort_cpu(mut procs)
+        .Mem => sort_mem(mut procs)
+        .Disk => sort_disk(mut procs)
+    }
 }
 
 /// Name, user or pid contains the filter, ignoring ASCII case.
@@ -393,6 +430,7 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
     match move msg {
         .Tick => {
             sample(mut s)
+            if s.picked is .Some(p) { s.cmdline = command_line(p.pid, p.start) }
             if s.armed is .Some(a) {
                 if s.samples >= a.at + SURE_TICKS { s.armed = .None }
             }
@@ -408,13 +446,34 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
             s.armed = .None
             s.note = ""
             s.picked = .None
+            s.cmdline = ""
             for p in s.procs {
-                if p.pid == pid { s.picked = .Some(monitor.Picked { pid, start: p.start, name: p.name.clone() }) }
+                if p.pid == pid {
+                    s.picked = .Some(monitor.Picked { pid, start: p.start, name: p.name.clone() })
+                    s.cmdline = command_line(pid, p.start)
+                }
             }
         }
-        .SortByCpu => {
-            s.by_mem = false
-            sort_cpu(mut s.procs)
+        .SortBy(by) => {
+            s.sort = by
+            sort_procs(mut s.procs, by)
+        }
+        .Resume(pid) => {
+            s.armed = .None
+            // The start time from when it was picked.
+            if s.picked is .Some(p) {
+                if p.pid == pid {
+                    s.note = end_process(pid, p.start, std.os.SIGCONT)
+                    if s.note.starts_with("Resumed") { mark_stopped(mut s, pid, false) }
+                }
+            }
+        }
+        .Renice(pid, step) => {
+            s.armed = .None
+            if s.picked is .Some(p) {
+                if p.pid == pid { s.note = renice_process(pid, p.start, step) }
+            }
+            refresh(mut s, pid)
         }
         .Toggle(app) => {
             // A button that goes out of sight must not stay armed.
@@ -426,10 +485,6 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
             if open.len() == s.open.len() { open.push(app.clone()) }
             s.open = move open
         }
-        .SortByMem => {
-            s.by_mem = true
-            sort_mem(mut s.procs)
-        }
         .Filter(text) => s.filter = text
         .Press(pid, sig) => {
             let confirmed = if s.armed is .Some(a) { a.pid == pid && a.sig == sig } else { false }
@@ -437,14 +492,27 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
                 // The start time kept from the first press, not the one in the list now.
                 if s.armed is .Some(a) { s.note = end_process(a.pid, a.start, a.sig) }
                 s.armed = .None
-                s.picked = .None
+                // A paused process stays picked, so that Resume is at hand.
+                if sig != std.os.SIGSTOP {
+                    s.picked = .None
+                } else if s.note.starts_with("Paused") {
+                    mark_stopped(mut s, pid, true)
+                }
             } else {
                 s.armed = .None
                 s.note = ""
+                // Refuse before asking "Sure?".
+                if sig == std.os.SIGSTOP {
+                    if pause_refusal(pid) is .Some(why) {
+                        s.note = why.clone()
+                        return
+                    }
+                }
                 for p in s.procs {
                     if p.pid == pid {
                         s.armed = .Some(monitor.Armed { pid, start: p.start, sig, at: s.samples })
                         s.picked = .Some(monitor.Picked { pid, start: p.start, name: p.name.clone() })
+                        s.cmdline = command_line(pid, p.start)
                     }
                 }
             }
