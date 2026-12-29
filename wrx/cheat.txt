@@ -1,0 +1,13 @@
+Packages
+  wrx install [-y] <pkg>...     install packages with yay
+  wrx remove [-y] <pkg>...      remove packages and their unused deps
+  wrx search <term>             search repos and the AUR
+  wrx update [-y]               update the whole system
+  wrx get [bundle]              list bundles, or install one
+  wrx cheat                     show this cheat sheet
+
+System
+  wrx snap <name>               snapshot the system under a name
+  wrx snaps                     list the snapshots
+  wrx fallback <name>           boot into that snapshot at the next reboot
+  wrx letmeripp [-sn] [-y]      gaming setup for this hardware (-sn: NVIDIA drivers too)
