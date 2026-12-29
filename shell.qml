@@ -54,7 +54,6 @@ ShellRoot {
     ToastEvents {}
     SoundEvents {}
     Popups {}
-    Center {}
 
     // Singletons load lazily; referencing them here starts them at boot: the bundled fonts, the notification server,
     // the theme list, the part that applies the theme to other programs (which must run to follow theme changes) and
@@ -80,6 +79,7 @@ ShellRoot {
             CornerButton {}
             Dock {}
             Launcher {}
+            Center {}
         }
     }
     // Only in Beginner Friendly. Loaded by path, so a mistake in there cannot stop the other layout from starting.

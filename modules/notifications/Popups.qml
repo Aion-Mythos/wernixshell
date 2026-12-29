@@ -13,7 +13,7 @@ Variants {
     PanelWindow {
         id: win
         required property var modelData
-        readonly property bool right: Theme.barPosition === "right"
+        readonly property bool right: Theme.beginner || Theme.barPosition === "right"      // beside the clock
         readonly property var shown: Notifs.shownPopups
         readonly property int waiting: Notifs.popups.length - shown.length
         screen: modelData
