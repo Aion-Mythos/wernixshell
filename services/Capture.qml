@@ -36,10 +36,15 @@ Singleton {
         else if (!canShoot) fail("Screenshots need grim and slurp");
         else begin("shoot", area);
     }
-    function record(area: string): void {
+    function record(area, sound): void {      // sound: left out, the setting decides
         if (!["area", "screen"].includes(area)) console.warn("capture: no such recording area:", area);
         else if (!canRecord) fail("Recording needs gpu-screen-recorder and slurp");
-        else if (!recorder.running) begin("record", area);
+        else if (!recorder.running) begin("record", area, sound);
+    }
+    // One key starts and stops a recording.
+    function toggleRecord(area: string, sound: bool): void {
+        if (unfinished || job?.kind === "record") stop();
+        else record(area, sound);
     }
     function pick(): void {
         if (!canPick) fail("Picking a colour needs hyprpicker");
@@ -60,9 +65,9 @@ Singleton {
     }
 
     // ---------- before the capture: the menu goes, then you choose ----------
-    function begin(kind, area) {
+    function begin(kind, area, sound) {
         if (busy) return;
-        job = { kind, area, fading: open || menuShowing, cancelled: false, target: null };
+        job = { kind, area, fading: open || menuShowing, cancelled: false, target: null, sound };
         open = false;
         if (menuShowing) menuLimit.restart(); else choose();
     }
@@ -119,7 +124,7 @@ Singleton {
     Timer { id: settle; onTriggered: root.capture() }
 
     function capture() {
-        const { kind, target, cancelled } = job;
+        const { kind, target, cancelled, sound } = job;
         if (cancelled) { job = null; return; }
         if (kind === "pick") { picker.running = true; return; }
         if (kind === "shoot") {
@@ -129,7 +134,7 @@ Singleton {
         }
         recorder.file = ""; recorder.kept = false; recorder.stopping = false; recorder.error = ""; recorder.lastLine = "";
         recorder.command = ["setpriv", "--pdeathsig", "TERM", "sh", "-c", root.place + root.recordScript, "sh", "VIDEOS", "Videos", "Recordings", Format.fileName("Recording", new Date(), "mp4"),
-                            "gpu-screen-recorder", "-w", target.recorder, "-f", "60", "-v", "no", ...(Settings.capture.sound ? ["-a", "default_output"] : [])];
+                            "gpu-screen-recorder", "-w", target.recorder, "-f", "60", "-v", "no", ...((sound ?? Settings.capture.sound) ? ["-a", "default_output"] : [])];
         recorder.running = true;
         job = null;
     }
@@ -245,6 +250,7 @@ Singleton {
         function screenshot(area: string): void { root.shoot(area); }
         function record(area: string): void { root.record(area); }
         function stop(): void { root.stop(); }
+        function toggleRecord(area: string, sound: bool): void { root.toggleRecord(area, sound); }
         function pick(): void { root.pick(); }
     }
 }
