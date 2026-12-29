@@ -8,6 +8,7 @@ import qs.services
 
 Item {
     id: clockItem
+    property var action: () => TodayState.toggle()      // what a click does
     readonly property Item face: Theme.barVertical ? column : row
     implicitWidth: face.implicitWidth
     implicitHeight: face.implicitHeight
@@ -31,5 +32,5 @@ Item {
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "ddd"); font.pixelSize: 11; color: Theme.barText }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(clock.date, "d"); font.pixelSize: 11; color: Theme.barText }
     }
-    MouseArea { anchors { fill: parent; margins: -6 } onClicked: TodayState.toggle() }
+    MouseArea { anchors { fill: parent; margins: -6 } onClicked: clockItem.action() }
 }

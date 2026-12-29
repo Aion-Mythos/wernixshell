@@ -25,6 +25,8 @@ import qs.modules.capture
 import qs.modules.overview
 import qs.modules.keybinds
 import qs.modules.dock
+import qs.modules.beginner
+import qs.config
 import qs.services
 
 ShellRoot {
@@ -42,7 +44,6 @@ ShellRoot {
     Osd {}
     Dashboard {}
     Today {}
-    TopButton {}
     Lock {}
     LoginTheme {}                          // writes the login screen colours for packaging/sync-sddm.sh
     Clipboard {}
@@ -55,9 +56,6 @@ ShellRoot {
     SoundEvents {}
     Popups {}
     Center {}
-    Corners {}
-    CornerButton {}
-    Dock {}
 
     // Singletons load lazily; referencing them here starts them at boot: the bundled fonts, the notification server,
     // the theme list, the part that applies the theme to other programs (which must run to follow theme changes) and
@@ -67,12 +65,30 @@ ShellRoot {
 
     Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready, PowerSaver.active]
 
-    // Variants creates one Bar per connected monitor and keeps them in sync on hotplug.
-    Variants {
-        model: Quickshell.screens
-        Bar {
-            required property var modelData // the ShellScreen for this instance
-            screen: modelData
+    // Only in Ricer's Dream. Variants creates one Bar per connected monitor and keeps them in sync on hotplug.
+    LazyLoader {
+        active: !Theme.beginner
+        Scope {
+            Variants {
+                model: Quickshell.screens
+                Bar {
+                    required property var modelData // the ShellScreen for this instance
+                    screen: modelData
+                }
+            }
+            TopButton {}
+            Corners {}
+            CornerButton {}
+            Dock {}
         }
+    }
+    // Only in Beginner Friendly. Loaded by path, so a mistake in there cannot stop the other layout from starting.
+    LazyLoader { active: Theme.beginner; source: "modules/beginner/Beginner.qml" }
+    LauncherKeys {}
+
+    // Changing the layout closes what is open. The Settings window stays.
+    Connections {
+        target: Theme
+        function onBeginnerChanged() { LauncherState.open = false; Notifs.panelOpen = false; PopoutState.close(); BeginnerState.closeAll(); }
     }
 }

@@ -7,24 +7,16 @@ import Quickshell.Wayland
 import qs.components
 import qs.config
 import qs.services
-import "../../utils/Dock.js" as Logic
 
 Scope {
     id: root
     readonly property var pins: Apps.dockPins
-    readonly property var windows: LauncherSearch.windows.map(w => ({ appId: w.appId || w.cls, address: w.address }))
-    // Without an installed app and without a window there is nothing to show.
-    readonly property var items: Logic.items(pins, windows)
-        .filter(i => (i.pinned || Settings.dock.running) && (i.windows.length || Apps.byId(i.id)))
-    readonly property string active: Hyprland.activeToplevel?.address ?? ""
+    readonly property var items: DockApps.items(pins, Settings.dock.running)
+    readonly property string active: DockApps.active
 
     // The first time the dock shows, the pins are saved, so they stay put as your habits change.
     function keep() { if (Settings.dock.pins === null && pins.length && !Settings.broken) Settings.set("dock", "pins", pins); }
-    function open(item) {
-        if (!item.windows.length) { Apps.launch(Apps.byId(item.id)); return; }
-        Hyprland.dispatch(`hl.dsp.focus({ window = "${LauncherSearch.address({ address: Logic.next(item.windows, active) })}" })`);
-    }
-    function pin(item) { if (Apps.byId(item.id)) Settings.set("dock", "pins", Logic.toggle(pins, item.id)); }
+    function pin(item) { const next = DockApps.toggled(pins, item.id); if (next !== pins) Settings.set("dock", "pins", next); }
 
     Variants {
         model: Settings.dock.on ? Quickshell.screens : []
@@ -92,7 +84,7 @@ Scope {
                                 running: (item?.windows.length ?? 0) > 0
                                 focused: item?.windows.includes(root.active) ?? false
                                 marks: Settings.dock.marks
-                                onClicked: if (item) root.open(item)
+                                onClicked: if (item) DockApps.open(item)
                                 onPinClicked: if (item) root.pin(item)
                             }
                         }

@@ -29,3 +29,6 @@ function move(pins, id, by) {
 }
 
 function toggle(pins, id) { return pins.includes(id) ? pins.filter(p => p !== id) : [...pins, id]; }
+
+// What to show of items(): running apps only if wanted, and nothing that has neither a window nor an installed app.
+function shown(items, running, known) { return items.filter(i => (i.pinned || running) && (i.windows.length > 0 || !!known(i.id))); }

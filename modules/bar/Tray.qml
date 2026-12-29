@@ -25,8 +25,8 @@ Grid {
                 id: menu
                 menu: entry.modelData.menu
                 anchor.item: entry
-                anchor.edges: Edges.Bottom
-                anchor.gravity: Edges.Bottom
+                anchor.edges: Theme.barAtBottom ? Edges.Top : Edges.Bottom
+                anchor.gravity: Theme.barAtBottom ? Edges.Top : Edges.Bottom
             }
 
             MouseArea {
