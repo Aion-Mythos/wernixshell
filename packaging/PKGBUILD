@@ -96,6 +96,7 @@ check() {
   node tests/fonts.test.mjs
   node tests/layout.test.mjs
   node tests/dock.test.mjs
+  node tests/packaging.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml
   CARGO_TARGET_DIR=target cargo test --release --locked --manifest-path wrx/Cargo.toml

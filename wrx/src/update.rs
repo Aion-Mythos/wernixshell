@@ -35,6 +35,10 @@ const PACKAGE: (&str, &str, &str, bool) = (
     false,
 );
 
+/// Only a commit with this file builds the single package. An older one builds the shell alone, and installing that
+/// would remove wrx and pbd.
+const PACKAGE_MARK: &str = "packaging/wernixshell.install";
+
 /// name, folder, install command, restart the shell
 const DEFAULTS: [(&str, &str, &str, bool); 4] = [
     ("wernixshell", "~/code/wernixshell", "true", true),
@@ -89,14 +93,25 @@ fn item(&(name, dir, install, restart_shell): &(&str, &str, &str, bool)) -> Item
 
 /// Replace the old separate items by `package`. True if the list changed.
 fn migrate(items: &mut Vec<Item>) -> bool {
-    let before = items.len();
-    items.retain(|i| !OLD_DEFAULTS.contains(&(i.name.as_str(), i.install.as_str())));
-    if items.len() == before {
+    let is_old = |i: &Item| OLD_DEFAULTS.contains(&(i.name.as_str(), i.install.as_str()));
+    // The old items sat one folder below the clone, wherever the user keeps it.
+    let Some(clone) = items.iter().filter(|i| is_old(i)).find_map(|i| {
+        let (clone, _) = i.dir.trim_end_matches('/').rsplit_once('/')?;
+        Some(clone.to_string())
+    }) else {
         return false;
-    }
+    };
+    items.retain(|i| !is_old(i));
     if !items.iter().any(|i| i.name == PACKAGE.0) {
-        items.push(item(&PACKAGE));
+        items.push(Item {
+            dir: clone,
+            ..item(&PACKAGE)
+        });
     }
+    println!(
+        "wrx, pbd and the other projects are now one package, wernixshell. It takes the place of the separate \
+         ones: say yes when pacman asks, so run this first update without -y."
+    );
     true
 }
 
@@ -578,10 +593,21 @@ pub fn rollback(r: &dyn Runner, euid: u32, p: &Paths) -> Result<i32> {
     let mut s = Summary::default();
     let mut built = Built::load(p);
     let mut restart = false;
-    let (own, others): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.name == "wrx");
+    let (own, others): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.name == PACKAGE.0);
+    let mark = format!("{}:{PACKAGE_MARK}", saved.before);
+    let has_package = r
+        .output(&git(&saved.dir, &["cat-file", "-t", &mark]), None)
+        .is_ok();
     for item in others.into_iter().chain(own) {
         let dir = expand(&item.dir, &p.home);
         if !dir.starts_with(&saved.dir) || !dir.is_dir() {
+            continue;
+        }
+        if item.name == PACKAGE.0 && !has_package {
+            s.skipped.push(
+                "package: that commit is from before the single package, so what is installed stays"
+                    .into(),
+            );
             continue;
         }
         match build(
@@ -834,6 +860,51 @@ mod tests {
             saved.contains("\"package\"") && !saved.contains("\"pbd\""),
             "{saved}"
         );
+    }
+
+    #[test]
+    fn the_old_wrx_command_still_has_something_to_build() {
+        // An installed wrx runs `cd packaging && makepkg` in this folder; that is how the new one reaches it.
+        assert!(
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("packaging/PKGBUILD")
+                .is_file()
+        );
+    }
+
+    #[test]
+    fn the_package_is_built_where_the_old_items_were() {
+        let w = World::new();
+        let wrx = OLD_DEFAULTS.iter().find(|d| d.0 == "wrx").unwrap();
+        w.items(&[(
+            wrx.0,
+            Path::new("~/.config/quickshell/wernixshell/wrx"),
+            wrx.1,
+            false,
+        )]);
+        assert_eq!(
+            load_items(&w.paths).unwrap()[0].dir,
+            "~/.config/quickshell/wernixshell"
+        );
+    }
+
+    #[test]
+    fn rollback_leaves_the_package_alone_before_there_was_one() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        let say = w.say("package");
+        w.items(&[
+            ("package", &dir, &say, false),
+            ("shell", &dir, "true", true),
+        ]);
+        w.run(&TestRunner::default());
+        // the update that brings the single package
+        std::fs::create_dir_all(seed.join("packaging")).unwrap();
+        w.push(&seed, PACKAGE_MARK, "hooks");
+        w.run(&TestRunner::default());
+        let built = w.log();
+        assert_eq!(rollback(&TestRunner::default(), 1000, &w.paths).unwrap(), 0);
+        assert_eq!(w.log(), built, "building there would remove wrx and pbd");
     }
 
     #[test]

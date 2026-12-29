@@ -1,0 +1,45 @@
+# Maintainer: Aion <https://github.com/Aion-Mythos>
+# A bridge, not a way to install: an older wrx updates itself by running makepkg in this folder. This gives it the wrx
+# that moves its project list to the single `wernixshell` package (packaging/PKGBUILD), which then replaces this one.
+# Delete once no install predates 0.2.0.
+pkgname=wrx
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='Wernix OS system manager: packages, snapshots and updates'
+arch=('x86_64')
+url='https://github.com/Aion-Mythos/wernixshell'
+license=('MIT')
+depends=(
+  gcc-libs glibc
+  yay pacman             # install/remove/search/update/get
+  git curl               # update, rollback
+  polkit                 # remove/update ask for a password (daemon)
+  btrfs-progs util-linux # snap, fallback (btrfs, mount, findmnt)
+)
+optdepends=('quickshell: restarting Wernix Shell after an update')
+makedepends=(cargo git)
+replaces=('ortiplex')
+conflicts=('ortiplex')
+options=('!lto' '!debug')
+source=("wernixshell::git+file://$startdir/../..")
+sha256sums=('SKIP')
+
+build() {
+  cd wernixshell/wrx
+  CARGO_TARGET_DIR=target cargo build --release --locked
+}
+
+check() {
+  cd wernixshell/wrx
+  CARGO_TARGET_DIR=target cargo test --release --locked
+}
+
+package() {
+  cd wernixshell/wrx
+  install -Dm755 target/release/wrx "$pkgdir/usr/bin/wrx"
+  # yay's `--sudo wrx-root`: same binary, forwards pacman calls to the daemon
+  ln -s wrx "$pkgdir/usr/bin/wrx-root"
+  install -Dm644 packaging/wrxd.service "$pkgdir/usr/lib/systemd/system/wrxd.service"
+  install -Dm644 packaging/org.wrx.policy "$pkgdir/usr/share/polkit-1/actions/org.wrx.policy"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

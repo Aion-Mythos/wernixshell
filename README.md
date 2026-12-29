@@ -98,6 +98,7 @@ SDDM and Plymouth themes, `exts`, `wernixd`, `wrx`, `pbd` and the system monitor
 yay -S --needed blood-lang wgpu-native     # from the AUR; they build the system monitor
 bash packaging/build-package.sh
 sudo pacman -U "$(ls -t dist/wernixshell-*.pkg.tar.zst | head -1)"
+sudo systemctl stop power-profiles-daemon auto-cpufreq tlp 2>/dev/null   # pbd will not start beside them
 sudo systemctl enable --now pbd wrxd
 systemctl --user enable --now pbd-agent wernixd
 ```

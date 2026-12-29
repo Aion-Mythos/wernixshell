@@ -1,5 +1,7 @@
 post_install() {
     echo ">>> Power profiles come from pbd, which replaces power-profiles-daemon, TLP and auto-cpufreq:"
+    echo ">>> If one of those still runs, stop it first (pbd will not start beside it):"
+    echo ">>>   systemctl stop power-profiles-daemon.service auto-cpufreq.service tlp.service"
     echo ">>>   systemctl enable --now pbd.service"
     echo ">>>   systemctl --user enable --now pbd-agent.service     # battery warnings"
     echo ">>> wrx: systemctl enable --now wrxd.service"
