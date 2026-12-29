@@ -18,8 +18,8 @@ Item {
     Keys.onSpacePressed: item.clicked()
 
     CutShape {
-        anchors.fill: parent; topLeft: 12; bottomLeft: 12
-        fill: item.current ? Theme.background : Qt.alpha(Theme.textOnAccent, tap.pressed ? 0.24 : hover.hovered ? 0.14 : 0)
+        anchors.fill: parent; topLeft: 12; bottomLeft: 12; line: "transparent"       // one piece with the page
+        fill: item.current ? Theme.panel : Qt.alpha(Theme.textOnAccent, tap.pressed ? 0.24 : hover.hovered ? 0.14 : 0)
     }
     Icon { x: 14; anchors.verticalCenter: parent.verticalCenter; text: item.page.icon; size: 20; color: item.ink }
     Label { x: 46; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 46 - 10

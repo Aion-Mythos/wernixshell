@@ -7,7 +7,7 @@ import qs.services
 Shape {
     id: shape
     property color fill: Theme.background
-    property color line: "transparent"
+    property color line: Qt.colorEqual(fill, Theme.panel) ? Theme.edge : "transparent"      // panels get a lit rim
     property real lineWidth: 1
     property real topLeft: 0
     property real topRight: 0

@@ -46,7 +46,7 @@ FloatingWindow {
                     required property int index
                     readonly property bool on: index === win.step
                     width: parent.width; height: 40
-                    CutShape { visible: entry.on; anchors.fill: parent; topLeft: 12; bottomLeft: 12; fill: Theme.background }
+                    CutShape { visible: entry.on; anchors.fill: parent; topLeft: 12; bottomLeft: 12; fill: Theme.panel; line: "transparent" }
                     Hex { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 14; lineWidth: 2
                           line: entry.on ? Theme.accent : Theme.textOnAccent
                           fill: entry.index < win.step ? Theme.textOnAccent : entry.on ? Theme.accent : "transparent" }

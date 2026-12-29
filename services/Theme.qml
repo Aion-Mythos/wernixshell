@@ -26,11 +26,13 @@ Singleton {
     // "transparent" is shown for a key nobody defines (and during the first moment before files are read).
     function c(key) { return tokens[key] ? "#" + tokens[key] : "transparent"; }
 
-    // Named shortcuts, re-evaluated whenever `tokens` changes.
-    readonly property color background: c("background")
+    // Named shortcuts, re-evaluated whenever `tokens` changes. The surfaces get their lightness from one ladder (utils/Colours.js).
+    readonly property var depth: Colours.ladder(tokens, themeMode !== "light")
+    function level(key) { return depth[key] ? "#" + depth[key] : "transparent"; }
+    readonly property color background: level("background")
     // Tiles lie on a panel that is see-through itself, so they let through more than it does (solid stays solid).
-    readonly property color surface: Qt.alpha(c("surfaceContainer"), opacity * opacity)
-    readonly property color surfaceHigh: Qt.alpha(c("surfaceContainerHigh"), opacity * opacity)
+    readonly property color surface: Qt.alpha(level("surface"), opacity * opacity)
+    readonly property color surfaceHigh: Qt.alpha(level("surfaceHigh"), opacity * opacity)
     readonly property color text: c("onSurface")
     readonly property color textDim: c("onSurfaceVariant")
     readonly property color accent: c("primary")
@@ -40,18 +42,19 @@ Singleton {
     readonly property color textOnTertiaryContainer: c("onTertiaryContainer")
     readonly property color accent2: c("secondary")           // second and third accent colours: used to tell things apart
     readonly property color accent3: c("tertiary")
-    readonly property color surfaceTop: Qt.alpha(c("surfaceContainerHighest"), opacity * opacity)
+    readonly property color surfaceTop: Qt.alpha(level("surfaceTop"), opacity * opacity)
     readonly property color textOnAccent: c("onPrimary")
-    readonly property color outline: c("outlineVariant")
+    readonly property color outline: level("outline")
     readonly property color error: c("error")
     readonly property color secondaryContainer: c("secondaryContainer")      // selected sidebar item, badges
     readonly property color textOnSecondaryContainer: c("onSecondaryContainer")
     readonly property color surfaceLowest: c("surfaceContainerLowest")
 
-    // Style settings (Settings > Theme Center > Style). `panel` is the background colour made see-through by the
-    // transparency setting; use it for big floating surfaces. `radius(n)` scales a corner radius by the rounding setting.
+    // Style settings (Settings > Theme Center > Style). `panel` is one step above the background, made see-through by
+    // the transparency setting; use it for big floating surfaces. `radius(n)` scales a corner radius by the rounding setting.
     readonly property real opacity: 1 - (Settings.appearance.transparency || 0)    // 1 = solid; used for panels and tiles
-    readonly property color panel: Qt.alpha(background, opacity)
+    readonly property color panel: Qt.alpha(level("panel"), opacity)
+    readonly property color edge: themeMode === "light" ? Qt.rgba(0, 0, 0, 0.14) : Qt.rgba(1, 1, 1, 0.11)    // lit rim of a floating panel
     readonly property int borderWidth: Settings.appearance.borderWidth
     // The shell is square with cut corners (components/CutShape), so small parts are only just rounded.
     function radius(n) { return Math.round(n * Settings.appearance.rounding / 4); }

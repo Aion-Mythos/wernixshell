@@ -22,7 +22,7 @@ Rectangle {
     CutShape {                                           // the drawer
         x: rail.width; width: parent.width * 0.34; height: parent.height
         topRight: 20; bottomRight: 20
-        fill: Theme.background
+        fill: Theme.panel
         Label { x: 12; y: 12; text: "12:30"; font.family: Theme.fontTitle; font.pixelSize: 28 }
         Rectangle { x: 12; y: 58; width: parent.width - 24; height: 30; color: Theme.accent }
         Column { x: 12; y: 100; spacing: 8

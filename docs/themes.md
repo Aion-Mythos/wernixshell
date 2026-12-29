@@ -2,7 +2,7 @@
 
 A theme file in `data/themes/<theme>/<variant>.json` maps a palette onto the shell's colour roles. The shell reads
 only these keys: `background`, `surfaceContainer`, `surfaceContainerHigh`, `onSurface`, `onSurfaceVariant`,
-`primary`, `onPrimary`, `outlineVariant` and `error`. The other Material-style keys are filled in for consistency.
+`primary`, `onPrimary`, `outlineVariant` and `error`. The lightness of the surfaces and hairlines is adjusted when drawn, so panels, tiles and raised parts always stand apart (see *Depth* in `docs/design/colour-system.md`). The other Material-style keys are filled in for consistency.
 Anything a file leaves out comes from the Wernix colour system (`data/themes/wernixos`).
 
 The seven native themes (Wernix, Verdigris, Multani, Foundry, Nightshade, Jamun, Graphite) are generated, not written by hand, from `docs/design/wernix-colors.css`: see `docs/design/colour-system.md` and `data/themes/build_native.py`. Each has three files: `dark.json` (Wernix Deep, the default dark look), `light.json` and `dark-tinted.json` (the Tinted dark variant, see Easter eggs below). Community themes have only their own files.
