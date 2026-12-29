@@ -14,6 +14,7 @@ mod tests {
             "remove",
             "search",
             "update",
+            "rollback",
             "get",
             "cheat",
             "snap",

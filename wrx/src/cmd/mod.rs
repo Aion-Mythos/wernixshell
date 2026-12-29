@@ -2,9 +2,10 @@ pub mod letmeripp;
 
 use crate::cli::Commands;
 use crate::daemon::{self, Request};
+use crate::paths::Paths;
 use crate::pkg::{self, PkgOp};
 use crate::runner::Runner;
-use crate::{cheat, get};
+use crate::{cheat, get, update};
 use anyhow::Result;
 
 /// Everything a command needs; built once in `main`.
@@ -19,6 +20,7 @@ pub struct Ctx<'a> {
 pub fn run(ctx: &Ctx, cmd: Commands) -> Result<i32> {
     // yay talks to the AUR; its IPv6 path resets connections on this network.
     if ctx.daemon
+        && ctx.euid != 0
         && matches!(
             cmd,
             Commands::Install { .. }
@@ -36,7 +38,14 @@ pub fn run(ctx: &Ctx, cmd: Commands) -> Result<i32> {
         Commands::Install { pkgs, yes } => pkg(PkgOp::Install, &pkgs, yes),
         Commands::Remove { pkgs, yes } => pkg(PkgOp::Remove, &pkgs, yes),
         Commands::Search { term } => pkg(PkgOp::Search, &[term], false),
-        Commands::Update { yes } => pkg(PkgOp::Update, &[], yes),
+        Commands::Update { yes } => update::update(
+            ctx.runner,
+            ctx.euid,
+            ctx.daemon,
+            &Paths::from_system()?,
+            yes,
+        ),
+        Commands::Rollback => update::rollback(ctx.runner, ctx.euid, &Paths::from_system()?),
         Commands::Get { thing } => get::run(ctx.runner, ctx.euid, ctx.daemon, thing.as_deref()),
         Commands::Cheat => {
             print!("{}", cheat::text());

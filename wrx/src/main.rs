@@ -9,6 +9,7 @@ mod pkg;
 mod runner;
 mod snap;
 mod timefmt;
+mod update;
 
 use clap::Parser;
 

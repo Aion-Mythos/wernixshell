@@ -1,15 +1,13 @@
 use std::path::{Path, PathBuf};
 
-// Not read yet: `wrx update` keeps its item list and build state here.
-#[allow(dead_code)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Paths {
+    pub home: PathBuf,
     pub config_dir: PathBuf,
     pub state_dir: PathBuf,
     pub cache_dir: PathBuf,
 }
 
-#[allow(dead_code)]
 impl Paths {
     /// Resolve all paths from an environment lookup and the home directory.
     /// Empty variables are treated as unset.
@@ -22,6 +20,7 @@ impl Paths {
                 .join("wrx")
         };
         Paths {
+            home: home.to_path_buf(),
             config_dir: xdg("XDG_CONFIG_HOME", ".config"),
             state_dir: xdg("XDG_STATE_HOME", ".local/state"),
             cache_dir: xdg("XDG_CACHE_HOME", ".cache"),

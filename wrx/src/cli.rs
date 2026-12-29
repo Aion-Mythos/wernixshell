@@ -37,15 +37,17 @@ pub enum Commands {
     },
     /// search for packages
     Search { term: String },
-    /// update the system
+    /// update packages, Wernix Shell and its projects, and the kernel
     Update {
         /// do not ask for confirmation
         #[arg(short, long)]
         yes: bool,
     },
-    /// show system information
+    /// put the shell back as it was before the last update
+    Rollback,
+    /// install a bundle, or list the bundles
     Get { thing: Option<String> },
-    /// show the keybind cheat sheet
+    /// list the wrx commands
     Cheat,
     /// take a named snapshot of the system (wrx snap x3)
     Snap { name: String },
@@ -111,6 +113,7 @@ mod tests {
                 "remove",
                 "search",
                 "update",
+                "rollback",
                 "get",
                 "cheat",
                 "snap",

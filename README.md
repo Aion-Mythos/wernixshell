@@ -86,6 +86,21 @@ See [docs/lock-screen.md](docs/lock-screen.md) for the lock screen (off until yo
 `packaging/PKGBUILD` installs the shell as a system config (`qs -c wernixshell` works with no link), plus the SDDM and
 Plymouth themes.
 
+## wrx
+
+`wrx` is the system manager of Wernix OS, in [wrx/](wrx/): install and remove packages, btrfs snapshots, and updates.
+
+```bash
+cd wrx/packaging && makepkg -si          # puts wrx in /usr/bin
+sudo systemctl enable --now wrxd         # the root daemon
+wrx update                               # packages, the shell and your projects, the kernel, then wrx
+wrx rollback                             # the shell as it was before the last update
+```
+
+`wrx update` reads the projects from `~/.config/wrx/items.json` (name, clone folder, install command), written on the
+first run for the clones it finds. It only fast-forwards, and skips a clone with uncommitted or diverged work.
+`wrx cheat` lists every command.
+
 ## Licence
 
 GPL-3.0-only. Fonts, theme data and brand assets keep their own licences: see [CREDITS.md](CREDITS.md) and
