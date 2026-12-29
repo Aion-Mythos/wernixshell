@@ -122,7 +122,7 @@ PageBase {
         InfoRow {
             settingId: "pow.lid"
             label: "Closing the lid"
-            subtext: "Suspends. Lid awake keeps it running."
+            subtext: "Suspends. Absolute Awake keeps it running."
         }
     }
 }

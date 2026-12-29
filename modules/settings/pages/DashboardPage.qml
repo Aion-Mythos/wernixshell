@@ -59,6 +59,8 @@ PageBase {
                     checked: Settings.dashboard.next; onToggled: v => page.put("next", v) }
         ToggleRow { settingPath: "dashboard.figures"; settingId: "dashboard.figures"; text: "Computer figures"; subtext: "Processor, memory, temperature and battery."
                     checked: Settings.dashboard.figures; onToggled: v => page.put("figures", v) }
+        ToggleRow { settingPath: "dashboard.user"; settingId: "dashboard.user"; text: "User profile"; subtext: "Your picture and name above the clock."
+                    checked: Settings.dashboard.user; onToggled: v => page.put("user", v) }
     }
 
     SectionHeader { text: "Opening it" }

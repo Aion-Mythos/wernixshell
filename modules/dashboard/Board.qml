@@ -25,10 +25,17 @@ FocusScope {
         id: inner
         anchors { fill: parent; leftMargin: board.roomy ? 64 : 24; rightMargin: anchors.leftMargin; topMargin: board.roomy ? 56 : 24; bottomMargin: board.roomy ? 32 : 8 }
 
+        UserBadge {
+            id: userBadge
+            visible: Settings.dashboard.user
+            roomy: board.roomy
+            anchors { left: parent.left; top: parent.top }
+        }
         BigTime {
             id: now
+            anchors { top: userBadge.visible ? userBadge.bottom : parent.top; topMargin: userBadge.visible ? (board.roomy ? 28 : 14) : 0 }
             look: Settings.dashboard.look; date: clock.date
-            room: Qt.size(inner.width - board.side - 80, inner.height)
+            room: Qt.size(inner.width - board.side - 80, inner.height - (userBadge.visible ? userBadge.height + (board.roomy ? 28 : 14) : 0))
             opacity: day.hovered ? 0.85 : 1
             HoverHandler { id: day; cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: TodayState.show(0) }

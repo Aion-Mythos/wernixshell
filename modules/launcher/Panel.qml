@@ -53,7 +53,15 @@ Item {
         const e = item.entry;
         const act = (icon, text, run, hint) => ({ icon, text, run, hint: hint ?? "" });
         const out = item.windows.map((w, i) => act("open_in_new", "Switch to " + w.title, () => LauncherSearch.focusWindow(w), i ? "" : "Enter"));
-        if (item.kind === "window") out.push(act("close", "Close window", () => LauncherSearch.closeWindow(item.windows[0])));
+        if (item.windows.length) {
+            const w = item.windows[0];
+            out.push(act(w.floating ? "grid_view" : "select_window", w.floating ? "Tile window" : "Make floating", () => LauncherSearch.toggleFloating(w)));
+            for (const ws of LauncherSearch.workspaces()) {
+                if (!ws.special && ws.name !== w.ws)
+                    out.push(act("navigate_next", "Move to workspace " + ws.name, () => LauncherSearch.moveWindow(w, ws)));
+            }
+            out.push(act("close", "Close window", () => LauncherSearch.closeWindow(w)));
+        }
         if (!e) return out;
         const open = run => () => { LauncherState.open = false; run(); };
         out.push(act(item.windows.length ? "add" : "play_arrow", item.windows.length ? "New window" : "Open",

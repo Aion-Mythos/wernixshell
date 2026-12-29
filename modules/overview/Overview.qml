@@ -64,6 +64,7 @@ Scope {
     }
     function goToWindow(toplevel) { closeAnd(`hl.dsp.focus({ window = "${address(toplevel)}" })`); }
     function close(toplevel) { Hyprland.dispatch(`hl.dsp.window.close({ window = "${address(toplevel)}" })`); }
+    function toggleFloating(toplevel) { Hyprland.dispatch(`hl.dsp.window.float({ window = "${address(toplevel)}" })`); }
     function move(toplevel, ws) {
         if (toplevel.workspace?.name !== ws.name)
             Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${JSON.stringify(Layout.target(ws))}, follow = false, window = "${address(toplevel)}" })`);
@@ -143,6 +144,7 @@ Scope {
                             onChosen: overview.goTo(modelData)
                             onWindowChosen: toplevel => overview.goToWindow(toplevel)
                             onWindowClosed: toplevel => overview.close(toplevel)
+                            onWindowFloatToggled: toplevel => overview.toggleFloating(toplevel)
                             onWindowMoved: (toplevel, ws) => overview.move(toplevel, ws)
                         }
                     }

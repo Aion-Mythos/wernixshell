@@ -114,7 +114,7 @@ Singleton {
         dashboard: {                                                // Settings > Dashboard
             look: "hexagons", background: "honeycomb",              // a look of modules/dashboard/BigTime.qml; "glass" | "honeycomb" | "cover"
             side: "auto", lyrics: true,                             // beside the time: "auto" (music, else weather) | "weather" | "graphs" | "programs" | "apps" | "none"
-            next: true, figures: true, waves: true                  // what is next today, the four figures, hexagons that move with the music
+            next: true, figures: true, waves: true, user: true      // what is next today, the four figures, hexagons that move with the music, user profile
         },
         bar: {
             height: 52, style: "rail", position: "left",          // bar height in pixels; the contents scale with it
@@ -221,6 +221,7 @@ Singleton {
         readonly property bool next: root.get("dashboard", "next")
         readonly property bool figures: root.get("dashboard", "figures")
         readonly property bool waves: root.get("dashboard", "waves")
+        readonly property bool user: root.get("dashboard", "user")
     }
     readonly property QtObject bar: QtObject {
         readonly property int height: root.get("bar", "height")

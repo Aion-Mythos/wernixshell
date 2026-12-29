@@ -37,7 +37,7 @@ Singleton {
         const { mode, text } = Rank.parseMode(query);
         if (QuickState.openWith) return { mode: "openwith", text: query.trim(), items: openWithItems(query.trim()) };
         let items = [];
-        if (mode === "commands") { if (Settings.quick.on("commands")) items = commandItems(text); }
+        if (mode === "commands") { if (Settings.quick.on("commands")) items = commandItems(text).concat(layoutItems(text)); }
         else if (mode === "emoji") { if (Settings.quick.on("emoji")) items = emojiItems(text); }
         else if (mode === "web") { if (Settings.quick.on("web")) items = text === "" ? [inert("Type what to search the web for", "travel_explore")] : webItems(text); }
         else if (text !== "") {
@@ -46,6 +46,7 @@ Singleton {
             items.push(...driveItems(text));
             if (Settings.quick.on("projects")) items.push(...projectItems(text));
             if (Settings.quick.on("windows")) items.push(...windowItems(text));
+            if (Settings.quick.on("commands")) items.push(...layoutItems(text));
             if (Settings.quick.on("files")) items.push(...fileItems());
             if (Settings.quick.on("settings")) items.push(...settingsItems(text));
             if (Settings.quick.on("clipboard")) items.push(...clipboardItems(text));
@@ -160,9 +161,13 @@ Singleton {
             if (rel <= 0) continue;
             const entry = DesktopEntries.heuristicLookup(cls);
             const ws = t.workspace?.name ?? "";
+            const floating = !!t.lastIpcObject?.floating;
             out.push({ key: "win:" + t.address, source: "windows", title: name, sub: (cls || "Window") + (ws !== "" ? " · workspace " + ws : ""),
                        hl: Match.ranges(q, name), iconName: entry?.icon ?? cls.toLowerCase(), glyph: "", toplevel: t, rel, primary: "focus",
-                       actions: [{ id: "focus", label: "Switch to window", icon: "open_in_new" }, { id: "close", label: "Close window", icon: "close" }] });
+                       actions: [{ id: "focus", label: "Switch to window", icon: "open_in_new" },
+                                 { id: "float", label: floating ? "Tile window" : "Make floating", icon: floating ? "grid_view" : "select_window" },
+                                 { id: "movews", label: "Move to next workspace", icon: "navigate_next" },
+                                 { id: "close", label: "Close window", icon: "close" }] });
         }
         return out.sort((a, b) => b.rel - a.rel).slice(0, 6);
     }
@@ -190,6 +195,19 @@ Singleton {
             if (rel > 0) items.push({ key: "action:" + a.name, source: "commands", title: a.name, sub: "Session action", glyph: a.icon, action: a, hl: q ? Match.ranges(q, a.name) : [], rel, primary: "run", actions: [] });
         }
         return items;
+    }
+
+    function layoutItems(q) {
+        const out = [];
+        for (const l of HyprLayout.layouts) {
+            const title = l.label + " layout";
+            const rel = q === "" ? 0.45 : Math.max(Rank.nameRelevance(q, l.label), Rank.nameRelevance(q, title));
+            if (rel < 0.4) continue;
+            out.push({ key: "layout:" + l.id, source: "layout", title,
+                       sub: (l.id === HyprLayout.current ? "Current layout · " : "Hyprland layout · ") + l.note,
+                       glyph: l.icon, layoutId: l.id, hl: q ? Match.ranges(q, title) : [], rel, primary: "run", actions: [] });
+        }
+        return out;
     }
 
     // The fallback row is always last. A web address also gets a row of its own that opens it directly.
@@ -250,8 +268,16 @@ Singleton {
         case "calc": copy(act === "copyexpr" ? item.expression : item.result); return true;
         case "windows":
             if (act === "close") { Hyprland.dispatch('hl.dsp.window.close({ window = "address:' + addr(item.toplevel) + '" })'); return false; }
+            if (act === "float") { Hyprland.dispatch('hl.dsp.window.float({ window = "address:' + addr(item.toplevel) + '" })'); return false; }
+            if (act === "movews") {
+                const curId = item.toplevel.workspace?.id ?? 0;
+                const target = curId > 0 ? String(curId + 1) : "1";
+                Hyprland.dispatch('hl.dsp.window.move({ workspace = ' + JSON.stringify(target) + ', follow = false, window = "address:' + addr(item.toplevel) + '" })');
+                return false;
+            }
             Hyprland.dispatch('hl.dsp.focus({ window = "address:' + addr(item.toplevel) + '" })');
             return true;
+        case "layout": HyprLayout.set(item.layoutId); return true;
         case "clipboard":
             if (act === "delete") { ClipboardHistory.remove(item.clip.id); return false; }
             ClipboardHistory.copy(item.clip.id);

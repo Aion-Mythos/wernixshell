@@ -12,6 +12,7 @@ import "../utils/Calc.js" as Calc
 import "../utils/Categories.js" as Categories
 import "../utils/LaunchRank.js" as Rank
 import "../utils/QuickMatch.js" as Match
+import "../utils/Overview.js" as OverviewLayout
 
 Singleton {
     id: launcher
@@ -22,13 +23,14 @@ Singleton {
         const cls = t.lastIpcObject?.class || t.wayland?.appId || "";
         const entry = cls === "" ? null : DesktopEntries.heuristicLookup(cls);
         return { address: t.address, title: t.title || cls, cls, appId: entry?.id ?? "", appName: entry?.name ?? cls,
-                 iconName: entry?.icon ?? cls.toLowerCase(), ws: t.workspace?.name ?? "", order: t.lastIpcObject?.focusHistoryID ?? 999 };
+                 iconName: entry?.icon ?? cls.toLowerCase(), ws: t.workspace?.name ?? "", floating: !!t.lastIpcObject?.floating,
+                 order: t.lastIpcObject?.focusHistoryID ?? 999 };
     }).filter(w => w.title !== "").sort((a, b) => a.order - b.order || a.address.localeCompare(b.address))
 
     function where(w) { return w.ws === "" ? "" : w.ws.startsWith("special") ? "Special workspace" : "Workspace " + w.ws; }
 
     function appItem(e, query) {
-        const open = windows.filter(w => w.appId === e.id);
+        const open = windows.filter(w => w.appId === e.id && !w.ws.startsWith("special"));
         return { key: "app:" + e.id, kind: "app", name: e.name, iconName: e.icon, glyph: "", entry: e, windows: open,
                  hl: query ? Match.ranges(query, e.name) : [],
                  sub: open.length > 1 ? open.length + " windows open" : open.length ? "Open, " + where(open[0]).toLowerCase() : e.comment || e.genericName || "" };
@@ -100,6 +102,13 @@ Singleton {
         LauncherState.open = false;
         pending = 'hl.dsp.focus({ window = "' + address(w) + '" })';
         released.restart();
+    }
+    function workspaces() {
+        return OverviewLayout.workspaces(Hyprland.workspaces.values.map(w => ({ id: w.id, name: w.name })));
+    }
+    function toggleFloating(w) { Hyprland.dispatch('hl.dsp.window.float({ window = "' + address(w) + '" })'); }
+    function moveWindow(w, ws) {
+        Hyprland.dispatch('hl.dsp.window.move({ workspace = ' + JSON.stringify(OverviewLayout.target(ws)) + ', follow = false, window = "' + address(w) + '" })');
     }
     function closeWindow(w) { Hyprland.dispatch('hl.dsp.window.close({ window = "' + address(w) + '" })'); }
 

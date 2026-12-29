@@ -29,7 +29,7 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: 8
-        Icon { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; text: button.icon; size: button.text === "" ? 16 : 20; color: button.ink }
+        Icon { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; text: button.icon; size: button.text === "" ? Math.round(button.implicitHeight / 2) + (button.implicitHeight > 32 ? 4 : 0) : 20; color: button.ink }
         Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; width: Math.min(implicitWidth, 220); elide: Text.ElideRight
                 text: button.text; textFormat: Text.PlainText; font.weight: Font.Medium; color: button.ink }
     }

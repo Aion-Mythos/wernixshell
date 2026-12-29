@@ -23,7 +23,7 @@ While the lock screen is on, it also locks:
 - **After some time without input**, if you set one in Settings > Power.
 
 A password or fingerprint that is accepted just as the laptop goes to sleep does not unlock it: enter it again after waking.
-Closing the lid while "Lid awake" is on does not sleep, so it does not lock either. With the lock screen off, sleep works
+Closing the lid while "Absolute Awake" is on does not sleep, so it does not lock either. With the lock screen off, sleep works
 without any of this. If the shell cannot check passwords (see below), it does not lock and does not hold the sleep back.
 
 ## Lock Screen Studio

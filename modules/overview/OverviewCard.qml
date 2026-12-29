@@ -17,6 +17,7 @@ Item {
     signal chosen()
     signal windowChosen(var toplevel)
     signal windowClosed(var toplevel)
+    signal windowFloatToggled(var toplevel)
     signal windowMoved(var toplevel, var workspace)
     property int dragged: 0                      // windows being dragged from here: they go over the other cards
     z: dragged > 0 ? 1 : 0
@@ -42,7 +43,7 @@ Item {
     Label {
         x: 16; width: parent.width - 60; height: parent.height - card.screenHeight - 8
         text: card.title; elide: Text.ElideRight
-        font.family: Theme.fontTitle; font.pixelSize: card.title.length > 2 ? 22 : 44
+        font.weight: Font.DemiBold; font.pixelSize: card.title.length > 2 ? 22 : 44
         color: card.ink
     }
     Item {
@@ -60,6 +61,7 @@ Item {
                 z: dragging ? 1 : 0
                 onChosen: card.windowChosen(toplevel)
                 onCloseAsked: card.windowClosed(toplevel)
+                onFloatToggled: card.windowFloatToggled(toplevel)
                 onMovedTo: workspace => card.windowMoved(toplevel, workspace)
             }
         }

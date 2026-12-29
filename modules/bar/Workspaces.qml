@@ -34,7 +34,11 @@ Grid {
         .filter(t => t.workspace?.id === w.id).map(t => t.wayland?.appId || (t.lastIpcObject?.class ?? "")))].filter(a => a !== ""))
     readonly property int iconsEach: Logic.iconsEach(apps.map(a => a.length), current, room - specials.length * 26, spacing)
 
-    function goTo(ws) { if (ws) Hyprland.dispatch(`hl.dsp.focus({ workspace = ${JSON.stringify(Layout.target(ws))} })`); }
+    function goTo(ws) {
+        if (!ws) return;
+        if (shownSpecial !== "") Hyprland.dispatch(`hl.dsp.workspace.toggle_special(${JSON.stringify(shownSpecial.slice("special:".length))})`);
+        Hyprland.dispatch(`hl.dsp.focus({ workspace = ${JSON.stringify(Layout.target(ws))} })`);
+    }
 
     TapHandler { acceptedButtons: Qt.RightButton; onTapped: OverviewState.toggle() }
     WheelHandler {
@@ -83,7 +87,7 @@ Grid {
                 Hex {
                     visible: space.active
                     size: 26; fill: Theme.barMark
-                    Label { anchors { centerIn: parent; verticalCenterOffset: 1 } font.family: Theme.fontTitle; color: Theme.barOnMark
+                    Label { anchors { centerIn: parent; verticalCenterOffset: 1 } font.weight: Font.Bold; color: Theme.barOnMark
                         text: !space.ws ? "" : space.ws.id > 0 ? space.ws.id : space.ws.name.charAt(0).toUpperCase() }
                 }
                 Repeater {

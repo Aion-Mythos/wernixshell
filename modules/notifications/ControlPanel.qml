@@ -1,4 +1,5 @@
-// What is in the control panel: the quick settings, the notifications by app, and the buttons for Settings, Capture and Power.
+// What is in the control panel: the quick settings, the notifications by app, and at the bottom your name and the buttons for
+// Capture, Settings and Power.
 // Keys: the arrows move through the notifications, Enter opens one, Delete removes it, Tab goes to the switches, Escape closes
 // a reply or a menu first, then the panel.
 import QtQuick
@@ -67,20 +68,29 @@ FocusScope {
         }
     }
 
-    Row {
+    Item {
         id: buttons
         anchors.bottom: parent.bottom
-        width: parent.width - 24                // clear of the cut corner
-        spacing: 8
-        Repeater {
-            model: [{ icon: "settings", text: "Settings", open: () => SettingsState.open = true },
-                    { icon: "capture", text: "Capture", open: () => Capture.toggle() },
-                    { icon: "power_settings_new", text: "Power", open: () => SessionState.open = true }]
-            TextButton {
-                required property var modelData
-                width: (buttons.width - 16) / 3; implicitHeight: 44
-                icon: modelData.icon; text: modelData.text
-                onClicked: { Notifs.panelOpen = false; modelData.open(); }
+        width: parent.width - 24; height: 48                // clear of the cut corner
+        Rectangle { width: parent.width; height: 1; color: Theme.surfaceTop }
+        Column {
+            x: 10; anchors { bottom: parent.bottom }
+            Label { text: Quickshell.env("USER"); font.weight: Font.DemiBold }
+            Label { visible: SystemStats.uptime !== ""; text: "Up " + SystemStats.uptime; font.pixelSize: 12; color: Theme.textDim }
+        }
+        Row {
+            anchors { right: parent.right; bottom: parent.bottom }
+            spacing: 2
+            Repeater {
+                model: [{ icon: "capture", text: "Capture", open: () => Capture.toggle() },
+                        { icon: "settings", text: "Settings", open: () => SettingsState.open = true },
+                        { icon: "power_settings_new", text: "Power", open: () => SessionState.open = true }]
+                TextButton {
+                    required property var modelData
+                    width: 40; implicitHeight: 36; quiet: true
+                    icon: modelData.icon; tip: modelData.text
+                    onClicked: { Notifs.panelOpen = false; modelData.open(); }
+                }
             }
         }
     }

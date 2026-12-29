@@ -82,6 +82,7 @@ Singleton {
         { id: "dashboard.next", page: "DashboardPage", title: "What is next today", description: "Tasks and events on the dashboard", keywords: "big panel todo calendar" },
         { id: "dashboard.figures", page: "DashboardPage", title: "Computer figures", description: "Processor, memory, temperature and battery on the dashboard", keywords: "big panel performance" },
         { id: "dashboard.waves", page: "DashboardPage", title: "Move with the music", description: "Hexagons along the bottom of the dashboard", keywords: "big panel visualiser cava bars" },
+        { id: "dashboard.user", page: "DashboardPage", title: "User profile", description: "Your picture and name on the dashboard", keywords: "big panel avatar face name user" },
         { id: "bar.topButton", page: "DashboardPage", title: "Top middle button", description: "Open the dashboard from the top middle of the screen", keywords: "dashboard edge tab" },
         { id: "bar.corners", page: "WallpaperStyle", sub: "pages/BarPage.qml", title: "Right corners", description: "Open quick settings from the right corners of the screen", keywords: "button hot corner quick settings control panel" },
         { id: "font.main", page: "Fonts", title: "Main font", description: "The font for all normal text", keywords: "typeface typography adwaita inter" },

@@ -34,7 +34,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |
 | Power profiles in the battery popout | `power-profiles-daemon`, or `pbd` from this repository | the profile buttons do nothing |
 | Brightness slider, Display page | `brightnessctl` | no brightness control |
-| Night light | `hyprsunset` | no tile in quick settings; the Display page says to install it |
+| Night light | `hyprsunset` | no line in quick settings; the Display page says to install it |
 | Lock, sleep, restart, shut down | `systemd` | the actions do nothing |
 | Lock before sleep, `loginctl lock-session` | `systemd`, `glib2` (`gdbus`) | the laptop sleeps unlocked |
 | Lock screen password | `pam` (the `login` service) | the screen cannot unlock: keep a text console available the first time |

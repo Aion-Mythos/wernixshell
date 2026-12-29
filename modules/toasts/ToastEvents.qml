@@ -34,7 +34,7 @@ Scope {
     }
     Connections { target: GameMode; function onOnChanged() { Toasts.show("sports_esports", GameMode.on ? "Game mode on" : "Game mode off"); } }
     Connections { target: KeepAwake; function onOnChanged() { Toasts.show("coffee", KeepAwake.on ? "Keeping awake" : "Sleep allowed again"); } }
-    Connections { target: LidAwake; function onOnChanged() { Toasts.show("laptop_chromebook", LidAwake.on ? "Lid awake on" : "Lid awake off", LidAwake.on ? "Tasks keep running with the lid closed." : "Closing the lid suspends again."); } }
+    Connections { target: LidAwake; function onOnChanged() { Toasts.show("laptop_chromebook", LidAwake.on ? "Absolute Awake on" : "Absolute Awake off", LidAwake.on ? "Tasks keep running with the lid closed." : "Closing the lid suspends again."); } }
     Connections { target: NightLight; function onSwitched() { Toasts.show("bedtime", NightLight.on ? "Night light on" : "Night light off"); } }
     Connections { target: Notifs; function onDndChanged() { if (events.armed) Toasts.show(Notifs.dnd ? "notifications_off" : "notifications", Notifs.dnd ? "Do not disturb on" : "Do not disturb off"); } }
     Connections { target: Networking; function onWifiEnabledChanged() { if (events.armed) Toasts.show(Networking.wifiEnabled ? "wifi" : "wifi_off", Networking.wifiEnabled ? "Wi-Fi on" : "Wi-Fi off"); } }
