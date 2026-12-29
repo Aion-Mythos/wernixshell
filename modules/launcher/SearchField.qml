@@ -7,6 +7,7 @@ Item {
     id: bar
     property alias text: input.text
     property alias atEnd: input.atEnd
+    property string placeholder: "Search, or > for actions"
     property string view: "grid"        // "grid" | "list"
     property bool showViewSwitch: false
     signal viewPicked(string view)
@@ -31,7 +32,7 @@ Item {
         Text {   // placeholder
             visible: !input.text
             anchors.verticalCenter: parent.verticalCenter
-            text: "Search, or > for actions"
+            text: bar.placeholder
             color: Theme.textDim; font: input.font
         }
         Keys.onPressed: e => bar.keyPressed(e)

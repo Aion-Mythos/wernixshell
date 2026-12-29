@@ -4,6 +4,7 @@ import Quickshell
 import qs.modules.beginner
 
 Scope {
+    StartMenu {}
     Variants {
         model: Quickshell.screens
         Taskbar {

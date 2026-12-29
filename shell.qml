@@ -34,7 +34,6 @@ ShellRoot {
     // each other one the first time a setting calls for it.
 
     Background {}
-    Launcher {}
     Quick {}
     Picker {}
     SettingsWindow {}
@@ -80,6 +79,7 @@ ShellRoot {
             Corners {}
             CornerButton {}
             Dock {}
+            Launcher {}
         }
     }
     // Only in Beginner Friendly. Loaded by path, so a mistake in there cannot stop the other layout from starting.
