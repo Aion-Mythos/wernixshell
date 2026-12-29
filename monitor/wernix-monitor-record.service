@@ -1,10 +1,10 @@
-# The 7-day recorder. Not installed or enabled by anything; see README.md.
+# The 7-day recorder. The package installs it; nothing enables it; see README.md.
 [Unit]
 Description=wernix monitor recorder
 
 [Service]
-# Point this at where the binary lives.
-ExecStart=%h/code/wernixshell/monitor/wernix-monitor --record
+# Running a build of your own instead? Point this at it.
+ExecStart=/usr/bin/wernix-monitor --record
 Restart=on-failure
 RestartSec=10
 Nice=10

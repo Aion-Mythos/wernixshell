@@ -32,7 +32,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Bluetooth page | `bluez` (service `bluetooth` running), `bluez-utils` for pairing | the page stays empty; new devices do not pair |
 | Volume, Sound page, bar volume | `pipewire`, `wireplumber` | no volume control |
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |
-| Power profiles in the battery popout | `power-profiles-daemon`, or `pbd` from this repository | the profile buttons do nothing |
+| Power profiles in the battery popout | `pbd` (in the Wernix Shell package); from a checkout, `power-profiles-daemon` works too | the profile buttons do nothing |
 | Brightness slider, Display page | `brightnessctl` | no brightness control |
 | Night light | `hyprsunset` | no line in quick settings; the Display page says to install it |
 | Lock, sleep, restart, shut down | `systemd` | the actions do nothing |
@@ -76,7 +76,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 
 ```bash
 sudo pacman -S --needed quickshell hyprland qt6-declarative qt6-multimedia-ffmpeg \
-  networkmanager bluez bluez-utils pipewire wireplumber upower power-profiles-daemon brightnessctl hyprsunset systemd pam \
+  networkmanager bluez bluez-utils pipewire wireplumber upower brightnessctl hyprsunset systemd pam \
   wl-clipboard cliphist curl ffmpeg cava xdg-utils libnotify glib2 papirus-icon-theme
 sudo systemctl enable --now NetworkManager bluetooth upower
 ```
@@ -89,8 +89,8 @@ cargo install --locked --path exts --root ~/.local
 cargo install --locked --path wernixd --root ~/.local    # file search, see wernixd/README.md
 ```
 
-Services such as `power-profiles-daemon` also need
-`sudo systemctl enable --now power-profiles-daemon`.
+The package replaces `power-profiles-daemon` with its own daemon, which needs `sudo systemctl enable --now pbd`. A
+checkout without the package needs `power-profiles-daemon` (or a built `pbd`) for the power profile buttons.
 
 Not Arch? The same programs exist everywhere; use your system's package names. Quickshell and Hyprland 0.57 with a Lua
 config are the hard requirements.

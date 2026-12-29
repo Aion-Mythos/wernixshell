@@ -1,0 +1,14 @@
+post_install() {
+    echo ">>> Power profiles come from pbd, which replaces power-profiles-daemon, TLP and auto-cpufreq:"
+    echo ">>>   systemctl enable --now pbd.service"
+    echo ">>>   systemctl --user enable --now pbd-agent.service     # battery warnings"
+    echo ">>> wrx: systemctl enable --now wrxd.service"
+}
+
+post_upgrade() {
+    # From before the one package: power-profiles-daemon was removed just now, and pbd is not enabled yet.
+    if [ "$(vercmp "$2" 0.2.0-3)" -lt 0 ]; then
+        post_install
+    fi
+    systemctl try-reload-or-restart pbd.service >/dev/null 2>&1 || true
+}

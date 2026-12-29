@@ -37,12 +37,12 @@ D-Bus API under both `org.freedesktop.UPower.PowerProfiles` and `net.hadess.Powe
 
 ```sh
 bash packaging/build-package.sh                 # from the root of the wernixshell repository
-sudo pacman -U dist/pbd-[0-9]*.pkg.tar.zst
+sudo pacman -U "$(ls -t dist/wernixshell-*.pkg.tar.zst | head -1)"
 sudo systemctl enable --now pbd.service
 systemctl --user enable --now pbd-agent.service
 ```
 
-The package `provides=power-profiles-daemon` and `conflicts` with
+pbd is part of the `wernixshell` package (see the main README), which `provides=power-profiles-daemon` and `conflicts` with
 power-profiles-daemon, TLP and auto-cpufreq. The daemon also refuses to start if one of
 them is active.
 

@@ -45,8 +45,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   picker.
 - **Night light**: warmer colours by hand, between two hours or from sunset to sunrise.
 - **Power saver**: in Saver on battery the screen dims, its refresh rate drops and the keyboard light goes off.
-- **pbd**, an optional power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,
-  and has its own page in Settings. Its package replaces power-profiles-daemon.
+- **pbd**, the power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,
+  and has its own page in Settings. It takes the place of power-profiles-daemon.
 - **Desktop**: wallpapers (images with crossfade, videos), a poster clock, a mini music player (both draggable), a
   music visualiser.
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in
@@ -91,17 +91,32 @@ See [docs/lock-screen.md](docs/lock-screen.md) for the lock screen (off until yo
 
 ## Arch package
 
-`packaging/PKGBUILD` installs the shell as a system config (`qs -c wernixshell` works with no link), plus the SDDM and
-Plymouth themes.
+One package, `wernixshell`, holds everything: the shell as a system config (`qs -c wernixshell` works with no link), the
+SDDM and Plymouth themes, `exts`, `wernixd`, `wrx`, `pbd` and the system monitor (`wernix-monitor`, x86_64 only).
+
+```bash
+yay -S --needed blood-lang wgpu-native     # from the AUR; they build the system monitor
+bash packaging/build-package.sh
+sudo pacman -U "$(ls -t dist/wernixshell-*.pkg.tar.zst | head -1)"
+sudo systemctl enable --now pbd wrxd
+systemctl --user enable --now pbd-agent wernixd
+```
+
+It replaces the separate `wrx`, `pbd` and `wernixd` packages, and power-profiles-daemon, TLP and auto-cpufreq. Say yes
+when pacman asks to remove them: with `--noconfirm` it refuses, so make that first switch without `wrx update -y`.
+Coming from the separate packages:
+
+- A changed `/etc/pbd/pbd.toml` may have been kept as `/etc/pbd/pbd.toml.pacsave`.
+- Copies built into `~/.local` hide the packaged ones: `cargo uninstall --root ~/.local exts wernixd`.
 
 ## wrx
 
 `wrx` is the system manager of Wernix OS, in [wrx/](wrx/): install and remove packages, btrfs snapshots, and updates.
+It comes with the package above.
 
 ```bash
-cd wrx/packaging && makepkg -si          # puts wrx in /usr/bin
 sudo systemctl enable --now wrxd         # the root daemon
-wrx update                               # packages, the shell and your projects, the kernel, then wrx
+wrx update                               # packages, the shell and your projects, the kernel, then the package
 wrx rollback                             # the shell as it was before the last update
 ```
 

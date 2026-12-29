@@ -1,10 +1,10 @@
 # Maintainer: Wernix OS <https://github.com/Aion-Mythos/wernixshell>
-pkgbase=wernixshell
-pkgname=('wernixshell' 'pbd')
+pkgname=wernixshell
 pkgver=0.2.0
-pkgrel=2
-pkgdesc='Desktop shell for Wernix OS: bar, launcher, notifications, wallpapers and settings (QML, Quickshell)'
-arch=('x86_64' 'aarch64')    # the shell is QML; exts (Dynamic theme colours) and wernixd (file search) are compiled
+pkgrel=3
+pkgdesc='Wernix Shell, the whole of it: desktop shell (QML, Quickshell), system manager, power daemon and system monitor'
+# The system monitor is x86_64 only, because its compiler (blood-lang) is: an aarch64 package comes without it.
+arch=('x86_64' 'aarch64')
 url='https://github.com/Aion-Mythos/wernixshell'
 # GPL-3.0-only is the shell. The theme data and font bundled inside carry their own licences
 # (see /usr/share/licenses/wernixshell/THIRD-PARTY.md).
@@ -16,7 +16,6 @@ depends=(
   'hyprland>=0.57'             # workspaces, screen-off; the shell sends Lua dispatchers
   'qt6-multimedia-ffmpeg'      # the FFmpeg backend that decodes the videos
   'pam'                        # lock screen password check
-  'power-profiles-daemon'      # power profiles in the battery popout
   'cliphist'                   # clipboard history
   'curl'                       # weather and lyrics
   'ffmpeg'                     # wallpaper thumbnails in Settings, and exts reads pictures and videos with it
@@ -32,15 +31,20 @@ depends=(
   'brightnessctl'              # brightness slider
   'wl-clipboard'               # launcher calculator: copy result
   'systemd'                    # lock and sleep actions (loginctl, systemctl)
-  'gcc-libs'                   # exts and wernixd
+  'gcc-libs' 'glibc'            # the compiled programs
+  'dbus' 'polkit'              # pbd (power profiles, in place of power-profiles-daemon), and wrx asks for a password
+  'yay' 'pacman' 'git'         # wrx: install, search and update
+  'btrfs-progs' 'util-linux'   # wrx: snapshots and fallback
 )
+# The system monitor's window. wgpu-native is in the AUR.
+depends_x86_64=('wgpu-native' 'vulkan-icd-loader' 'wayland' 'libxkbcommon' 'freetype2' 'harfbuzz' 'fontconfig')
 optdepends=(
   'cava: music visualiser on the desktop'
   'hyprsunset: night light'
   'kitty: terminal that follows the theme'
   'ghostty: terminal that follows the theme'
   'pciutils: GPU on the About page'
-  'git: your projects in the Work tab and in Quick'
+  'vulkan-driver: the system monitor draws with it'
   'grim: screenshots'
   'slurp: choose the area of a screenshot or recording'
   'swappy: edit a screenshot'
@@ -54,42 +58,53 @@ optdepends=(
   'papirus-icon-theme: app icons in the launcher and notifications'
   'fprintd: fingerprint unlock on the lock screen (enrol with fprintd-enroll)'
 )
-options=('!debug')    # exts is already stripped, and build-package.sh expects one package
-makedepends=('cargo')
+options=('!debug' '!lto')    # exts is already stripped, and build-package.sh expects one package
+makedepends=('cargo' 'git')
+# Both from the AUR, so install them first: yay -S --needed blood-lang wgpu-native
+makedepends_x86_64=('clang' 'blood-lang' 'wgpu-native')
 checkdepends=('nodejs')
+# What used to be separate packages; pbd also stands in for power-profiles-daemon.
+provides=('wernixd' 'wrx' 'pbd' 'power-profiles-daemon')
+replaces=('wernixd' 'wrx' 'pbd' 'ortiplex')
+conflicts=('wernixd' 'wrx' 'pbd' 'ortiplex' 'power-profiles-daemon' 'tlp' 'auto-cpufreq')
+backup=('etc/pbd/pbd.toml')
+install=wernixshell.install
 # Source: the GitHub archive of the release tag (v$pkgver). After you tag a release, run `updpkgsums` once to fill in the
 # checksum (already filled in for this release). To build the current checkout instead (no tag needed), run packaging/build-package.sh.
-source=("$pkgbase-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('88fbf2cad0c073294e6104517bc0adc82f824eca5e11f92888e4820273fd68f2')
 
 build() {
-  cd "$pkgbase-$pkgver/exts"
+  cd "$pkgname-$pkgver/exts"
   cargo build --release --locked
   cd ../wernixd
   cargo build --release --locked
   cd ../pbd
   cargo build --release --locked --workspace
+  cd ../wrx
+  CARGO_TARGET_DIR=target cargo build --release --locked
+  if [[ $CARCH == x86_64 ]]; then
+    cd ../monitor
+    WGPU_PREFIX=/usr ./build.sh
+  fi
 }
 
 check() {
-  cd "$pkgbase-$pkgver"
+  cd "$pkgname-$pkgver"
   node tests/utils.test.mjs
   node tests/qml-hygiene.test.mjs
   node tests/fonts.test.mjs
   node tests/layout.test.mjs
+  node tests/dock.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml
+  CARGO_TARGET_DIR=target cargo test --release --locked --manifest-path wrx/Cargo.toml
   # The D-Bus tests spawn a bus and processes, which some clean chroots do not allow: run them with `cargo test` in pbd/.
   cargo test --release --locked --manifest-path pbd/Cargo.toml -p pbd-core
 }
 
-package_wernixshell() {
-  # wernixd used to be its own package
-  provides=('wernixd')
-  conflicts=('wernixd')
-  replaces=('wernixd')
-  optdepends+=('pbd: battery warnings that do not trust the percentage (replaces power-profiles-daemon)')
-  cd "$pkgbase-$pkgver"
+package() {
+  cd "$pkgname-$pkgver"
 
   # The shell itself. Quickshell finds named configs under <XDG config dir>/quickshell/<name>/, and the
   # system XDG config dir is /etc/xdg, so /etc/xdg/quickshell/wernixshell links to the files in /usr/share.
@@ -130,35 +145,37 @@ package_wernixshell() {
   install -Dm644 docs/hyprland.md "$pkgdir/usr/share/doc/$pkgname/hyprland.md"
   install -Dm644 docs/lock-screen.md "$pkgdir/usr/share/doc/$pkgname/lock-screen.md"
   cp -r docs/design "$pkgdir/usr/share/doc/$pkgname/design"
-}
 
-# The battery-aware power daemon, a replacement for power-profiles-daemon. Optional: the shell works without it.
-package_pbd() {
-  pkgdesc="Battery-aware power profiles daemon: a power-profiles-daemon replacement that does not trust the percentage"
-  url="$url/tree/main/pbd"
-  license=('GPL-3.0-or-later')
-  depends=('gcc-libs' 'glibc' 'dbus' 'polkit' 'systemd')
-  optdepends=('libnotify: a notification daemon shows the pbd-agent warnings (Wernix Shell is one)')
-  provides=('power-profiles-daemon')
-  conflicts=('power-profiles-daemon' 'tlp' 'auto-cpufreq')
-  backup=('etc/pbd/pbd.toml')
-  install=pbd.install
-  cd "$pkgbase-$pkgver/pbd"
+  # wrx, the system manager: sudo systemctl enable --now wrxd
+  install -Dm755 wrx/target/release/wrx "$pkgdir/usr/bin/wrx"
+  # yay's `--sudo wrx-root`: same binary, forwards pacman calls to the daemon
+  ln -s wrx "$pkgdir/usr/bin/wrx-root"
+  install -Dm644 wrx/packaging/wrxd.service "$pkgdir/usr/lib/systemd/system/wrxd.service"
+  install -Dm644 wrx/packaging/org.wrx.policy "$pkgdir/usr/share/polkit-1/actions/org.wrx.policy"
+  install -Dm644 wrx/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.wrx"
 
+  # pbd, the battery-aware power daemon: sudo systemctl enable --now pbd
   local b
-  for b in pbd pbctl pbd-agent; do install -Dm755 "target/release/$b" "$pkgdir/usr/bin/$b"; done
-
-  install -Dm644 dist/pbd.service       "$pkgdir/usr/lib/systemd/system/pbd.service"
-  install -Dm644 dist/pbd-agent.service "$pkgdir/usr/lib/systemd/user/pbd-agent.service"
-  install -Dm644 dist/pbd.toml          "$pkgdir/etc/pbd/pbd.toml"
-  install -Dm644 dist/org.wernix.pbd.conf "$pkgdir/usr/share/dbus-1/system.d/org.wernix.pbd.conf"
+  for b in pbd pbctl pbd-agent; do install -Dm755 "pbd/target/release/$b" "$pkgdir/usr/bin/$b"; done
+  install -Dm644 pbd/dist/pbd.service       "$pkgdir/usr/lib/systemd/system/pbd.service"
+  install -Dm644 pbd/dist/pbd-agent.service "$pkgdir/usr/lib/systemd/user/pbd-agent.service"
+  install -Dm644 pbd/dist/pbd.toml          "$pkgdir/etc/pbd/pbd.toml"
+  install -Dm644 pbd/dist/org.wernix.pbd.conf "$pkgdir/usr/share/dbus-1/system.d/org.wernix.pbd.conf"
   for b in org.freedesktop.UPower.PowerProfiles net.hadess.PowerProfiles org.wernix.Pbd1; do
-    install -Dm644 "dist/$b.service" "$pkgdir/usr/share/dbus-1/system-services/$b.service"
+    install -Dm644 "pbd/dist/$b.service" "$pkgdir/usr/share/dbus-1/system-services/$b.service"
   done
-  install -Dm644 dist/org.wernix.pbd.policy "$pkgdir/usr/share/polkit-1/actions/org.wernix.pbd.policy"
-  install -Dm644 dist/50-pbd.rules          "$pkgdir/usr/share/polkit-1/rules.d/50-pbd.rules"
+  install -Dm644 pbd/dist/org.wernix.pbd.policy "$pkgdir/usr/share/polkit-1/actions/org.wernix.pbd.policy"
+  install -Dm644 pbd/dist/50-pbd.rules          "$pkgdir/usr/share/polkit-1/rules.d/50-pbd.rules"
+  install -Dm644 pbd/README.md         "$pkgdir/usr/share/doc/$pkgname/pbd/README.md"
+  install -Dm644 pbd/docs/decisions.md "$pkgdir/usr/share/doc/$pkgname/pbd/decisions.md"
+  install -Dm644 pbd/LICENSE           "$pkgdir/usr/share/licenses/$pkgname/LICENSE.pbd"
 
-  install -Dm644 README.md         "$pkgdir/usr/share/doc/pbd/README.md"
-  install -Dm644 docs/decisions.md "$pkgdir/usr/share/doc/pbd/decisions.md"
-  install -Dm644 LICENSE           "$pkgdir/usr/share/licenses/pbd/LICENSE"
+  # The system monitor. Its recorder is not enabled by anything: systemctl --user enable --now wernix-monitor-record
+  if [[ $CARCH == x86_64 ]]; then
+    install -Dm755 monitor/wernix-monitor "$pkgdir/usr/bin/wernix-monitor"
+    install -Dm644 monitor/wernix-monitor-record.service "$pkgdir/usr/lib/systemd/user/wernix-monitor-record.service"
+    install -Dm644 monitor/README.md "$pkgdir/usr/share/doc/$pkgname/monitor/README.md"
+  else
+    echo ">>> No system monitor in this package: its compiler, blood-lang, is x86_64 only."
+  fi
 }

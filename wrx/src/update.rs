@@ -26,33 +26,18 @@ struct Item {
     restart_shell: bool,
 }
 
+/// Everything that is installed by pacman comes from one package, built from the shell's clone.
+/// Build folders and the package go to `dist/` there; `$noconfirm` answers pacman under `-y`.
+const PACKAGE: (&str, &str, &str, bool) = (
+    "package",
+    "~/code/wernixshell",
+    "bash packaging/build-package.sh && sudo pacman -U $noconfirm \"$(ls -t dist/wernixshell-*.pkg.tar.zst | head -1)\"",
+    false,
+);
+
 /// name, folder, install command, restart the shell
-const DEFAULTS: [(&str, &str, &str, bool); 8] = [
+const DEFAULTS: [(&str, &str, &str, bool); 4] = [
     ("wernixshell", "~/code/wernixshell", "true", true),
-    (
-        "wernixd",
-        "~/code/wernixshell/wernixd",
-        "cargo install --locked --force --path . --root ~/.local && systemctl --user try-restart wernixd",
-        false,
-    ),
-    (
-        "pbd",
-        "~/code/wernixshell/pbd",
-        "bash ../packaging/build-package.sh && sudo pacman -U $noconfirm \"$(ls -t ../dist/pbd-[0-9]*.pkg.tar.zst | head -1)\"",
-        false,
-    ),
-    (
-        "monitor",
-        "~/code/wernixshell/monitor",
-        "PATH=\"$HOME/.local/blood:$PATH\" ./build.sh && systemctl --user try-restart wernix-monitor-record",
-        false,
-    ),
-    (
-        "exts",
-        "~/code/wernixshell/exts",
-        "cargo install --locked --force --path . --root ~/.local",
-        false,
-    ),
     (
         "oyster",
         "~/Projects/oyster",
@@ -65,14 +50,55 @@ const DEFAULTS: [(&str, &str, &str, bool); 8] = [
         "cargo build --release --locked && install -Dm755 -t ~/.local/bin target/release/extilon target/release/extilon-mux",
         false,
     ),
-    // Build folders go to the cache: anything left in the clone would pile up there.
+    PACKAGE,
+];
+
+/// The commands earlier versions wrote for what is now inside the package. An item that still has one is dropped and
+/// `package` takes its place; a command the user changed is theirs and stays.
+const OLD_DEFAULTS: [(&str, &str); 5] = [
+    (
+        "wernixd",
+        "cargo install --locked --force --path . --root ~/.local && systemctl --user try-restart wernixd",
+    ),
+    (
+        "pbd",
+        "bash ../packaging/build-package.sh && sudo pacman -U $noconfirm \"$(ls -t ../dist/pbd-[0-9]*.pkg.tar.zst | head -1)\"",
+    ),
+    (
+        "monitor",
+        "PATH=\"$HOME/.local/blood:$PATH\" ./build.sh && systemctl --user try-restart wernix-monitor-record",
+    ),
+    (
+        "exts",
+        "cargo install --locked --force --path . --root ~/.local",
+    ),
     (
         "wrx",
-        "~/code/wernixshell/wrx",
         "cd packaging && c=~/.cache/wrx/makepkg && BUILDDIR=$c PKGDEST=$c SRCDEST=$c makepkg -sfi $noconfirm",
-        false,
     ),
 ];
+
+fn item(&(name, dir, install, restart_shell): &(&str, &str, &str, bool)) -> Item {
+    Item {
+        name: name.into(),
+        dir: dir.into(),
+        install: install.into(),
+        restart_shell,
+    }
+}
+
+/// Replace the old separate items by `package`. True if the list changed.
+fn migrate(items: &mut Vec<Item>) -> bool {
+    let before = items.len();
+    items.retain(|i| !OLD_DEFAULTS.contains(&(i.name.as_str(), i.install.as_str())));
+    if items.len() == before {
+        return false;
+    }
+    if !items.iter().any(|i| i.name == PACKAGE.0) {
+        items.push(item(&PACKAGE));
+    }
+    true
+}
 
 #[derive(Default)]
 struct Summary {
@@ -137,17 +163,21 @@ fn expand(dir: &str, home: &Path) -> PathBuf {
 fn load_items(p: &Paths) -> Result<Vec<Item>> {
     let file = p.config_dir.join("items.json");
     match std::fs::read(&file) {
-        Ok(b) => serde_json::from_slice(&b).with_context(|| format!("bad {}", file.display())),
+        Ok(b) => {
+            let mut items: Vec<Item> =
+                serde_json::from_slice(&b).with_context(|| format!("bad {}", file.display()))?;
+            if migrate(&mut items)
+                && let Err(e) = write_json(&file, &items)
+            {
+                eprintln!("warning: {e:#}");
+            }
+            Ok(items)
+        }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
             let items: Vec<Item> = DEFAULTS
                 .iter()
                 .filter(|d| expand(d.1, &p.home).is_dir())
-                .map(|&(name, dir, install, restart_shell)| Item {
-                    name: name.into(),
-                    dir: dir.into(),
-                    install: install.into(),
-                    restart_shell,
-                })
+                .map(item)
                 .collect();
             match write_json(&file, &items) {
                 Ok(()) => println!("Wrote the project list to {}", file.display()),
@@ -493,23 +523,27 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
             },
         }
     };
-    // wrx goes last: everything else runs with the version that was started.
-    let (own, others): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.name == "wrx");
+    // The package goes last: it holds wrx, and everything else runs with the version that was started.
+    let (own, others): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.name == PACKAGE.0);
     for item in others {
         item_step(item, &mut s, &mut restart);
     }
     if let Err(e) = kernel(r, p, yes, &mut s) {
         s.failed.push(format!("kernel: {e:#}"));
     }
-    if restart || restart_marker(p).exists() {
-        restart_shell(r, p, &mut s);
-    }
     for item in own {
         item_step(item, &mut s, &mut restart);
     }
+    // After the package: a packaged shell runs the files it installs.
+    if restart || restart_marker(p).exists() {
+        restart_shell(r, p, &mut s);
+    }
     let code = s.finish();
-    if s.updated.iter().any(|n| n == "wrx") {
-        println!("wrx was updated; restart its daemon: sudo systemctl restart wrxd");
+    if s.updated.iter().any(|n| n == PACKAGE.0) {
+        println!(
+            "the package was updated; restart its daemons: sudo systemctl restart wrxd && \
+             systemctl --user try-restart wernixd wernix-monitor-record"
+        );
     }
     Ok(code)
 }
@@ -746,27 +780,67 @@ mod tests {
     }
 
     #[test]
-    fn pulls_builds_once_and_restarts_the_shell_with_wrx_last() {
+    fn pulls_builds_once_the_package_last_and_then_restarts_the_shell() {
         let w = World::new();
         let (dir, seed) = w.clone("shell");
         let (wrx, _) = w.clone("wrx");
         w.items(&[
-            ("wrx", &wrx, &w.say("wrx"), false),
+            ("package", &wrx, &w.say("package"), false),
             ("shell", &dir, &w.say("shell"), true),
         ]);
         let new = w.push(&seed, "file", "two");
         let r = TestRunner::default();
         assert_eq!(w.run(&r), 0);
         assert_eq!(head(&dir), new);
-        assert_eq!(w.log(), "shell\nwrx\n");
+        assert_eq!(w.log(), "shell\npackage\n");
         let calls = r.calls.borrow().clone();
         assert_eq!(calls[0], "yay -Syu --noconfirm");
         let restart = calls.iter().position(|c| c == START).unwrap();
-        assert!(restart < calls.iter().rposition(|c| c.starts_with("sh ")).unwrap());
+        // the package holds the shell's files too, so the shell starts again after it
+        assert!(restart > calls.iter().rposition(|c| c.starts_with("sh ")).unwrap());
         let r = TestRunner::default();
         assert_eq!(w.run(&r), 0);
-        assert_eq!(w.log(), "shell\nwrx\n");
+        assert_eq!(w.log(), "shell\npackage\n");
         assert!(!restarted(&r));
+    }
+
+    fn names(w: &World) -> Vec<String> {
+        load_items(&w.paths)
+            .unwrap()
+            .into_iter()
+            .map(|i| i.name)
+            .collect()
+    }
+
+    #[test]
+    fn old_separate_package_items_become_one() {
+        let w = World::new();
+        let p = Path::new("~/x");
+        let old: Vec<(&str, &Path, &str, bool)> = OLD_DEFAULTS
+            .iter()
+            .map(|&(name, install)| (name, p, install, false))
+            .chain([("oyster", p, "mine", false)])
+            .collect();
+        assert_eq!(
+            old.len(),
+            6,
+            "wernixd, pbd, monitor, exts, wrx and the user's own"
+        );
+        w.items(&old);
+        assert_eq!(names(&w), ["oyster", "package"]);
+        // saved, so the next run reads the same list
+        let saved = std::fs::read_to_string(w.paths.config_dir.join("items.json")).unwrap();
+        assert!(
+            saved.contains("\"package\"") && !saved.contains("\"pbd\""),
+            "{saved}"
+        );
+    }
+
+    #[test]
+    fn an_edited_command_is_kept() {
+        let w = World::new();
+        w.items(&[("pbd", Path::new("~/x"), "my own build", false)]);
+        assert_eq!(names(&w), ["pbd"]);
     }
 
     #[test]
@@ -1040,15 +1114,8 @@ mod tests {
     #[test]
     fn default_items_cover_only_clones_that_exist() {
         let w = World::new();
-        std::fs::create_dir_all(w.paths.home.join("code/wernixshell/monitor")).unwrap();
-        let names: Vec<_> = load_items(&w.paths)
-            .unwrap()
-            .into_iter()
-            .map(|i| i.name)
-            .collect();
-        assert_eq!(names, ["wernixshell", "monitor"]);
-        let monitor = &load_items(&w.paths).unwrap()[1].install;
-        assert!(monitor.contains("$HOME/.local/blood:"), "{monitor}");
+        std::fs::create_dir_all(w.paths.home.join("code/wernixshell")).unwrap();
+        assert_eq!(names(&w), ["wernixshell", "package"]);
         assert!(w.paths.config_dir.join("items.json").is_file());
     }
 
