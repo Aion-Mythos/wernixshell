@@ -1,0 +1,68 @@
+namespace monitor
+
+test "battery uevent in charge units: power, time left, negative current" {
+    let text = "DEVTYPE=power_supply\nPOWER_SUPPLY_STATUS=Discharging\nPOWER_SUPPLY_CYCLE_COUNT=249\nPOWER_SUPPLY_VOLTAGE_NOW=11000000\nPOWER_SUPPLY_CURRENT_NOW=-1000000\nPOWER_SUPPLY_CHARGE_FULL_DESIGN=4000000\nPOWER_SUPPLY_CHARGE_FULL=3000000\nPOWER_SUPPLY_CHARGE_NOW=1500000\nPOWER_SUPPLY_CAPACITY=50\nPOWER_SUPPLY_MODEL_NAME=Primary\n"
+    let b = parse_battery(text)
+    assert b.state == "Discharging" && b.percent == 50 && b.cycles == 249 && b.model == "Primary"
+    assert !b.energy && b.now == 1500000 && b.full == 3000000 && b.design == 4000000
+    assert b.power_uw == 11000000 && time_left(b) == 5400
+    b.state = "Charging"
+    assert time_left(b) == 5400
+    b.state = "Full"
+    assert time_left(b) == 0
+}
+
+test "battery uevent in energy units, and one that says nothing" {
+    let b = parse_battery("POWER_SUPPLY_STATUS=Discharging\nPOWER_SUPPLY_ENERGY_NOW=20000000\nPOWER_SUPPLY_ENERGY_FULL=40000000\nPOWER_SUPPLY_POWER_NOW=10000000\n")
+    assert b.energy && b.power_uw == 10000000 && time_left(b) == 7200 && b.design == 0
+    let none = parse_battery("")
+    assert none.percent == 0 && none.power_uw == 0 && time_left(none) == 0
+}
+
+test "gpu busy from rc6 residency" {
+    assert gpu_busy(1000, 1500, 500.0) == 0.0
+    assert gpu_busy(1000, 1000, 500.0) == 100.0
+    assert gpu_busy(1000, 1375, 500.0) == 25.0
+    // The counter can run a little ahead of our clock, and there is no rate without time.
+    assert gpu_busy(1000, 1600, 500.0) == 0.0
+    assert gpu_busy(1000, 1500, 0.0) == -1.0
+}
+
+test "only an i915 card and a system battery are found" {
+    provide { std.sys.MemFs } {
+        assert find_gpu("/drm") == "" && find_battery("/ps") == ""
+        for d in ["/drm/card0", "/drm/card1", "/drm/card1-DP-1", "/ps/AC", "/ps/mouse", "/ps/BAT0"] {
+            std.sys.Fs.make_dir_all(d)?
+        }
+        std.sys.write_text("/drm/card1/gt_cur_freq_mhz", "300\n")?
+        std.sys.write_text("/ps/AC/type", "Mains\n")?
+        std.sys.write_text("/ps/mouse/type", "Battery\n")?
+        std.sys.write_text("/ps/mouse/scope", "Device\n")?
+        assert find_gpu("/drm") == "/drm/card1" && find_battery("/ps") == ""
+        std.sys.write_text("/ps/BAT0/type", "Battery\n")?
+        assert find_battery("/ps") == "/ps/BAT0"
+    }
+}
+
+test "the GPU and Battery rows and pages exist only with the hardware" {
+    let s = monitor.State { colours: palette(monitor.Base {}) }
+    assert pages(s).len() == 6 && pages(s)[4].0 == .Processes
+    s.sensors.card = "/sys/class/drm/card1"
+    s.sensors.supply = "/sys/class/power_supply/BAT0"
+    assert pages(s).len() == 8 && pages(s)[4].0 == .Gpu && pages(s)[5].0 == .Battery
+    s.sensors.bat = parse_battery("POWER_SUPPLY_STATUS=Discharging\nPOWER_SUPPLY_CAPACITY=75\n")
+    provide { std.sys.Host } {
+        let w = ui.Scene.open<monitor.Msg>(2048, 1200.0, 800.0)
+        let sh = ui.FakeShell {}
+        let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+        // Keys 5 and 6 open them, and each page draws.
+        for k in [53u32, 54u32] {
+            w.input_with(mut s, .Key { key: ui.KeyIn.Char { ch: k } }, draw, { mut s, move msg, move cmds =>
+                update(mut s, move msg)
+                move cmds
+            })
+            let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw)
+            assert s.page == pages(s)[(k - 49).to_u64()].0
+        }
+    }
+}

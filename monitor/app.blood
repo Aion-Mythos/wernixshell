@@ -15,6 +15,8 @@ pub enum Page {
     Memory
     Disk
     Network
+    Gpu
+    Battery
     Processes
     History
 }
@@ -93,6 +95,7 @@ pub struct State {
     pub active: f64 = 0.0
     pub response_ms: f64 = 0.0
     pub active_live: Vec<f64> = []
+    pub sensors: monitor.Sensors = monitor.Sensors {}
     pub by_mem: bool = false
     pub filter: str = ""
     pub picked: Option<monitor.Picked> = .None
@@ -322,6 +325,7 @@ pub fn sample(mut s: monitor.State) needs { std.sys.Fs, std.sys.Process, std.sys
     s.temp = if s.temp_path.is_empty() { 0 } else { num(slurp(s.temp_path).trim()) / 100 }
     read_net(mut s, secs)
     read_io(mut s, secs)
+    if !s.recorder { read_sensors(mut s.sensors, secs, s.samples) }
     // Every other tick in the window; CPU and disk rates then span both ticks.
     if s.recorder || s.samples % 2 == 0 {
         let total = if s.cpus.is_empty() { 0 } else { s.cpus[0].total }
@@ -456,7 +460,7 @@ pub fn main() -> u8 {
         for i in 0..args.len() {
             if args[i] == "--page" && i + 1 < args.len() {
                 let n = num(args[i + 1])
-                if n >= 1 && n <= pages().len() { update(mut state, .Go(pages()[n - 1].0)) }
+                if n >= 1 && n <= pages(state).len() { update(mut state, .Go(pages(state)[n - 1].0)) }
             }
         }
         state.zone = std.sys.Clock.zone_offset(std.sys.Clock.wall()) catch { std.sys.IoError { .. } => 0 }

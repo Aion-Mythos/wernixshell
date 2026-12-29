@@ -1,0 +1,95 @@
+// The GPU and Battery pages.
+namespace monitor
+
+/// A minute of values, oldest first; negative where the window has not sampled yet.
+priv fn padded(x: Vec<f64>) -> Vec<f64> {
+    let out: Vec<f64> = []
+    for _ in x.len()..POINTS { out.push(-1.0) }
+    for v in x { out.push(v) }
+    out
+}
+
+priv fn mhz(f: u64) -> str { if f == 0 { "" } else { "$f MHz" } }
+
+priv fn watts(uw: u64) -> str { if uw == 0 { "" } else { "${fixed1(uw.to_f64() / 1000000.0)} W" } }
+
+/// µAh as mAh, or µWh as Wh.
+priv fn amount(b: monitor.Battery, x: u64) -> str {
+    if x == 0 { return "" }
+    if b.energy { "${fixed1(x.to_f64() / 1000000.0)} Wh" } else { "${x / 1000} mAh" }
+}
+
+priv fn health(b: monitor.Battery) -> str { if b.design == 0 || b.full == 0 { "" } else { "${b.full * 100 / b.design}%" } }
+
+priv fn busy_text(busy: f64) -> str { if busy < 0.0 { "" } else { "${fixed1(busy)}%" } }
+
+/// Sidebar value and line under it.
+pub fn gpu_words(x: monitor.Sensors) -> (str, str) {
+    if x.busy < 0.0 { return (mhz(x.gpu.act_mhz), "frequency") }
+    ("${busy_text(x.busy)} est.", mhz(x.gpu.act_mhz))
+}
+
+pub fn battery_words(x: monitor.Sensors) -> (str, str) { ("${x.bat.percent}%", x.bat.state.clone()) }
+
+pub fn gpu_spark(x: monitor.Sensors) -> (Vec<f64>, f64) {
+    if x.busy < 0.0 { return (padded(x.act_live), std.num.max(x.gpu.max_mhz, 1).to_f64()) }
+    (padded(x.busy_live), 100.0)
+}
+
+pub fn battery_spark(x: monitor.Sensors) -> (Vec<f64>, f64) { (padded(x.level_live), 100.0) }
+
+pub fn gpu_page(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let x = s.sensors
+    let g = x.gpu
+    let gw = w - STATS - GAP
+    let first = std.f32.floor((h - GAP) * 0.55)
+    let top = std.num.max(std.num.max(g.max_mhz, g.boost_mhz), 1)
+    v.row("device", ui.Box { gap: GAP }) { mut v =>
+        v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
+            graph(mut v, "busy", c, monitor.Label { title: "Busy (estimate from RC6 sleep time)", top: "100%" },
+                [monitor.Series { values: padded(x.busy_live), ink: c.accent }], 100.0, gw, first)
+            graph(mut v, "freq", c, monitor.Label { title: "Frequency", top: mhz(top), keys: ["Actual", "Asked"] }, [
+                monitor.Series { values: padded(x.act_live), ink: c.accent },
+                monitor.Series { values: padded(x.cur_live), ink: c.text },
+            ], top.to_f64(), gw, h - first - GAP)
+        }
+        stats(mut v, c, [
+            ("Busy (est.)", busy_text(x.busy)), ("Actual", mhz(g.act_mhz)), ("Asked", mhz(g.cur_mhz)),
+        ], [
+            ("Min speed", mhz(g.min_mhz)), ("Max speed", mhz(g.max_mhz)), ("Boost speed", mhz(g.boost_mhz)),
+            ("Efficient", mhz(g.efficient_mhz)), ("Driver", g.driver.clone()), ("PCI ID", g.pci_id.clone()),
+        ], h)
+    }
+}
+
+pub fn battery_page(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
+    let c = s.colours
+    let x = s.sensors
+    let b = x.bat
+    let gw = w - STATS - GAP
+    let first = std.f32.floor((h - GAP) * 0.55)
+    let peak_w: f64 = 0.0
+    for p in x.watts_live { peak_w = std.num.max(peak_w, p) }
+    // Whole tens of watts, so the scale does not move with every reading.
+    let top = ((peak_w / 10.0).to_u64() + 1) * 10
+    let left = time_left(b)
+    let left_label = if b.state == "Charging" { "Full in" } else { "Time left" }
+    v.row("device", ui.Box { gap: GAP }) { mut v =>
+        v.col("graphs", ui.Box { w: .Fixed(gw), h: .Fixed(h), gap: GAP }) { mut v =>
+            graph(mut v, "level", c, monitor.Label { title: "Charge", top: "100%" },
+                [monitor.Series { values: padded(x.level_live), ink: c.accent }], 100.0, gw, first)
+            graph(mut v, "power", c, monitor.Label { title: "Power draw", top: "$top W" },
+                [monitor.Series { values: padded(x.watts_live), ink: c.accent }], top.to_f64(), gw, h - first - GAP)
+        }
+        stats(mut v, c, [
+            ("Charge", "${b.percent}%"), ("Power", watts(b.power_uw)),
+            (left_label, if left == 0 { "" } else { uptime_text(left) }), ("Health", health(b)),
+        ], [
+            ("State", b.state.clone()), ("Now", amount(b, b.now)), ("Full", amount(b, b.full)),
+            ("Design", amount(b, b.design)), ("Cycles", if b.cycles == 0 { "" } else { "${b.cycles}" }),
+            ("Voltage", if b.voltage_uv == 0 { "" } else { "${fixed1(b.voltage_uv.to_f64() / 1000000.0)} V" }),
+            ("Technology", b.technology.clone()), ("Maker", b.maker.clone()), ("Model", b.model.clone()),
+        ], h)
+    }
+}
