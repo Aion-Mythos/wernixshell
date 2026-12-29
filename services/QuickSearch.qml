@@ -192,7 +192,7 @@ Singleton {
                                    glyph: "terminal", command: q, risky: Match.risky(q), mono: true, hl: [], rel: 1, first: true, primary: "run", actions: [] });
         for (const a of Actions.available) {
             const rel = q === "" ? 0.5 : Rank.nameRelevance(q, a.name);
-            if (rel > 0) items.push({ key: "action:" + a.name, source: "commands", title: a.name, sub: "Session action", glyph: a.icon, action: a, hl: q ? Match.ranges(q, a.name) : [], rel, primary: "run", actions: [] });
+            if (rel > 0) items.push({ key: "action:" + a.name, source: "commands", title: a.name, sub: "Session action · hold to run", glyph: a.icon, action: a, hl: q ? Match.ranges(q, a.name) : [], rel, primary: "run", actions: [] });
         }
         return items;
     }

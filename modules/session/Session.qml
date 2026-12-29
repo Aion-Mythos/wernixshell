@@ -1,6 +1,6 @@
-// The power menu: a drawer with five bands as high as the screen, for lock, sleep, log out, restart and shut down. The ones
-// that end your session need a second press, so a stray click can't close everything. The arrow keys or a first letter
-// choose a band, Enter presses it.
+// The power menu: a drawer with five bands as high as the screen, for lock, sleep, log out, restart and shut down. Each one
+// needs holding, so a stray click can't close everything. The arrow keys or a first letter choose a band, holding Enter or
+// Space (or the pointer) does it.
 //   qs -c wernixshell ipc call session toggle      or      hl.bind("SUPER + SHIFT + E", hl.dsp.global("wernixshell:session"))
 import QtQuick
 import Quickshell
@@ -12,18 +12,15 @@ import qs.services
 Scope {
     id: session
     property int current: 0                             // the chosen band
-    property string armed: ""                           // the action waiting for its confirming second press
-    onCurrentChanged: armed = ""
 
     readonly property var actions: [
-        { id: "lock", icon: "lock", label: "Lock", confirm: false, cmd: ["qs", "-c", "wernixshell", "ipc", "call", "lock", "lock"] },
-        { id: "sleep", icon: "bedtime", label: "Sleep", confirm: false, cmd: ["systemctl", "suspend"] },
-        { id: "logout", icon: "logout", label: "Log out", confirm: true, cmd: ["sh", "-c", 'loginctl terminate-session "$XDG_SESSION_ID"'] },
-        { id: "reboot", icon: "restart_alt", label: "Restart", confirm: true, cmd: ["systemctl", "reboot"] },
-        { id: "poweroff", icon: "power_settings_new", label: "Shut down", confirm: true, cmd: ["systemctl", "poweroff"] }
+        { id: "lock", icon: "lock", label: "Lock", cmd: ["qs", "-c", "wernixshell", "ipc", "call", "lock", "lock"] },
+        { id: "sleep", icon: "bedtime", label: "Sleep", cmd: ["systemctl", "suspend"] },
+        { id: "logout", icon: "logout", label: "Log out", cmd: ["sh", "-c", 'loginctl terminate-session "$XDG_SESSION_ID"'] },
+        { id: "reboot", icon: "restart_alt", label: "Restart", cmd: ["systemctl", "reboot"] },
+        { id: "poweroff", icon: "power_settings_new", label: "Shut down", cmd: ["systemctl", "poweroff"] }
     ]
-    function press(a) {
-        if (a.confirm && armed !== a.id) { armed = a.id; confirmTimer.restart(); return; }
+    function run(a) {
         SessionState.open = false;
         Quickshell.execDetached(a.cmd);
     }
@@ -39,8 +36,7 @@ Scope {
         for (let i = 1; i <= n && letter !== ""; i++)
             if (actions[(current + i) % n].label.charAt(0).toLowerCase() === letter.toLowerCase()) { current = (current + i) % n; return; }
     }
-    Timer { id: confirmTimer; interval: 4000; onTriggered: session.armed = "" }
-    Connections { target: SessionState; function onOpenChanged() { session.armed = ""; session.pointer = null; if (SessionState.open) session.current = 0; } }
+    Connections { target: SessionState; function onOpenChanged() { session.pointer = null; if (SessionState.open) session.current = 0; } }
 
     GlobalShortcut { appid: "wernixshell"; name: "session"; description: "Open the session menu"; onPressed: SessionState.toggle() }
     IpcHandler { target: "session"; function toggle(): void { SessionState.toggle(); } }
@@ -55,11 +51,19 @@ Scope {
                 id: bands
                 anchors { fill: parent; margins: -32 }          // over the drawer's own margins, to its edges
                 focus: true
+                property int keyBand: -1                        // the band Enter or Space is held on
+                function holds(e) { return e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space; }
+                onActiveFocusChanged: keyBand = -1
+                Connections { target: session; function onCurrentChanged() { bands.keyBand = -1; } }
+                Connections { target: SessionState; function onOpenChanged() { bands.keyBand = -1; } }
                 Keys.onUpPressed: session.current = Math.max(0, session.current - 1)
                 Keys.onDownPressed: session.current = Math.min(session.actions.length - 1, session.current + 1)
-                Keys.onReturnPressed: e => { if (!e.isAutoRepeat) session.press(session.actions[session.current]); }
-                Keys.onEnterPressed: e => { if (!e.isAutoRepeat) session.press(session.actions[session.current]); }
-                Keys.onPressed: e => session.jump(e.text)
+                Keys.onPressed: e => {
+                    if (!holds(e)) { session.jump(e.text); return; }
+                    if (!e.isAutoRepeat) keyBand = session.current;
+                    e.accepted = true;
+                }
+                Keys.onReleased: e => { if (holds(e) && !e.isAutoRepeat) keyBand = -1; }
                 Repeater {
                     model: session.actions
                     SessionBand {
@@ -67,10 +71,11 @@ Scope {
                         required property int index
                         width: bands.width; height: bands.height / session.actions.length
                         icon: modelData.icon; label: modelData.label
-                        chosen: session.current === index; armed: session.armed === modelData.id
+                        chosen: session.current === index; live: SessionState.open
+                        keyDown: bands.keyBand === index && SessionState.open
                         farTop: index === 0 ? 56 : 0; farBottom: index === session.actions.length - 1 ? 56 : 0; mirrored: win.right
                         onPointed: where => session.point(index, where)
-                        onPressed: { session.current = index; session.press(modelData); }
+                        onConfirmed: { session.current = index; session.run(modelData); }
                     }
                 }
             }

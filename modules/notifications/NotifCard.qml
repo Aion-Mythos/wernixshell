@@ -105,7 +105,11 @@ Item {
             TextButton { visible: card.n?.hasInlineReply ?? false; ink: card.ink; icon: "reply"; text: "Reply"; onClicked: { Notifs.replyCard = card; reply.focusInput(); } }
             Repeater {
                 model: card.buttons
-                TextButton { required property var modelData; ink: card.ink; text: modelData.text; onClicked: card.run(modelData) }
+                TextButton {
+                    required property var modelData
+                    hold: modelData.identifier === "suspend"          // pbd's "Suspend now": a power action, so it is held
+                    ink: card.ink; text: hold ? "Hold: " + modelData.text : modelData.text; onClicked: card.run(modelData)
+                }
             }
         }
         TextBox {

@@ -11,6 +11,8 @@ Item {
     property bool showViewSwitch: false
     signal viewPicked(string view)
     signal keyPressed(var event)        // the panel decides what arrows, Enter, Tab and shortcuts do
+    signal keyReleased(var event)
+    readonly property bool typing: input.activeFocus
 
     height: 68
     function focusInput() { input.forceActiveFocus(); }
@@ -33,6 +35,7 @@ Item {
             color: Theme.textDim; font: input.font
         }
         Keys.onPressed: e => bar.keyPressed(e)
+        Keys.onReleased: e => bar.keyReleased(e)
     }
     Rectangle { id: line; anchors.bottom: parent.bottom; width: parent.width; height: 4; color: Theme.accent }
 

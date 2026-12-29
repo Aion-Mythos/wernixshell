@@ -10,6 +10,8 @@ ListView {
     property int current: 0
     property int actionFocus: -1
     property string armedKey: ""
+    property string keyHeld: ""
+    signal confirmed(int index)
     signal activated(int index)
     signal actionTriggered(int index, string id)
     signal hovered(int index, real sx, real sy)
@@ -47,6 +49,8 @@ ListView {
         item: modelData
         selected: index === view.current
         armed: selected && view.armedKey === modelData.key
+        keyDown: view.keyHeld === modelData.key
+        onConfirmed: view.confirmed(index)
         actionFocus: selected ? view.actionFocus : -1
         onActivated: view.activated(index)
         onActionTriggered: id => view.actionTriggered(index, id)

@@ -60,7 +60,7 @@ A prefix as the very first character narrows Quick to one source, and a chip in 
 
 | Prefix | Mode | |
 |---|---|---|
-| `>` | Command | runs what follows in your terminal (below). With nothing after it, lists the session actions (Lock, Sleep, ...) |
+| `>` | Command | runs what follows in your terminal (below). With nothing after it, lists the session actions (Lock, Sleep, ...; hold Enter or the pointer to run one) |
 | `?` | Web | only "Search the web for ..." (and a direct link if you typed an address) |
 | `:` | Emoji | only emoji; with nothing after it, the popular ones |
 

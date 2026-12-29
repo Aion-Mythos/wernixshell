@@ -13,6 +13,8 @@ Item {
     property string mode: ""                   // "Command", "Web", "Emoji", "Open with" or ""
     property string hint: ""                   // the small search-time text
     signal keyPressed(var event)
+    signal keyReleased(var event)
+    readonly property bool typing: input.activeFocus
 
     property bool lined: false
     height: 60
@@ -31,6 +33,7 @@ Item {
         clip: true
         cursorVisible: activeFocus
         Keys.onPressed: e => field.keyPressed(e)
+        Keys.onReleased: e => field.keyReleased(e)
         Text { visible: !input.text; anchors.verticalCenter: parent.verticalCenter; width: parent.width; text: field.placeholder; color: Theme.textDim; font: input.font; elide: Text.ElideRight }
     }
     Row {

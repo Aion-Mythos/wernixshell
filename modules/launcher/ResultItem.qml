@@ -1,5 +1,6 @@
 // One tall row: icon, name with the matched letters marked, a dim line under it. The selected row is a solid accent block
-// that offers "New window" for a running app and a button for everything else you can do with it.
+// that offers "New window" for a running app and a button for everything else you can do with it. A session action has to be
+// held (pointer or Enter).
 import QtQuick
 import qs.components
 import qs.services
@@ -8,19 +9,33 @@ CutShape {
     id: row
     required property var item          // a launcher item, see services/LauncherSearch
     property bool selected: false
+    property alias keyDown: hold.keyDown
+    readonly property bool power: item.kind === "action"
+    signal confirmed()
     signal activated()
     signal hovered()
     signal newWindow()
     signal menuRequested(real x, real y)
 
-    readonly property color ink: selected ? Theme.textOnAccent : Theme.text
-    readonly property color dim: selected ? Qt.alpha(Theme.textOnAccent, 0.8) : Theme.textDim
+    readonly property color ink: hold.progress > 0.25 ? Theme.c("onError") : selected ? Theme.textOnAccent : Theme.text
+    readonly property color dim: selected || hold.progress > 0.25 ? Qt.alpha(ink, 0.8) : Theme.textDim
 
     height: 64
     fill: selected ? Theme.accent : "transparent"
     topRight: 16
 
+    Accessible.role: power ? Accessible.Button : Accessible.NoRole
+    Accessible.name: power ? item.name : ""
+    Accessible.onPressAction: if (power) row.confirmed()
+
+    HoldFill {
+        id: hold
+        fill: Theme.error; topRight: row.topRight
+        held: row.power && hit.containsMouse && (hit.pressedButtons & Qt.LeftButton) !== 0
+        onDone: row.confirmed()
+    }
     MouseArea {
+        id: hit
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
