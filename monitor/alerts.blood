@@ -1,0 +1,88 @@
+// When the recorder speaks up. The rules are pure; only `notify` at the end touches the system.
+namespace monitor
+
+const QUIET_S: u64 = 600
+/// Samples further apart than this mean the machine slept, so what was building up starts again.
+const GAP_S: u64 = monitor.INTERVAL_S * 3
+
+@derive(Copy)
+pub enum Cause {
+    Heat
+    Load
+    Memory
+}
+
+/// One condition: how long it has held, and whether it may fire again.
+@derive(Copy)
+pub struct Watch {
+    since: Option<u64> = .None
+    fired: Option<u64> = .None
+    cleared: bool = true
+}
+
+pub struct Alerts {
+    last: u64 = 0
+    heat: monitor.Watch = monitor.Watch {}
+    load: monitor.Watch = monitor.Watch {}
+    mem: monitor.Watch = monitor.Watch {}
+}
+
+priv fn step(mut w: monitor.Watch, high: bool, t: u64, hold: u64) -> bool {
+    if !high {
+        w.since = .None
+        w.cleared = true
+        return false
+    }
+    let since = w.since ?? t
+    w.since = .Some(since)
+    let quiet = if w.fired is .Some(at) { !w.cleared || delta(t, at) < QUIET_S } else { false }
+    if quiet || delta(t, since) < hold { return false }
+    w.fired = .Some(t)
+    w.cleared = false
+    true
+}
+
+/// What to warn about now that `s` has been read. A sensor that reads nothing is 0 and never warns.
+pub fn due(mut a: monitor.Alerts, s: monitor.Sample) -> Vec<monitor.Cause> {
+    if s.t < a.last || s.t - a.last > GAP_S {
+        a.heat.since = .None
+        a.load.since = .None
+        a.mem.since = .None
+    }
+    a.last = s.t
+    let out: Vec<monitor.Cause> = []
+    if step(mut a.heat, s.temp >= 900, s.t, 30) { out.push(.Heat) }
+    if step(mut a.load, s.cpu > 900, s.t, 300) { out.push(.Load) }
+    if step(mut a.mem, s.mem * 10 > s.mem_total * 9, s.t, 60) { out.push(.Memory) }
+    out
+}
+
+/// The busiest app by processor time, or the largest by memory.
+priv fn busiest(procs: Vec<monitor.Proc>, by_mem: bool) -> str {
+    let apps = group(procs, "", by_mem)
+    if apps.is_empty() { return "unknown" }
+    // A process picks its own name, and notification bodies may read markup.
+    apps[0].name.replace("<", "").replace(">", "")
+}
+
+/// Title and body of one warning.
+pub fn message(cause: monitor.Cause, s: monitor.Sample, procs: Vec<monitor.Proc>) -> (str, str) {
+    match cause {
+        .Heat => ("Processor is hot", "${s.temp / 10} °C for 30 seconds."),
+        .Load => ("Processor busy for 5 minutes", "Busiest app: ${busiest(procs, false)}."),
+        .Memory => ("Memory almost full", "${s.mem * 100 / s.mem_total}% in use. Busiest app: ${busiest(procs, true)}."),
+    }
+}
+
+/// Shows one notification. A missing or stuck notify-send is reported and nothing more.
+pub fn notify(title: str, body: str) needs { std.sys.Process, std.sys.Stdio } {
+    let cmd = std.sys.command("notify-send")
+    std.sys.arg(mut cmd, "--app-name=System monitor")
+    std.sys.arg(mut cmd, "--")
+    std.sys.arg(mut cmd, title)
+    std.sys.arg(mut cmd, body)
+    cmd.timeout_ns = 5000000000
+    let ran: Option<std.sys.Output> = try std.sys.Process.run(cmd)
+    let sent = ran.is_some()
+    if !sent { std.sys.Stdio.eprintln("record: notify-send failed: $title") }
+}

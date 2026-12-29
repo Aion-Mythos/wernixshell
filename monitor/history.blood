@@ -264,12 +264,26 @@ pub fn record() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.
     0
 }
 
+priv fn send_alerts(mut alerts: monitor.Alerts, mut procs: Vec<monitor.Proc>, s: monitor.Sample) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } {
+    let causes = due(mut alerts, s)
+    if causes.is_empty() { return }
+    // The recorder does not look up executables until a warning has to name an app.
+    for i in 0..procs.len() {
+        procs[i].app = app_name((try std.sys.Fs.read_link("/proc/${procs[i].pid}/exe")).ok() ?? "", procs[i].name)
+    }
+    for c in causes {
+        let text = message(c, s, procs)
+        notify(text.0, text.1)
+    }
+}
+
 /// Holds `lock` for as long as it runs; only a write that fails twice in a row ends it.
 priv fn record_loop(dir: str, move lock: std.os.Fd) -> std.os.Fd needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Clock } {
     let s = monitor.State { colours: palette(monitor.Base {}), users: parse_passwd(slurp("/etc/passwd")), recorder: true }
     let known: Map<u64, (u64, str, str)> = Map.new()
     let day = ""
     let failures: u64 = 0
+    let alerts = monitor.Alerts {}
     sample(mut s)
     let first = monitor.Record { s: s.latest() }
     changes(mut known, s.procs, mut first, true)
@@ -278,6 +292,7 @@ priv fn record_loop(dir: str, move lock: std.os.Fd) -> std.os.Fd needs { std.sys
         sample(mut s)
         let rec = monitor.Record { s: s.latest(), by_cpu: top_of(s.procs, false), by_mem: top_of(s.procs, true) }
         changes(mut known, s.procs, mut rec, false)
+        send_alerts(mut alerts, mut s.procs, rec.s)
         let name = day_name(rec.s.t)
         let new_day = name != day
         if new_day {

@@ -54,6 +54,21 @@ Only one recorder can run at a time.
 Cost on an 8-thread laptop with about 350 processes: about 0.1% of one core, 8 MB of memory, and about
 1.4 KB per sample: roughly 12 MB a day, 85-100 MB for 7 days.
 
+### Warnings
+
+The recorder (only the recorder, so it must be running) warns through `notify-send` when:
+
+| Condition | For | Says |
+|---|---|---|
+| CPU temperature at 90 °C or more | 30 s | the temperature |
+| total processor use above 90% | 5 min | the busiest app |
+| memory use above 90% | 1 min | the share used and the app holding the most |
+
+A warning is not repeated until its condition has cleared and 10 minutes have passed. Time asleep (more than
+30 s between samples) does not count towards the "For" column. The app named is the top one at the moment of
+the warning. Without a temperature sensor there is no heat warning; without `notify-send` the failure is
+printed to the recorder's log and recording goes on. The history files are unchanged.
+
 To run it from login (nothing does this for you):
 
     cp wernix-monitor-record.service ~/.config/systemd/user/   # edit ExecStart if the binary is elsewhere

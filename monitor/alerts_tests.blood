@@ -1,0 +1,67 @@
+namespace monitor
+
+/// Feeds a sample every 10 s over `from..=to` and returns the times that warned.
+priv fn run(mut a: monitor.Alerts, from: u64, to: u64, temp: u64, cpu: u64, mem: u64) -> Vec<u64> {
+    let out: Vec<u64> = []
+    loop (t: u64 = from) {
+        if t > to { break }
+        for _ in due(mut a, monitor.Sample { t, temp, cpu, mem, mem_total: 100 }) { out.push(t) }
+        continue(t + 10)
+    }
+    out
+}
+
+test "each condition fires after its own hold time and only above its threshold" {
+    let a = monitor.Alerts {}
+    let heat = run(mut a, 1000, 1100, 900, 900, 90)
+    assert heat.len() == 1 && heat[0] == 1030
+    let b = monitor.Alerts {}
+    let load = run(mut b, 1000, 1400, 899, 901, 90)
+    assert load.len() == 1 && load[0] == 1300
+    let c = monitor.Alerts {}
+    let mem = run(mut c, 1000, 1100, 0, 0, 91)
+    assert mem.len() == 1 && mem[0] == 1060
+}
+
+test "a dip restarts the hold" {
+    let a = monitor.Alerts {}
+    assert run(mut a, 1000, 1020, 950, 0, 0).len() == 0
+    assert run(mut a, 1030, 1030, 800, 0, 0).len() == 0
+    let again = run(mut a, 1040, 1070, 950, 0, 0)
+    assert again.len() == 1 && again[0] == 1070
+}
+
+test "quiet until the condition has cleared and ten minutes have passed" {
+    let a = monitor.Alerts {}
+    assert run(mut a, 1000, 2000, 950, 0, 0).len() == 1
+    // Cleared well after ten minutes: fires once the hold has passed again.
+    assert run(mut a, 2010, 2010, 500, 0, 0).len() == 0
+    let second = run(mut a, 2020, 2050, 950, 0, 0)
+    assert second.len() == 1 && second[0] == 2050
+    // Cleared at once: still nothing until ten minutes after 2050.
+    assert run(mut a, 2060, 2060, 500, 0, 0).len() == 0
+    let third = run(mut a, 2070, 2700, 950, 0, 0)
+    assert third.len() == 1 && third[0] == 2650
+}
+
+test "time asleep does not count towards a hold" {
+    let a = monitor.Alerts {}
+    assert run(mut a, 1000, 1020, 950, 0, 0).len() == 0
+    let after = run(mut a, 5000, 5030, 950, 0, 0)
+    assert after.len() == 1 && after[0] == 5030
+    // A clock set back starts again too.
+    let b = monitor.Alerts {}
+    assert run(mut b, 9000, 9020, 950, 0, 0).len() == 0
+    assert run(mut b, 100, 120, 950, 0, 0).len() == 0
+}
+
+test "warnings name the busiest app for what ran out" {
+    let procs: Vec<monitor.Proc> = [
+        monitor.Proc { pid: 1, start: 1, name: "worker", user: "me", ticks: 0, cpu: 80.0, rss_kb: 10, app: "<b>cc" },
+        monitor.Proc { pid: 2, start: 1, name: "tab", user: "me", ticks: 0, cpu: 1.0, rss_kb: 900, app: "firefox" },
+    ]
+    let s = monitor.Sample { temp: 935, mem: 93, mem_total: 100 }
+    assert message(.Load, s, procs).1 == "Busiest app: bcc."
+    assert message(.Memory, s, procs).1 == "93% in use. Busiest app: firefox."
+    assert message(.Heat, s, procs).1 == "93 °C for 30 seconds."
+}
