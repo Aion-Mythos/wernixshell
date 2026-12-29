@@ -35,6 +35,8 @@ pub enum Msg {
     Cancel
     Range(u64)
     Reload
+    /// Reads one more day of a long range.
+    LoadStep
     Look(u64)
     Pin(u64)
     EventFilter(str)
@@ -109,7 +111,11 @@ pub struct State {
     pub zone: i64 = 0
     pub dir: str = ""
     pub range: u64 = 3600
-    pub records: Vec<monitor.Record> = []
+    /// Day files still to read, and whether a LoadStep is on its way.
+    pub pending: Vec<str> = []
+    pub queued: bool = false
+    /// The record at the moment History shows, read when that moment changes.
+    pub detail: Option<monitor.Record> = .None
     pub past: Vec<monitor.Sample> = []
     pub events: Vec<monitor.Event> = []
     pub loaded_at: u64 = 0
@@ -347,13 +353,40 @@ pub fn sample(mut s: monitor.State) needs { std.sys.Fs, std.sys.Process, std.sys
     s.samples += 1
 }
 
+/// Reads the newest day still pending, so one step never holds up the window for long.
+priv fn load_step(mut s: monitor.State) needs { std.sys.Fs } {
+    let .Some(name) = (try s.pending.pop()).ok() else { return }
+    let text = std.text.from_utf8_lossy(std.sys.Fs.read("${s.dir}/$name") ?? [])
+    let turns: Vec<monitor.Record> = []
+    parse_past(text, delta(s.now, s.range), mut s.past, mut turns)
+    // Days are read newest first, so older events go on the end.
+    for e in events(turns) { s.events.push(monitor.Event { t: e.t, start: e.start, pid: e.pid, name: e.name.clone(), user: e.user.clone() }) }
+}
+
 priv fn load_history(mut s: monitor.State) needs { std.sys.Fs } {
-    s.records = load_records(s.dir, s.now, s.range)
-    s.events = events(s.records)
-    let past: Vec<monitor.Sample> = []
-    for r in s.records { past.push(r.s.clone()) }
-    s.past = move past
+    s.pending = day_files(s.dir, s.now, s.range)
+    s.past = []
+    s.events = []
+    s.detail = .None
+    load_step(mut s)
+    // Short ranges are quick, and filling them in steps would flicker on every refresh.
+    while s.range <= 3600 && !s.pending.is_empty() { load_step(mut s) }
     s.loaded_at = s.samples
+}
+
+/// The moment pointed at, or the newest one, with its process lists.
+priv fn show_moment(mut s: monitor.State) needs { std.sys.Fs } {
+    let newest: u64 = 0
+    for x in s.past { newest = std.num.max(newest, x.t) }
+    let .Some(i) = sample_at(s.past, if s.look != 0 { s.look } else { newest }) else {
+        s.detail = .None
+        return
+    }
+    let t = s.past[i].t
+    if s.detail is .Some(d) {
+        if d.s.t == t { return }
+    }
+    s.detail = record_for(s.dir, t)
 }
 
 pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, std.sys.Process, std.sys.Clock } {
@@ -363,8 +396,7 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
             if s.armed is .Some(a) {
                 if s.samples >= a.at + SURE_TICKS { s.armed = .None }
             }
-            // shortcut: a longer range is many megabytes read on the window's thread, so only Reload
-            // reads it again; load in a thread if the wait for 7 days (a few seconds) matters.
+            // A longer range is many megabytes, so only Reload reads it again.
             if s.page == .History && s.range <= 3600 && s.samples >= s.loaded_at + 60 { load_history(mut s) }
         }
         .Go(page) => {
@@ -428,6 +460,10 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
             load_history(mut s)
         }
         .Reload => load_history(mut s)
+        .LoadStep => {
+            s.queued = false
+            load_step(mut s)
+        }
         .Look(t) => {
             if !s.pinned { s.look = t }
         }
@@ -437,6 +473,7 @@ pub fn update(mut s: monitor.State, move msg: monitor.Msg) needs { std.sys.Fs, s
         }
         .EventFilter(text) => s.event_filter = text
     }
+    if s.page == .History { show_moment(mut s) }
 }
 
 /// Oxanium as the shell ships it (assets/fonts) and Adwaita Sans from the system.
@@ -482,7 +519,14 @@ pub fn main() -> u8 {
                 shell.every("sample", std.time.millis(TICK_MS), monitor.Msg.Tick)
             },
             { _id, s, mut v => draw(s, mut v) },
-            { mut s, move msg, mut _cmds => update(mut s, move msg) },
+            { mut s, move msg, mut cmds =>
+                update(mut s, move msg)
+                // Input and drawing happen between the days of a long range.
+                if !s.pending.is_empty() && !s.queued {
+                    s.queued = true
+                    cmds.after(std.time.millis(1), monitor.Msg.LoadStep)
+                }
+            },
         ) {
             opened = true
         }

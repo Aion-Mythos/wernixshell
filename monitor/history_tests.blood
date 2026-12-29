@@ -17,14 +17,15 @@ test "records survive a round trip and a half written last line" {
     rec.by_cpu.push(monitor.Top { pid: 7, name: "a", user: "me", cpu: 10, rss: 20 })
     let line = std.json.encode(rec)
     assert !line.contains("\n")
-    let out: Vec<monitor.Record> = []
-    parse_records("$line\n${line[0..(line.len() / 2)]}\n$line\n${line[0..9]}", 0, mut out)
-    assert out.len() == 2
-    assert out[0].s.cpu == 125 && out[0].s.ifs[0].tx == 4 && out[0].started[0].name == "a \"b\"\tc"
-    parse_records(line, 51, mut out)
-    assert out.len() == 2
-    assert record_at(out, 60) == .Some(0) && record_at(out, 500).is_none()
-    assert events(out).len() == 2 && events(out)[0].pid == 7
+    let past: Vec<monitor.Sample> = []
+    let turns: Vec<monitor.Record> = []
+    parse_past("$line\n${line[0..(line.len() / 2)]}\n$line\n${line[0..9]}", 0, mut past, mut turns)
+    assert past.len() == 2
+    assert past[0].cpu == 125 && past[0].ifs[0].tx == 4 && turns[0].started[0].name == "a \"b\"\tc"
+    parse_past(line, 51, mut past, mut turns)
+    assert past.len() == 2
+    assert sample_at(past, 60) == .Some(0) && sample_at(past, 500).is_none()
+    assert events(turns).len() == 2 && events(turns)[0].pid == 7
 }
 
 test "downsampling averages each slice and leaves gaps" {
@@ -60,4 +61,34 @@ test "a hex gauge is cut off at its level" {
     let half = below(hexagon(10.0, 10.0, 20.0), 10.0)
     assert half.len() == 5
     for p in half { assert p.y >= 10.0 }
+}
+
+priv fn line(t: u64, cpu_name: str, started: bool) -> str {
+    let rec = monitor.Record { s: monitor.Sample { t, cpu: 5, cores: [1], ifs: [monitor.NetRate { n: "e0", rx: 3, tx: 4 }] } }
+    rec.by_cpu.push(monitor.Top { pid: 1, name: cpu_name.clone(), user: "me", cpu: 10, rss: 20 })
+    if started { rec.started.push(monitor.Seen { pid: 7, name: ",\"by_cpu\":", user: "me" }) }
+    std.json.encode(rec)
+}
+
+test "a long range reads readings and events, skipping old and half written lines" {
+    let a = line(100, "old", true)
+    let b = line(200, "x", true)
+    let c = line(210, "y", false)
+    let past: Vec<monitor.Sample> = []
+    let turns: Vec<monitor.Record> = []
+    // A line from before process lists and events were written still reads.
+    parse_past("$a\n$b\n${c[0..(c.len() - 3)]}\n$c\n{\"s\":{\"t\":220}}\n", 200, mut past, mut turns)
+    assert past.len() == 3 && past[0].t == 200 && past[0].cores[0] == 1 && past[0].ifs[0].tx == 4 && past[2].t == 220
+    assert turns.len() == 1 && turns[0].s.t == 200 && turns[0].started[0].name == ",\"by_cpu\":"
+}
+
+test "processes are added up by name" {
+    let list: Vec<monitor.Top> = [
+        monitor.Top { pid: 1, name: "a", user: "me", cpu: 10, rss: 100 },
+        monitor.Top { pid: 2, name: "b", user: "me", cpu: 15, rss: 50 },
+        monitor.Top { pid: 3, name: "a", user: "me", cpu: 10, rss: 1 },
+    ]
+    let busy = apps(list, false)
+    assert busy.len() == 2 && busy[0].name == "a" && busy[0].cpu == 20
+    assert apps(list, true)[0].rss == 101
 }
