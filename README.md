@@ -98,7 +98,7 @@ wrx rollback                             # the shell as it was before the last u
 ```
 
 `wrx update` reads the projects from `~/.config/wrx/items.json` (name, clone folder, install command), written on the
-first run for the clones it finds. It only fast-forwards, and skips a clone with uncommitted or diverged work.
+first run for the clones it finds. It only fast-forwards, and skips a clone that has diverged or whose uncommitted changes are in the way.
 `wrx cheat` lists every command.
 
 ## Licence

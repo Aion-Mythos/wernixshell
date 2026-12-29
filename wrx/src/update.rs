@@ -44,7 +44,7 @@ const DEFAULTS: [(&str, &str, &str, bool); 8] = [
     (
         "monitor",
         "~/code/wernixshell/monitor",
-        "PATH=\"$HOME/.blood/bin:$PATH\" ./build.sh && systemctl --user try-restart wernix-monitor-record",
+        "PATH=\"$HOME/.local/blood:$PATH\" ./build.sh && systemctl --user try-restart wernix-monitor-record",
         false,
     ),
     (
@@ -149,8 +149,10 @@ fn load_items(p: &Paths) -> Result<Vec<Item>> {
                     restart_shell,
                 })
                 .collect();
-            write_json(&file, &items)?;
-            println!("Wrote the project list to {}", file.display());
+            match write_json(&file, &items) {
+                Ok(()) => println!("Wrote the project list to {}", file.display()),
+                Err(e) => eprintln!("warning: {e:#}"),
+            }
             Ok(items)
         }
         Err(e) => Err(e).with_context(|| format!("reading {}", file.display())),
@@ -166,26 +168,37 @@ fn git_line(r: &dyn Runner, dir: &str, args: &[&str]) -> Result<String> {
     Ok(String::from_utf8_lossy(&out).trim().to_string())
 }
 
-/// Fast-forward the clone. `Ok(false)`: it was left alone, and `s` says why.
-fn pull(r: &dyn Runner, name: &str, dir: &str, s: &mut Summary) -> Result<bool> {
-    // No upstream (or a detached HEAD): build what is there.
-    if r.run_quiet_env(&git(dir, &["rev-parse", "--abbrev-ref", "@{u}"]), &[])? != 0 {
-        return Ok(true);
-    }
-    if !git_line(r, dir, &["status", "--porcelain", "--untracked-files=no"])?.is_empty() {
-        s.skipped
-            .push(format!("{name}: uncommitted changes in {dir}"));
-        return Ok(false);
+/// What happened to a clone this run; every item in it shares the answer.
+#[derive(Clone)]
+enum Pulled {
+    Ready,
+    Skipped(String),
+    Failed(String),
+}
+
+/// Fast-forward the clone. An error is a git check that could not be made.
+fn pull(r: &dyn Runner, dir: &str) -> Result<Pulled> {
+    // Fails on a detached HEAD, which is also what a rebase in progress looks like.
+    let Ok(branch) = git_line(r, dir, &["symbolic-ref", "-q", "HEAD"]) else {
+        return Ok(Pulled::Skipped(format!(
+            "{dir} is not on a branch (detached HEAD or rebase?)"
+        )));
+    };
+    // No upstream: build what is there.
+    if git_line(r, dir, &["for-each-ref", "--format=%(upstream)", &branch])?.is_empty() {
+        return Ok(Pulled::Ready);
     }
     if r.status(&git(dir, &["fetch", "--quiet"]))? != 0 {
-        bail!("git fetch failed");
+        return Ok(Pulled::Failed("git fetch failed".into()));
     }
-    if r.status(&git(dir, &["merge", "--ff-only", "--quiet", "@{u}"]))? != 0 {
-        s.skipped
-            .push(format!("{name}: cannot fast-forward {dir} (diverged?)"));
-        return Ok(false);
+    // git itself refuses when the clone diverged or local changes would be overwritten.
+    let merge = ["merge", "--ff-only", "--no-autostash", "--quiet", "@{u}"];
+    if r.status(&git(dir, &merge))? != 0 {
+        return Ok(Pulled::Skipped(format!(
+            "cannot fast-forward {dir} (diverged, or local changes in the way)"
+        )));
     }
-    Ok(true)
+    Ok(Pulled::Ready)
 }
 
 /// Run the item's command if its folder has a commit that was not built yet.
@@ -209,6 +222,10 @@ fn build(
         return Ok(false);
     }
     println!(":: {name}");
+    // Forgotten until it succeeds: a half-done install must be redone, even after a rollback.
+    if built.map.remove(name).is_some() {
+        write_json(&built.file, &built.map)?;
+    }
     let noconfirm = if yes { "--noconfirm" } else { "" };
     let script = "noconfirm=$1; cd \"$2\" && eval \"$3\"";
     let code = r.status(&["sh", "-c", script, "sh", noconfirm, dir, &item.install])?;
@@ -221,14 +238,72 @@ fn build(
     Ok(true)
 }
 
-fn restart_shell(r: &dyn Runner, s: &mut Summary) -> Result<()> {
-    // Only restart a shell that is running: from a TTY there is nothing to start it in.
-    if r.run_quiet_env(&["qs", "-c", "wernixshell", "kill"], &[])? != 0 {
-        s.skipped.push("shell restart: it is not running".into());
-    } else if r.status(&["qs", "-c", "wernixshell", "-n", "-d"])? != 0 {
-        s.failed.push("shell restart: qs did not start it".into());
+/// Exists from the moment the shell's files change until it has been restarted.
+fn restart_marker(p: &Paths) -> PathBuf {
+    p.state_dir.join("restart-pending")
+}
+
+fn shell_running(r: &dyn Runner) -> Result<bool> {
+    // `qs list` exits 0 either way; only a running instance gives a JSON list.
+    let out = r.output(&["qs", "-c", "wernixshell", "list", "-j"], None)?;
+    Ok(out.trim_ascii_start().starts_with(b"[{"))
+}
+
+/// Poll for up to five seconds.
+fn wait_shell(r: &dyn Runner, running: bool) -> Result<bool> {
+    for _ in 0..50 {
+        if shell_running(r)? == running {
+            return Ok(true);
+        }
+        if !cfg!(test) {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
     }
-    Ok(())
+    Ok(false)
+}
+
+/// `Ok(true)`: nothing is left to restart.
+fn try_restart(r: &dyn Runner, s: &mut Summary) -> Result<bool> {
+    // Killing the shell that holds the lock strands the screen. Unknown counts as locked.
+    let locked = r
+        .output(&["hyprctl", "-j", "locked"], None)
+        .ok()
+        .and_then(|out| serde_json::from_slice::<serde_json::Value>(&out).ok())
+        .and_then(|v| v["locked"].as_bool());
+    if locked != Some(false) {
+        s.skipped.push(
+            "shell restart: the screen is locked, or Hyprland did not say; the next update does it"
+                .into(),
+        );
+        return Ok(false);
+    }
+    // From a TTY or with the shell closed there is nothing to restart.
+    if !shell_running(r)? {
+        s.skipped.push("shell restart: it is not running".into());
+        return Ok(true);
+    }
+    r.run_quiet_env(&["qs", "-c", "wernixshell", "kill"], &[])?;
+    if !wait_shell(r, false)? {
+        bail!("the old shell did not stop");
+    }
+    // From Hyprland, not from this terminal: a shell that inherits "no new privileges" cannot unlock.
+    let start = r#"hl.dsp.exec_cmd("qs -c wernixshell -n -d")"#;
+    if r.status(&["hyprctl", "dispatch", start])? != 0 || !wait_shell(r, true)? {
+        bail!(
+            "it did not start; run: hyprctl dispatch 'hl.dsp.exec_cmd(\"qs -c wernixshell -n -d\")'"
+        );
+    }
+    Ok(true)
+}
+
+fn restart_shell(r: &dyn Runner, p: &Paths, s: &mut Summary) {
+    match try_restart(r, s) {
+        Ok(true) => {
+            let _ = std::fs::remove_file(restart_marker(p));
+        }
+        Ok(false) => {}
+        Err(e) => s.failed.push(format!("shell restart: {e:#}")),
+    }
 }
 
 /// Update the installed linux-wernix kernel from the newest GitHub release.
@@ -329,6 +404,22 @@ fn head(r: &dyn Runner, dir: &str) -> Option<String> {
     git_line(r, dir, &["rev-parse", "HEAD"]).ok()
 }
 
+/// Remember where the shell was, if it is somewhere new, and that it needs a restart.
+fn mark_moved(r: &dyn Runner, p: &Paths, dir: &str, before: &str) -> Result<()> {
+    let after = head(r, dir).context("cannot read the shell's commit")?;
+    // The second test: a subfolder or merge can give a last-built commit that is not HEAD.
+    if before == after || git_line(r, dir, &["log", "-1", "--format=%H", "--", "."])? == before {
+        return Ok(());
+    }
+    let saved = Saved {
+        dir: dir.into(),
+        before: before.into(),
+        after,
+    };
+    write_json(&p.state_dir.join("rollback.json"), &saved)?;
+    write_json(&restart_marker(p), &true)
+}
+
 pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> Result<i32> {
     pkg::refuse_root(euid)?;
     let items = load_items(p)?;
@@ -339,29 +430,18 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
         Err(e) => s.failed.push(format!("packages: {e:#}")),
     }
 
-    let shell = items
-        .iter()
-        .find(|i| i.restart_shell)
-        .map(|i| expand(&i.dir, &p.home).display().to_string())
-        .filter(|d| Path::new(d).is_dir())
-        .and_then(|d| Some((head(r, &d)?, d)));
-    // Saved only when HEAD moved, so a run with nothing new keeps the last one.
-    let save = || -> Result<()> {
-        if let Some((before, dir)) = &shell
-            && let Some(after) = head(r, dir)
-            && *before != after
-        {
-            let saved = Saved {
-                dir: dir.clone(),
-                before: before.clone(),
-                after,
-            };
-            write_json(&p.state_dir.join("rollback.json"), &saved)?;
-        }
-        Ok(())
-    };
-
     let mut built = Built::load(p);
+    // The shell's clone and the commit a rollback would return to, read before anything changes.
+    let shell = items.iter().find(|i| i.restart_shell).and_then(|i| {
+        let dir = expand(&i.dir, &p.home).display().to_string();
+        let top = git_line(r, &dir, &["rev-parse", "--show-toplevel"]).ok()?;
+        let before = match built.map.get(&i.name) {
+            Some(commit) => commit.clone(),
+            None => head(r, &dir)?,
+        };
+        Some((top, dir, before))
+    });
+    let mut pulled: BTreeMap<String, Pulled> = BTreeMap::new();
     let mut restart = false;
     let mut item_step = |item: &Item, s: &mut Summary, restart: &mut bool| {
         let dir = expand(&item.dir, &p.home);
@@ -372,11 +452,45 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
             return;
         }
         let dir = dir.display().to_string();
-        let done = pull(r, name, &dir, s)
-            .and_then(|ok| Ok(ok && build(r, item, &dir, yes, &mut built, s)?));
-        match done {
-            Ok(done) => *restart |= done && item.restart_shell,
-            Err(e) => s.failed.push(format!("{name}: {e:#}")),
+        let top = match git_line(r, &dir, &["rev-parse", "--show-toplevel"]) {
+            Ok(top) => top,
+            Err(e) => {
+                s.skipped
+                    .push(format!("{name}: no git clone in {dir} ({e:#})"));
+                return;
+            }
+        };
+        let state = match pulled.get(&top) {
+            Some(state) => state.clone(),
+            None => {
+                let state = pull(r, &dir).unwrap_or_else(|e| {
+                    Pulled::Skipped(format!("git check failed in {dir}: {e:#}"))
+                });
+                // Saved now: a run killed during a build must still be able to go back.
+                if let Some((shell_top, shell_dir, before)) = &shell
+                    && *shell_top == top
+                    && matches!(state, Pulled::Ready)
+                    && let Err(e) = mark_moved(r, p, shell_dir, before)
+                {
+                    s.failed.push(format!("rollback point: {e:#}"));
+                }
+                pulled.insert(top, state.clone());
+                state
+            }
+        };
+        match state {
+            Pulled::Skipped(why) => s.skipped.push(format!("{name}: {why}")),
+            Pulled::Failed(why) => s.failed.push(format!("{name}: {why}")),
+            Pulled::Ready => match build(r, item, &dir, yes, &mut built, s) {
+                Ok(true) if item.restart_shell => {
+                    *restart = true;
+                    if let Err(e) = write_json(&restart_marker(p), &true) {
+                        s.failed.push(format!("{name}: {e:#}"));
+                    }
+                }
+                Ok(_) => {}
+                Err(e) => s.failed.push(format!("{name}: {e:#}")),
+            },
         }
     };
     // wrx goes last: everything else runs with the version that was started.
@@ -384,17 +498,15 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
     for item in others {
         item_step(item, &mut s, &mut restart);
     }
-    save()?;
     if let Err(e) = kernel(r, p, yes, &mut s) {
         s.failed.push(format!("kernel: {e:#}"));
     }
-    if restart {
-        restart_shell(r, &mut s)?;
+    if restart || restart_marker(p).exists() {
+        restart_shell(r, p, &mut s);
     }
     for item in own {
         item_step(item, &mut s, &mut restart);
     }
-    save()?;
     let code = s.finish();
     if s.updated.iter().any(|n| n == "wrx") {
         println!("wrx was updated; restart its daemon: sudo systemctl restart wrxd");
@@ -424,6 +536,10 @@ pub fn rollback(r: &dyn Runner, euid: u32, p: &Paths) -> Result<i32> {
         if r.status(&git(&saved.dir, &["reset", "--keep", &saved.before]))? != 0 {
             bail!("git would lose uncommitted work, so nothing was changed");
         }
+        println!("Left {}", saved.after);
+        if let Err(e) = write_json(&restart_marker(p), &true) {
+            eprintln!("warning: {e:#}");
+        }
     }
     let mut s = Summary::default();
     let mut built = Built::load(p);
@@ -446,8 +562,8 @@ pub fn rollback(r: &dyn Runner, euid: u32, p: &Paths) -> Result<i32> {
             Err(e) => s.failed.push(format!("{}: {e:#}", item.name)),
         }
     }
-    if restart {
-        restart_shell(r, &mut s)?;
+    if restart || restart_marker(p).exists() {
+        restart_shell(r, p, &mut s);
     }
     println!(
         "Shell is back on {}",
@@ -470,6 +586,11 @@ mod tests {
         calls: RefCell<Vec<String>>,
         installed: &'static str,
         release: &'static str,
+        locked: bool,
+        /// No shell is running.
+        down: std::cell::Cell<bool>,
+        /// The shell does not come back after being started.
+        no_start: bool,
     }
 
     impl TestRunner {
@@ -482,6 +603,9 @@ mod tests {
     impl Runner for TestRunner {
         fn status(&self, cmd: &[&str]) -> Result<i32> {
             if self.fake(cmd) {
+                if cmd.starts_with(&["hyprctl", "dispatch"]) {
+                    self.down.set(self.no_start);
+                }
                 return Ok(0);
             }
             SystemRunner.status(cmd)
@@ -492,6 +616,8 @@ mod tests {
                     "pacman" => self.installed.into(),
                     "curl" => self.release.into(),
                     "vercmp" => b"-1\n".to_vec(),
+                    "hyprctl" => format!("{{\"locked\": {}}}", self.locked).into(),
+                    "qs" if !self.down.get() => b"[{}]".to_vec(),
                     _ => Vec::new(),
                 });
             }
@@ -499,6 +625,9 @@ mod tests {
         }
         fn run_quiet_env(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<i32> {
             if self.fake(cmd) {
+                if cmd.ends_with(&["kill"]) {
+                    self.down.set(true);
+                }
                 return Ok(0);
             }
             SystemRunner.run_quiet_env(cmd, env)
@@ -528,6 +657,12 @@ mod tests {
         git(dir, &["add", file]);
         git(dir, &["commit", "-qm", text]);
         git(dir, &["rev-parse", "HEAD"])
+    }
+
+    const START: &str = r#"hyprctl dispatch hl.dsp.exec_cmd("qs -c wernixshell -n -d")"#;
+
+    fn restarted(r: &TestRunner) -> bool {
+        r.calls.borrow().iter().any(|c| c == START)
     }
 
     struct World {
@@ -626,15 +761,12 @@ mod tests {
         assert_eq!(w.log(), "shell\nwrx\n");
         let calls = r.calls.borrow().clone();
         assert_eq!(calls[0], "yay -Syu --noconfirm");
-        let restart = calls
-            .iter()
-            .position(|c| c == "qs -c wernixshell -n -d")
-            .unwrap();
+        let restart = calls.iter().position(|c| c == START).unwrap();
         assert!(restart < calls.iter().rposition(|c| c.starts_with("sh ")).unwrap());
         let r = TestRunner::default();
         assert_eq!(w.run(&r), 0);
         assert_eq!(w.log(), "shell\nwrx\n");
-        assert!(!r.calls.borrow().iter().any(|c| c.starts_with("qs ")));
+        assert!(!restarted(&r));
     }
 
     #[test]
@@ -664,6 +796,144 @@ mod tests {
             "unsaved"
         );
         assert_eq!(w.log(), "");
+    }
+
+    #[test]
+    fn unrelated_edit_is_updated_and_kept() {
+        let w = World::new();
+        let (dir, seed) = w.clone("a");
+        w.items(&[("a", &dir, &w.say("a"), false)]);
+        let new = w.push(&seed, "other", "two");
+        std::fs::write(dir.join("file"), "unsaved").unwrap();
+        assert_eq!(w.run(&TestRunner::default()), 0);
+        assert_eq!(head(&dir), new);
+        assert_eq!(
+            std::fs::read_to_string(dir.join("file")).unwrap(),
+            "unsaved"
+        );
+        assert_eq!(w.log(), "a\n");
+    }
+
+    #[test]
+    fn detached_head_is_skipped() {
+        let w = World::new();
+        let (dir, _) = w.clone("a");
+        w.items(&[("a", &dir, &w.say("a"), false)]);
+        git(&dir, &["checkout", "-q", "--detach"]);
+        assert_eq!(w.run(&TestRunner::default()), 0);
+        assert_eq!(w.log(), "");
+    }
+
+    #[test]
+    fn each_clone_is_fetched_once() {
+        let w = World::new();
+        let (dir, _) = w.clone("a");
+        std::fs::create_dir(dir.join("sub")).unwrap();
+        commit(&dir, "sub/x", "x");
+        w.items(&[
+            ("a", &dir, "true", false),
+            ("b", &dir.join("sub"), "true", false),
+            ("wrx", &dir, "true", false),
+        ]);
+        let r = TestRunner::default();
+        assert_eq!(w.run(&r), 0);
+        let calls = r.calls.borrow();
+        assert_eq!(calls.iter().filter(|c| c.contains(" fetch ")).count(), 1);
+    }
+
+    #[test]
+    fn rollback_works_after_local_commits() {
+        let w = World::new();
+        let (dir, _) = w.clone("shell");
+        w.items(&[("shell", &dir, "true", true)]);
+        w.run(&TestRunner::default());
+        let old = head(&dir);
+        commit(&dir, "mine", "local");
+        w.run(&TestRunner::default());
+        assert_eq!(rollback(&TestRunner::default(), 1000, &w.paths).unwrap(), 0);
+        assert_eq!(head(&dir), old);
+    }
+
+    #[test]
+    fn rollback_point_and_restart_are_saved_before_any_build() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        std::fs::create_dir(seed.join("sub")).unwrap();
+        w.push(&seed, "sub/x", "x");
+        let sub = dir.join("sub");
+        let state = w.paths.state_dir.display().to_string();
+        // "slow" runs before the shell item, so a run killed in it never reaches the shell.
+        let check = format!("test -e '{state}/rollback.json' && test -e '{state}/restart-pending'");
+        w.items(&[("shell", &dir, "true", true)]);
+        w.run(&TestRunner::default());
+        w.items(&[("slow", &sub, &check, false), ("shell", &dir, "true", true)]);
+        w.push(&seed, "sub/x", "y");
+        assert_eq!(w.run(&TestRunner::default()), 0);
+    }
+
+    #[test]
+    fn half_failed_install_is_rebuilt_on_rollback() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        let cmd = format!(
+            "cat file >> '{}' && ! grep -q two file",
+            w.at("log").display()
+        );
+        w.items(&[("shell", &dir, &cmd, true)]);
+        assert_eq!(w.run(&TestRunner::default()), 0);
+        w.push(&seed, "file", "two");
+        assert_eq!(w.run(&TestRunner::default()), 1);
+        assert_eq!(rollback(&TestRunner::default(), 1000, &w.paths).unwrap(), 0);
+        assert_eq!(w.log(), "onetwoone");
+    }
+
+    #[test]
+    fn locked_screen_is_not_restarted_until_a_later_run() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        w.items(&[("shell", &dir, "true", true)]);
+        w.push(&seed, "file", "two");
+        let r = TestRunner {
+            locked: true,
+            ..Default::default()
+        };
+        assert_eq!(w.run(&r), 0);
+        assert!(!restarted(&r));
+        assert!(!r.calls.borrow().iter().any(|c| c.ends_with("kill")));
+        let r = TestRunner::default();
+        assert_eq!(w.run(&r), 0);
+        assert!(restarted(&r));
+        let r = TestRunner::default();
+        w.run(&r);
+        assert!(!restarted(&r));
+    }
+
+    #[test]
+    fn shell_that_does_not_come_back_is_a_failure() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        w.items(&[("shell", &dir, "true", true)]);
+        w.push(&seed, "file", "two");
+        let r = TestRunner {
+            no_start: true,
+            ..Default::default()
+        };
+        assert_eq!(w.run(&r), 1);
+    }
+
+    #[test]
+    fn save_error_does_not_stop_the_rest() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        let (other, _) = w.clone("other");
+        w.items(&[
+            ("shell", &dir, "true", true),
+            ("other", &other, &w.say("other"), false),
+        ]);
+        w.push(&seed, "file", "two");
+        std::fs::create_dir_all(w.paths.state_dir.join("rollback.json")).unwrap();
+        assert_eq!(w.run(&TestRunner::default()), 1);
+        assert_eq!(w.log(), "other\n");
     }
 
     #[test]
@@ -712,12 +982,7 @@ mod tests {
         assert_eq!(rollback(&r, 1000, &w.paths).unwrap(), 0);
         assert_eq!(head(&dir), old);
         assert_eq!(w.log(), "onetwoone");
-        assert!(
-            r.calls
-                .borrow()
-                .iter()
-                .any(|c| c == "qs -c wernixshell -n -d")
-        );
+        assert!(r.calls.borrow().iter().any(|c| c == START));
     }
 
     #[test]
@@ -782,6 +1047,8 @@ mod tests {
             .map(|i| i.name)
             .collect();
         assert_eq!(names, ["wernixshell", "monitor"]);
+        let monitor = &load_items(&w.paths).unwrap()[1].install;
+        assert!(monitor.contains("$HOME/.local/blood:"), "{monitor}");
         assert!(w.paths.config_dir.join("items.json").is_file());
     }
 
