@@ -42,7 +42,8 @@ new to Wernix OS should feel at home, while current users lose nothing.
 - Right: tray, a network/volume/battery button, clock with date.
 
 **Start menu** (above the middle of the taskbar; tap Super or click Start)
-- Search box, pinned apps, "All apps", your picture and name, power button.
+- Search box, pinned apps, "All apps", links to Today and the Dashboard, your picture and name, power button.
+- The taskbar Search button opens Quick. Today and the Dashboard also keep their keybinds.
 
 **Quick settings** (above the status button): the current switches and sliders.
 
