@@ -593,25 +593,24 @@ priv fn past(s: monitor.State, value: |monitor.Sample| -> u64) -> Vec<f64> {
     buckets(s.past, delta(s.now, s.range), s.now, POINTS, value)
 }
 
-priv fn top_list(mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, title: str, list: Vec<monitor.Top>, w: f32) {
+/// Apps by name with the one figure the list is ordered by.
+priv fn top_list(mut v: ui.View<monitor.Msg>, key: str, c: monitor.Palette, title: str, list: Vec<monitor.Top>, by_mem: bool, w: f32) {
     let head = ink(mut v, c.dim, 12.0, FACE_HEADING)
     let head_r = right(mut v, c.dim, 12.0, FACE_HEADING)
     let cell = ink(mut v, c.text, 13.0, FACE_TEXT)
     let number = right(mut v, c.text, 12.0, ui.FACE_TABULAR_MONO)
-    let name_w = w - 56.0 - 60.0 - 84.0 - 24.0
+    let shown = apps(list, by_mem)
+    let name_w = w - 76.0 - 8.0
     v.col(key, ui.Box { w: .Fixed(w), gap: 3.0 }) { mut v =>
         v.row("head", ui.Box { gap: 8.0 }) { mut v =>
-            v.text_box("pid", "PID", .Fixed(56.0), .Hug, head)
             v.text_box("name", title, .Fixed(name_w), .Hug, head)
-            v.text_box("cpu", "CPU %", .Fixed(60.0), .Hug, head_r)
-            v.text_box("mem", "Memory", .Fixed(84.0), .Hug, head_r)
+            v.text_box("value", if by_mem { "Memory" } else { "CPU %" }, .Fixed(76.0), .Hug, head_r)
         }
-        for i in 0..std.num.min(list.len(), 5) {
+        for i in 0..shown.len() {
             v.row_ix(i, ui.Box { gap: 8.0 }) { mut v =>
-                v.text_box("pid", "${list[i].pid}", .Fixed(56.0), .Fixed(LINE), cell)
-                v.text_box("name", list[i].name, .Fixed(name_w), .Fixed(LINE), cell)
-                v.text_box("cpu", "${list[i].cpu / 10}.${list[i].cpu % 10}", .Fixed(60.0), .Fixed(LINE), number)
-                v.text_box("mem", human_kb(list[i].rss), .Fixed(84.0), .Fixed(LINE), number)
+                v.text_box("name", shown[i].name, .Fixed(name_w), .Fixed(LINE), cell)
+                let value = if by_mem { human_kb(shown[i].rss) } else { "${shown[i].cpu / 10}.${shown[i].cpu % 10}" }
+                v.text_box("value", value, .Fixed(76.0), .Fixed(LINE), number)
             }
         }
     }
@@ -639,10 +638,12 @@ priv fn history(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
                 v.on_click(.Reload)
                 v.text("label", "Reload", title)
             }
-            let said = if s.records.is_empty() {
+            let said = if !s.pending.is_empty() {
+                "Loading, ${s.pending.len()} more days"
+            } else if s.past.is_empty() {
                 "Nothing recorded. Run: wernix-monitor --record"
             } else {
-                "${s.records.len()} samples. Click a graph to hold."
+                "${s.past.len()} samples. Click a graph to hold."
             }
             // Fixed so that a long sentence cannot squeeze the buttons.
             v.text_box("said", said, .Fixed(std.num.max(w - 280.0 - 92.0 - 32.0, 60.0)), .Fixed(LINE), dim)
@@ -666,25 +667,18 @@ priv fn history(s: monitor.State, mut v: ui.View<monitor.Msg>, w: f32, h: f32) {
         }
         v.row("detail", ui.Box { gap: GAP }) { mut v =>
             v.col("then", ui.Box { w: .Fixed(half), h: .Fixed(bottom), gap: 8.0 }) { mut v =>
-                // With nothing pointed at, the newest moment.
-                let found: Option<u64> = if s.look != 0 {
-                    record_at(s.records, s.look)
-                } else if s.records.is_empty() {
-                    .None
-                } else {
-                    .Some(s.records.len() - 1)
-                }
-                if found is .Some(i) {
-                    let held = if s.pinned { "Held. Escape releases." } else { "" }
-                    let heat = if s.records[i].s.temp == 0 { "" } else { ", ${degrees(s.records[i].s.temp)} °C" }
-                    v.text("at", "${clock(s.records[i].s.t, s.zone, true)}  CPU ${percent_text(s.records[i].s.cpu)}  mem ${human_kb(s.records[i].s.mem)}$heat", title)
-                    v.text("held", held, dim)
-                    v.scroll("lists", ui.Box { h: .Fill, gap: 8.0 }) { mut v =>
-                        top_list(mut v, "bycpu", c, "Most processor", s.records[i].by_cpu, half)
-                        top_list(mut v, "bymem", c, "Most memory", s.records[i].by_mem, half)
+                if s.detail is .Some(d) {
+                    let heat = if d.s.temp == 0 { "" } else { ", ${degrees(d.s.temp)} °C" }
+                    v.text("at", "${clock(d.s.t, s.zone, true)}:${clock(d.s.t, s.zone, false)[6..8]}  CPU ${percent_text(d.s.cpu)}  mem ${human_kb(d.s.mem)}$heat", title)
+                    v.text("held", if s.pinned { "Held. Escape releases." } else { "" }, dim)
+                    v.scroll("lists", ui.Box { h: .Fill }) { mut v =>
+                        v.row("both", ui.Box { w: .Fixed(half), gap: GAP }) { mut v =>
+                            top_list(mut v, "bycpu", c, "Busiest apps", d.by_cpu, false, (half - GAP) * 0.5)
+                            top_list(mut v, "bymem", c, "Biggest apps", d.by_mem, true, (half - GAP) * 0.5)
+                        }
                     }
                 } else {
-                    v.text("at", "What was running", title)
+                    v.text("at", if s.look == 0 { "What was running" } else { clock(s.look, s.zone, true) }, title)
                     v.text("hint", "Nothing was recorded at that moment.", dim)
                 }
             }

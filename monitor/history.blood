@@ -53,13 +53,76 @@ pub struct Event {
     pub user: str
 }
 
-/// Records from `since` on. A line that does not decode (a crash mid-write) is skipped.
-pub fn parse_records(text: str, since: u64, mut into: Vec<monitor.Record>) {
-    for line in text.lines() {
-        if line.is_empty() { continue }
-        let .Some(r) = (try std.json.decode<monitor.Record>(line)).ok() else { continue }
-        if r.s.t >= since { into.push(move r) }
+/// The parts of a record a long range needs; the process lists stay on disk until asked for.
+@derive(std.Json)
+struct Turnover { pub started: Vec<monitor.Seen> = [], pub ended: Vec<monitor.Seen> = [] }
+
+/// The reading and the starts and exits of one line, without decoding its process lists.
+priv fn light(line: str) -> Option<monitor.Record> {
+    if !line.starts_with("{\"s\":") || !line.ends_with("]}") { return .None }
+    let .Some(end) = (try line.find(",\"by_cpu\":")).ok() else { return .None }
+    let .Some(s) = (try std.json.decode<monitor.Sample>(line[5..end])).ok() else { return .None }
+    let rec = monitor.Record { s: move s }
+    if !line.ends_with(",\"started\":[],\"ended\":[]}") {
+        let .Some(at) = (try line.find_from(",\"started\":", end)).ok() else { return .None }
+        let .Some(turn) = (try std.json.decode<monitor.Turnover>("{${line[(at + 1)..line.len()]}")).ok() else { return .None }
+        rec.started = turn.started.clone()
+        rec.ended = turn.ended.clone()
     }
+    .Some(move rec)
+}
+
+/// The time at the head of a line, read without decoding it.
+priv fn stamp(line: str) -> Option<u64> {
+    if !line.starts_with("{\"s\":{\"t\":") { return .None }
+    let .Some(end) = (try line.find_from(",", 10)).ok() else { return .None }
+    (try std.num.parse_u64(line[10..end])).ok()
+}
+
+/// Appends the readings from `since` on to `past`, and the records that saw a start or exit to `turns`.
+pub fn parse_past(text: str, since: u64, mut past: Vec<monitor.Sample>, mut turns: Vec<monitor.Record>) {
+    for line in text.lines() {
+        if stamp(line) is .Some(t) {
+            if t < since { continue }
+        }
+        let rec = light(line)
+        // Anything not laid out as the recorder writes it is decoded whole.
+        if rec.is_none() { rec = (try std.json.decode<monitor.Record>(line)).ok() }
+        let .Some(r) = move rec else { continue }
+        if r.s.t < since { continue }
+        past.push(r.s.clone())
+        if !r.started.is_empty() || !r.ended.is_empty() { turns.push(move r) }
+    }
+}
+
+/// The whole record taken at `t`, from its day file.
+pub fn record_for(dir: str, t: u64) -> Option<monitor.Record> needs { std.sys.Fs } {
+    let text = std.text.from_utf8_lossy(std.sys.Fs.read("$dir/${day_name(t)}") ?? [])
+    let from = (try text.find("{\"s\":{\"t\":$t,")).ok() ?? 0
+    for line in text[from..text.len()].lines() {
+        let .Some(r) = (try std.json.decode<monitor.Record>(line)).ok() else { continue }
+        if r.s.t == t { return .Some(move r) }
+    }
+    .None
+}
+
+/// Top processes added up by name, busiest (or biggest) first.
+pub fn apps(list: Vec<monitor.Top>, by_mem: bool) -> Vec<monitor.Top> {
+    // shortcut: only the recorded top processes are added up; record per-app totals if that understates apps.
+    let out: Vec<monitor.Top> = []
+    for p in list {
+        let found = false
+        for i in 0..out.len() {
+            if out[i].name == p.name {
+                out[i].cpu += p.cpu
+                out[i].rss += p.rss
+                found = true
+            }
+        }
+        if !found { out.push(monitor.Top { pid: p.pid, name: p.name.clone(), user: p.user.clone(), cpu: p.cpu, rss: p.rss }) }
+    }
+    out.sort_by { a, b => if by_mem { b.rss.cmp(a.rss) } else { b.cpu.cmp(a.cpu) } }
+    out
 }
 
 pub fn day_name(t: u64) -> str {
@@ -115,12 +178,12 @@ pub fn net_tx(s: monitor.Sample) -> u64 {
     out
 }
 
-/// The record nearest to `t` within two intervals, so a gap reads as a gap.
-pub fn record_at(records: Vec<monitor.Record>, t: u64) -> Option<u64> {
+/// The reading nearest to `t` within two intervals, so a gap reads as a gap.
+pub fn sample_at(past: Vec<monitor.Sample>, t: u64) -> Option<u64> {
     let best: Option<u64> = .None
     let gap: u64 = INTERVAL_S * 2 + 1
-    for i in 0..records.len() {
-        let d = if records[i].s.t > t { records[i].s.t - t } else { t - records[i].s.t }
+    for i in 0..past.len() {
+        let d = if past[i].t > t { past[i].t - t } else { t - past[i].t }
         if d < gap {
             gap = d
             best = .Some(i)
@@ -203,15 +266,12 @@ priv fn names_in(dir: str) -> Vec<str> needs { std.sys.Fs } {
     out
 }
 
-/// Every record from the last `range` seconds.
-pub fn load_records(dir: str, now: u64, range: u64) -> Vec<monitor.Record> needs { std.sys.Fs } {
-    let since = delta(now, std.num.min(range, KEEP_DAYS * DAY_S))
-    let first = day_name(since)
-    let out: Vec<monitor.Record> = []
+/// The day files holding anything from the last `range` seconds, oldest first.
+pub fn day_files(dir: str, now: u64, range: u64) -> Vec<str> needs { std.sys.Fs } {
+    let first = day_name(delta(now, std.num.min(range, KEEP_DAYS * DAY_S)))
+    let out: Vec<str> = []
     for name in names_in(dir) {
-        if name.cmp(first) == .Less { continue }
-        let text = std.text.from_utf8_lossy(std.sys.Fs.read("$dir/$name") ?? [])
-        parse_records(text, since, mut out)
+        if name.cmp(first) != .Less { out.push(name.clone()) }
     }
     out
 }

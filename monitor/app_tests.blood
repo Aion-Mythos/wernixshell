@@ -111,3 +111,35 @@ test "digits typed into the filter stay there; a click on a history graph holds 
         assert t.pinned && t.look > 6400 && t.look < 10000
     }
 }
+
+priv fn walk_history(path: str) needs { std.sys.Fs, std.sys.Process, std.sys.Clock } fails { std.sys.IoError } {
+    let now: u64 = 1700000000
+    for days in [2u64, 1, 0] {
+        let t = now - days * 86400 - 5
+        let rec = monitor.Record { s: monitor.Sample { t, cpu: days } }
+        rec.by_cpu.push(monitor.Top { pid: 1, name: "app$days", user: "me", cpu: 10, rss: 20 })
+        std.sys.write_text("$path/${day_name(t)}", "${std.json.encode(rec)}\n")?
+    }
+    let s = monitor.State { colours: palette(monitor.Base {}), page: monitor.Page.History, now, dir: path.clone() }
+    update(mut s, .Range(604800))
+    assert s.past.len() == 1 && s.pending.len() == 2
+    update(mut s, .LoadStep)
+    update(mut s, .LoadStep)
+    assert s.past.len() == 3 && s.pending.is_empty()
+    let shown = if s.detail is .Some(d) { d.by_cpu[0].name.clone() } else { "" }
+    assert shown == "app0"
+    update(mut s, .Pin(now - 86400))
+    let held = if s.detail is .Some(d) { d.by_cpu[0].name.clone() } else { "" }
+    assert held == "app1" && s.pinned
+    update(mut s, .Cancel)
+    update(mut s, .Look(now - 3600))
+    assert s.detail.is_none()
+}
+
+test "seven days load a day at a time, and a moment shows what ran then" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("wernix-history")?
+        walk_history(dir.path().clone()) catch { std.sys.IoError { .. } => assert false }
+        dir.close()?
+    }
+}

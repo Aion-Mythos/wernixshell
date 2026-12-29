@@ -33,8 +33,11 @@ from `/proc` and `/sys`. A figure the machine does not give is left out.
    SIGKILL. Each needs a second press on **Sure?** within 4 seconds. Escape cancels. The start time is
    checked first, so a recycled PID is never signalled.
 6. **History**: 1 hour, 24 hours or 7 days of what the recorder saved. Breaks in a line were not recorded.
-   Point at a graph to see what was running then, click to hold it. Search the start and exit events.
-   A full week takes about 3 s to load (the window waits); only the 1 hour view refreshes by itself.
+   Point at a graph, or click to hold, to mark that moment on every graph and list the apps that were
+   busiest and biggest then, with the date and time. Names only, never command lines. An app is the
+   recorded processes (top 8 by CPU and by memory) added up by name, so one with many small processes
+   reads low. Search the start and exit events. Longer ranges fill in a day at a time, newest first, and
+   the window keeps responding; only the 1 hour view refreshes by itself.
 
 The window uses about 3% of one core and 100 MB of memory.
 
