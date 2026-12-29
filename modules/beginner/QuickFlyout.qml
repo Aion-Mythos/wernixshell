@@ -8,6 +8,7 @@ import qs.modules.popouts
 import qs.services
 
 Flyout {
+    name: "quicksettings"
     open: Notifs.panelOpen
     cardWidth: 440; cardHeight: 660
     onCloseRequested: Notifs.panelOpen = false

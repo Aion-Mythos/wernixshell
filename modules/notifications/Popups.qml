@@ -43,7 +43,7 @@ Variants {
                 Row {
                     anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                     TextButton { quiet: true; text: "Hide all"; onClicked: Notifs.popups = [] }
-                    TextButton { quiet: true; text: "Show all"; onClicked: Notifs.panelOpen = true }
+                    TextButton { quiet: true; text: "Show all"; onClicked: Notifs.openList() }
                 }
             }
             Repeater {

@@ -35,7 +35,7 @@ Item {
     readonly property color dim: popup && urgent || current ? ink : Theme.textDim
 
     // Acting on it can close the notification and delete this card, so take the record first.
-    function run(action) { const r = rec, wasPopup = popup; action.invoke(); Notifs.hidePopup(r); if (!wasPopup) Notifs.panelOpen = false; }
+    function run(action) { const r = rec, wasPopup = popup; action.invoke(); Notifs.hidePopup(r); if (!wasPopup) Notifs.closeList(); }
     function press() { if (mainAction) run(mainAction); else if (bodyText.truncated || expanded) expanded = !expanded; }
     function close() { if (popup) Notifs.hidePopup(rec); else Notifs.dismiss(rec); }
 

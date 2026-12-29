@@ -6,6 +6,7 @@ import qs.modules.notifications
 import qs.services
 
 Flyout {
+    name: "notifications"
     open: BeginnerState.notificationsOpen
     cardWidth: 420; cardHeight: 600
     onCloseRequested: BeginnerState.notificationsOpen = false

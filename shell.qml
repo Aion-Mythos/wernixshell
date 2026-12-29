@@ -89,6 +89,11 @@ ShellRoot {
     // Changing the layout closes what is open. The Settings window stays.
     Connections {
         target: Theme
-        function onBeginnerChanged() { LauncherState.open = false; Notifs.panelOpen = false; PopoutState.close(); BeginnerState.closeAll(); }
+        function onBeginnerChanged() {
+            for (const panel of [LauncherState, QuickState, ClipboardState, SessionState, KeybindsState, DashboardState, TodayState, OverviewState, Capture]) panel.open = false;
+            Notifs.panelOpen = false;
+            PopoutState.close();
+            BeginnerState.closeAll();
+        }
     }
 }

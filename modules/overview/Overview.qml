@@ -18,7 +18,7 @@ Scope {
 
     // One popup at a time, as in the capture menu.
     readonly property bool otherOpen: LauncherState.open || QuickState.open || ClipboardState.open || SessionState.open || KeybindsState.open
-                                      || DashboardState.open || TodayState.open || Capture.open || Notifs.panelOpen || PopoutState.current !== ""
+                                      || DashboardState.open || TodayState.open || Capture.open || Notifs.panelOpen || BeginnerState.notificationsOpen || PopoutState.current !== ""
     onOtherOpenChanged: if (otherOpen) OverviewState.open = false
 
     // Where the windows are is asked for when the overview opens and after every change while it is open.
@@ -45,6 +45,7 @@ Scope {
             if (!OverviewState.open) return;
             for (const other of [LauncherState, QuickState, ClipboardState, SessionState, KeybindsState, DashboardState, TodayState, Capture]) other.open = false;
             Notifs.panelOpen = false;
+            BeginnerState.closeAll();
             PopoutState.close();
             overview.refresh();
         }

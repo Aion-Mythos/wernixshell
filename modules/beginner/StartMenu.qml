@@ -12,6 +12,7 @@ import qs.services
 import "../../utils/Layout.js" as Layout
 
 Flyout {
+    name: "start"
     open: LauncherState.open
     cardWidth: 560; cardHeight: 640; atRight: false
     onCloseRequested: LauncherState.open = false

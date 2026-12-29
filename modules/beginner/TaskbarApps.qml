@@ -14,6 +14,9 @@ ListView {
 
     // From the count, as in the dock: a list 0 px wide makes no delegates, so its contentWidth would stay 0.
     width: Math.max(0, Math.min(items.length * 44 - 4, room)); height: 40
+    // As in the dock: what is pinned by default is written down on first use, so the icons stop moving.
+    function keep() { if (Settings.beginner.pins === null && pins.length && !Settings.broken) Settings.set("beginner", "pins", pins); }
+    HoverHandler { onHoveredChanged: if (hovered) list.keep() }
     orientation: ListView.Horizontal; spacing: 4
     clip: true; boundsBehavior: Flickable.StopAtBounds
     model: ScriptModel { values: list.items.map(i => i.id) }

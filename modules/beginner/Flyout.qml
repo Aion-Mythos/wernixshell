@@ -9,6 +9,7 @@ import qs.services
 
 Scope {
     id: flyout
+    required property string name                // said to Drawer on opening, so the other panels close
     property bool open: false
     property int cardWidth: 420
     property int cardHeight: 600
@@ -33,7 +34,7 @@ Scope {
             WlrLayershell.keyboardFocus: flyout.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             MouseArea { anchors.fill: parent; enabled: flyout.open; onClicked: flyout.closeRequested() }
-            Shortcut { sequence: "Escape"; enabled: flyout.open; onActivated: flyout.closeRequested() }
+            Shortcut { sequence: "Escape"; enabled: flyout.open && !(Notifs.replyCard && !Notifs.replyCard.popup); onActivated: flyout.closeRequested() }
 
             Item {
                 id: card
@@ -56,5 +57,13 @@ Scope {
             }
         }
     }
-    onOpenChanged: if (open) opened()
+    onOpenChanged: {
+        if (!open) { Drawer.closing(name); return; }
+        PopoutState.close();
+        Drawer.opening(name);
+        opened();
+    }
+    Connections { target: Drawer; function onOpening(name) { if (name !== flyout.name && flyout.open) flyout.closeRequested(); } }
+    // A popout asked for from the taskbar. One that shows by itself (a drive was plugged in) leaves the flyout alone.
+    Connections { target: PopoutState; function onCurrentChanged() { if (PopoutState.current !== "" && !PopoutState.hoverOpened && flyout.open) flyout.closeRequested(); } }
 }

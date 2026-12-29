@@ -25,10 +25,13 @@ Singleton {
     property var openedApps: []
     readonly property var grouped: Groups.group(history, openedApps)
     function toggleApp(name) { openedApps = openedApps.includes(name) ? openedApps.filter(a => a !== name) : [...openedApps, name]; }
-    onPanelOpenChanged: {
-        openedApps = []; replyCard = null;
-        if (panelOpen) { popups = []; PopoutState.close(); }        // the panel lists them all
-    }
+    // Where every notification is listed: the control panel, or in Beginner Friendly the flyout over the clock
+    // (there panelOpen is quick settings, which lists none).
+    readonly property bool listOpen: Theme.beginner ? BeginnerState.notificationsOpen : panelOpen
+    function openList() { if (Theme.beginner) BeginnerState.notificationsOpen = true; else panelOpen = true; }
+    function closeList() { if (Theme.beginner) BeginnerState.notificationsOpen = false; else panelOpen = false; }
+    onListOpenChanged: { openedApps = []; replyCard = null; if (listOpen) popups = []; }      // it lists them all
+    onPanelOpenChanged: if (panelOpen) PopoutState.close()
     function dismissApp(name) {
         const own = history.filter(r => r.appName === name);
         history = history.filter(r => r.appName !== name);
@@ -89,7 +92,7 @@ Singleton {
             if (!old && !root.dnd && !n.hints["suppress-sound"]) Sounds.play(n.urgency === NotificationUrgency.Critical ? "urgent" : "message");
             // A critical battery warning can end in a suspend, so Do Not Disturb does not hide it.
             const quiet = root.dnd && !(n.desktopEntry === "pbd-agent" && n.urgency === NotificationUrgency.Critical);
-            if (!quiet && !root.panelOpen) root.popups = [rec, ...root.popups];
+            if (!quiet && !root.listOpen) root.popups = [rec, ...root.popups];
             root.persist();
         }
     }

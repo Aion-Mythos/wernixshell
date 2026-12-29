@@ -33,7 +33,9 @@ PanelWindow {
                     id: end
                     anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
                     spacing: 8
+                    RecordButton { anchors.verticalCenter: parent.verticalCenter }      // shown while recording
                     Tray { anchors.verticalCenter: parent.verticalCenter }
+                    DriveButton { anchors.verticalCenter: parent.verticalCenter }       // shown while a USB drive is in
                     StatusButton { anchors.verticalCenter: parent.verticalCenter }
                     BatteryIndicator { anchors.verticalCenter: parent.verticalCenter }
                     Clock { anchors.verticalCenter: parent.verticalCenter; action: () => BeginnerState.notificationsOpen = !BeginnerState.notificationsOpen }
