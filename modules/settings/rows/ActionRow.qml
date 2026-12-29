@@ -12,6 +12,7 @@ ConnectedRect {
     property string buttonText
     property bool accent: false
     property bool destructive: false
+    property bool hold: false
     signal activated()
 
     width: parent?.width ?? 400
@@ -22,6 +23,7 @@ ConnectedRect {
         id: button
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         text: row.buttonText
+        hold: row.hold
         kind: row.accent ? "primary" : row.destructive ? "destructive" : "normal"
         onClicked: row.activated()
     }

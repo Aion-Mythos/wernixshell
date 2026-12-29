@@ -3,6 +3,7 @@
 //
 // Keys: Up/Down move through the results, Enter runs the default action, Tab / Shift+Tab move through the small action
 // buttons of the selected row (Enter then runs the focused one), Esc steps back and then closes.
+// A session action has to be held, with Enter or the pointer.
 // Prefixes narrow it to one source: > command, ? web, : emoji. The calculator needs no prefix.
 import QtQuick
 import qs.components
@@ -25,6 +26,8 @@ Item {
     property int actionFocus: -1               // Tab focus on the selected row's action buttons
     property string armedKey: ""               // a risky command that has had its first Enter
     readonly property var item: items[current] ?? null
+    property string keyHeld: ""                // the session action Enter is held on
+    onShownChanged: keyHeld = ""
     readonly property bool expanded: shown && (query.trim() !== "" || QuickState.openWith !== null)
     readonly property string modeName: found.mode === "commands" ? "Command" : found.mode === "web" ? "Web" : found.mode === "emoji" ? "Emoji" : found.mode === "openwith" ? "Open with" : ""
     readonly property bool hasFiles: items.some(i => i.source === "files" && !i.hint)
@@ -57,7 +60,9 @@ Item {
         hint: tongue.expanded ? tongue.timing : ""
         placeholder: QuickState.openWith ? "Open " + QuickState.openWith.title + " with…" : "Search"
         onKeyPressed: e => tongue.handleKey(e)
-        onTextChanged: { tongue.currentKey = ""; tongue.armedKey = ""; tongue.actionFocus = -1; QuickSearch.prepare(text); }
+        onKeyReleased: e => { if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && !e.isAutoRepeat) tongue.keyHeld = ""; }
+        onTypingChanged: tongue.keyHeld = ""
+        onTextChanged: { tongue.keyHeld = ""; tongue.currentKey = ""; tongue.armedKey = ""; tongue.actionFocus = -1; QuickSearch.prepare(text); }
     }
 
     // The results fade in as the tongue grows and out as it shrinks.
@@ -77,6 +82,8 @@ Item {
             current: tongue.current
             actionFocus: tongue.actionFocus
             armedKey: tongue.armedKey
+            keyHeld: tongue.shown ? tongue.keyHeld : ""
+            onConfirmed: i => { if (QuickSearch.perform(tongue.items[i], "run")) QuickState.open = false; }
             onHovered: (i, sx, sy) => tongue.hoverAt(i, sx, sy)
             onActivated: i => { tongue.select(i); tongue.run(""); }
             onActionTriggered: (i, id) => { tongue.select(i); tongue.run(id); }
@@ -111,7 +118,7 @@ Item {
         current = Math.max(0, at);
         if (at < 0 && !list.moving) list.toTop();
     }
-    onCurrentChanged: if (current >= 0 && current < items.length) list.scrollTo(current)
+    onCurrentChanged: { keyHeld = ""; if (current >= 0 && current < items.length) list.scrollTo(current); }
 
     property string savedQuery: ""
     function reset() {
@@ -135,7 +142,7 @@ Item {
 
     function run(actionId) {
         const it = item;
-        if (!it) return;
+        if (!it || it.action) return;                          // session actions only run when held (QuickRow)
         const id = actionId || it.primary;
         if (it.risky && id === "run" && armedKey !== it.key) { armedKey = it.key; return; }
         if (QuickSearch.perform(it, id)) QuickState.open = false;
@@ -157,6 +164,7 @@ Item {
         else if (e.key === Qt.Key_PageUp) select(current - 6);
         else if (e.key === Qt.Key_Tab) cycleAction(1);
         else if (e.key === Qt.Key_Backtab) cycleAction(-1);
+        else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && item?.action) { if (!e.isAutoRepeat) keyHeld = item.key; }
         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) run(actionFocus >= 0 ? item?.actions?.[actionFocus]?.id ?? "" : "");
         else if (e.key === Qt.Key_Escape) {
             if (actionFocus >= 0) actionFocus = -1;

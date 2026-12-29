@@ -1,5 +1,5 @@
 // A small button: an icon, a text, or both. `quiet` leaves out the background until you point at it. Tab focuses it, Enter
-// and Space press it. Give `tip` when there is only an icon: it is what a screen reader says.
+// and Space press it. With `hold` they, and the pointer, have to be held. Give `tip` when there is only an icon: it is what a screen reader says.
 import QtQuick
 import qs.components
 import qs.services
@@ -11,6 +11,7 @@ Rectangle {
     property string tip: text
     property bool quiet: false
     property color ink: Theme.text           // the background is a tint of it, so it works on any block
+    property bool hold: false
     signal clicked()
 
     implicitWidth: text === "" ? implicitHeight : row.implicitWidth + 24
@@ -21,10 +22,20 @@ Rectangle {
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
     Accessible.name: tip
-    Keys.onReturnPressed: button.clicked()
-    Keys.onEnterPressed: button.clicked()
-    Keys.onSpacePressed: button.clicked()
+    Keys.onReturnPressed: e => { if (hold) e.accepted = false; else button.clicked(); }
+    Keys.onEnterPressed: e => { if (hold) e.accepted = false; else button.clicked(); }
+    Keys.onSpacePressed: e => { if (hold) e.accepted = false; else button.clicked(); }
+    Keys.onPressed: e => { if (hold && holding.key(e, true)) e.accepted = true; }
+    Keys.onReleased: e => { if (hold && holding.key(e, false)) e.accepted = true; }
+    onActiveFocusChanged: if (!activeFocus) holding.keyDown = false
+    Accessible.onPressAction: button.clicked()
 
+    HoldFill {
+        id: holding
+        fill: Qt.alpha(Theme.error, 0.45); held: button.hold && press.pressed && press.containsMouse
+        topLeft: button.radius; topRight: button.radius; bottomRight: button.radius; bottomLeft: button.radius
+        onDone: button.clicked()
+    }
     Row {
         id: row
         anchors.centerIn: parent
@@ -33,5 +44,5 @@ Rectangle {
         Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; width: Math.min(implicitWidth, 220); elide: Text.ElideRight
                 text: button.text; textFormat: Text.PlainText; font.weight: Font.Medium; color: button.ink }
     }
-    MouseArea { id: press; anchors.fill: parent; hoverEnabled: true; onClicked: button.clicked() }
+    MouseArea { id: press; anchors.fill: parent; hoverEnabled: true; onClicked: if (!button.hold) button.clicked() }
 }

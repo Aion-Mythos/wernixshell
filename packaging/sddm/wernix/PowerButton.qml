@@ -1,4 +1,5 @@
 // A square tile with a drawn power or restart symbol (no icon font needed). Dimmed when the action is not allowed.
+// It has to be held (pointer, Enter or Space) for 700 ms and fills meanwhile, like the shell's HoldFill.qml.
 import QtQuick
 import QtQuick.Shapes
 
@@ -9,6 +10,28 @@ Rectangle {
     property color ink: "#E6EAED"
     property color accent: "#9EB9CB"
     signal clicked()
+    property bool keyDown: false
+    readonly property bool down: allowed && (keyDown || (hit.pressed && hit.containsMouse))
+    property real progress: 0
+    onDownChanged: if (down) run.restart(); else { run.stop(); progress = 0; }
+    NumberAnimation { id: run; target: btn; property: "progress"; from: 0; to: 1; duration: 700; onFinished: btn.clicked() }
+    function key(e, pressed) {
+        if (e.key !== Qt.Key_Return && e.key !== Qt.Key_Enter && e.key !== Qt.Key_Space) return;
+        if (!e.isAutoRepeat) keyDown = pressed;
+        e.accepted = true;
+    }
+    activeFocusOnTab: allowed
+    onActiveFocusChanged: if (!activeFocus) keyDown = false
+    Keys.onPressed: e => btn.key(e, true)
+    Keys.onReleased: e => btn.key(e, false)
+    border { width: activeFocus ? 2 : 0; color: accent }
+    Accessible.role: Accessible.Button
+    Accessible.name: isPower ? "Shut down" : "Restart"
+    Accessible.onPressAction: if (allowed) btn.clicked()
+    Item {      // the fill rises from the bottom
+        anchors.bottom: parent.bottom; width: parent.width; height: parent.height * btn.progress; clip: true
+        Rectangle { anchors.bottom: parent.bottom; width: btn.width; height: btn.height; radius: btn.radius; color: Qt.rgba(btn.accent.r, btn.accent.g, btn.accent.b, 0.35) }
+    }
     radius: width * 0.28
     color: Qt.rgba(ink.r, ink.g, ink.b, hit.containsMouse && allowed ? 0.16 : 0.08)
     opacity: allowed ? 1 : 0.4
@@ -38,5 +61,5 @@ Rectangle {
             }
         }
     }
-    MouseArea { id: hit; anchors.fill: parent; hoverEnabled: true; cursorShape: btn.allowed ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: if (btn.allowed) btn.clicked() }
+    MouseArea { id: hit; anchors.fill: parent; hoverEnabled: true; cursorShape: btn.allowed ? Qt.PointingHandCursor : Qt.ArrowCursor }
 }

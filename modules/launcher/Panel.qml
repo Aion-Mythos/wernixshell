@@ -14,6 +14,9 @@ Item {
     property bool allView: false
     property string category: "All"
     property int current: 0
+    property string keyHeld: ""                  // the session action Enter is held on
+    onCurrentChanged: keyHeld = ""
+    Connections { target: LauncherState; function onOpenChanged() { panel.keyHeld = ""; } }
 
     readonly property string mode: search.text !== "" ? "results" : allView ? "all" : "home"
     readonly property var homeApps: mode === "home" ? LauncherSearch.homeApps(12) : []
@@ -25,7 +28,7 @@ Item {
 
     // Start from the top for new text or another view; when only the list changes (a window title), stay put.
     readonly property string place: mode + "|" + search.text + "|" + category
-    onPlaceChanged: { current = 0; menu.close(); settle.restart(); }
+    onPlaceChanged: { keyHeld = ""; current = 0; menu.close(); settle.restart(); }
     onItemsChanged: if (current >= items.length) current = Math.max(0, items.length - 1)
 
     // Called by the window each time the launcher opens.
@@ -37,7 +40,8 @@ Item {
     // The panel slides in under a resting pointer; that must not take the selection.
     function point(i) { if (!settle.running) current = i; }
     Timer { id: settle; interval: 350 }
-    function activate(item, fresh) { if (item) LauncherSearch.activate(item, fresh); }
+    // Session actions are not run from here: their row (or Enter) has to be held, see ResultItem.
+    function activate(item, fresh) { if (item && item.kind !== "action") LauncherSearch.activate(item, fresh); }
     function step(dx, dy) {
         const parts = mode === "home" ? [{ n: homeWindows.length, cols: 1 }, { n: homeApps.length, cols: 4 }]
                     : [{ n: items.length, cols: mode === "all" ? all.columns : 1 }];
@@ -103,7 +107,8 @@ Item {
             return;
         }
         const entry = selected?.entry;
-        if (enter) activate(selected, ctrl);
+        if (enter && selected?.kind === "action") { if (!e.isAutoRepeat) keyHeld = selected.key; }
+        else if (enter) activate(selected, ctrl);
         else if (ctrl && key === Qt.Key_A) { search.text = ""; allView = !allView; }
         else if (ctrl && mode === "all" && (key === Qt.Key_Left || key === Qt.Key_Right)) nextCategory(key === Qt.Key_Right ? 1 : -1);
         else if (key === Qt.Key_Down) step(0, 1);
@@ -132,6 +137,8 @@ Item {
         showViewSwitch: panel.mode === "all"
         onViewPicked: v => Settings.set("launcher", "view", v)
         onKeyPressed: e => panel.keys(e)
+        onKeyReleased: e => { if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter) && !e.isAutoRepeat) panel.keyHeld = ""; }
+        onTypingChanged: panel.keyHeld = ""
     }
 
     Item {
@@ -182,7 +189,9 @@ Item {
                 item: modelData
                 width: list.width
                 selected: index === panel.current
+                keyDown: LauncherState.open && panel.keyHeld === item.key
                 onActivated: panel.activate(item, false)
+                onConfirmed: LauncherSearch.activate(item, false)
                 onNewWindow: panel.activate(item, true)
                 onHovered: panel.point(index)
                 onMenuRequested: (x, y) => panel.openMenu(index, x, y)
@@ -220,7 +229,7 @@ Item {
                 const it = panel.selected;
                 if (!it) return "";
                 if (it.kind === "calc") return "Enter copies";
-                if (it.kind === "action") return "Enter runs it";
+                if (it.kind === "action") return "Hold Enter to run it";
                 if (it.kind === "window") return "Enter switches to it, Tab for actions";
                 return it.windows.length ? "Enter switches, Ctrl+Enter opens a new one, Tab for actions" : "Enter opens it, Tab for actions";
             }

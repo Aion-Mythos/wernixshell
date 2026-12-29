@@ -71,7 +71,7 @@ Singleton {
             const needle = query.slice(1).trim();
             const all = Actions.available.map(a => ({ key: a.name, name: a.name, action: a }));
             return (needle === "" ? all : Rank.rank(needle, all, Fuzzy.score)).map(r => ({
-                key: "action:" + r.name, kind: "action", name: r.name, sub: "Session action", glyph: r.action.icon, iconName: "",
+                key: "action:" + r.name, kind: "action", name: r.name, sub: "Session action · hold to run", glyph: r.action.icon, iconName: "",
                 entry: null, windows: [], action: r.action, hl: needle ? Match.ranges(needle, r.name) : []
             }));
         }

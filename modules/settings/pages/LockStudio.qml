@@ -27,7 +27,7 @@ LockBase {
         ActionRow {
             settingId: "lock.lockNow"
             visible: Settings.lock.enabled
-            label: "Lock now"; buttonText: "Lock"
+            label: "Lock now"; buttonText: "Hold to lock"; hold: true
             onActivated: Quickshell.execDetached(["qs", "-c", "wernixshell", "ipc", "call", "lock", "lock"])
         }
     }
