@@ -95,6 +95,7 @@ check() {
   node tests/qml-hygiene.test.mjs
   node tests/fonts.test.mjs
   node tests/layout.test.mjs
+  node tests/wallpapers.test.mjs
   node tests/dock.test.mjs
   node tests/packaging.test.mjs
   node tests/standalone.test.mjs

@@ -60,7 +60,7 @@ qs -c wernixshell ipc call settings toggle
 qs -c wernixshell ipc call quick toggle         # also: quick open, quick close, quick query "some text"
 qs -c wernixshell ipc call launcher toggle
 qs -c wernixshell ipc call themes setMode dark
-qs -c wernixshell ipc call wallpaper random
+qs -c wernixshell ipc call wallpaper random           # also: next, previous, togglePicker (what the bar button opens)
 qs -c wernixshell ipc call lock lock
 qs -c wernixshell ipc call nightlight toggle
 qs -c wernixshell ipc call capture toggle             # the menu

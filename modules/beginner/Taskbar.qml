@@ -1,5 +1,5 @@
-// The taskbar: Start, Search and the apps in the middle (or at the left); tray, network and volume, battery and the clock
-// at the right. It is laid out 48 px high and scaled to the chosen size, like the bar.
+// The taskbar: Start, Search and the apps in the middle (or at the left); tray, wallpaper switcher, network and volume,
+// battery and the clock at the right. It is laid out 48 px high and scaled to the chosen size, like the bar.
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
@@ -36,6 +36,7 @@ PanelWindow {
                     RecordButton { anchors.verticalCenter: parent.verticalCenter }      // shown while recording
                     Tray { anchors.verticalCenter: parent.verticalCenter }
                     DriveButton { anchors.verticalCenter: parent.verticalCenter }       // shown while a USB drive is in
+                    WallpaperButton { anchors.verticalCenter: parent.verticalCenter }
                     StatusButton { anchors.verticalCenter: parent.verticalCenter }
                     BatteryIndicator { anchors.verticalCenter: parent.verticalCenter }
                     Row {                                       // unread notifications, or Do Not Disturb

@@ -127,6 +127,7 @@ Singleton {
             appIcons: true,                                         // the icons of the open apps on the workspaces, instead of dots
             topButton: true,                                        // the button at the top middle of the screen, for the dashboard
             corners: true,                                          // the right corners of the screen open the control panel; a button appears at the bottom one
+            wallpaper: true,                                        // the wallpaper switcher, also on the taskbar of Beginner Friendly
             media: false, stats: false, title: false                // extras: what is playing, processor and memory, the window's title
         }
     })
@@ -232,6 +233,7 @@ Singleton {
     readonly property QtObject bar: QtObject {
         readonly property int height: root.get("bar", "height")
         readonly property string style: BarStyles.current(root.get("bar", "style"))      // see utils/BarStyles.js
+        readonly property bool wallpaper: root.get("bar", "wallpaper")
         readonly property bool media: root.get("bar", "media")
         readonly property bool stats: root.get("bar", "stats")
         readonly property bool title: root.get("bar", "title")

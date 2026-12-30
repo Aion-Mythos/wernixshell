@@ -30,6 +30,8 @@ jobs:
         run: node tests/utils.test.mjs
       - name: Layout
         run: node tests/layout.test.mjs
+      - name: Wallpapers
+        run: node tests/wallpapers.test.mjs
       - name: Dock
         run: node tests/dock.test.mjs
       - name: Packaging

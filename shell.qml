@@ -94,6 +94,7 @@ ShellRoot {
             Notifs.panelOpen = false;
             PopoutState.close();
             BeginnerState.closeAll();
+            Wallpapers.pickerOpen = false;
         }
     }
 }

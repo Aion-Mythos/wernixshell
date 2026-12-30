@@ -20,6 +20,11 @@ ok(L.groups(["About"]).map(x => x.name).join() === "About", "no empty tiles");
 const e = [{id:"a",sub:"pages/BarPage.qml"},{id:"b",sub:"pages/DockPage.qml"},{id:"bar.topButton"},{id:"beginner.centred"},{id:"c"}];
 ok(L.visible(e,"beginner").map(x=>x.id).join() === "beginner.centred,c", "rail settings hidden");
 ok(L.visible(e,"ricer").map(x=>x.id).join() === "a,b,bar.topButton,c", "taskbar settings hidden");
+// one setting, bar.wallpaper, has a row in each layout: the search finds the one that can be reached
+const index = [...readFileSync("services/SettingsIndex.qml", "utf8").matchAll(/\{ id: "([^"]+)",\s*page: "([^"]+)",(?: sub: "([^"]+)",)?/g)].map(m => ({ id: m[1], page: m[2], sub: m[3] }));
+const button = layout => L.visible(index, layout).filter(x => /^(bar|beginner)\.wallpaper$/.test(x.id));
+ok(button("ricer").map(x => x.sub).join() === "pages/BarPage.qml", "the wallpaper button is on the Bar page");
+ok(button("beginner").map(x => x.page + (x.sub ?? "")).join() === "WallpaperStyle", "and on Wallpaper & style with a taskbar");
 const all = ["StepWelcome","StepLayout","StepBar","StepDone"].map(file => ({ file }));
 ok(L.steps(all, "beginner").map(s => s.file).join() === "StepWelcome,StepLayout,StepDone", "no rail step on the taskbar");
 ok(L.steps(all, "ricer").length === 4, "all of them for the rail");

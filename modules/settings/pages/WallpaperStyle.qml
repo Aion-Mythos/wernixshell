@@ -37,6 +37,14 @@ PageBase {
             checked: Settings.beginner.centred
             onToggled: v => Settings.set("beginner", "centred", v)
         }
+        ToggleRow {      // the same setting as the one on the Bar page, which this layout does not show
+            visible: Theme.beginner
+            settingPath: "bar.wallpaper"
+            settingId: "beginner.wallpaper"
+            text: "Wallpaper button"; subtext: "On the taskbar: click to choose one, scroll for the next, right click for a random one."
+            checked: Settings.bar.wallpaper
+            onToggled: v => Settings.set("bar", "wallpaper", v)
+        }
     }
 
     Rectangle {       // the current wallpaper

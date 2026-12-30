@@ -60,8 +60,15 @@ PageBase {
         }
     }
 
-    SectionHeader { text: "Extras"; description: "More things for the bar. All off by default." }
+    SectionHeader { text: "Extras"; description: "More things for the bar." }
     RowGroup {
+        ToggleRow {
+            settingPath: "bar.wallpaper"
+            settingId: "bar.wallpaper"
+            text: "Wallpaper switcher"; subtext: "Click to choose one, scroll for the next, right click for a random one."
+            checked: Settings.bar.wallpaper
+            onToggled: v => Settings.set("bar", "wallpaper", v)
+        }
         ToggleRow {
             settingPath: "bar.media"
             settingId: "bar.media"

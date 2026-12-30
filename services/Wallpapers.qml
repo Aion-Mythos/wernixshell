@@ -10,6 +10,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.config
+import "../utils/Wallpapers.js" as Logic
 
 Singleton {
     id: root
@@ -24,7 +25,7 @@ Singleton {
     readonly property string dir: Settings.wallpaper.dir.replace(/^~/, Paths.home)
     readonly property string stateFile: Paths.state + "/wallpaper/path.txt"
 
-    function isVideo(path) { return /\.(mp4|webm|mkv)$/i.test(path); }
+    function isVideo(path) { return Logic.isVideo(path); }
     function set(path) { current = path; stateWriter.setText(path); }
 
     // A random still wallpaper (not the current one).
@@ -40,12 +41,11 @@ Singleton {
     }
     function remove(path) { Quickshell.execDetached(["gio", "trash", path]); }
 
-    // Step to the next / previous video (wraps around).
-    function stepVideo(dir) {
-        if (videos.length === 0) return;
-        const i = videos.indexOf(current);
-        set(videos[((i < 0 ? 0 : i + dir) + videos.length) % videos.length]);
-    }
+    // Step to the next (1) or previous (-1) wallpaper, going round at the ends: among the pictures while a picture is in
+    // use, among the videos while a video is. stepVideo always goes to a video.
+    function step(direction) { move(Logic.step(files, current, direction)); }
+    function stepVideo(direction) { move(Logic.along(videos, current, direction)); }
+    function move(path) { if (path !== "" && path !== current) set(path); }
     // The video playlist: while a video is the wallpaper, move to the next one every N minutes.
     Timer {
         interval: Settings.wallpaper.videoPlaylistMinutes * 60000
@@ -120,6 +120,8 @@ Singleton {
         function togglePicker(): void { root.pickerOpen = !root.pickerOpen; }
         function random(): void { root.random(); }
         function set(path: string): void { root.set(path); }
+        function next(): void { root.step(1); }
+        function previous(): void { root.step(-1); }
         function nextVideo(): void { root.stepVideo(1); }
         function previousVideo(): void { root.stepVideo(-1); }
     }
