@@ -18,7 +18,7 @@ ShaderEffect {
     readonly property string ramp: " .:-=+*#%@"                      // from empty to dense
     readonly property real count: ramp.length                           // real: the shader reads it as a float
     readonly property size size: Qt.size(width, height)
-    // From the shorter side, and whole screen pixels, so the characters stay crisp.
+    // From the shorter side, and whole screen pixels where the scale is a whole number, so the characters stay crisp.
     readonly property real ratio: Screen.devicePixelRatio
     readonly property real cellHeight: Math.max(8, Math.round(Math.min(width, height) * ratio / 48)) / ratio
     readonly property size cell: Qt.size(Math.round(cellHeight * ratio * 0.6) / ratio, cellHeight)

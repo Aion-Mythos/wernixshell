@@ -26,7 +26,7 @@ Singleton {
     readonly property string stateFile: Paths.state + "/wallpaper/path.txt"
 
     function isVideo(path) { return Logic.isVideo(path); }
-    function set(path) { current = path; stateWriter.setText(path); }
+    function set(path) { current = path; saving = true; settle.stop(); stateWriter.setText(path); }
 
     // A random still wallpaper (not the current one).
     function random() {
@@ -107,10 +107,22 @@ Singleton {
         path: root.legacyDone ? root.stateFile : ""     // only after the old file has been dealt with
         printErrors: false
         watchChanges: true                               // a script may rewrite this file
-        onFileChanged: reload()
-        onLoaded: { const p = text().trim(); if (p !== "" && p !== root.current) root.current = p; }
+        onFileChanged: if (!root.busy) reload()
+        onLoaded: { const p = text().trim(); if (!root.busy && p !== "" && p !== root.current) root.current = p; }
     }
-    FileView { id: stateWriter; path: root.stateFile; printErrors: false }
+    // The shell's own changes come back through that file as well. While you scroll through wallpapers they come late, and
+    // would bring an earlier one back. So the file is left alone until the last change is saved and it has been quiet for a moment,
+    // then read once, in case a script wrote it meanwhile.
+    property bool saving: false
+    readonly property bool busy: saving || settle.running
+    Timer { id: settle; interval: 300; onTriggered: stateReader.reload() }
+    FileView {
+        id: stateWriter
+        path: root.stateFile
+        printErrors: false
+        onSaved: { root.saving = false; settle.restart(); }
+        onSaveFailed: root.saving = false
+    }
 
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", Paths.state + "/wallpaper", Paths.cache + "/thumbs"])
 
