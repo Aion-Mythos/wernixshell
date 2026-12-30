@@ -35,6 +35,6 @@ Rectangle {
     MouseArea {
         anchors.fill: parent
         onClicked: parent.clicked()
-        onWheel: wheel => parent.wheel(wheel)
+        onWheel: wheel => { parent.wheel(wheel); wheel.accepted = false; }      // on to a WheelHandler of the pill, if it has one
     }
 }
