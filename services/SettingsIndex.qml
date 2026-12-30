@@ -103,6 +103,7 @@ Singleton {
                         { id: "wall.dynMode",   page: "ThemeCenter", sub: "pages/ThemeMode.qml", title: "Dark theme", description: "Light or dark palette for the Dynamic theme", keywords: "light dark mode" },
         { id: "wall.slideshow",  page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Change automatically", description: "Change the wallpaper on a timer", keywords: "slideshow playlist video timer interval rotate" },
         { id: "wall.fill",       page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Fit", description: "Fill, fit, stretch, centre or tile", keywords: "wallpaper video crop scale tile centre" },
+        { id: "wall.transition", page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Transition", description: "How the wallpaper changes: hexagons, ASCII art, fade or none", keywords: "wallpaper animation effect hexagon tiles ascii crossfade" },
         { id: "wall.folder",     page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Wallpaper folder", description: "Where wallpapers come from", keywords: "pictures directory path images choose" },
         { id: "live.play",       page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Play live wallpaper", description: "Play or pause the video wallpaper", keywords: "video animated pause" },
         { id: "live.sound",      page: "WallpaperStyle", sub: "pages/Wallpapers.qml", title: "Live wallpaper sound", description: "Play the video's audio", keywords: "mute audio" },

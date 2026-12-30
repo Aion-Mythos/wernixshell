@@ -70,6 +70,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Ejecting a USB drive from Quick | `udisks2` |
 | Wernix login screen | `sddm` (see `packaging/install-boot-themes.sh sddm`) |
 | Wernix boot splash | `plymouth` (see `packaging/install-boot-themes.sh plymouth`) |
+| Changing the shaders of the wallpaper transitions (`assets/shaders/compile.sh`) | `qt6-shadertools` |
 | Rebuilding the Plymouth images | `librsvg`, `python-pillow` |
 
 ## One command for everything

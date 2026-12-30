@@ -5,6 +5,7 @@ import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
 import qs.services
+import "../../../utils/WallpaperSwap.js" as Swap
 
 PageBase {
     id: page
@@ -26,6 +27,15 @@ PageBase {
                      .concat(page.video ? [] : [{ value: "centre", label: "Centre" }, { value: "tile", label: "Tile" }])
             current: Settings.wallpaper[page.fitKey]
             onPicked: v => Settings.set("wallpaper", page.fitKey, v)
+        }
+        SelectRow {
+            settingPath: "wallpaper.transition"
+            settingId: "wall.transition"
+            visible: !page.video
+            label: "Transition"
+            options: [{ value: "hexagons", label: "Hexagons" }, { value: "ascii", label: "ASCII art" }, { value: "fade", label: "Fade" }, { value: "none", label: "None" }]
+            current: Swap.transition(Settings.wallpaper.transition)
+            onPicked: v => Settings.set("wallpaper", "transition", v)
         }
         ToggleRow {
             settingPath: "wallpaper." + page.timerKey
