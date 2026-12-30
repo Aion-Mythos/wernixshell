@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the Wernix OS login screen (SDDM) and boot splash (Plymouth). Run it as yourself; it uses sudo for the
+# Installs the Wernix Shell login screen (SDDM) and boot splash (Plymouth). Run it as yourself; it uses sudo for the
 # system folders:   bash packaging/install-boot-themes.sh [sddm|plymouth|all|autosync]
 # Undo: sudo plymouth-set-default-theme -R bgrt ; sudo rm /etc/sddm.conf.d/wernix.conf
 set -euo pipefail
@@ -13,6 +13,7 @@ pick_wallpaper() {
 }
 
 if [[ $what == sddm || $what == all ]]; then
+  command -v sddm >/dev/null || echo "Note: sddm is not installed; the theme shows once it is (sudo pacman -S sddm; sudo systemctl enable sddm)."
   # The greeter runs as the sddm user and cannot read your home, so the wallpaper is copied (and shrunk) into the theme.
   wp="$(pick_wallpaper)"
   tmp="$(mktemp -d)"; cp -rL "$here/sddm/wernix" "$tmp/wernix"
@@ -35,7 +36,10 @@ fi
 if [[ $what == plymouth || $what == all ]]; then
   # The splash sits on the same picture as the lock screen and login screen, blurred and dimmed (bg.png). Without a
   # picture (or without Pillow) the theme keeps its plain dark bg.png.
+  command -v plymouth-set-default-theme >/dev/null || { echo "plymouth is not installed: sudo pacman -S plymouth" >&2; exit 1; }
   ptmp="$(mktemp -d)"; cp -r "$here/plymouth/wernix" "$ptmp/wernix"
+  osname="$( . /etc/os-release; printf '%s' "${NAME:-Linux}" | tr -cd 'A-Za-z0-9 ._-' )"
+  sed -i "s/@OSNAME@/$osname/" "$ptmp/wernix/wernix.script"
   pwp="$(pick_wallpaper)"
   if [[ -f $pwp && $pwp =~ \.(jpe?g|png|webp)$ ]] && python3 -c "import PIL" 2>/dev/null; then
     python3 - "$pwp" "$ptmp/wernix/bg.png" <<'PY' || true
@@ -48,9 +52,13 @@ PY
   sudo rm -rf /usr/share/plymouth/themes/wernix
   sudo cp -r "$ptmp/wernix" /usr/share/plymouth/themes/wernix
   rm -rf "$ptmp"
-  # -R rebuilds the initramfs, which is what puts the splash into the boot (the "plymouth" hook is already in mkinitcpio.conf).
+  # -R rebuilds the initramfs, which is what puts the splash into the boot.
   sudo plymouth-set-default-theme -R wernix
   echo "Plymouth theme installed. It shows on the next boot."
+  if ! grep -qsE '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf /etc/mkinitcpio.conf.d/*.conf; then
+    echo "For the splash to appear, add 'plymouth' to HOOKS in /etc/mkinitcpio.conf (after 'udev' or 'systemd'), add 'splash quiet'"
+    echo "to the kernel command line, then run: sudo mkinitcpio -P"
+  fi
 fi
 
 # autosync: runs sync-sddm.sh by itself when the shell writes new login colours or you change the wallpaper.

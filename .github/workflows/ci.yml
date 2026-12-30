@@ -38,6 +38,8 @@ jobs:
         run: node tests/depth.test.mjs
       - name: Hold
         run: node tests/hold.test.mjs
+      - name: Standalone
+        run: node tests/standalone.test.mjs
       - name: Typography
         run: node tests/typography.test.mjs
 

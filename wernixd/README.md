@@ -1,6 +1,6 @@
 # Quick / wernixd
 
-**wernixd** is the file-indexing daemon behind *Quick*, the search of [Wernix OS](https://github.com/Aion-Mythos).
+**wernixd** is the file-indexing daemon behind *Quick*, the search of [Wernix Shell](https://github.com/Aion-Mythos/wernixshell).
 It keeps an index of the files in your home folder in memory and answers
 "where is that file?" in about a millisecond, the way KRunner or Spotlight do.
 Quick's UI (in Wernix Shell, QML/Quickshell) talks to it over a Unix socket.

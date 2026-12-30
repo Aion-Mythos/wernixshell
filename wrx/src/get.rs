@@ -2,14 +2,8 @@ use crate::pkg::refuse_root;
 use crate::runner::Runner;
 use anyhow::{Result, bail};
 
-pub const BUNDLES: &[(&str, &str, &[&str])] = &[
-    ("plasma", "KDE Plasma desktop", &["plasma-meta", "sddm"]),
-    (
-        "wernixshell",
-        "Wernix Shell (Hyprland)",
-        &["hyprland", "quickshell", "wernixshell"],
-    ),
-];
+pub const BUNDLES: &[(&str, &str, &[&str])] =
+    &[("plasma", "KDE Plasma desktop", &["plasma-meta", "sddm"])];
 
 pub fn run(r: &dyn Runner, euid: u32, daemon: bool, name: Option<&str>) -> Result<i32> {
     let Some(name) = name else {
@@ -38,6 +32,12 @@ mod tests {
         let f = FakeRunner::default();
         assert_eq!(run(&f, 1000, false, Some("plasma")).unwrap(), 0);
         assert_eq!(f.calls(), vec![vec!["yay", "-S", "plasma-meta", "sddm"]]);
+    }
+
+    #[test]
+    fn every_bundle_is_installable_on_plain_arch() {
+        // wernixshell is not in the Arch repositories or the AUR
+        assert!(BUNDLES.iter().all(|b| !b.2.contains(&"wernixshell")));
     }
 
     #[test]

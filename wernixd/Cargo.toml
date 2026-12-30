@@ -2,7 +2,7 @@
 name = "wernixd"
 version = "0.1.0"
 edition = "2021"
-description = "File-indexing daemon behind Quick, the launcher/search of Wernix OS"
+description = "File-indexing daemon behind Quick, the launcher/search of Wernix Shell"
 license = "GPL-3.0-or-later"
 repository = "https://github.com/Aion-Mythos/wernixshell"
 authors = ["Aion <aion.io@proton.me>"]

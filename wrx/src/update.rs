@@ -1,4 +1,4 @@
-//! `wrx update` and `wrx rollback`: packages, the projects in items.json, the kernel.
+//! `wrx update` and `wrx rollback`: packages, then the projects in items.json.
 
 use crate::paths::Paths;
 use crate::pkg::{self, PkgOp};
@@ -7,14 +7,6 @@ use anyhow::{Context, Result, bail};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-
-const KERNEL_REPO: &str = "Aion-Mythos/WernixOS-kernel";
-const KERNELS: [&str; 4] = [
-    "linux-wernix-generic",
-    "linux-wernix-v2",
-    "linux-wernix-v3",
-    "linux-wernix-v4",
-];
 
 #[derive(Debug, Serialize, Deserialize)]
 struct Item {
@@ -374,92 +366,6 @@ fn restart_shell(r: &dyn Runner, p: &Paths, s: &mut Summary) {
     }
 }
 
-/// Update the installed linux-wernix kernel from the newest GitHub release.
-fn kernel(r: &dyn Runner, p: &Paths, yes: bool, s: &mut Summary) -> Result<()> {
-    let list = String::from_utf8_lossy(&r.output(&["pacman", "-Q"], None)?).into_owned();
-    let installed: BTreeMap<&str, &str> = list.lines().filter_map(|l| l.split_once(' ')).collect();
-    let flavours: Vec<_> = KERNELS
-        .iter()
-        .filter_map(|k| Some((*k, installed.get(k)?.trim())))
-        .collect();
-    if flavours.is_empty() {
-        // The releases renamed the package; switching kernels is the user's call.
-        if installed.contains_key("kernel-wernixOS") {
-            s.skipped.push(format!(
-                "kernel: the releases now ship linux-wernix-*, not kernel-wernixOS; \
-                 to switch, install one from https://github.com/{KERNEL_REPO}/releases"
-            ));
-        }
-        return Ok(());
-    }
-    let url = format!("https://api.github.com/repos/{KERNEL_REPO}/releases/latest");
-    let json = r.output(&["curl", "--proto", "=https", "-fsSL", &url], None)?;
-    let release: serde_json::Value =
-        serde_json::from_slice(&json).context("bad release data from GitHub")?;
-    let download = format!("https://github.com/{KERNEL_REPO}/releases/download/");
-    for (flavour, have) in flavours {
-        let mut files = Vec::new();
-        for package in [flavour.to_string(), format!("{flavour}-headers")] {
-            let (version, link) = release["assets"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .find_map(|a| {
-                    let version = a["name"]
-                        .as_str()?
-                        .strip_prefix(&format!("{package}-"))?
-                        .strip_suffix("-x86_64.pkg.tar.zst")?;
-                    let ok =
-                        version.starts_with(|c: char| c.is_ascii_digit()) && !version.contains('/');
-                    ok.then(|| Some((version, a["browser_download_url"].as_str()?)))?
-                })
-                .with_context(|| format!("the latest release has no {package}"))?;
-            if !link.starts_with(&download) {
-                bail!("unexpected download address {link}");
-            }
-            let newer = r.output(&["vercmp", have, version], None)?;
-            if String::from_utf8_lossy(&newer).trim() != "-1" {
-                break;
-            }
-            let file = p
-                .cache_dir
-                .join(format!("{package}-{version}-x86_64.pkg.tar.zst"));
-            files.push((file.display().to_string(), link.to_string()));
-        }
-        if files.is_empty() {
-            continue;
-        }
-        println!(":: {flavour}");
-        std::fs::create_dir_all(&p.cache_dir)?;
-        for (file, link) in &files {
-            let get = [
-                "curl",
-                "--proto",
-                "=https",
-                "--proto-redir",
-                "=https",
-                "-fL",
-                "-o",
-                file,
-                link,
-            ];
-            if r.status(&get)? != 0 {
-                bail!("download failed: {link}");
-            }
-        }
-        let mut cmd = vec!["sudo", "pacman", "-U"];
-        if yes {
-            cmd.push("--noconfirm");
-        }
-        cmd.extend(files.iter().map(|f| f.0.as_str()));
-        if r.status(&cmd)? != 0 {
-            bail!("pacman -U failed");
-        }
-        s.updated.push(flavour.into());
-    }
-    Ok(())
-}
-
 /// Where the shell clone was before the last update that moved it.
 #[derive(Serialize, Deserialize)]
 struct Saved {
@@ -492,10 +398,17 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
     pkg::refuse_root(euid)?;
     let items = load_items(p)?;
     let mut s = Summary::default();
-    match pkg::run(r, euid, daemon, PkgOp::Update, &[], yes) {
-        Ok(0) => {}
-        Ok(code) => s.failed.push(format!("packages: yay exited with {code}")),
-        Err(e) => s.failed.push(format!("packages: {e:#}")),
+    // Repository packages first: if pacman fails, the system is half updated and nothing else is started. The AUR comes
+    // after, and a package that fails to build there does not hold up the rest.
+    for (op, what) in [(PkgOp::Update, "packages"), (PkgOp::UpdateAur, "AUR")] {
+        match pkg::run(r, euid, daemon, op, &[], yes) {
+            Ok(0) => continue,
+            Ok(code) => s.failed.push(format!("{what}: yay exited with {code}")),
+            Err(e) => s.failed.push(format!("{what}: {e:#}")),
+        }
+        if op == PkgOp::Update {
+            return Ok(s.finish());
+        }
     }
 
     let mut built = Built::load(p);
@@ -565,9 +478,6 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
     let (own, others): (Vec<&Item>, Vec<&Item>) = items.iter().partition(|i| i.name == PACKAGE.0);
     for item in others {
         item_step(item, &mut s, &mut restart);
-    }
-    if let Err(e) = kernel(r, p, yes, &mut s) {
-        s.failed.push(format!("kernel: {e:#}"));
     }
     for item in own {
         item_step(item, &mut s, &mut restart);
@@ -668,7 +578,8 @@ mod tests {
     struct TestRunner {
         calls: RefCell<Vec<String>>,
         installed: &'static str,
-        release: &'static str,
+        /// A yay call with this argument exits 1.
+        fail: &'static str,
         locked: bool,
         /// No shell is running.
         down: std::cell::Cell<bool>,
@@ -689,7 +600,7 @@ mod tests {
                 if cmd.starts_with(&["hyprctl", "dispatch"]) {
                     self.down.set(self.no_start);
                 }
-                return Ok(0);
+                return Ok(i32::from(cmd[0] == "yay" && cmd.contains(&self.fail)));
             }
             SystemRunner.status(cmd)
         }
@@ -697,8 +608,6 @@ mod tests {
             if self.fake(cmd) {
                 return Ok(match cmd[0] {
                     "pacman" => self.installed.into(),
-                    "curl" => self.release.into(),
-                    "vercmp" => b"-1\n".to_vec(),
                     "hyprctl" => format!("{{\"locked\": {}}}", self.locked).into(),
                     "qs" if !self.down.get() => b"[{}]".to_vec(),
                     _ => Vec::new(),
@@ -843,7 +752,7 @@ mod tests {
         assert_eq!(head(&dir), new);
         assert_eq!(w.log(), "shell\npackage\n");
         let calls = r.calls.borrow().clone();
-        assert_eq!(calls[0], "yay -Syu --noconfirm");
+        assert_eq!(calls[0], "yay -Syu --repo --noconfirm");
         let restart = calls.iter().position(|c| c == START).unwrap();
         // the package holds the shell's files too, so the shell starts again after it
         assert!(restart > calls.iter().rposition(|c| c.starts_with("sh ")).unwrap());
@@ -1240,41 +1149,61 @@ mod tests {
         assert!(w.paths.config_dir.join("items.json").is_file());
     }
 
-    const RELEASE: &str = r#"{"assets":[
-      {"name":"linux-wernix-v3-7.3.9.arch1-2-x86_64.pkg.tar.zst","browser_download_url":"https://github.com/Aion-Mythos/WernixOS-kernel/releases/download/t/k"},
-      {"name":"linux-wernix-v3-headers-7.3.9.arch1-2-x86_64.pkg.tar.zst","browser_download_url":"https://github.com/Aion-Mythos/WernixOS-kernel/releases/download/t/h"},
-      {"name":"linux-wernix-v4-7.3.9.arch1-2-x86_64.pkg.tar.zst","browser_download_url":"https://github.com/Aion-Mythos/WernixOS-kernel/releases/download/t/v4"}]}"#;
-
     #[test]
-    fn kernel_downloads_the_installed_flavour() {
+    fn no_kernel_is_fetched_or_installed() {
         let w = World::new();
         w.items(&[]);
         let r = TestRunner {
             installed: "linux-wernix-v3 7.3.8.arch1-1\n",
-            release: RELEASE,
             ..Default::default()
         };
         assert_eq!(w.run(&r), 0);
         let calls = r.calls.borrow().join("\n");
-        assert!(calls.contains("sudo pacman -U --noconfirm"), "{calls}");
-        assert!(calls.contains("linux-wernix-v3-headers-7.3.9") && !calls.contains("v4"));
+        assert!(
+            !calls.contains("curl") && !calls.contains("pacman -U"),
+            "{calls}"
+        );
     }
 
     #[test]
-    fn old_kernel_package_is_never_switched() {
+    fn repository_packages_are_updated_before_the_aur() {
         let w = World::new();
         w.items(&[]);
+        let r = TestRunner::default();
+        assert_eq!(w.run(&r), 0);
+        let calls = r.calls.borrow();
+        assert_eq!(
+            calls[..2],
+            ["yay -Syu --repo --noconfirm", "yay -Sua --noconfirm"]
+        );
+    }
+
+    #[test]
+    fn a_pacman_failure_stops_the_run() {
+        let w = World::new();
+        let (origin, _) = w.clone("shell");
+        w.push(&origin, "a", "1");
+        w.items(&[("shell", &w.at("shell"), "echo built >> ../log", false)]);
         let r = TestRunner {
-            installed: "kernel-wernixOS 7.3.4-273\n",
-            release: RELEASE,
+            fail: "--repo",
             ..Default::default()
         };
-        assert_eq!(w.run(&r), 0);
-        assert!(
-            !r.calls
-                .borrow()
-                .iter()
-                .any(|c| c.starts_with("curl") || c.starts_with("sudo"))
-        );
+        assert_eq!(w.run(&r), 1);
+        assert_eq!(r.calls.borrow().len(), 1, "{:?}", r.calls.borrow());
+        assert!(!w.at("log").exists());
+    }
+
+    #[test]
+    fn an_aur_failure_does_not_stop_the_other_updates() {
+        let w = World::new();
+        let (origin, _) = w.clone("shell");
+        w.push(&origin, "a", "1");
+        w.items(&[("shell", &w.at("shell"), "echo built >> ../log", false)]);
+        let r = TestRunner {
+            fail: "-Sua",
+            ..Default::default()
+        };
+        assert_eq!(w.run(&r), 1);
+        assert_eq!(w.log(), "built\n");
     }
 }

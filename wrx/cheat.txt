@@ -2,7 +2,7 @@ Packages
   wrx install [-y] <pkg>...     install packages with yay
   wrx remove [-y] <pkg>...      remove packages and their unused deps
   wrx search <term>             search repos and the AUR
-  wrx update [-y]               update packages, projects, kernel and wrx
+  wrx update [-y]               update packages, projects and wrx
   wrx rollback                  put the shell back as before the last update
   wrx get [bundle]              list bundles, or install one
   wrx cheat                     list these commands

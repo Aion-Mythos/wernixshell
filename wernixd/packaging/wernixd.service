@@ -1,5 +1,5 @@
 [Unit]
-Description=wernixd - file index daemon behind Quick (Wernix OS)
+Description=wernixd - file index daemon behind Quick (Wernix Shell)
 Documentation=https://github.com/Aion-Mythos/wernixshell/tree/main/wernixd
 
 [Service]

@@ -4,7 +4,7 @@ Part of [Wernix Shell](../README.md), built as its own optional package. The she
 Settings and shows pbd's time left, health and reason.
 
 `pbd` is a drop-in replacement for **power-profiles-daemon** on Arch-based systems
-(built for Wernix OS). It picks `performance`, `balanced` or `power-saver` from how the
+(part of Wernix Shell). It picks `performance`, `balanced` or `power-saver` from how the
 battery is *really* behaving. It warns you before the laptop dies, and suspends it if
 nobody answers the warning.
 

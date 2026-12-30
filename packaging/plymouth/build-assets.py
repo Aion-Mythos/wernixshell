@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draws the Plymouth theme's images from the logo geometry (the same polygons as assets/logo/wernix-logo.svg).
 Run it from anywhere: python3 packaging/plymouth/build-assets.py  (needs rsvg-convert and Pillow)."""
-import os, subprocess, pathlib
-from PIL import Image, ImageDraw, ImageFont
+import subprocess, pathlib
+from PIL import Image
 
 out = pathlib.Path(__file__).parent / "wernix"
 RING, ACCENT = "#E6EAED", "#9EB9CB"
@@ -32,14 +32,4 @@ Image.new("RGBA", (1, 1), (255, 255, 255, 255)).save(out / "px.png")
 # A plain Wernix Deep tile for the background; install-boot-themes.sh swaps in your blurred wallpaper.
 Image.new("RGB", (2, 2), (10, 15, 18)).save(out / "bg.png")
 
-# The wordmark: spaced capitals under the mark.
-font = next((p for p in ["/usr/share/fonts/noto/NotoSans-Medium.ttf", "/usr/share/fonts/TTF/DejaVuSans.ttf"] if os.path.exists(p)), None)
-f = ImageFont.truetype(font, 26)
-text, gap = "WERNIX  OS", 11
-w = sum(f.getlength(c) + gap for c in text) - gap
-img = Image.new("RGBA", (int(w) + 8, 44), (0, 0, 0, 0))
-d, x = ImageDraw.Draw(img), 4
-for c in text:
-    d.text((x, 4), c, font=f, fill=(230, 234, 237, 255)); x += f.getlength(c) + gap
-img.save(out / "wordmark.png")
 print("wrote", sorted(p.name for p in out.glob("*.png")))

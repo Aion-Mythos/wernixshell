@@ -5,7 +5,7 @@
 pkgname=wrx
 pkgver=0.2.0
 pkgrel=1
-pkgdesc='Wernix OS system manager: packages, snapshots and updates'
+pkgdesc='Wernix Shell system manager: packages, snapshots and updates'
 arch=('x86_64')
 url='https://github.com/Aion-Mythos/wernixshell'
 license=('MIT')

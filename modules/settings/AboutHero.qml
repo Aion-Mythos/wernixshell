@@ -7,7 +7,7 @@ import qs.services
 Item {
     id: hero
     property string version: ""
-    property string tagline: "The desktop shell of Wernix OS"
+    property string tagline: "A desktop shell for Hyprland on Arch Linux"
     property var chips: []                 // short texts shown as blocks along the bottom
     width: parent?.width ?? 400
     height: 172

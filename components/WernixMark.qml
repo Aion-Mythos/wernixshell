@@ -1,4 +1,4 @@
-// The Wernix OS mark: three nested hexagons (twisting inward) around a solid hexagon core. Drawn as shapes, so it
+// The Wernix mark: three nested hexagons (twisting inward) around a solid hexagon core. Drawn as shapes, so it
 // takes the theme: the rings follow `ring` (the text colour by default) and the core follows `core` (the accent).
 // The geometry is the one in assets/logo/wernix-logo.svg, on a 228 x 228 canvas.
 import QtQuick

@@ -6,7 +6,10 @@ pub enum PkgOp {
     Install,
     Remove,
     Search,
+    /// The repository packages.
     Update,
+    /// The AUR packages.
+    UpdateAur,
 }
 
 pub fn yay_args(op: PkgOp, items: &[String], yes: bool) -> Vec<String> {
@@ -15,8 +18,12 @@ pub fn yay_args(op: PkgOp, items: &[String], yes: bool) -> Vec<String> {
         PkgOp::Remove => "-Rns",
         PkgOp::Search => "-Ss",
         PkgOp::Update => "-Syu",
+        PkgOp::UpdateAur => "-Sua",
     };
     let mut args = vec![flag.to_string()];
+    if op == PkgOp::Update {
+        args.push("--repo".to_string());
+    }
     if yes {
         args.push("--noconfirm".to_string());
     }
@@ -99,8 +106,12 @@ mod tests {
 
     #[test]
     fn yay_args_update() {
-        assert_eq!(yay_args(PkgOp::Update, &[], true), ["-Syu", "--noconfirm"]);
-        assert_eq!(yay_args(PkgOp::Update, &[], false), ["-Syu"]);
+        assert_eq!(
+            yay_args(PkgOp::Update, &[], true),
+            ["-Syu", "--repo", "--noconfirm"]
+        );
+        assert_eq!(yay_args(PkgOp::Update, &[], false), ["-Syu", "--repo"]);
+        assert_eq!(yay_args(PkgOp::UpdateAur, &[], false), ["-Sua"]);
     }
 
     #[test]

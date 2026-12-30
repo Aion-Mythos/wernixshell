@@ -49,8 +49,9 @@ Item {
             LockTile { width: parent.width; height: card.colH - 380 * root.s - 2 * card.gap; cut: card.tileR
                 WernixMark { anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -22 * root.s }
                              size: Math.min(parent.width, parent.height) * 0.5; spinning: root.checking || root.notice === "" }
-                Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 34 * root.s }
-                        text: "WERNIX OS"; opacity: 0.7; font.family: Theme.fontSub; font.pixelSize: 14 * root.s; font.letterSpacing: 5 * root.s } }
+                Row { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 34 * root.s } spacing: 10 * root.s
+                    Image { anchors.verticalCenter: parent.verticalCenter; source: OsInfo.logo; width: 22 * root.s; height: width; sourceSize: Qt.size(64, 64); fillMode: Image.PreserveAspectFit }
+                    Label { anchors.verticalCenter: parent.verticalCenter; text: OsInfo.name; opacity: 0.7; font.family: Theme.fontSub; font.pixelSize: 14 * root.s; font.letterSpacing: 5 * root.s; font.capitalization: Font.AllUppercase } } }
             Row { width: parent.width; height: 190 * root.s; spacing: card.gap
                 LockPower { width: (parent.width - card.gap) / 2; height: parent.height; kind: "power"; preview: root.preview }
                 LockPower { width: (parent.width - card.gap) / 2; height: parent.height; kind: "reboot"; preview: root.preview } }

@@ -1,4 +1,4 @@
-# Wernix OS boot splash: the mark's three rings turn around the accent core, a thin line fills as the boot goes on.
+# Wernix Shell boot splash: the mark's three rings turn around the accent core, a thin line fills as the boot goes on.
 # Plymouth "script" module. Drawn on Wernix Deep (#0a0f12), the rings in the text colour (#e6eaed), the core in the accent (#9eb9cb).
 
 Window.SetBackgroundTopColor(0.039, 0.059, 0.071);
@@ -34,10 +34,11 @@ core_sprite.SetX(CX - S / 2);
 core_sprite.SetY(CY - S / 2);
 core_sprite.SetOpacity(0);
 
-word = Image("wordmark.png");
-word_w = S * 1.5;
-word_h = word.GetHeight() * word_w / word.GetWidth();
-word_sprite = Sprite(word.Scale(word_w, word_h));
+# The system's name, written in by packaging/install-boot-themes.sh.
+word = Image.Text("@OSNAME@", 0.90, 0.92, 0.93, 1, "Sans 18");
+word_w = word.GetWidth();
+word_h = word.GetHeight();
+word_sprite = Sprite(word);
 word_sprite.SetX(CX - word_w / 2);
 word_sprite.SetY(CY + S / 2 + S * 0.35);
 word_sprite.SetOpacity(0);

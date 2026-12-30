@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wernix OS colour system tests: OKLCH ramps, WCAG contrast and the design rules of wernix-colors.css.
+"""Wernix colour system tests: OKLCH ramps, WCAG contrast and the design rules of wernix-colors.css.
 
     python3 docs/design/test_colours.py [path/to/wernix-colors.css]     (needs: pip install coloraide)
 

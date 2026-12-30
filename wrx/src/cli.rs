@@ -5,7 +5,7 @@ use clap::{Parser, Subcommand};
     name = "wrx",
     version,
     disable_version_flag = true,
-    about = "System manager for Wernix OS",
+    about = "System manager that comes with Wernix Shell",
     arg_required_else_help = true
 )]
 pub struct Cli {
@@ -37,7 +37,7 @@ pub enum Commands {
     },
     /// search for packages
     Search { term: String },
-    /// update packages, Wernix Shell and its projects, and the kernel
+    /// update packages, Wernix Shell and its projects
     Update {
         /// do not ask for confirmation
         #[arg(short, long)]

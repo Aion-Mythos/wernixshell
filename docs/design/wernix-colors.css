@@ -1,4 +1,4 @@
-/* Wernix OS colour system: master file (7 palettes x light/dark, dark in two variants)
+/* Wernix colour system: master file (7 palettes x light/dark, dark in two variants)
  * Usage: <html data-palette="nightshade" data-theme="dark" data-variant="tinted">
  * Palettes: wernix, verdigris, multani, foundry, nightshade, jamun, graphite  (default: wernix, dark, deep)
  * Wernix (default) has its own dark mode: steel polar-night surfaces (--night-*) + the same silver accent ramp as light mode (see override block).
@@ -15,7 +15,7 @@
 
 /* Level 1: palette primitives */
 
-/* Wernix (dark-first): Rime frost by day; steel polar night with the same silver after dark (default, the face of Wernix OS) */
+/* Wernix (dark-first): Rime frost by day; steel polar night with the same silver after dark (default, the face of Wernix Shell) */
 :root, [data-palette="wernix"] {
   --accent-50: #eef5fa;
   --accent-100: #dce8f1;

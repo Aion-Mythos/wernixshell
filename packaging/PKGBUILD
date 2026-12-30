@@ -1,4 +1,4 @@
-# Maintainer: Wernix OS <https://github.com/Aion-Mythos/wernixshell>
+# Maintainer: Wernix Shell <https://github.com/Aion-Mythos/wernixshell>
 pkgname=wernixshell
 pkgver=0.2.0
 pkgrel=3
@@ -53,8 +53,8 @@ optdepends=(
   'xdg-user-dirs: save captures in your own Pictures and Videos folders'
   'pipewire-audio: the sounds of the shell'
   'udisks2: ejecting a USB drive from Quick'
-  'sddm: Wernix login screen (see /usr/share/wernixshell/packaging)'
-  'plymouth: Wernix boot splash (see /usr/share/wernixshell/packaging)'
+  'sddm: the matching login screen (see /usr/share/wernixshell/packaging)'
+  'plymouth: the matching boot splash (see /usr/share/wernixshell/packaging)'
   'papirus-icon-theme: app icons in the launcher and notifications'
   'fprintd: fingerprint unlock on the lock screen (enrol with fprintd-enroll)'
 )
@@ -97,6 +97,7 @@ check() {
   node tests/layout.test.mjs
   node tests/dock.test.mjs
   node tests/packaging.test.mjs
+  node tests/standalone.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml
   CARGO_TARGET_DIR=target cargo test --release --locked --manifest-path wrx/Cargo.toml

@@ -2,7 +2,7 @@
 # Builds the pacman package from this checkout (no GitHub tag needed) and, if you give a repository folder, adds it to
 # a pacman repository there.
 #   bash packaging/build-package.sh                    # the wernixshell package ends up in ./dist
-#   bash packaging/build-package.sh /srv/wernix-repo   # ...and is added to /srv/wernix-repo/wernix.db.tar.zst
+#   bash packaging/build-package.sh /srv/repo          # ...and is added to /srv/repo/wernixshell.db.tar.zst
 # Needs: base-devel (makepkg), git, cargo (builds exts, wernixd, wrx and pbd), nodejs (the tests run during the build),
 # and on x86_64 blood-lang and wgpu-native from the AUR (they build the system monitor).
 set -euo pipefail
@@ -27,6 +27,6 @@ pkg="$(ls -t "$here"/dist/wernixshell-*.pkg.tar.zst | head -1)"
 echo "Built: $pkg"
 if [[ ${1:-} ]]; then
   mkdir -p "$1"; cp "$pkg" "$1/"
-  repo-add "$1/wernix.db.tar.zst" "$1/$(basename "$pkg")"
+  repo-add "$1/wernixshell.db.tar.zst" "$1/$(basename "$pkg")"
   echo "Added to the repository in $1"
 fi

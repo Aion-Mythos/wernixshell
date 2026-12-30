@@ -1,6 +1,6 @@
 # Wernix Shell
 
-The desktop shell of Wernix OS, written in QML for [Quickshell](https://quickshell.org) and running on Hyprland.
+A desktop shell for Hyprland on Arch Linux, written in QML for [Quickshell](https://quickshell.org).
 
 ![Wernix Shell screenshot](docs/screenshot.png)
 
@@ -59,7 +59,7 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 
 ## Install
 
-1. Install the dependencies. The full list, with what each one is for, is in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
+1. Install the dependencies. You need [yay](https://aur.archlinux.org/packages/yay) for the ones from the AUR and for `wrx`. The full list, with what each one is for, is in [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md).
    Check your machine and get the exact install command with:
 
    ```bash
@@ -112,12 +112,13 @@ Coming from the separate packages:
 
 ## wrx
 
-`wrx` is the system manager of Wernix OS, in [wrx/](wrx/): install and remove packages, btrfs snapshots, and updates.
-It comes with the package above.
+`wrx` is the shell's system manager, in [wrx/](wrx/): install and remove packages, btrfs snapshots, and updates.
+It comes with the package above. If pacman fails on the repository packages, `wrx update` stops there; a failed AUR
+package or project is reported and the rest still run.
 
 ```bash
 sudo systemctl enable --now wrxd         # the root daemon
-wrx update                               # packages, the shell and your projects, the kernel, then the package
+wrx update                               # repository packages, the AUR, your projects, then the package
 wrx rollback                             # the shell as it was before the last update
 ```
 

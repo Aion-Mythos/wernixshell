@@ -26,7 +26,7 @@ and be listed here.
 
 | Files | Source | Licence |
 |---|---|---|
-| `data/themes/{everforest,tokyonight,nord,dracula,solarized}/*.json` | scheme data of [caelestia-dots/cli](https://github.com/caelestia-dots/cli), copied through the old Wernix fork (`~/code/vaxison`, `data/schemes`); they contain the upstream palettes | GPL-3.0 |
+| `data/themes/{everforest,tokyonight,nord,dracula,solarized}/*.json` | scheme data of [caelestia-dots/cli](https://github.com/caelestia-dots/cli), copied through an earlier fork of this shell (`data/schemes`); they contain the upstream palettes | GPL-3.0 |
 | `data/themes/{catppuccin,gruvbox,rosepine,onedark}/*.json` | written for Wernix Shell from the official palettes (see `docs/themes.md`); Caelestia's generated versions were removed | own, with MIT colour values from upstream |
 | `data/themes/oxocarbon/{dark,light}.json` | palette of nyoom-engineering/oxocarbon, generated for the old fork | MIT |
 
@@ -38,7 +38,7 @@ the Material 3 naming used by Caelestia's scheme files.
 
 | Path | Source |
 |---|---|
-| `docs/design/*` | "Wernix OS Colour System" (own design package): tokens, accessibility report, README |
+| `docs/design/*` | "Wernix Colour System" (own design package): tokens, accessibility report, README |
 | `assets/fonts/{space-grotesk,instrument-serif,bricolage-grotesque,fraunces,space-mono,ibm-plex-mono,unbounded,syne,outfit,dm-serif-display,montserrat,syncopate,zen-dots,michroma,jura,orbitron,audiowide,krona-one,oxanium,exo-2,rajdhani,lexend-zetta,bruno-ace,aldrich,anta,gruppo,train-one,dotgothic16,dela-gothic-one,big-shoulders-display}-*.woff2` | Dashboard typefaces (Latin subsets via Fontsource), SIL Open Font License 1.1, licence texts in `licenses/fonts/`. Not GPL, only bundled |
 | `assets/fonts/ibm-plex-sans-*.woff2`, `OFL.txt` | IBM Plex Sans (Latin subset via Fontsource), SIL Open Font License 1.1. This is not GPL and is only bundled |
 
@@ -49,6 +49,6 @@ what a Quickshell desktop shell can be.
 
 ## Brand assets
 
-`assets/logo/` holds the Wernix OS logo files (`wernix-logo.svg`, `-light`, `-mono`, `wernix-icon.svg`). They are the
-Wernix OS project's own artwork, supplied by its author, and are used here as the shell's identity. `components/WernixMark.qml`
+`assets/logo/` holds the Wernix logo files (`wernix-logo.svg`, `-light`, `-mono`, `wernix-icon.svg`). They are the
+Wernix project's own artwork, supplied by its author, and are used here as the shell's identity. `components/WernixMark.qml`
 redraws the same geometry as a theme-aware shape.

@@ -1,4 +1,4 @@
-// Wernix OS login screen (SDDM, Qt 6). Two states, like a lock screen:
+// The Wernix Shell login screen (SDDM, Qt 6). Two states, like a lock screen:
 //   welcome: the wallpaper and the poster clock; press any key
 //   card:    the wallpaper blurs and a big glass card opens: greeting, identity and power on the left, clock, face and
 //            password in the middle, a quote and the session on the right.
@@ -138,9 +138,12 @@ Rectangle {
             Tile { width: parent.width; height: card.colH - 380 * root.s - 2 * card.gap; ink: root.ink; tint: root.accent; tintAmount: 0.16; radius: 44 * root.s
                 Mark { anchors { horizontalCenter: parent.horizontalCenter; verticalCenter: parent.verticalCenter; verticalCenterOffset: -22 * root.s }
                        size: Math.min(parent.width, parent.height) * 0.5; ring: root.ink; core: root.accent }
-                Text { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 34 * root.s }
-                       text: "WERNIX OS" + (sddm.hostName ? "  ·  " + sddm.hostName : ""); color: root.ink; opacity: 0.7
-                       font.family: fSub.name; font.pixelSize: 14 * root.s; font.letterSpacing: 5 * root.s } }
+                Row { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 34 * root.s } spacing: 10 * root.s
+                    Image { anchors.verticalCenter: parent.verticalCenter; source: Qt.resolvedUrl(config.osLogo || "linux.svg")
+                            width: 22 * root.s; height: width; sourceSize: Qt.size(64, 64); fillMode: Image.PreserveAspectFit }
+                    Text { anchors.verticalCenter: parent.verticalCenter; color: root.ink; opacity: 0.7
+                           text: (config.osName || "Linux").toUpperCase() + (sddm.hostName ? "  ·  " + sddm.hostName : "")
+                           font.family: fSub.name; font.pixelSize: 14 * root.s; font.letterSpacing: 5 * root.s } } }
             Row { width: parent.width; height: 190 * root.s; spacing: card.gap
                 PowerButton { width: (parent.width - card.gap) / 2; height: parent.height; kind: "power"; ink: root.ink; accent: root.accent
                               allowed: sddm.canPowerOff; onClicked: sddm.powerOff() }

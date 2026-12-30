@@ -13,6 +13,11 @@ dest=/usr/share/sddm/themes/wernix
 as_user() { sudo -u "$user" "$@"; }
 state="$home/.local/state/wernixshell"
 
+# The system's name and logo. This runs as root, so only plain characters are passed on.
+os_field() {
+  ( . "${OS_RELEASE:-/etc/os-release}"; v="${!1-}"; printf '%s' "$v" | tr -cd 'A-Za-z0-9 ._-' )
+}
+
 # Colours and the lock screen's look: only known lines with safe values (colours as hex, styles from a fixed list, numbers).
 conf="$(mktemp)"; trap 'rm -f "$conf"' EXIT
 styles='digital|stacked|analogMinimal|analogClassic|analogNumbered|wordEn|wordUr|posterSolid|posterOutline|posterSerif'
@@ -21,7 +26,14 @@ positions='topLeft|topCentre|topRight|centre|bottomLeft|bottomCentre|bottomRight
   echo "[General]"
   as_user cat "$state/sddm-theme.conf" 2>/dev/null | grep -E "^(background|accent|text|clockInk)=#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$|^timeFormat=[A-Za-z: ]{1,12}$|^clockStyle=($styles)$|^clockPosition=($positions)$|^showDate=(true|false)$|^(clockScale|bgBlur|bgDim|bgGrain)=[0-9]{1,2}(\.[0-9]{1,3})?$" || true
   echo "blur=64"
+  echo "osName=$(os_field NAME)"
 } > "$conf"
+
+rm -f "$dest"/oslogo.*
+logo="$(os_field LOGO)"
+for f in /usr/share/pixmaps/"$logo".{svg,png} /usr/share/icons/hicolor/scalable/apps/"$logo".svg; do
+  if [[ -n $logo && -f $f ]]; then install -m 644 "$f" "$dest/oslogo.${f##*.}"; echo "osLogo=oslogo.${f##*.}" >> "$conf"; break; fi
+done
 
 # Wallpaper: the picture the lock screen uses (sddm-wallpaper.txt, written by the shell; an empty file = the plain colour),
 # else the desktop wallpaper. A still image up to 50 MB (videos are skipped, the login screen then uses the plain colour).

@@ -1,4 +1,4 @@
-//! wernixd: file-indexing daemon behind Quick (Wernix OS).
+//! wernixd: file-indexing daemon behind Quick (Wernix Shell).
 pub mod client;
 pub mod config;
 pub mod engine;

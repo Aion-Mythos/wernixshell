@@ -1,6 +1,6 @@
-# Wernix OS — Colour System 7
+# Wernix — Colour System 7
 
-Seven palettes built in OKLCH, each with a light mode and a dark mode, and the dark mode in two variants: **Deep** (the default) and **Tinted**. **Wernix** is the default palette and the face of Wernix OS: rime frost by day, steel polar night after dark, one silver accent in both.
+Seven palettes built in OKLCH, each with a light mode and a dark mode, and the dark mode in two variants: **Deep** (the default) and **Tinted**. **Wernix** is the default palette and the face of Wernix Shell: rime frost by day, steel polar night after dark, one silver accent in both.
 
 ## A. Identity
 

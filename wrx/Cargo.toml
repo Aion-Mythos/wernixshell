@@ -3,7 +3,7 @@ name = "wrx"
 version = "0.1.2"
 edition = "2024"
 license = "MIT"
-description = "System manager for Wernix OS"
+description = "System manager that comes with Wernix Shell"
 repository = "https://github.com/Aion-Mythos/wernixshell"
 
 [dependencies]

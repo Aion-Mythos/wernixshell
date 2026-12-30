@@ -7,7 +7,7 @@ extern "C" fn on_signal(_: libc::c_int) {
     STOP.store(true, Ordering::SeqCst);
 }
 
-const HELP: &str = "wernixd - file-indexing daemon behind Quick (Wernix OS)
+const HELP: &str = "wernixd - file-indexing daemon behind Quick (Wernix Shell)
 
 USAGE:
     wernixd [--foreground]        run the daemon (as a systemd user service, or by hand)

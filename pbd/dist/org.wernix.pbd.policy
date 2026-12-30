@@ -5,7 +5,7 @@
 <!-- pbd's polkit actions. The first two keep power-profiles-daemon's ids so
      desktop policies written for PPD keep working. -->
 <policyconfig>
-  <vendor>Wernix OS</vendor>
+  <vendor>Wernix Shell</vendor>
 
   <action id="org.freedesktop.UPower.PowerProfiles.switch-profile">
     <description>Switch the power profile</description>
