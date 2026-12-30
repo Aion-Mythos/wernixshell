@@ -1,20 +1,15 @@
 # Bundled wallpapers
 
-Seven themes (Wernix, Multani, Foundry, Nightshade, Jamun, Graphite, Verdigris), five styles each, 3840x2160 JPEG:
+None ship at the moment; new ones are to be made.
 
-| Style | Files | Look |
-|---|---|---|
-| aurora | `aurora.jpg` | Ribbons of light along the lower part, dark only (light would need a different recipe than glowing ribbons) |
-| hexagon | `hexagon-dark.jpg`, `hexagon-light.jpg` | The Wernix logo itself (three outlined hexagons and a solid core, the exact polygons of `assets/logo/wernix-logo.svg`) on the right third |
-| waves | `waves-dark.jpg`, `waves-light.jpg` | Flowing ribbons across the lower half |
-| shapes | `shapes-dark.jpg`, `shapes-light.jpg` | Overlapping rounded shapes with soft shadows |
-| glass | `glass-dark.jpg`, `glass-light.jpg` | Frosted glass panes with refraction, bright edges and soft caustics |
+The shell picks up pictures (`.jpg`, `.png`, `.webp`) put here as `<theme>/<name>.jpg`, where `<theme>` is `wernix`,
+`multani`, `foundry`, `nightshade`, `jamun`, `graphite` or `verdigris`:
 
-Everything is drawn by `generate.py` (numpy, scipy, Pillow) from the Colour System 7 palettes in `docs/design/wernix-colors.css` (dark pictures start from the Deep surfaces, near-black with a hint of the theme colour, never pure black), so the pictures are original and
-reproducible. They are GPL-3.0-only like the rest of the repository. In the pickers only the variant that matches the
-current theme mode (dark or light) is listed, and switching the mode swaps a bundled `-dark`/`-light` wallpaper for its twin.
+- `<name>-dark.jpg` and `<name>-light.jpg` are a pair: only the one that matches the theme mode is listed, and switching
+  the mode swaps them. A name without either ending is always listed.
+- Switching between those themes moves a bundled wallpaper to the picture of the same name in the other folder.
 
-**Tinted.** The Tinted dark variant (an Easter egg in Theme Center, see `docs/themes.md`) uses the `-dark` pictures: near-black pictures sit fine on the lifted surfaces, and `-tinted` twins would add about 10 MB (the folder is 19 MB). `python3 assets/wallpapers/generate.py --tinted` draws them (`<style>-tinted.jpg`) if you want to experiment; the shell has no swap for them, so they are not shipped.
+`generate.py` (numpy, scipy, Pillow) drew the earlier set and still can: it is not run by anything.
 
 ## Design principles
 

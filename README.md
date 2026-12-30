@@ -52,7 +52,7 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in
   English and Urdu, poster), animations, blurred or album-art backgrounds, widgets, password styles, presets, an
   optional fingerprint and screensaver. Matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
-- **Wallpapers**: 63 bundled, generated pictures (aurora, the Wernix hexagon logo, waves, shapes, glass; dark and light) in seven theme palettes, plus a first-run welcome tour.
+- **Wallpapers**: your own pictures and videos from your wallpaper folder (none ship with the shell for now), plus a first-run welcome tour.
 - **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
   Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,
   fonts, network, Bluetooth, sound, display, power and more.
