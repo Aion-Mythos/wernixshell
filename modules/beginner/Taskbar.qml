@@ -38,6 +38,16 @@ PanelWindow {
                     DriveButton { anchors.verticalCenter: parent.verticalCenter }       // shown while a USB drive is in
                     StatusButton { anchors.verticalCenter: parent.verticalCenter }
                     BatteryIndicator { anchors.verticalCenter: parent.verticalCenter }
+                    Row {                                       // unread notifications, or Do Not Disturb
+                        anchors.verticalCenter: parent.verticalCenter
+                        visible: Unread.count > 0 || Notifs.dnd
+                        spacing: 2
+                        Icon { anchors.verticalCenter: parent.verticalCenter; size: 18
+                               text: Notifs.dnd ? "notifications_off" : "notifications"; color: Notifs.dnd ? Theme.textDim : Theme.text }
+                        Label { anchors.verticalCenter: parent.verticalCenter; visible: Unread.count > 0; text: Unread.count
+                                font.weight: Font.DemiBold; color: Notifs.dnd ? Theme.textDim : Theme.text }
+                        TapHandler { onTapped: BeginnerState.notificationsOpen = !BeginnerState.notificationsOpen }
+                    }
                     Clock { anchors.verticalCenter: parent.verticalCenter; action: () => BeginnerState.notificationsOpen = !BeginnerState.notificationsOpen }
                 }
 

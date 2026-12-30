@@ -12,7 +12,10 @@ import qs.services
 import "../../utils/Layout.js" as Layout
 
 Flyout {
+    id: start
     name: "start"
+    property bool typed: false                   // then Escape empties the box first
+    escapes: !typed
     open: LauncherState.open
     cardWidth: 560; cardHeight: 640; atRight: false
     onCloseRequested: LauncherState.open = false
@@ -39,10 +42,13 @@ Flyout {
             id: search
             width: parent.width
             placeholder: "Search"
+            onTextChanged: start.typed = text !== ""
+            Component.onDestruction: start.typed = false
             onKeyPressed: e => {
                 const grid = menu.query === "";
                 e.accepted = true;
-                if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) menu.activate(menu.items[menu.current]);
+                if (e.key === Qt.Key_Escape) search.text = "";
+                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) menu.activate(menu.items[menu.current]);
                 else if (e.key === Qt.Key_Down) menu.step(grid ? pins.columns : 1);
                 else if (e.key === Qt.Key_Up) menu.step(grid ? -pins.columns : -1);
                 else if (e.key === Qt.Key_Right && grid) menu.step(1);

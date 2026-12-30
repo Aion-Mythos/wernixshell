@@ -11,6 +11,7 @@ Scope {
     id: flyout
     required property string name                // said to Drawer on opening, so the other panels close
     property bool open: false
+    property bool escapes: true                  // false while the content uses Escape itself
     property int cardWidth: 420
     property int cardHeight: 600
     property bool atRight: true                  // at the right edge, else in the middle
@@ -34,7 +35,7 @@ Scope {
             WlrLayershell.keyboardFocus: flyout.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
             MouseArea { anchors.fill: parent; enabled: flyout.open; onClicked: flyout.closeRequested() }
-            Shortcut { sequence: "Escape"; enabled: flyout.open && !(Notifs.replyCard && !Notifs.replyCard.popup); onActivated: flyout.closeRequested() }
+            Shortcut { sequence: "Escape"; enabled: flyout.open && flyout.escapes && !(Notifs.replyCard && !Notifs.replyCard.popup); onActivated: flyout.closeRequested() }
 
             Item {
                 id: card

@@ -7,7 +7,7 @@ const load = async (f, exp) => {
     return import(p);
 };
 const ok = (c, m) => { if (!c) throw new Error("FAIL " + m); };
-const L = await load("utils/Layout.js", "current, list, startResults, groups, visible, steps");
+const L = await load("utils/Layout.js", "current, list, startResults, groups, visible, steps, scrolled");
 ok(L.current("beginner") === "beginner" && L.current("ricer") === "ricer", "both layouts");
 ok([undefined, null, "", "Beginner", 3].every(v => L.current(v) === "ricer"), "anything else is ricer");
 ok(L.list.map(x => x.label).join() === "Ricer's Dream,Beginner Friendly", "names");
@@ -23,4 +23,9 @@ ok(L.visible(e,"ricer").map(x=>x.id).join() === "a,b,bar.topButton,c", "taskbar 
 const all = ["StepWelcome","StepLayout","StepBar","StepDone"].map(file => ({ file }));
 ok(L.steps(all, "beginner").map(s => s.file).join() === "StepWelcome,StepLayout,StepDone", "no rail step on the taskbar");
 ok(L.steps(all, "ricer").length === 4, "all of them for the rail");
+// the taskbar's apps under a mouse wheel: one notch down moves one icon along, and never past an end
+ok(L.scrolled(0, -120, 500, 200) === 44, "wheel down goes on");
+ok(L.scrolled(44, 120, 500, 200) === 0, "wheel up goes back");
+ok(L.scrolled(290, -240, 500, 200) === 300 && L.scrolled(0, 120, 500, 200) === 0, "stops at the ends");
+ok(L.scrolled(0, -120, 100, 200) === 0, "all of them fit");
 console.log("ok layout");

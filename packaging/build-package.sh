@@ -8,8 +8,12 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
 if [[ $(uname -m) == x86_64 ]] && command -v pacman >/dev/null && ! pacman -T blood-lang wgpu-native >/dev/null; then
-  echo "The system monitor needs two AUR packages first: yay -S --needed blood-lang wgpu-native" >&2
-  exit 1
+  # From the AUR, so makepkg cannot fetch them. yay shows what it is about to do and asks.
+  if command -v yay >/dev/null; then yay -S --needed blood-lang wgpu-native || true; fi
+  if ! pacman -T blood-lang wgpu-native >/dev/null; then
+    echo "The system monitor needs two AUR packages first: yay -S --needed blood-lang wgpu-native" >&2
+    exit 1
+  fi
 fi
 ver="$(sed -n 's/^pkgver=//p' "$here/packaging/PKGBUILD")"
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
@@ -18,7 +22,7 @@ git -C "$here" archive --format=tar.gz --prefix="wernixshell-$ver/" -o "$work/we
 sed -e 's|^source=.*|source=("$pkgname-$pkgver.tar.gz")|' -e "s|^sha256sums=.*|sha256sums=('SKIP')|" "$here/packaging/PKGBUILD" > "$work/PKGBUILD"
 cp "$here/packaging/wernixshell.install" "$work/"
 mkdir -p "$here/dist"
-(cd "$work" && PKGDEST="$here/dist" makepkg -f --noconfirm)
+(cd "$work" && PKGDEST="$here/dist" makepkg -sf --noconfirm)
 pkg="$(ls -t "$here"/dist/wernixshell-*.pkg.tar.zst | head -1)"
 echo "Built: $pkg"
 if [[ ${1:-} ]]; then

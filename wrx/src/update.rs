@@ -91,6 +91,14 @@ fn item(&(name, dir, install, restart_shell): &(&str, &str, &str, bool)) -> Item
     }
 }
 
+/// What the old items built into `~/.local/bin`. It comes before `/usr/bin` in PATH, so it would hide the package's.
+fn stale_copies(home: &Path) -> Vec<&'static str> {
+    ["exts", "wernixd", "wernix-monitor"]
+        .into_iter()
+        .filter(|name| home.join(".local/bin").join(name).exists())
+        .collect()
+}
+
 /// Replace the old separate items by `package`. True if the list changed.
 fn migrate(items: &mut Vec<Item>) -> bool {
     let is_old = |i: &Item| OLD_DEFAULTS.contains(&(i.name.as_str(), i.install.as_str()));
@@ -181,10 +189,20 @@ fn load_items(p: &Paths) -> Result<Vec<Item>> {
         Ok(b) => {
             let mut items: Vec<Item> =
                 serde_json::from_slice(&b).with_context(|| format!("bad {}", file.display()))?;
-            if migrate(&mut items)
-                && let Err(e) = write_json(&file, &items)
-            {
-                eprintln!("warning: {e:#}");
+            if migrate(&mut items) {
+                let old = stale_copies(&p.home);
+                if !old.is_empty() {
+                    println!(
+                        "Old copies in ~/.local/bin hide the packaged programs. Remove them with: rm {}",
+                        old.iter()
+                            .map(|n| format!("~/.local/bin/{n}"))
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    );
+                }
+                if let Err(e) = write_json(&file, &items) {
+                    eprintln!("warning: {e:#}");
+                }
             }
             Ok(items)
         }
@@ -257,7 +275,12 @@ fn build(
     s: &mut Summary,
 ) -> Result<bool> {
     let name = &item.name;
-    let version = git_line(r, dir, &["log", "-1", "--format=%H", "--", "."])?;
+    let mut log = vec!["log", "-1", "--format=%H", "--", "."];
+    // The package is the whole clone; words alone are no reason to compile it all again.
+    if *name == PACKAGE.0 {
+        log.extend([":(exclude)docs", ":(exclude,glob)**/*.md"]);
+    }
+    let version = git_line(r, dir, &log)?;
     if version.is_empty() {
         s.skipped
             .push(format!("{name}: nothing committed in {dir}"));
@@ -905,6 +928,33 @@ mod tests {
         let built = w.log();
         assert_eq!(rollback(&TestRunner::default(), 1000, &w.paths).unwrap(), 0);
         assert_eq!(w.log(), built, "building there would remove wrx and pbd");
+    }
+
+    #[test]
+    fn a_docs_only_commit_does_not_rebuild_the_package() {
+        let w = World::new();
+        let (dir, seed) = w.clone("shell");
+        w.items(&[("package", &dir, &w.say("package"), false)]);
+        w.run(&TestRunner::default());
+        w.push(&seed, "README.md", "words");
+        std::fs::create_dir_all(seed.join("docs")).unwrap();
+        w.push(&seed, "docs/a", "more words");
+        w.run(&TestRunner::default());
+        assert_eq!(w.log(), "package\n");
+        w.push(&seed, "file", "code");
+        w.run(&TestRunner::default());
+        assert_eq!(w.log(), "package\npackage\n");
+    }
+
+    #[test]
+    fn old_copies_that_would_hide_the_packaged_ones_are_named() {
+        let w = World::new();
+        assert!(stale_copies(&w.paths.home).is_empty());
+        let bin = w.paths.home.join(".local/bin");
+        std::fs::create_dir_all(&bin).unwrap();
+        std::fs::write(bin.join("exts"), "").unwrap();
+        std::fs::write(bin.join("oyster"), "").unwrap();
+        assert_eq!(stale_copies(&w.paths.home), ["exts"]);
     }
 
     #[test]

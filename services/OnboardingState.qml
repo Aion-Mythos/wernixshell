@@ -1,6 +1,6 @@
 // The first-run wizard's state: whether it is open and whether you have seen it. "Seen" is a file in the state folder
 // (~/.local/state/wernixshell/onboarded); delete it, or use Settings > About > Welcome tour, to see the wizard again.
-//   qs -c wernixshell ipc call onboarding show
+//   qs -c wernixshell ipc call onboarding open
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -34,6 +34,6 @@ Singleton {
 
     IpcHandler {
         target: "onboarding"
-        function show(): void { root.show(); }
+        function open(): void { root.show(); }      // `call onboarding show` is read by qs as its own `show`
     }
 }

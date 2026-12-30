@@ -1,10 +1,13 @@
 // The pinned and running apps of the taskbar. Left click opens or focuses, right click pins or unpins. With more apps
-// than there is room for, the row scrolls.
+// than there is room for, the wheel scrolls the row, arrows
+// at its ends show there is more, and the focused app is brought into view.
 import QtQuick
 import Quickshell
+import qs.components
 import qs.config
 import qs.modules.dock
 import qs.services
+import "../../utils/Layout.js" as Layout
 
 ListView {
     id: list
@@ -19,6 +22,29 @@ ListView {
     HoverHandler { onHoveredChanged: if (hovered) list.keep() }
     orientation: ListView.Horizontal; spacing: 4
     clip: true; boundsBehavior: Flickable.StopAtBounds
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: e => list.contentX = list.originX + Layout.scrolled(list.contentX - list.originX, e.angleDelta.y || e.angleDelta.x, list.contentWidth, list.width)
+    }
+    Connections {
+        target: DockApps
+        function onActiveChanged() {
+            const i = list.items.findIndex(x => x.windows.includes(DockApps.active));
+            if (i >= 0) list.positionViewAtIndex(i, ListView.Contain);
+        }
+    }
+    Repeater {
+        model: [{ icon: "chevron_left", left: true }, { icon: "chevron_right", left: false }]
+        Rectangle {
+            required property var modelData
+            parent: list                                 // stands still while the row moves
+            z: 2; width: 14; height: list.height
+            x: modelData.left ? 0 : list.width - width
+            visible: modelData.left ? list.contentX > list.originX + 1 : list.contentX < list.originX + list.contentWidth - list.width - 1
+            color: Theme.panel
+            Icon { anchors.centerIn: parent; text: parent.modelData.icon; size: 16; color: Theme.text }
+        }
+    }
     model: ScriptModel { values: list.items.map(i => i.id) }
     delegate: DockItem {
         required property string modelData

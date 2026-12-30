@@ -120,7 +120,7 @@ Singleton {
     // reload.) ignore_alpha leaves out the shade beside a drawer, which is thinner than any panel.
     function layerRules() {
         Quickshell.execDetached(["hyprctl", "eval",
-            'hl.layer_rule({ match = { namespace = "wernixshell-(bar|frame|drawer|quick|popouts|osd|picker|toasts)" }, blur = true, ignore_alpha = 0.35 })']);
+            'hl.layer_rule({ match = { namespace = "wernixshell-(bar|frame|drawer|flyout|quick|popouts|osd|picker|toasts)" }, blur = true, ignore_alpha = 0.35 })']);
     }
     Component.onCompleted: layerRules()
 }

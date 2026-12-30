@@ -41,3 +41,8 @@ function visible(entries, layout) {
 
 // The welcome tour: the bar step styles the rail, which the taskbar layout does not have.
 function steps(all, layout) { return current(layout) === "beginner" ? all.filter(s => s.file !== "StepBar") : all; }
+
+// Where the taskbar's apps stand after a turn of the wheel: one notch (120) is one icon (44 px), and it stops at the ends.
+function scrolled(x, delta, content, view) {
+    return Math.max(0, Math.min(Math.max(0, content - view), x - delta / 120 * 44));
+}

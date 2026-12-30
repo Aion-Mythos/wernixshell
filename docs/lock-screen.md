@@ -52,7 +52,7 @@ immediately. Each row has a small reset arrow when it differs from the default, 
   movement wakes it.
 - **Fingerprint**: see below.
 
-Wernix also has a first-run tour (Settings > About > Welcome tour, or `qs -c wernixshell ipc call onboarding show`).
+Wernix also has a first-run tour (Settings > About > Welcome tour, or `qs -c wernixshell ipc call onboarding open`).
 
 ## Matching login and boot screens
 
