@@ -9,6 +9,7 @@ ConnectedRect {
     property string subtext
     property alias text: box.text
     signal accepted(string text)
+    signal entered(string text)          // only on Enter
 
     width: parent?.width ?? 400
     height: Math.max(52, labels.implicitHeight + 20)
@@ -19,5 +20,6 @@ ConnectedRect {
         anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
         width: Math.min(240, row.width * 0.4)
         onAccepted: t => row.accepted(t)
+        onEntered: t => row.entered(t)
     }
 }
