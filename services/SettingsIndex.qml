@@ -40,7 +40,7 @@ Singleton {
         "pages/DesktopPage.qml": "Desktop", "pages/BarPage.qml": "Bar", "pages/DockPage.qml": "Dock", "pages/Wallpapers.qml": "Wallpapers",
         "pages/AnimationsPage.qml": "Animations",
         "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Desktop › Advanced", "pages/LauncherAdvanced.qml": "Advanced",
-        "pages/RegionAdvanced.qml": "Advanced", "pages/AboutAdvanced.qml": "Advanced",
+        "pages/RegionAdvanced.qml": "Advanced", "pages/AboutAdvanced.qml": "Advanced", "pages/BackupPage.qml": "Back up and restore",
         "pages/ProfilePicture.qml": "Your picture", "pages/LockClock.qml": "Clock", "pages/LockBackground.qml": "Background", "pages/LockWidgets.qml": "Widgets", "pages/LockSecurity.qml": "Password & Security", "pages/LockAnimations.qml": "Animations", "pages/LockMonitors.qml": "Monitors", "pages/LockPresets.qml": "Presets"
     })
     function crumbs(entry) {
@@ -227,6 +227,8 @@ Singleton {
         { id: "lock.fingerprint", page: "LockStudio", sub: "pages/LockSecurity.qml", title: "Fingerprint unlock", description: "Also unlock with a fingerprint", keywords: "fprintd biometric finger" },
         { id: "about.copy", page: "About", title: "Copy system info", description: "For bug reports", keywords: "sysinfo clipboard" },
         { id: "about.config", page: "About", title: "Open the config folder", description: "~/.config/wernixshell", keywords: "files" },
+        { id: "about.backup", page: "About", sub: "pages/BackupPage.qml", title: "Save a backup", description: "Your settings and themes in one file", keywords: "export share dotfiles copy" },
+        { id: "about.restore", page: "About", sub: "pages/BackupPage.qml", title: "Restore from a file", description: "Bring back a backup of your settings", keywords: "import undo reset another computer" },
         { id: "about.source", page: "About", title: "Source code", description: "Open the repository", keywords: "github git" },
         { id: "about.restart", page: "About", title: "Restart the shell", description: "Reload everything", keywords: "reload quickshell" },
         { id: "desk.resetPos", page: "WallpaperStyle", sub: "pages/DesktopAdvanced.qml", title: "Reset widget positions", description: "Reset clock and player", keywords: "drag placement" },

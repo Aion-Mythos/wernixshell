@@ -58,6 +58,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
   Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,
   fonts, network, Bluetooth, sound, display, power and more.
+- **Back up and restore** (Settings > About): your settings and own themes in one readable file, to keep or to share. Private
+  things (your place, name, folders, commands) are left out, you see what a file holds before it is used, and a restore can be undone.
 
 ## Install
 
