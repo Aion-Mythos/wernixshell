@@ -48,6 +48,8 @@ jobs:
         run: node tests/wallpaper.test.mjs
       - name: Wallpaper pair
         run: node tests/wallpaper-pair.test.mjs
+      - name: Backup
+        run: node tests/backup.test.mjs
 
   qmllint:
     name: qmllint (syntax)

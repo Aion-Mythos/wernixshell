@@ -17,6 +17,7 @@ Singleton {
     // An entry: { id, label, custom, variants?, flavours: [{ id, label, mode, swatch: [5 hex colours], swatchTinted? }] }
     property var builtin: []
     property var custom: []
+    property bool customBroken: false                     // your list of themes could not be read: do not write over it
     readonly property string customDir: Paths.config + "/themes"
     readonly property var all: builtin.concat(custom)
     readonly property int hiddenCount: all.filter(t => isHidden(t.id)).length
@@ -234,7 +235,7 @@ Singleton {
     FileView {
         path: root.customDir + "/index.json"
         printErrors: false
-        onLoaded: { try { root.custom = JSON.parse(text()); } catch (e) { console.warn("themes/index.json is not valid JSON"); } }
+        onLoaded: { try { root.custom = JSON.parse(text()); } catch (e) { root.customBroken = true; console.warn("themes/index.json is not valid JSON"); } }
     }
     Component.onCompleted: { Quickshell.execDetached(["mkdir", "-p", customDir]); evaluateAuto(); }
 }

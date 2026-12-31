@@ -99,6 +99,7 @@ PageBase {
 
     SectionHeader { text: "More" }
     RowGroup {
+        NavRow { label: "Back up and restore"; subtext: "Your settings and themes in one file"; page: "pages/BackupPage.qml" }
         NavRow { label: "Advanced"; subtext: "Files, credits and licences"; page: "pages/AboutAdvanced.qml" }
     }
 }

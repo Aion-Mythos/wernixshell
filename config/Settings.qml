@@ -386,9 +386,12 @@ Singleton {
     function setMany(group, values) {
         if (broken || !ready) { console.warn("shell.json is not loaded or has a syntax error; change not saved"); return; }
         remember(group, values);
+        store({ [group]: values });
+    }
+    // Several groups in one write: { group: { key: value } }. Used by setMany and by services/Backup, which checks `broken` first.
+    function store(groups) {
         const next = JSON.parse(JSON.stringify(data));        // copy, so bindings see a new object
-        next[group] = next[group] ?? {};
-        for (const key in values) next[group][key] = values[key];
+        for (const group in groups) next[group] = Object.assign(next[group] ?? {}, groups[group]);
         data = next;
         write();
     }
