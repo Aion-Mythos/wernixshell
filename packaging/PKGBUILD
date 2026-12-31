@@ -100,6 +100,7 @@ check() {
   node tests/packaging.test.mjs
   node tests/standalone.test.mjs
   node tests/wallpaper.test.mjs
+  node tests/wallpaper-pair.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml
   CARGO_TARGET_DIR=target cargo test --release --locked --manifest-path wrx/Cargo.toml

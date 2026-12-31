@@ -1,5 +1,6 @@
 // Wallpapers: add pictures and videos, pick one from the grid. The few options are for the wallpaper in use, so the
-// video ones only show while a video is the wallpaper. Speed, volume and dim stay in shell.json (wallpaper.video*).
+// video ones only show while a video is the wallpaper. With a wallpaper each for light and dark the grid picks for the mode
+// that is selected above it. Speed, volume and dim stay in shell.json (wallpaper.video*).
 import QtQuick
 import qs.config
 import qs.modules.settings
@@ -77,7 +78,15 @@ PageBase {
             checked: Settings.wallpaper.videoPauseBattery
             onToggled: v => Settings.set("wallpaper", "videoPauseBattery", v)
         }
+        ToggleRow {
+            settingPath: "wallpaper.separate"
+            settingId: "wall.separate"
+            text: "Separate wallpapers for light and dark"
+            checked: Settings.wallpaper.separate
+            onToggled: v => Settings.set("wallpaper", "separate", v)
+        }
     }
 
-    WallpaperGrid { paths: Wallpapers.files.concat(BundledWallpapers.files) }
+    WallpaperPair { id: pair; visible: Settings.wallpaper.separate; thumbs: grid }
+    WallpaperGrid { id: grid; paths: Wallpapers.files.concat(BundledWallpapers.files); others: pair.visible ? pair.shown : []; mode: pair.picking }
 }

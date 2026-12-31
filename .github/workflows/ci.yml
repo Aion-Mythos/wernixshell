@@ -46,6 +46,8 @@ jobs:
         run: node tests/typography.test.mjs
       - name: Wallpaper
         run: node tests/wallpaper.test.mjs
+      - name: Wallpaper pair
+        run: node tests/wallpaper-pair.test.mjs
 
   qmllint:
     name: qmllint (syntax)

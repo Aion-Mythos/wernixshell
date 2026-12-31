@@ -2,6 +2,8 @@
 // Files come from the wallpaper folder (shell.json: wallpaper.dir). The current wallpaper is kept in
 // ~/.local/state/wernixshell/wallpaper/path.txt, the file a script can write, so changing the wallpaper from
 // the terminal works too. This service also runs the slideshow and decides when a video wallpaper should pause.
+// With a wallpaper each for light and dark (Settings.wallpaper.separate), path.txt still holds the one in use and pair.json,
+// beside it, both.
 pragma Singleton
 import QtQuick
 import Qt.labs.folderlistmodel
@@ -10,6 +12,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.config
+import "../utils/WallpaperPair.js" as Pair
 import "../utils/Wallpapers.js" as Logic
 
 Singleton {
@@ -26,7 +29,81 @@ Singleton {
     readonly property string stateFile: Paths.state + "/wallpaper/path.txt"
 
     function isVideo(path) { return Logic.isVideo(path); }
-    function set(path) { current = path; saving = true; settle.stop(); stateWriter.setText(path); }
+    function set(path) { show(path); saving = true; settle.stop(); stateWriter.setText(path); }
+    // Every change of `current` goes through here.
+    function show(path) {
+        due = "";
+        if (path !== current) corner = Pair.corner(corner, Math.random());
+        current = path;
+        remember();
+    }
+    // Where the hexagons of this change start (modules/wallpaper/HexTransition.qml). Here, so that all screens agree.
+    property int corner: Math.floor(Math.random() * 4)
+
+    // ---------- a wallpaper each for light and dark ----------
+    // Goes by the mode that was asked for, not by the colours on screen: those come later, and with the Dynamic theme they are
+    // made from the wallpaper. So nothing here can set off another change of mode.
+    readonly property bool separate: Settings.wallpaper.separate
+    readonly property string mode: Settings.theme.mode === "light" ? "light" : "dark"
+    property var pair: ({ light: "", dark: "" })
+    property string due: ""          // the one that comes up as soon as its file is known to be there still
+    property bool started: false     // path.txt has been read
+    property string saved: ""        // what it said then
+
+    // The wallpaper of a mode, "" when it has none (any more).
+    function chosen(which) { return which === mode ? current : Pair.gone(pair[which], dir, files) ? "" : pair[which]; }
+    function setFor(which, path) { if (!separate || which === mode) set(path); else savePair(Pair.keep(pair, which, path)); }
+    function savePair(next) {
+        if (next === pair) return;
+        pair = next;
+        pairWriter.setText(JSON.stringify(next));
+    }
+    function remember() { if (started && separate) savePair(Pair.keep(pair, mode, current)); }
+
+    onSeparateChanged: { due = ""; remember(); }
+    onModeChanged: if (started && separate) bring(Pair.due(pair, mode, current))
+    function bring(path) { due = path; if (path === "") stay(); else look(); }
+    function look() {
+        if (due === "" || check.running) return;
+        check.path = due;
+        check.running = true;
+    }
+    // Nothing to bring up: the present wallpaper is what this mode has from now on.
+    function stay() {
+        due = "";
+        if (current === "" && saved !== "") show(saved); else remember();
+        firstRun();
+    }
+    Process {
+        id: check
+        property string path
+        command: ["test", "-r", path]
+        onExited: code => {
+            if (path !== root.due) Qt.callLater(root.look);       // called off, or another one by now
+            else if (code === 0) root.set(path);
+            else root.stay();
+        }
+    }
+    // The first wallpaper after a start, with no transition: nothing is on screen until this has run.
+    function start(text) {
+        started = true;
+        saved = text;
+        if (current !== "") return remember();                    // chosen already
+        const path = separate ? Pair.first(pair, mode, saved) : saved;
+        if (path !== saved) bring(path);
+        else if (path !== "") show(path);
+        firstRun();
+    }
+    function firstRun() { if (started && current === "" && due === "" && files.length) show(files[0]); }
+
+    property bool pairRead: false
+    FileView {
+        path: Paths.state + "/wallpaper/pair.json"
+        printErrors: false
+        onLoaded: { root.pair = Pair.read(text()); root.pairRead = true; }
+        onLoadFailed: root.pairRead = true
+    }
+    FileView { id: pairWriter; path: Paths.state + "/wallpaper/pair.json"; preload: false; printErrors: false }
 
     // A random still wallpaper (not the current one).
     function random() {
@@ -85,7 +162,7 @@ Singleton {
         // Copy the model into a plain array whenever it changes.
         onCountChanged: {
             root.files = Array.from({ length: count }, (_, i) => get(i, "filePath"));
-            if (root.current === "" && root.files.length) root.current = root.files[0];   // first run
+            root.firstRun();
         }
     }
 
@@ -104,11 +181,18 @@ Singleton {
     }
     FileView {
         id: stateReader
-        path: root.legacyDone ? root.stateFile : ""     // only after the old file has been dealt with
+        // Only after the old file has been dealt with. With a pair the mode of this moment has to be known as well.
+        path: root.legacyDone && root.pairRead && Settings.ready && (root.started || !root.separate || Themes.modeKnown) ? root.stateFile : ""
         printErrors: false
         watchChanges: true                               // a script may rewrite this file
         onFileChanged: if (!root.busy) reload()
-        onLoaded: { const p = text().trim(); if (!root.busy && p !== "" && p !== root.current) root.current = p; }
+        onLoaded: {
+            const p = text().trim();
+            if (root.busy) return;
+            if (!root.started) root.start(p);
+            else if (p !== "" && p !== root.current) root.show(p);
+        }
+        onLoadFailed: if (path !== "" && !root.started && !root.busy) root.start("")
     }
     // The shell's own changes come back through that file as well. While you scroll through wallpapers they come late, and
     // would bring an earlier one back. So the file is left alone until the last change is saved and it has been quiet for a moment,

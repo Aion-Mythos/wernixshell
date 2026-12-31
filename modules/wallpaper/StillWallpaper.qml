@@ -13,6 +13,7 @@ Item {
     property bool running: false
     property string effect: "none"                  // the transition that is running
     property real progress: 0
+    property int corner: 0                          // where the hexagons of the running transition started
     readonly property bool shaded: running && effect !== "fade"
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
 
@@ -46,7 +47,7 @@ Item {
         active: root.shaded
         sourceComponent: root.effect === "ascii" ? ascii : hexagons
     }
-    Component { id: hexagons; HexTransition { oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
+    Component { id: hexagons; HexTransition { from: root.corner; oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
     Component { id: ascii; AsciiTransition { oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
 
     NumberAnimation { id: play; target: root; property: "progress"; to: 1; onFinished: root.swap() }
@@ -70,6 +71,7 @@ Item {
         effect = Swap.effect(Settings.wallpaper.transition, software, Settings.appearance.animations);
         if (effect === "none") return swap();
         progress = 0;
+        corner = Wallpapers.corner;
         running = true;
         if (effect === "fade") run(Theme.dur(320), Easing.InOutQuad);
         else run(Theme.dur(effect === "ascii" ? 1600 : 800), Easing.Linear);

@@ -1,5 +1,5 @@
 // The "hexagons" wallpaper transition: the new picture is stamped over the old one in hexagon tiles, a wave that leaves
-// the top left corner. Drawn by modules/wallpaper/HexTransition.qml. After a change run compile.sh.
+// one of the corners. Drawn by modules/wallpaper/HexTransition.qml. After a change run compile.sh.
 #version 440
 
 layout(location = 0) in vec2 qt_TexCoord0;
@@ -11,6 +11,7 @@ layout(std140, binding = 0) uniform buf {
     float tile;         // width of a hexagon, flat side to flat side
     float pixel;        // one screen pixel, in the same units as `size`
     vec2 size;
+    vec2 corner;        // where the wave starts, in the same units: (0, 0) is the top left
 };
 layout(binding = 1) uniform sampler2D oldPicture;
 layout(binding = 2) uniform sampler2D newPicture;
@@ -34,7 +35,7 @@ void main() {
     vec2 q = abs(local);
     float d = max(q.x, q.x * 0.5 + q.y * 0.8660254);         // 0 in the middle, tile / 2 on every side
 
-    float start = SPREAD * min(length(centre) / length(size), 1.0) + SCATTER * chance(floor(centre / step2 * 2.0 + 0.5));
+    float start = SPREAD * min(length(centre - corner) / length(size), 1.0) + SCATTER * chance(floor(centre / step2 * 2.0 + 0.5));
     float grow = clamp((progress - start) / GROW, 0.0, 1.0);
     float eased = 1.0 - pow(1.0 - grow, 3.0);
     float radius = eased * (tile * 0.5 + 2.0 * pixel);       // a little past the sides, so no seam is left

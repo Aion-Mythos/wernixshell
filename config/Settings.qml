@@ -50,6 +50,7 @@ Singleton {
             visualiser: true,                                       // bars at the bottom of the desktop that move with the music
             fill: "fill",                                           // "fill" (crop) | "fit" | "stretch" | "centre" | "tile"
             transition: "hexagons",                                 // how the picture changes: "hexagons" | "ascii" | "fade" | "none"
+            separate: false,                                        // a wallpaper each for light and dark mode; which ones is in the state folder, see services/Wallpapers
             slideshow: false, slideshowMinutes: 30,   // change wallpaper on a timer
             videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
             videoPauseFullscreen: true, videoPauseBattery: true,    // save power: pause while a window is fullscreen / on battery
@@ -179,6 +180,7 @@ Singleton {
         readonly property string dir: root.get("wallpaper", "dir")
         readonly property string fill: root.get("wallpaper", "fill")
         readonly property string transition: root.get("wallpaper", "transition")
+        readonly property bool separate: root.get("wallpaper", "separate")
         readonly property bool slideshow: root.get("wallpaper", "slideshow")
         readonly property int slideshowMinutes: root.get("wallpaper", "slideshowMinutes")
         readonly property bool videoPaused: root.get("wallpaper", "videoPaused")

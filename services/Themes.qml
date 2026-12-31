@@ -51,6 +51,7 @@ Singleton {
     function setMode(mode) {
         if (Settings.theme.mode !== mode) Qt.callLater(() => Settings.set("theme", "mode", mode));
     }
+    Connections { target: Settings; function onReadyChanged() { root.evaluateAuto(); } }
     Connections {
         target: Settings.theme
         function onModeChanged() { Qt.callLater(root.followMode); }       // later, not inside the change itself (avoids a binding loop)
@@ -70,8 +71,14 @@ Singleton {
 
     // Automatic modes: "system" follows the desktop's colour-scheme setting, "time" uses your dark hours, "sunset"
     // uses sunrise and sunset at your latitude and longitude.
-    property string systemScheme: "dark"
+    property string systemScheme: ""     // "" until it has been read
+    property bool modeKnown: false       // the mode of this moment is set; not so during the first moments
     function evaluateAuto() {
+        if (!Settings.ready || (Settings.theme.modeSource === "system" && systemScheme === "")) return;
+        setAuto();
+        if (!modeKnown) Qt.callLater(() => modeKnown = true);              // later, like setMode
+    }
+    function setAuto() {
         const source = Settings.theme.modeSource;
         if (source === "manual") return;
         const now = new Date();
@@ -91,6 +98,7 @@ Singleton {
     Process {
         command: ["gsettings", "get", "org.gnome.desktop.interface", "color-scheme"]
         running: Settings.theme.modeSource === "system"
+        onRunningChanged: if (!running) Qt.callLater(() => root.modeKnown = true)              // also when gsettings is not installed
         stdout: StdioCollector { onStreamFinished: root.parseScheme(text) }
     }
     Process {                                             // stays running and prints a line when the setting changes

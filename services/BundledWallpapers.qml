@@ -43,15 +43,18 @@ Singleton {
         return all.includes(moved) ? moved : path;
     }
     // When you switch to another native palette and the wallpaper is one of the bundled pictures, move it to the same
-    // style in the new palette. Your own pictures, and switches to community themes, leave the wallpaper alone.
+    // style in the new palette. Your own pictures, and switches to community themes, leave the wallpaper alone. So does a
+    // wallpaper each for light and dark: those two are yours to choose.
     readonly property string themeName: Settings.theme.name
     onThemeNameChanged: {
+        if (Settings.wallpaper.separate) return;
         const cur = Wallpapers.current;
         const moved = inPalette(cur, folderFor(themeName));
         if (moved !== cur) Wallpapers.set(moved);
     }
     // When the theme mode changes and the wallpaper is a bundled dark/light picture, use its twin.
     onModeChanged: {
+        if (Settings.wallpaper.separate) return;
         const cur = Wallpapers.current;
         if (cur !== "" && all.includes(cur)) {
             const twin = variant(cur, mode);

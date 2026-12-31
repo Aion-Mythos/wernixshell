@@ -48,13 +48,14 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **pbd**, the power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,
   and has its own page in Settings. It takes the place of power-profiles-daemon.
 - **Desktop**: wallpapers (images that change in
-  hexagon tiles, as ASCII art or with a fade, videos), a poster clock, a mini music player (both draggable), a
+  hexagon tiles from a different corner each time, as ASCII art or with a fade, videos), a poster clock, a mini music player (both draggable), a
   music visualiser.
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in
   English and Urdu, poster), animations, blurred or album-art backgrounds, widgets, password styles, presets, an
   optional fingerprint and screensaver. Matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
 - **Wallpapers**: your own pictures and videos from your wallpaper folder (none ship with the shell for now), plus a first-run welcome tour.
   The wallpaper button in the bar, and on the taskbar, opens a strip to choose from; scroll on it for the next one, right click for a random one.
+  Settings > Wallpapers can keep one wallpaper for light mode and another for dark mode.
 - **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
   Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,
   fonts, network, Bluetooth, sound, display, power and more.
