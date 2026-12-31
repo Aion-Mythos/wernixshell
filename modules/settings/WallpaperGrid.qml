@@ -1,20 +1,28 @@
 // A wrapping grid of wallpaper tiles for a list of file paths. Tiles show small cached thumbnails, made here with ffmpeg
 // from the top down: decoding every full-size picture on each visit took half a minute.
 import QtQuick
+import Quickshell
 import Quickshell.Io
+import qs.components
 import qs.services
+import "../../utils/Fuzzy.js" as Fuzzy
+import "../../utils/Wallpapers.js" as Logic
 
 Item {
     id: grid
     property var paths: []
+    property string query: ""                        // show only what matches this,
+    property bool starred: false                     // or only favourites
+    readonly property var shown: Logic.matching(starred ? paths.filter(p => Wallpapers.isFavourite(p)) : paths, query, Fuzzy.score)
     property var others: []                          // pictures the page shows elsewhere: they get a thumbnail as well
     property string mode: Wallpapers.mode            // "light" or "dark": what a click picks for, with a wallpaper each
+    property string screen: ""                       // and the screen it picks for, "" while they share a wallpaper
     property var ready: ({})                         // thumbnail files that exist by now
     readonly property int columns: Math.max(2, Math.floor(width / 200))
     readonly property real cellWidth: (width - (columns - 1) * 12) / columns
 
     width: parent?.width ?? 400
-    height: flow.height
+    height: shown.length ? flow.height : paths.length ? 64 : 0
 
     // ~/.cache/wernixshell/thumbs/<md5 of the path>.jpg
     function thumb(path) { return Paths.cache + "/thumbs/" + Qt.md5(path) + ".jpg"; }
@@ -31,18 +39,24 @@ Item {
         stdout: SplitParser { onRead: file => { grid.ready[file] = true; grid.readyChanged(); } }
     }
 
+    Label {
+        visible: grid.paths.length > 0 && grid.shown.length === 0
+        y: 24; width: parent.width; elide: Text.ElideRight; color: Theme.textDim; textFormat: Text.PlainText
+        text: grid.query.trim() !== "" ? "Nothing matches \u201c" + grid.query.trim() + "\u201d" + (grid.starred ? " among your favourites." : ".")
+                                       : "No favourites yet. Point at a picture and press its star."
+    }
     Flow {
         id: flow
         width: parent.width
         spacing: 12
         Repeater {
-            model: grid.paths
+            model: ScriptModel { values: grid.shown }           // keeps the tiles, and their pictures, while you type
             WallpaperTile {
                 required property string modelData
                 path: modelData; width: grid.cellWidth
                 thumb: grid.thumbOf(modelData)
-                current: Wallpapers.chosen(grid.mode) === modelData
-                onPicked: Wallpapers.setFor(grid.mode, modelData)
+                current: Wallpapers.chosen(grid.mode, grid.screen) === modelData
+                onPicked: Wallpapers.setFor(grid.mode, modelData, grid.screen)
             }
         }
     }

@@ -7,17 +7,35 @@ import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 
 const d = mkdtempSync(tmpdir() + "/w-");
-writeFileSync(d + "/m.mjs", readFileSync("utils/WallpaperSwap.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport {transition, effect, next}");
-const { transition, effect, next } = await import(d + "/m.mjs");
+writeFileSync(d + "/m.mjs", readFileSync("utils/WallpaperSwap.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport {transition, effect, next, another, origin, point}");
+const { transition, effect, next, another, origin, point } = await import(d + "/m.mjs");
 
 // ---------- which transition ----------
-for (const name of ["hexagons", "ascii", "fade", "none"]) assert.equal(transition(name), name);
+for (const name of ["hexagons", "ascii", "circle", "pixels", "fade", "random", "none"]) assert.equal(transition(name), name);
 for (const name of ["", undefined, null, 3, "toString", "spiral"]) assert.equal(transition(name), "hexagons", "unknown: the default");
 assert.equal(effect("ascii", false, true), "ascii");
 assert.equal(effect("spiral", false, true), "hexagons");
 assert.equal(effect("hexagons", true, true), "fade", "no shaders in software rendering");
 assert.equal(effect("none", true, true), "none");
 assert.equal(effect("hexagons", false, false), "none", "animations off");
+assert.equal(effect("random", false, true, "pixels"), "pixels", "random: the one that was drawn for this change");
+assert.deepEqual([effect("random", true, true, "pixels"), effect("random", false, false, "pixels")], ["fade", "none"]);
+assert.equal(effect("circle", false, true, "pixels"), "circle", "anything else goes by the setting");
+for (const last of ["hexagons", "ascii", "circle", "pixels", "fade", ""]) {
+    const seen = new Set();
+    for (let i = 0; i < 300; i++) seen.add(another(last, i / 300));
+    assert.deepEqual([...seen].sort(), ["ascii", "circle", "fade", "hexagons", "pixels"].filter(n => n !== last), "a different one each time, never none");
+}
+
+// ---------- where the circle grows from: screen coordinates of the screen ----------
+const left = { x: 0, y: 0, width: 1280, height: 720 }, right = { x: 1280, y: -200, width: 720, height: 1280 }, button = { x: 30, y: 600 };
+assert.deepEqual(origin(left, { x: 100, y: 90 }, button), { x: 100, y: 90 }, "the pointer");
+assert.deepEqual(origin(right, { x: 1300, y: 0 }, null), { x: 20, y: 200 }, "on the screen beside it, in its own coordinates");
+assert.deepEqual(origin(right, { x: 100, y: 90 }, button), button, "the pointer is on another screen");
+assert.deepEqual(origin(left, null, button), button, "the pointer is unknown");
+assert.deepEqual(origin(right, null, null), { x: 360, y: 640 }, "and there is no bar button");
+assert.deepEqual(point('{"x": 12, "y": -3}\n'), { x: 12, y: -3 });
+for (const text of ["", "HYPRLAND_INSTANCE_SIGNATURE not set!", "null", '{"x": "1"}']) assert.equal(point(text), null, "no answer: " + text);
 
 // ---------- which picture ----------
 // Two layers as in StillWallpaper.qml. `bad` pictures fail to load; `cached` ones are ready at once, with no signal.
@@ -86,7 +104,7 @@ for (let run = 0; run < 3000; run++) {
 
 // ---------- the shaders ----------
 const dir = "assets/shaders/", sources = readdirSync(dir).filter(f => f.endsWith(".frag"));
-assert.deepEqual(sources, ["ascii.frag", "hexagons.frag"]);
+assert.deepEqual(sources, ["ascii.frag", "circle.frag", "hexagons.frag", "pixels.frag"]);
 const sums = readFileSync(dir + "sources.sha256", "utf8");
 for (const f of sources) {
     assert.ok(existsSync(`${dir}${f}.qsb`), f + " is compiled");

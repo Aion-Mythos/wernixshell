@@ -1,5 +1,6 @@
 // Wallpaper picker: a strip of big thumbnails along the bottom of the screen. Left and Right (or the wheel) move,
-// Enter or a click picks, Esc or a click above the strip closes.
+// Enter or a click picks, typing searches by file name, Ctrl+F or the star makes a favourite. Esc empties the search, then
+// closes; a click above the strip closes too.
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -8,6 +9,8 @@ import qs.components
 import qs.config
 import qs.modules.settings
 import qs.services
+import "../../utils/Fuzzy.js" as Fuzzy
+import "../../utils/Wallpapers.js" as Logic
 
 Scope {
     id: picker
@@ -48,17 +51,38 @@ Scope {
             WlrLayershell.namespace: "wernixshell-picker"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+            // What the strip shows: everything, only the favourites, or what matches the search, the best match first.
+            property bool starred: false
+            readonly property string now: Wallpapers.on(modelData.name)             // the wallpaper of this screen
+            readonly property var shown: Logic.matching(starred ? Wallpapers.files.filter(f => Wallpapers.isFavourite(f)) : Wallpapers.files, search.text, Fuzzy.score)
+            readonly property bool typed: search.text.trim() !== ""
+            onStarredChanged: if (visible) Qt.callLater(list.settle)
+
             // The window calls reset() on the list each time it opens (an Item's `visible` doesn't follow the window).
             onVisibleChanged: if (visible) list.reset()
             // The wheel on the bar button, or Random: the strip goes along.
-            Connections { target: Wallpapers; enabled: win.visible; function onCurrentChanged() { list.follow(); } }
+            onNowChanged: if (visible) list.follow()
 
             MouseArea { anchors.fill: parent; onClicked: picker.close() }
-            Shortcut { sequence: "Escape"; onActivated: picker.close() }
+            Shortcut { sequence: "Escape"; onActivated: { if (search.text !== "") search.text = ""; else picker.close(); } }
 
             Item {
+                id: strip
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: 272
+
+                // The keys of the strip, from the search field or a button of the title block.
+                Keys.onPressed: event => key(event)
+                function key(event) {
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) list.decrementCurrentIndex();
+                    else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) list.incrementCurrentIndex();
+                    else if (event.key === Qt.Key_Home) list.currentIndex = 0;
+                    else if (event.key === Qt.Key_End) list.currentIndex = list.count - 1;
+                    else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) list.pick(list.currentIndex);
+                    else if (event.key === Qt.Key_F && event.modifiers === Qt.ControlModifier) Wallpapers.toggleFavourite(win.shown[list.currentIndex] ?? "");
+                    else return;
+                    event.accepted = true;
+                }
 
                 CutShape { anchors.fill: parent; fill: Theme.panel; topRight: 56 }
                 MouseArea { anchors.fill: parent }          // clicks on the strip itself must not close it
@@ -69,14 +93,27 @@ Scope {
                     color: Theme.accent
                     Label { x: 24; y: 24; width: parent.width - 32; text: "Wallpapers"; elide: Text.ElideRight
                             font.family: Theme.fontTitle; font.pixelSize: 28; color: Theme.textOnAccent }
-                    Label { x: 24; y: 68; text: list.count + (list.count === 1 ? " file" : " files"); color: Theme.textOnAccent }
-                    SettingsButton { x: 24; anchors { bottom: parent.bottom; bottomMargin: 24 } icon: "shuffle"; text: "Random"
-                                     visible: Wallpapers.images.length > 1
-                                     onClicked: Wallpapers.random() }
+                    Label { x: 24; y: 64; width: parent.width - 48; elide: Text.ElideRight; color: Theme.textOnAccent
+                            text: list.count + (list.count === 1 ? " file" : " files") + (ScreenWallpapers.on ? ", " + win.modelData.name : "") }
+                    PickerSearch {
+                        id: search
+                        x: 24; y: 104; width: parent.width - 48
+                        visible: Wallpapers.files.length > 0
+                        onKeyed: event => strip.key(event)
+                        onTextChanged: if (win.visible) Qt.callLater(list.settle)
+                    }
+                    Row {
+                        x: 24; anchors { bottom: parent.bottom; bottomMargin: 24 }
+                        spacing: 8
+                        SettingsButton { icon: "shuffle"; text: "Random"
+                                         visible: Wallpapers.images.length > 1
+                                         onClicked: Wallpapers.random(win.modelData.name) }
+                        PickerStar { on: win.starred; visible: Wallpapers.files.length > 0; onClicked: win.starred = !win.starred }
+                    }
                 }
 
                 Column {                                    // an empty folder: what everyone starts with
-                    visible: list.count === 0
+                    visible: Wallpapers.files.length === 0
                     anchors { left: head.right; leftMargin: 32; right: parent.right; rightMargin: 64; verticalCenter: parent.verticalCenter }
                     spacing: 6
                     Label { width: parent.width; wrapMode: Text.WordWrap; text: "No wallpapers yet"; font.pixelSize: 18; font.weight: Font.DemiBold }
@@ -86,6 +123,17 @@ Scope {
                     SettingsButton { id: adder; kind: "primary"; icon: "add"; text: "Add pictures"; onClicked: picker.addPictures() }
                 }
 
+                Column {                                    // nothing found
+                    visible: list.count === 0 && Wallpapers.files.length > 0
+                    anchors { left: head.right; leftMargin: 32; right: parent.right; rightMargin: 64; verticalCenter: parent.verticalCenter }
+                    spacing: 6
+                    Label { width: parent.width; elide: Text.ElideRight; font.pixelSize: 18; font.weight: Font.DemiBold; textFormat: Text.PlainText
+                            text: win.typed ? "Nothing matches \u201c" + search.text.trim() + "\u201d" : "No favourites yet" }
+                    Label { width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim
+                            text: !win.typed ? "Point at a picture and press its star, or press Ctrl+F on the selected one."
+                                : win.starred ? "Only your favourites are searched now." : "Esc empties the search." }
+                }
+
                 ListView {
                     id: list
                     anchors { left: head.right; leftMargin: 24; right: parent.right; rightMargin: 24; verticalCenter: parent.verticalCenter }
@@ -93,11 +141,11 @@ Scope {
                     orientation: ListView.Horizontal
                     spacing: 12
                     clip: true
-                    model: Wallpapers.files
+                    model: ScriptModel { values: win.shown }          // keeps the pictures that stay while you type
                     visible: count > 0
-                    onCountChanged: if (win.visible) reset()
-                    focus: true                               // receives the keyboard
-                    keyNavigationEnabled: true
+                    readonly property int total: Wallpapers.files.length          // the folder changed while the picker is open
+                    onTotalChanged: if (win.visible) Qt.callLater(settle)
+                    keyNavigationEnabled: false               // the search field has the keyboard, see strip.key
                     boundsBehavior: Flickable.StopAtBounds
                     highlightMoveDuration: Theme.dur(150)
                     highlightRangeMode: ListView.ApplyRange
@@ -106,26 +154,22 @@ Scope {
                     onWidthChanged: positionViewAtIndex(currentIndex, ListView.Center)      // the window has no width yet at reset
                     // Start on the current wallpaper each time the picker opens.
                     function reset() {
-                        currentIndex = Math.max(0, Wallpapers.files.indexOf(Wallpapers.current));
+                        search.text = "";
+                        win.starred = false;
+                        settle();
+                        if (Wallpapers.files.length > 0) search.focusInput(); else adder.forceActiveFocus();
+                    }
+                    // What is shown changed: go to the best match, without a search to the wallpaper in use.
+                    function settle() {
+                        currentIndex = win.typed ? 0 : Math.max(0, win.shown.indexOf(win.now));
                         positionViewAtIndex(currentIndex, ListView.Center);
-                        if (count > 0) forceActiveFocus(); else adder.forceActiveFocus();
                     }
-                    function follow() { const i = Wallpapers.files.indexOf(Wallpapers.current); if (i >= 0) currentIndex = i; }
-                    Keys.onReturnPressed: pick(currentIndex)
-                    Keys.onEnterPressed: pick(currentIndex)
-                    Keys.onUpPressed: decrementCurrentIndex()
-                    Keys.onDownPressed: incrementCurrentIndex()
-                    Keys.onPressed: event => {
-                        if (event.key === Qt.Key_Home) currentIndex = 0;
-                        else if (event.key === Qt.Key_End) currentIndex = count - 1;
-                        else return;
-                        event.accepted = true;
-                    }
+                    function follow() { const i = win.shown.indexOf(win.now); if (i >= 0) currentIndex = i; }
                     WheelHandler { onWheel: event => event.angleDelta.y + event.angleDelta.x < 0 ? list.incrementCurrentIndex() : list.decrementCurrentIndex() }
 
                     function pick(i) {
                         if (i < 0 || i >= count) return;
-                        Wallpapers.set(Wallpapers.files[i]);
+                        Wallpapers.setOn(win.shown[i], win.modelData.name);
                         picker.close();
                     }
 
@@ -134,7 +178,10 @@ Scope {
                         required property string modelData
                         required property int index
                         width: 320; height: list.height
-                        readonly property bool isCurrent: modelData === Wallpapers.current
+                        Accessible.role: Accessible.Button
+                        Accessible.name: modelData.split("/").pop() + (isCurrent ? ", in use" : "")
+                        Accessible.onPressAction: list.pick(index)
+                        readonly property bool isCurrent: modelData === win.now
                         readonly property bool isVideo: Wallpapers.isVideo(modelData)
 
                         Rectangle { anchors.fill: parent; color: Theme.surfaceHigh }
@@ -167,6 +214,8 @@ Scope {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: list.pick(thumb.index)
                         }
+                        HoverHandler { id: hover }
+                        WallpaperStar { x: 10; y: 10; path: thumb.modelData; near: hover.hovered || thumb.ListView.isCurrentItem }
                     }
                 }
             }

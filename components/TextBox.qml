@@ -20,6 +20,7 @@ Rectangle {
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.text; font.family: Theme.font; font.pixelSize: 13
         clip: true
+        activeFocusOnTab: true               // Tab goes on from here as well
         echoMode: box.secret ? TextInput.Password : TextInput.Normal
         selectionColor: Theme.accent
         Keys.onDeletePressed: event => { if (text === "") box.emptyDelete(); else event.accepted = false; }
