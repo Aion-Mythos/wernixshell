@@ -51,7 +51,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **pbd**, the power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,
   and has its own page in Settings. It takes the place of power-profiles-daemon.
 - **Desktop**: wallpapers (images that change in
-  hexagon tiles from a different corner each time, as ASCII art or with a fade, videos), a poster clock, a mini music player (both draggable), a
+  hexagon tiles from a different corner each time, in a circle that grows from the pointer, through pixels, as ASCII art or
+  with a fade, videos), a poster clock, a mini music player (both draggable), a
   music visualiser.
 - **Lock Screen Studio**: a live-preview settings page with a clock gallery (digital, stacked, analog, word clock in
   English and Urdu, poster), animations, blurred or album-art backgrounds, widgets, password styles, presets, an

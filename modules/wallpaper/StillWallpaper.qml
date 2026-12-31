@@ -2,6 +2,7 @@
 // Two layers take turns: the new picture loads into the hidden one, and once it is ready the transition runs from one to
 // the other. What to do next is decided in utils/WallpaperSwap.js. Outside a transition there is only the image itself.
 import QtQuick
+import Quickshell
 import qs.config
 import qs.services
 import "../../utils/WallpaperSwap.js" as Swap
@@ -14,6 +15,7 @@ Item {
     property string effect: "none"                  // the transition that is running
     property real progress: 0
     property int corner: 0                          // where the hexagons of the running transition started
+    property point origin                           // and the circle
     readonly property bool shaded: running && effect !== "fade"
     readonly property bool software: GraphicsInfo.api === GraphicsInfo.Software
 
@@ -45,14 +47,18 @@ Item {
         id: shader
         anchors.fill: parent
         active: root.shaded
-        sourceComponent: root.effect === "ascii" ? ascii : hexagons
+        sourceComponent: ({ ascii: ascii, circle: circle, pixels: pixels })[root.effect] ?? hexagons
     }
     Component { id: hexagons; HexTransition { from: root.corner; oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
     Component { id: ascii; AsciiTransition { oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
 
+    Component { id: circle; CircleTransition { origin: root.origin; oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
+    Component { id: pixels; PixelTransition { oldLayer: root.showA ? a : b; newLayer: root.showA ? b : a; progress: root.progress } }
+
     NumberAnimation { id: play; target: root; property: "progress"; to: 1; onFinished: root.swap() }
 
     onSourceChanged: step(true)
+    Connections { target: Wallpapers; function onLocatingChanged() { if (!Wallpapers.locating) root.step(false); } }
 
     // `fresh`: a picture was asked for just now, rather than a layer having changed.
     function step(fresh) {
@@ -68,13 +74,16 @@ Item {
         else if (what === "hurry" && play.duration > Theme.dur(200)) run(Math.min(Theme.dur(200), play.duration * (1 - progress)), Easing.Linear);
     }
     function start() {
-        effect = Swap.effect(Settings.wallpaper.transition, software, Settings.appearance.animations);
+        effect = Swap.effect(Settings.wallpaper.transition, software, Settings.appearance.animations, Wallpapers.drawn);
         if (effect === "none") return swap();
+        if (effect === "circle" && Wallpapers.locating) return;     // comes back here in a moment
         progress = 0;
         corner = Wallpapers.corner;
+        const screen = QsWindow.window?.screen, at = effect === "circle" && screen ? Wallpapers.origin(screen) : { x: width / 2, y: height / 2 };
+        origin = Qt.point(at.x, at.y);
         running = true;
         if (effect === "fade") run(Theme.dur(320), Easing.InOutQuad);
-        else run(Theme.dur(effect === "ascii" ? 1600 : 800), Easing.Linear);
+        else run(Theme.dur({ ascii: 1600, circle: 900, pixels: 900 }[effect] ?? 800), Easing.Linear);
     }
     function run(ms, easing) {
         play.stop();

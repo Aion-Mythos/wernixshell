@@ -13,6 +13,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.config
 import "../utils/WallpaperPair.js" as Pair
+import "../utils/WallpaperSwap.js" as Swap
 import "../utils/Wallpapers.js" as Logic
 
 Singleton {
@@ -33,12 +34,38 @@ Singleton {
     // Every change of `current` goes through here.
     function show(path) {
         due = "";
-        if (path !== current) corner = Pair.corner(corner, Math.random());
+        if (path !== current) stage();
         current = path;
         remember();
     }
-    // Where the hexagons of this change start (modules/wallpaper/HexTransition.qml). Here, so that all screens agree.
-    property int corner: Math.floor(Math.random() * 4)
+
+    // ---------- how a change plays (modules/wallpaper/StillWallpaper.qml) ----------
+    // Decided here, so that all screens agree.
+    property int corner: Math.floor(Math.random() * 4)          // where the hexagons start
+    property string drawn: ""        // the transition that "random" stands for this time
+    property var pointer: null       // where the circle starts: the pointer in desktop coordinates, null when unknown
+    property bool locating: false    // asking Hyprland for it right now
+    property var buttons: ({})       // the wallpaper button of each screen's bar, by the screen's name
+    function stage() {
+        corner = Pair.corner(corner, Math.random());
+        drawn = Swap.another(drawn, Math.random());
+        pointer = null;
+        if (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") && Swap.effect(Settings.wallpaper.transition, false, Settings.appearance.animations, drawn) === "circle")
+            locating = locator.running = true;
+    }
+    Process {
+        id: locator
+        command: ["hyprctl", "cursorpos", "-j"]
+        stdout: StdioCollector { onStreamFinished: { root.pointer = Swap.point(text); root.locating = false; } }
+    }
+    Timer { running: root.locating; interval: 150; onTriggered: root.locating = false }        // no answer: go without
+    // Where the circle starts on a screen, in its own coordinates.
+    function origin(screen) {
+        const button = buttons[screen.name], window = button?.visible ? button.QsWindow.window : null;
+        const at = window ? button.mapToItem(null, button.width / 2, button.height / 2) : null;
+        return Swap.origin(screen, pointer, at && { x: at.x + (Theme.barRight > 0 ? screen.width - window.width : 0),
+                                                    y: at.y + (Theme.barAtBottom ? screen.height - window.height : 0) });
+    }
 
     // ---------- a wallpaper each for light and dark ----------
     // Goes by the mode that was asked for, not by the colours on screen: those come later, and with the Dynamic theme they are

@@ -34,7 +34,8 @@ PageBase {
             settingId: "wall.transition"
             visible: !page.video
             label: "Transition"
-            options: [{ value: "hexagons", label: "Hexagons" }, { value: "ascii", label: "ASCII art" }, { value: "fade", label: "Fade" }, { value: "none", label: "None" }]
+            options: [{ value: "hexagons", label: "Hexagons" }, { value: "circle", label: "Circle" }, { value: "pixels", label: "Pixels" }, { value: "ascii", label: "ASCII art" },
+                      { value: "fade", label: "Fade" }, { value: "random", label: "Random" }, { value: "none", label: "None" }]
             current: Swap.transition(Settings.wallpaper.transition)
             onPicked: v => Settings.set("wallpaper", "transition", v)
         }

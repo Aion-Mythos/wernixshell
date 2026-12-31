@@ -49,7 +49,7 @@ Singleton {
             dir: "~/Pictures/Wallpapers",
             visualiser: true,                                       // bars at the bottom of the desktop that move with the music
             fill: "fill",                                           // "fill" (crop) | "fit" | "stretch" | "centre" | "tile"
-            transition: "hexagons",                                 // how the picture changes: "hexagons" | "ascii" | "fade" | "none"
+            transition: "hexagons",                                 // how the picture changes: "hexagons" | "circle" | "pixels" | "ascii" | "fade" | "random" (another one each time) | "none"
             separate: false,                                        // a wallpaper each for light and dark mode; which ones is in the state folder, see services/Wallpapers
             slideshow: false, slideshowMinutes: 30,   // change wallpaper on a timer
             videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
