@@ -59,6 +59,7 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   optional fingerprint and screensaver. Matching **SDDM login screen** and **Plymouth boot splash**, with the Wernix mark.
 - **Wallpapers**: your own pictures and videos from your wallpaper folder (none ship with the shell for now), plus a first-run welcome tour.
   The wallpaper button in the bar, and on the taskbar, opens a strip to choose from; scroll on it for the next one, right click for a random one.
+  Type to search by file name, and star your favourites (Ctrl + F, or F on a picture in Settings); the timer and Random can stay with them.
   Settings > Wallpapers can keep one wallpaper for light mode and another for dark mode.
 - **Settings window** with a Theme Center (Wernix, Catppuccin, Gruvbox, Rosé Pine, Everforest, Tokyo Night, Nord,
   Dracula, One Dark, Solarized, Oxocarbon, and a Dynamic theme made from your wallpaper), bar and desktop styling,

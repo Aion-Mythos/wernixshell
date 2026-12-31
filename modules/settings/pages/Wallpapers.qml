@@ -56,6 +56,14 @@ PageBase {
             onPicked: v => Settings.set("wallpaper", page.timerKey + "Minutes", v)
         }
         ToggleRow {
+            settingPath: "wallpaper.onlyFavourites"
+            settingId: "wall.onlyFavourites"
+            text: "Only favourites"
+            subtext: "For Random, and when it changes by itself"
+            checked: Settings.wallpaper.onlyFavourites
+            onToggled: v => Settings.set("wallpaper", "onlyFavourites", v)
+        }
+        ToggleRow {
             settingPath: "wallpaper.videoPaused"
             settingId: "live.play"
             visible: page.video
@@ -89,5 +97,6 @@ PageBase {
     }
 
     WallpaperPair { id: pair; visible: Settings.wallpaper.separate; thumbs: grid }
-    WallpaperGrid { id: grid; paths: Wallpapers.files.concat(BundledWallpapers.files); others: pair.visible ? pair.shown : []; mode: pair.picking }
+    WallpaperFilter { id: filter; visible: grid.paths.length > 0 }
+    WallpaperGrid { id: grid; query: filter.query; starred: filter.starred; paths: Wallpapers.files.concat(BundledWallpapers.files); others: pair.visible ? pair.shown : []; mode: pair.picking }
 }

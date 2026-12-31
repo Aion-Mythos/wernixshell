@@ -133,10 +133,26 @@ Singleton {
     FileView { id: pairWriter; path: Paths.state + "/wallpaper/pair.json"; preload: false; printErrors: false }
 
     // A random still wallpaper (not the current one).
-    function random() {
-        const pool = images.filter(p => p !== current);
-        if (pool.length) set(pool[Math.floor(Math.random() * pool.length)]);
+    function random() { move(Logic.draw(pool(images), current, [], Math.random())); }
+
+    // ---------- favourites ----------
+    // Kept in favourites.json beside path.txt, a list of paths. With Settings.wallpaper.onlyFavourites the timer and Random stay with them.
+    property var favourites: []
+    property bool favouritesRead: false
+    function isFavourite(path) { return favourites.includes(path); }
+    function toggleFavourite(path) {
+        if (!favouritesRead || path === "") return;
+        favourites = Logic.toggled(favourites, path);
+        favouriteWriter.setText(JSON.stringify(favourites, null, 1) + "\n");
     }
+    function pool(list) { return Logic.pool(list, favourites, Settings.wallpaper.onlyFavourites); }
+    FileView {
+        path: Paths.state + "/wallpaper/favourites.json"
+        printErrors: false
+        onLoaded: { root.favourites = Logic.readList(text()); root.favouritesRead = true; }
+        onLoadFailed: root.favouritesRead = true
+    }
+    FileView { id: favouriteWriter; path: Paths.state + "/wallpaper/favourites.json"; preload: false; printErrors: false }
 
     // Add files (copied into the wallpaper folder, never overwriting) or remove one (moved to the trash).
     function add(paths) {
@@ -155,7 +171,7 @@ Singleton {
         interval: Settings.wallpaper.videoPlaylistMinutes * 60000
         running: Settings.wallpaper.videoPlaylist && root.videos.length > 1 && root.isVideo(root.current)
         repeat: true
-        onTriggered: root.stepVideo(1)
+        onTriggered: root.move(Logic.along(root.pool(root.videos), root.current, 1))
     }
 
     // The slideshow: every N minutes pick another still wallpaper. A video wallpaper is left alone.
@@ -247,5 +263,6 @@ Singleton {
         function previous(): void { root.step(-1); }
         function nextVideo(): void { root.stepVideo(1); }
         function previousVideo(): void { root.stepVideo(-1); }
+        function toggleFavourite(): void { root.toggleFavourite(root.current); }          // the one in use
     }
 }

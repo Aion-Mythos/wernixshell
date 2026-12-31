@@ -15,7 +15,7 @@ var RULES = {
              variant: "word", contrast: ["number", -1, 1], accentOverride: "colour", favourites: "ids", hidden: "ids", showHidden: "bool", targets: "switches" },
     launcher: { enableDangerousActions: "bool", view: "word", favourites: "ids", hidden: "ids" },
     quick: { sources: "ids", engine: "engine", timing: "bool" },
-    wallpaper: { visualiser: "bool", fill: "word", transition: "word", separate: "bool", slideshow: "bool", slideshowMinutes: ["number", 1, 1440],
+    wallpaper: { visualiser: "bool", fill: "word", transition: "word", separate: "bool", onlyFavourites: "bool", slideshow: "bool", slideshowMinutes: ["number", 1, 1440],
                  videoPaused: "bool", videoMuted: "bool", videoSpeed: ["number", 0.1, 4], videoPauseFullscreen: "bool", videoPauseBattery: "bool",
                  videoVolume: ["number", 0, 1], videoFill: "word", videoDim: ["number", 0, 0.7], videoPlaylist: "bool", videoPlaylistMinutes: ["number", 1, 1440] },
     notifications: { timeout: ["number", 0, 60] },

@@ -37,7 +37,7 @@ Item {
                     path: side.own !== "" ? side.own : Wallpapers.current
                     thumb: pair.thumbs.thumbOf(path)
                     current: pair.picking === side.modelData
-                    removable: false
+                    removable: false; starrable: false
                     opacity: side.own !== "" || current ? 1 : 0.45
                     onPicked: pair.picking = side.modelData
 

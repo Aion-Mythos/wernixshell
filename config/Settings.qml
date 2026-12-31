@@ -52,6 +52,7 @@ Singleton {
             transition: "hexagons",                                 // how the picture changes: "hexagons" | "circle" | "pixels" | "ascii" | "fade" | "random" (another one each time) | "none"
             separate: false,                                        // a wallpaper each for light and dark mode; which ones is in the state folder, see services/Wallpapers
             slideshow: false, slideshowMinutes: 30,   // change wallpaper on a timer
+            onlyFavourites: false,                                  // the timers and Random choose from your favourites (kept in the state folder)
             videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
             videoPauseFullscreen: true, videoPauseBattery: true,    // save power: pause while a window is fullscreen / on battery
             videoVolume: 0.5, videoFill: "fill", videoDim: 0,          // sound level, how the video fills the screen, darkening over it (0..0.7)
@@ -184,6 +185,7 @@ Singleton {
         readonly property bool separate: root.get("wallpaper", "separate")
         readonly property bool slideshow: root.get("wallpaper", "slideshow")
         readonly property int slideshowMinutes: root.get("wallpaper", "slideshowMinutes")
+        readonly property bool onlyFavourites: root.get("wallpaper", "onlyFavourites")
         readonly property bool videoPaused: root.get("wallpaper", "videoPaused")
         readonly property bool videoMuted: root.get("wallpaper", "videoMuted")
         readonly property real videoSpeed: root.get("wallpaper", "videoSpeed")

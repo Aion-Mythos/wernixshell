@@ -8,7 +8,8 @@ const load = async (f, exp) => {
     return import(p);
 };
 const ok = (c, m) => { if (!c) throw new Error("FAIL " + m); };
-const W = await load("utils/Wallpapers.js", "isVideo, along, step, turn");
+const W = await load("utils/Wallpapers.js", "isVideo, along, step, turn, label, matching, readList, toggled, pool, draw");
+const { score } = await load("utils/Fuzzy.js", "score");
 
 ok(W.isVideo("/w/a.MP4") && W.isVideo("/w/a.webm") && !W.isVideo("/w/mp4.png") && !W.isVideo(""), "videos by their ending");
 
@@ -33,4 +34,29 @@ ok(roll([-40, -40, -40, -40]) === "0,0,1,0" && roll([-100, -100, -100, -60]) ===
 ok(roll([-240]) === "2", "two notches at once");
 ok(roll([-100, 30, 90]) === "0,0,-1", "turning back starts anew");
 ok(roll([0, 0]) === "0,0", "nothing");
+
+// the search in the picker and in Settings
+const many = ["/w/forest-lake.jpg", "/w/Sunset over Karachi.png", "/w/rain.mp4", "/w/a-lake.png", "/w/png-test.png"];
+const found = q => W.matching(many, q, score).map(W.label).join("|");
+ok(W.label("/w/a.b.png") === "a.b" && W.label("/w/plain") === "plain" && W.label("") === "", "the name without its ending");
+ok(W.matching(many, "", score) === many && W.matching(many, "   ", score) === many, "nothing typed: the very same list, in its order");
+ok(found("lake") === "a-lake|forest-lake", "the best match first");
+ok(found("lake forest") === "forest-lake" && found("KARACHI sun") === "Sunset over Karachi", "words in any order and any case");
+ok(found("fstlk") === "forest-lake", "letters may be left out");
+ok(found("png") === "png-test" && found("mp4") === "", "the folder and the ending do not count");
+ok(found("zebra") === "" && found("lake zebra") === "", "every word has to match");
+ok(W.matching(["/w/x1.png", "/w/x2.png"], "x", score).join() === "/w/x1.png,/w/x2.png", "equal ones stay in order");
+
+// favourites
+ok(W.readList('["/w/a.png","/w/a.png",3,null,"","rel.png","/w/b.png"]').join() === "/w/a.png,/w/b.png", "only paths, once each");
+for (const bad of ["", "{", "null", '{"a":1}', "3"]) ok(W.readList(bad).length === 0, "unusable: " + bad);
+ok(W.toggled(["/w/a.png"], "/w/b.png").join() === "/w/a.png,/w/b.png" && W.toggled(["/w/a.png", "/w/b.png"], "/w/a.png").join() === "/w/b.png", "on and off");
+ok(W.pool(three, ["/w/b.png", "/gone.png"], true).join() === "/w/b.png", "only favourites that are there");
+ok(W.pool(three, ["/w/b.png"], false) === three && W.pool(three, ["/gone.png"], true) === three, "all while switched off, or while there is none");
+
+// a random one
+ok([0, 0.5, 0.99].map(r => W.draw(three, "/w/a.png", [], r)).join() === "/w/b.png,/w/c.png,/w/c.png", "never the same again");
+ok(W.draw(three, "/w/a.png", ["/w/b.png"], 0) === "/w/c.png", "and not what another screen shows");
+ok(W.draw(three, "/w/a.png", ["/w/b.png", "/w/c.png"], 0) === "/w/b.png", "unless there is nothing else");
+ok(W.draw(["/w/a.png"], "/w/a.png", [], 0) === "" && W.draw([], "", [], 0) === "", "nothing to change to");
 console.log("ok wallpapers");
