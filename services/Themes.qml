@@ -102,6 +102,8 @@ Singleton {
         onRunningChanged: if (!running) Qt.callLater(() => root.modeKnown = true)              // also when gsettings is not installed
         stdout: StdioCollector { onStreamFinished: root.parseScheme(text) }
     }
+    // An answer that never comes must not hold back the wallpaper.
+    Timer { interval: 2000; running: Settings.ready && !root.modeKnown; onTriggered: root.modeKnown = true }
     Process {                                             // stays running and prints a line when the setting changes
         command: ["gsettings", "monitor", "org.gnome.desktop.interface", "color-scheme"]
         running: Settings.theme.modeSource === "system"
@@ -118,9 +120,12 @@ Singleton {
         return ["background", "surfaceContainerHigh", "primary", "secondary", "tertiary"].map(k => colours[k] ?? base[k] ?? "000000");
     }
     function saveIndex() { writeFile(customDir + "/index.json", JSON.stringify(custom, null, 1)); }
+    FileView { id: peek; preload: false; blockLoading: true; printErrors: false }
+    function onDisk(path) { peek.path = ""; peek.path = path; return peek.text() !== ""; }
     function uniqueSlug(label) {
         let slug = Hex.slug(label), n = 2;
-        const taken = id => custom.some(t => t.id === "custom:" + id);
+        // index.json holds the list itself, and a file that is not in the list may still be somebody's.
+        const taken = id => id === "index" || custom.some(t => t.id === "custom:" + id) || onDisk(customFile(id));
         while (taken(slug)) slug = Hex.slug(label) + "-" + n++;
         return slug;
     }
@@ -189,7 +194,7 @@ Singleton {
     function deleteCustom(id) {
         if (!find(id)?.custom) return;
         if (Settings.theme.name === id) reset();
-        Quickshell.execDetached(["rm", "-f", customFile(id.slice(7))]);
+        if (id !== "custom:index") Quickshell.execDetached(["rm", "-f", customFile(id.slice(7))]);
         custom = custom.filter(x => x.id !== id);
         saveIndex();
     }

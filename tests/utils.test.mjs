@@ -177,7 +177,7 @@ ok(rt.ok && rt.name === "Mine" && rt.values.clockStyle === "wordUr" && rt.values
 ok(rt.values.enabled === undefined && rt.values.bogus === undefined, "import drops unknown and non-preset keys");
 ok(LP.parse("{nope", cur).ok === false && LP.parse("{}", cur).ok === false, "import rejects junk");
 ok(LP.sanitise({ clockStyle: 5, showDate: false }, cur).clockStyle === undefined, "import drops values of the wrong kind");
-ok(LP.slug("My Calm Look!") === "my-calm-look", "slug");
+ok(LP.slug("My Calm Look!") === "my-calm-look" && LP.slug("Evening look with a big dial") === "evening-look-with-a-big", "slug");
 console.log("ok lock presets");
 
 // Settings search: every row with a settingId must have an entry in services/SettingsIndex.qml, ids must be unique and

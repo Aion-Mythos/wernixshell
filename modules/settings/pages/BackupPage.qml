@@ -55,7 +55,7 @@ PageBase {
         InfoRow { visible: Backup.error !== "" && Backup.errorOf === "restore"; label: "Nothing was changed"; subtext: Backup.error }
         ActionRow {
             visible: Backup.undoInfo !== null
-            label: "Undo the restore"; subtext: "Back to how it was on " + page.when(Backup.undoInfo?.date ?? "") + ". Settings you changed since then go back too."
+            label: "Undo the restore"; subtext: "Takes back what the restore of " + page.when(Backup.undoInfo?.date ?? "") + " changed. Your other settings stay."
             buttonText: "Undo"
             onActivated: Backup.undo()
         }

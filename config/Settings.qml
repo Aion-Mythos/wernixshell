@@ -398,6 +398,7 @@ Singleton {
         write();
     }
 
+    signal written(bool ok)                      // how a write ended
     function write() {
         pendingText = JSON.stringify(data, null, 4) + "\n";
         lastWrite = Date.now();
@@ -423,6 +424,8 @@ Singleton {
             root.ready = true;
             root.migrateLegacy();
         }
+        onSaved: root.written(true)
+        onSaveFailed: { console.warn("shell.json could not be written; the change is lost at the next start"); root.written(false); }
         onLoadFailed: { root.ready = true; root.migrateLegacy(); }
     }
 

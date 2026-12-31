@@ -29,13 +29,20 @@ Singleton {
     readonly property string stateFile: Paths.state + "/wallpaper/path.txt"
 
     function isVideo(path) { return Logic.isVideo(path); }
-    function set(path) { show(path); saving = true; settle.stop(); stateWriter.setText(path); }
-    // Every change of `current` goes through here.
-    function show(path) {
+    function set(path) {
+        show(path);
+        // A FileView does not write what it wrote last, though a script may have changed the file since: make it forget.
+        if (!saving) { stateWriter.path = ""; stateWriter.path = stateFile; }
+        saving = true; settle.stop();
+        stateWriter.setText(path);
+    }
+    // Every change of `current` goes through here. With `passing` it only fills in for one that is missing right now, and the
+    // mode keeps the one you chose for it.
+    function show(path, passing) {
         due = "";
         if (path !== current) corner = Pair.corner(corner, Math.random());
         current = path;
-        remember();
+        if (!passing) remember();
     }
     // Where the hexagons of this change start (modules/wallpaper/HexTransition.qml). Here, so that all screens agree.
     property int corner: Math.floor(Math.random() * 4)
@@ -51,7 +58,7 @@ Singleton {
     property string saved: ""        // what it said then
 
     // The wallpaper of a mode, "" when it has none (any more).
-    function chosen(which) { return which === mode ? current : Pair.gone(pair[which], dir, files) ? "" : pair[which]; }
+    function chosen(which) { return !separate || which === mode ? current : Pair.gone(pair[which], dir, files) ? "" : pair[which]; }
     function setFor(which, path) { if (!separate || which === mode) set(path); else savePair(Pair.keep(pair, which, path)); }
     function savePair(next) {
         if (next === pair) return;
@@ -68,10 +75,11 @@ Singleton {
         check.path = due;
         check.running = true;
     }
-    // Nothing to bring up: the present wallpaper is what this mode has from now on.
-    function stay() {
+    // Nothing to bring up: the present wallpaper is what this mode has from now on. Unless its own could not be read, on a
+    // drive that is not there now.
+    function stay(missing) {
         due = "";
-        if (current === "" && saved !== "") show(saved); else remember();
+        if (current === "" && saved !== "") show(saved, missing); else if (!missing) remember();
         firstRun();
     }
     Process {
@@ -81,7 +89,7 @@ Singleton {
         onExited: code => {
             if (path !== root.due) Qt.callLater(root.look);       // called off, or another one by now
             else if (code === 0) root.set(path);
-            else root.stay();
+            else root.stay(true);
         }
     }
     // The first wallpaper after a start, with no transition: nothing is on screen until this has run.
@@ -94,7 +102,7 @@ Singleton {
         else if (path !== "") show(path);
         firstRun();
     }
-    function firstRun() { if (started && current === "" && due === "" && files.length) show(files[0]); }
+    function firstRun() { if (started && current === "" && due === "" && files.length) show(files[0], separate && pair[mode] !== ""); }
 
     property bool pairRead: false
     FileView {
@@ -202,7 +210,7 @@ Singleton {
     Timer { id: settle; interval: 300; onTriggered: stateReader.reload() }
     FileView {
         id: stateWriter
-        path: root.stateFile
+        preload: false
         printErrors: false
         onSaved: { root.saving = false; settle.restart(); }
         onSaveFailed: root.saving = false

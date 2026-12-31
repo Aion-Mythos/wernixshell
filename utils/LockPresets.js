@@ -69,4 +69,4 @@ function parse(text, current) {
 }
 
 function find(id, custom) { return BUILTIN.concat(custom || []).find(p => p.id === id) ?? null; }
-function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) || "preset"; }
+function slug(name) { return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24).replace(/-+$/, "") || "preset"; }

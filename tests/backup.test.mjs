@@ -141,4 +141,29 @@ const undo = B.undoable(JSON.stringify({ ...made, undo: { themes: [{ ...ocean, i
 eq(undo.themes.map(t => t.id), ["custom:a", "custom:c"], "remembers the themes");
 ok(B.sameTheme(undo.themes[0], { ...ocean, id: "custom:a" }) && !B.sameTheme(undo.themes[0], edited), "changed since");
 ok(B.undoable("junk") === null && B.undoable("") === null, "no undo");
+const back = B.undoable(JSON.stringify({ ...made, undo: { themes: [], before: { quick: { engine: "custom" }, dock: { pins: null }, lock: { customPresets: [{ id: "odd-", name: "x", values: { bgImage: "/a" } }] }, bar: { nope: 1 }, zzz: { a: 1 } } } })).before;
+eq(back, { quick: { engine: "custom" }, lock: { customPresets: [{ id: "odd-", name: "x", values: { bgImage: "/a" } }] }, dock: { pins: null } }, "undo gives back the old values as they were, also ones a file from outside may not hold");
+eq(B.undoable(JSON.stringify(made)).before, {}, "nothing to give back");
+
+// ---- found in review ----
+// a long list must not freeze the shell
+const start = Date.now();
+B.parse(JSON.stringify({ ...made, settings: { dock: { pins: Array.from({ length: 150000 }, (_, i) => "a" + i) }, theme: { favourites: Array.from({ length: 60000 }, (_, i) => "a" + i) } } }));
+ok(Date.now() - start < 1000, "a list of 150000 takes " + (Date.now() - start) + " ms");
+// colours written in capitals or with # are the same colours
+const loud = { ...ocean, colours: { background: "001122", primary: "88C0D0", onSurface: "#FFFFFF" } };
+eq(B.plan([ocean], [loud]), { add: [], map: { "custom:ocean": "custom:ocean" } }, "the same theme in capitals");
+eq(B.plan([ocean], [{ ...ocean, id: "custom:ocean-backup", label: "Ocean (backup)" }, ocean]).map, { "custom:ocean": "custom:ocean" }, "the one with the same id goes first");
+// saved lock looks: yours stay, like your themes
+const mineLook = { id: "custom-a", name: "A", values: { bgBlur: 0.5, bgImage: "/x" } }, theirs = { id: "custom-b", name: "B", values: { bgBlur: 0.1 } };
+const looks = (list, own, preset) => restore(B.parse(JSON.stringify({ ...made, themes: [], settings: { bar: { height: 41 }, lock: { customPresets: list, ...(preset ? { preset } : {}) } } })).file,
+                                             Object.assign(structuredClone(defaults), { lock: { ...defaults.lock, customPresets: own } })).set.lock;
+eq(looks([], [mineLook]), undefined, "an empty list removes nothing");
+eq(looks([theirs], [mineLook]).customPresets, [mineLook, theirs], "theirs come in beside yours");
+eq(looks([{ id: "custom-a", name: "A", values: { bgBlur: 0.5 } }], [mineLook]), undefined, "the same look");
+eq(looks([{ id: "custom-a", name: "A", values: { bgBlur: 0.9 } }], [mineLook], "custom-a"), { preset: "custom-a-2", customPresets: [mineLook, { id: "custom-a-2", name: "A (backup)", values: { bgBlur: 0.9 } }] }, "another look with that name");
+eq(looks([{ id: "custom-evening-look-with-a-big-", name: "E", values: { bgBlur: 0.9 } }], []).customPresets.length, 1, "an id that was cut off after a hyphen");
+ok(w({}, { idle: { suspend: 1 } }) === 1 && w({ idle: { ...defaults.idle, suspend: 5 } }, { idle: { suspend: 30 } }) === 0, "goes to sleep sooner");
+eq(evil({ fonts: { icons: "Adwaita Sans" }, theme: { variant: "scheme---help" } }), {}, "an icon font without icons, and an option for a program");
+eq(evil({ fonts: { icons: "Material Symbols Rounded" }, theme: { variant: "scheme-tonal-spot" } }), { theme: { variant: "scheme-tonal-spot" }, fonts: { icons: "Material Symbols Rounded" } }, "icon font and variant");
 console.log("ok backup");

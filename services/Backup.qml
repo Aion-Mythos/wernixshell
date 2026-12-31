@@ -2,8 +2,8 @@
 // brings such a file back without restarting the shell. What goes in, and what may come out, is decided in utils/Backup.js.
 //
 // A restore first saves the present settings as a backup in ~/.local/state/wernixshell/before-restore.json, for "Undo the
-// restore". Then come the new themes, and last all settings in one write: if a step fails, the themes are taken away again
-// and no setting has changed.
+// restore", along with the old values of exactly what it changes. Then come the new themes, and last all settings in one
+// write: if a step fails, the settings and the themes are put back as they were.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -66,9 +66,9 @@ Singleton {
     function ownThemes() {
         return Themes.custom.map(t => {
             if (!/^custom:[a-z0-9-]+$/.test(t.id)) return null;
-            try { const j = JSON.parse(disk(Themes.customFile(t.id.slice(7)))); return { id: t.id, label: t.label, mode: j.mode, colours: j.colours }; }
+            try { const j = JSON.parse(disk(Themes.customFile(t.id.slice(7)))); return Format.theme({ id: t.id, label: t.label, mode: j.mode, colours: j.colours }); }
             catch (e) { return null; }
-        }).filter(t => t && t.colours);
+        }).filter(t => t);
     }
     function make() { return Format.build(current(), ownThemes(), shellVersion, new Date()); }
     function textOf(backup) { return JSON.stringify(backup, null, 2) + "\n"; }
@@ -153,8 +153,39 @@ Singleton {
     }
 
     // ---------- restoring ----------
-    // Puts a checked file in place. Returns { added: [themes] } or null when it could not be done; then nothing has changed.
-    function put(file) {
+    // Writes settings, then calls then(ok) once shell.json is saved, or could not be.
+    property var after: null
+    function store(set, then) {
+        if (Format.count(set) === 0) return then(true);
+        after = then;
+        busy = true;
+        giveUp.restart();
+        Settings.store(set);
+        Settings.lastChange = null;                   // a single step of undo from before would now undo something else
+    }
+    function stored(ok) {
+        if (!after) return;
+        const then = after;
+        after = null; busy = false;
+        giveUp.stop();
+        then(ok);
+    }
+    Connections { target: Settings; function onWritten(ok) { root.stored(ok); } }
+    Timer { id: giveUp; interval: 5000; onTriggered: root.stored(false) }
+    // How the settings in `set` are in shell.json now; null for one that is not in it.
+    function rawOf(set) {
+        const out = {};
+        for (const g in set) { out[g] = {}; for (const k in set[g]) out[g][k] = Settings.data[g]?.[k] ?? null; }
+        return out;
+    }
+    function fromRaw(raw) {                           // an undefined value is left out of shell.json
+        const out = {};
+        for (const g in raw) { out[g] = {}; for (const k in raw[g]) out[g][k] = raw[g][k] ?? undefined; }
+        return out;
+    }
+
+    // Adds the file's themes that are not here. { added, map (id in the file -> id here) }, or null when they could not be written.
+    function addThemes(file) {
         const plan = Format.plan(file.themes, ownThemes()), map = Object.assign({}, plan.map), added = [];
         let fine = true;
         for (const t of plan.add) {
@@ -166,42 +197,60 @@ Singleton {
         }
         if (fine && added.length) { try { fine = JSON.parse(disk(Themes.customDir + "/index.json")).length === Themes.custom.length; } catch (e) { fine = false; } }
         if (!fine) { added.forEach(t => Themes.deleteCustom(t.id)); return null; }
-        const set = Format.changes(file, current(), map, Themes.builtin);
-        if (Format.count(set)) Settings.store(set);
-        Settings.lastChange = null;                   // a single step of undo from before would now undo something else
-        return { added };
+        return { added, map };
     }
     function restore() {
         const file = picked, why = blocked();
         if (!file) return "";
         if (why !== "") return fail("restore", why);
-        const { set, add } = outlook(file);
-        if (Format.count(set) + add.length === 0) {       // and the undo of the restore before this one stays
+        const look = outlook(file);
+        if (Format.count(look.set) + look.add.length === 0) {       // and the undo of the restore before this one stays
             cancel();
             return done("check_circle", "Nothing to change", "Everything in this backup is already so.");
         }
-        const before = make();
-        if (!writeSure(undoFile, textOf(before))) return fail("restore", "The present settings could not be saved first. Is the disk full?");
-        const r = put(file);
-        if (!r) { forget(); return fail("restore", "The themes could not be written. Is the disk full?"); }
-        before.undo = { themes: r.added };
+        const undoBefore = disk(undoFile), before = make();
+        const failed = text => { writeSure(undoFile, undoBefore || "{}\n"); return fail("restore", text); };
+        before.undo = { themes: [], before: rawOf(look.set) };
+        if (!writeSure(undoFile, textOf(before))) return failed("The present settings could not be saved first. Is the disk full?");
+        const themes = addThemes(file);
+        if (!themes) return failed("The themes could not be written. Is the disk full?");
+        const set = Format.changes(file, current(), themes.map, Themes.builtin), raw = rawOf(set);
+        before.undo = { themes: themes.added, before: raw };
         writeSure(undoFile, textOf(before));
-        undoInfo = { date: before.date };
-        cancel();
-        return done("download_done", "Backup restored", "Settings > About has an undo.");
+        store(set, ok => {
+            if (!ok) {
+                Settings.store(fromRaw(raw));
+                themes.added.forEach(t => Themes.deleteCustom(t.id));
+                return failed("shell.json could not be written. Is it read-only, or the disk full?");
+            }
+            undoInfo = { date: before.date };
+            cancel();
+            done("download_done", "Backup restored", "Settings > About has an undo.");
+        });
+        return "";
     }
-    // Back to the settings from before the restore. The themes it added go, except the ones you changed since.
+    // Takes back what the restore changed. The themes it added go, except the ones you changed since or use now.
     function undo() {
         const why = blocked();
         if (why !== "") return fail("restore", why);
         const u = Format.undoable(disk(undoFile));
         if (!u) { forget(); return fail("restore", "There is no restore to undo."); }
-        if (!put(u.file)) return fail("restore", "The themes could not be written. Is the disk full?");
-        const own = ownThemes();
-        for (const t of u.themes) if (own.some(o => o.id === t.id && o.label === t.label && Format.sameTheme(o, t))) Themes.deleteCustom(t.id);
-        forget();
-        cancel();
-        return done("check_circle", "Restore undone", "Your settings are back as they were.");
+        const set = fromRaw(u.before), theme = set.theme, id = theme?.name ?? "";
+        if (id.startsWith("custom:") && !Themes.find(id)) {         // you deleted that theme since
+            const old = u.file.themes.find(t => t.id === id);
+            if (old) theme.name = Themes.createCustom(old.label, old.mode, old.colours);
+            else for (const k of ["name", "flavour", "mode"]) delete theme[k];
+        }
+        store(set, ok => {
+            if (!ok) return fail("restore", "shell.json could not be written. Is it read-only, or the disk full?");
+            const own = ownThemes();
+            for (const t of u.themes)
+                if (t.id !== Settings.theme.name && own.some(o => o.id === t.id && o.label === t.label && Format.sameTheme(o, t))) Themes.deleteCustom(t.id);
+            forget();
+            cancel();
+            done("check_circle", "Restore undone", "What it changed is back as it was.");
+        });
+        return "";
     }
     function forget() { undoInfo = null; writeSure(undoFile, "{}\n"); }      // (writing nothing at all is skipped by FileView)
     Component.onCompleted: {

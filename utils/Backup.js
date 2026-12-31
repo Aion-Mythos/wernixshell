@@ -12,7 +12,7 @@ var MOST_THEMES = 100;
 // A new setting goes in here, or in KEPT if it is private or only means something on one computer (tests/backup.test.mjs asks).
 var RULES = {
     theme: { name: "themeId", flavour: "word", themeVariant: "word", mode: "mode", modeSource: "word", darkFrom: "time", darkUntil: "time",
-             variant: "word", contrast: ["number", -1, 1], accentOverride: "colour", favourites: "ids", hidden: "ids", showHidden: "bool", targets: "switches" },
+             variant: "scheme", contrast: ["number", -1, 1], accentOverride: "colour", favourites: "ids", hidden: "ids", showHidden: "bool", targets: "switches" },
     launcher: { enableDangerousActions: "bool", view: "word", favourites: "ids", hidden: "ids" },
     quick: { sources: "ids", engine: "engine", timing: "bool" },
     wallpaper: { visualiser: "bool", fill: "word", transition: "word", separate: "bool", slideshow: "bool", slideshowMinutes: ["number", 1, 1440],
@@ -31,7 +31,7 @@ var RULES = {
             screensaver: "bool", screensaverMinutes: ["number", 1, 120] },
     idle: { screenOff: ["number", 0, 1440], suspend: ["number", 0, 1440], lock: ["number", 0, 1440] },
     appearance: { animations: "bool", animationSpeed: ["number", 0.25, 4], transparency: ["number", 0, 0.6], rounding: ["number", 0, 1.5], borderWidth: ["number", 0, 3] },
-    fonts: { main: "font", clock: "font", mono: "font", icons: "font", extras: "bool" },
+    fonts: { main: "font", clock: "font", mono: "font", icons: "iconFont", extras: "bool" },
     region: { clock: "word", dataUnits: "word" },
     nightLight: { mode: "word", on: "bool", from: "time", until: "time", temperature: ["number", 1000, 10000] },
     saver: { dim: "bool", refresh: "bool", keys: "bool" },
@@ -61,6 +61,7 @@ function isObject(v) { return typeof v === "object" && v !== null && !Array.isAr
 function matching(v, pattern) { return typeof v === "string" && pattern.test(v) && !(v in {}) ? v : undefined; }      // `in`: "constructor" and the like
 function word(v) { return matching(v, /^[A-Za-z0-9][A-Za-z0-9 _+-]{0,63}$/); }
 function slug(v) { return matching(v, /^[a-z0-9]+(-[a-z0-9]+)*$/); }
+function lookId(v) { return matching(v, /^[a-z0-9][a-z0-9-]{0,63}$/); }        // older ones can end in a hyphen
 function customId(v) { return typeof v === "string" && v.length < 100 && v.startsWith("custom:") && slug(v.slice(7)) !== undefined ? v : undefined; }
 // Text that is only shown: no control characters, no markup, no tricks with the direction of writing.
 function plain(v, fallback) {
@@ -78,9 +79,11 @@ var kinds = {
     font: v => matching(v, /^[^\s.\-\/\\<>"`$;:|*?{}\u0000-\u001f\u007f][^\/\\<>"`$;:|*?{}\u0000-\u001f\u007f]{0,99}$/),    // a name, in any script
     themeId: v => customId(v) ?? word(v),
     engine: v => v === "custom" ? undefined : word(v),                      // it means nothing without its address
-    ids: v => Array.isArray(v) ? unique(v.map(x => matching(x, /^[^\/\\<>\u0000-\u001f]{1,200}$/))).slice(0, 300) : undefined,      // ids of apps, themes and sources: only ever compared
+    ids: v => Array.isArray(v) ? unique(v.slice(0, 300).map(x => matching(x, /^[^\/\\<>\u0000-\u001f]{1,200}$/))) : undefined,      // ids of apps, themes and sources: only ever compared
     idsOrNone: v => v === null ? null : kinds.ids(v),
-    lookId: v => v === "" ? v : slug(v),
+    lookId: v => v === "" ? v : lookId(v),
+    scheme: v => matching(v, /^scheme-[a-z]+(-[a-z]+)*$/),                 // goes to a program as an argument
+    iconFont: v => matching(v, /^Material Symbols (Outlined|Rounded|Sharp)$/),      // any other font has words where the icons are
     switches: v => {
         if (!isObject(v)) return undefined;
         const out = {};
@@ -95,7 +98,7 @@ function usable(rule, v) {
 }
 // A saved lock screen look. Applying one sets its values, so only what the lock pages save in one is let through.
 function look(v) {
-    if (!isObject(v) || slug(v.id) === undefined || !isObject(v.values)) return null;
+    if (!isObject(v) || lookId(v.id) === undefined || !isObject(v.values)) return null;
     const values = {};
     for (const k in RULES.lock) {
         const x = NOT_IN_A_LOOK.includes(k) || !has(v.values, k) ? undefined : usable(RULES.lock[k], v.values[k]);
@@ -166,8 +169,8 @@ function parse(text) {
 
 // ---------- restoring ----------
 function sameTheme(a, b) {
-    const x = Object.keys(a.colours);
-    return a.mode === b.mode && x.length === Object.keys(b.colours).length && x.every(k => a.colours[k] === b.colours[k]);
+    const x = Object.keys(a.colours), hex = v => String(v).replace(/^#/, "").toLowerCase();
+    return a.mode === b.mode && x.length === Object.keys(b.colours).length && x.every(k => has(b.colours, k) && hex(a.colours[k]) === hex(b.colours[k]));
 }
 // Which themes to add, and which of the file's are here already (map: id in the file -> id here). A theme of yours is never
 // replaced: a different one with the same name comes in as "<name> (backup)".
@@ -175,12 +178,29 @@ function plan(themes, own) {
     const add = [], map = {};
     for (const t of themes) {
         const second = t.label + " (backup)";
-        const here = own.find(o => sameTheme(o, t) && (o.id === t.id || o.label === t.label || o.label === second));
+        const same = own.filter(o => sameTheme(o, t));
+        const here = same.find(o => o.id === t.id) ?? same.find(o => o.label === t.label || o.label === second);
         if (here) { if (!map[t.id]) map[t.id] = here.id; continue; }
         const taken = own.some(o => o.label === t.label);
         add.push({ id: t.id, label: taken ? second : t.label, mode: t.mode, colours: t.colours });
     }
     return { add, map };
+}
+// Saved lock screen looks go the same way: yours stay, and the file's come in beside them. { list, map }
+function mergeLooks(theirs, own) {
+    const list = own.slice(), map = {};
+    for (const t of theirs) {
+        const second = t.name + " (backup)", values = JSON.stringify(t.values);
+        const same = list.filter(m => { const l = look(m); return l && JSON.stringify(l.values) === values; });
+        const here = same.find(m => m.id === t.id) ?? same.find(m => m.name === t.name || m.name === second);
+        if (here) { map[t.id] = here.id; continue; }
+        const base = t.id.replace(/-+$/, "");
+        let id = t.id;
+        for (let n = 2; list.some(m => m.id === id); n++) id = base + "-" + n;
+        map[t.id] = id;
+        list.push({ id, name: list.some(m => m.name === t.name) ? second : t.name, values: t.values });
+    }
+    return { list, map };
 }
 // The settings that will change: { group: { key: value } }. `map` gives the file's own themes their id here, `known` lists the
 // built-in themes. A theme this shell does not have leaves the present one alone.
@@ -195,6 +215,12 @@ function changes(file, current, map, known) {
     } else if (t) { delete t.flavour; }
     for (const k of ["favourites", "hidden"])
         if (t && t[k]) t[k] = unique(t[k].map(id => id.startsWith("custom:") ? map[id] : id));
+    const l = wanted.lock;
+    if (l && l.customPresets) {
+        const merged = mergeLooks(l.customPresets, current.lock.customPresets ?? []);
+        l.customPresets = merged.list;
+        if (l.preset && merged.map[l.preset]) l.preset = merged.map[l.preset];
+    }
     const out = {};
     for (const g in wanted) for (const k in wanted[g]) {
         if (JSON.stringify(wanted[g][k]) === JSON.stringify(current[g] ? current[g][k] : undefined)) continue;
@@ -212,6 +238,8 @@ function warnings(current, set) {
     if (current.lock.enabled && !locks) out.push("The lock screen is switched off.");
     if (locks && now("idle", "lock") && current.idle.lock > 0 && (set.idle.lock === 0 || set.idle.lock > current.idle.lock))
         out.push(set.idle.lock === 0 ? "The screen no longer locks by itself." : "The screen locks after " + set.idle.lock + " minutes instead of " + current.idle.lock + ".");
+    if (now("idle", "suspend") && set.idle.suspend > 0 && !(current.idle.suspend > 0 && current.idle.suspend <= set.idle.suspend))
+        out.push("The computer goes to sleep after " + set.idle.suspend + (set.idle.suspend === 1 ? " minute" : " minutes") + " without use.");
     if (now("lock", "notifPrivacy") && set.lock.notifPrivacy === "previews") out.push("The lock screen shows the app and title of your notifications.");
     if (now("work", "usage") && set.work.usage) out.push("The time you spend in each app is counted, on this computer only.");
     if (now("launcher", "enableDangerousActions") && set.launcher.enableDangerousActions) out.push("The launcher offers power actions, such as shutting down.");
@@ -222,10 +250,15 @@ function warnings(current, set) {
 }
 
 // ---------- undo ----------
-// The backup that is made before a restore also lists the themes the restore added: { undo: { themes } }.
+// The backup that is made before a restore also holds { undo: { themes, before } }: the themes the restore added, and the
+// settings it changed as they were, unchecked, because this file never leaves the computer. null: it was not set.
 function undoable(text) {
     const r = parse(text);
     if (!r.ok) return null;
-    const u = JSON.parse(text).undo;
-    return { file: r.file, themes: isObject(u) && Array.isArray(u.themes) ? u.themes.map(theme).filter(t => t) : [] };
+    const u = JSON.parse(text).undo, before = {};
+    if (isObject(u) && isObject(u.before)) for (const g in RULES) {
+        if (!has(u.before, g) || !isObject(u.before[g])) continue;
+        for (const k in RULES[g]) if (has(u.before[g], k)) { if (!before[g]) before[g] = {}; before[g][k] = u.before[g][k]; }
+    }
+    return { file: r.file, before, themes: isObject(u) && Array.isArray(u.themes) ? u.themes.map(theme).filter(t => t) : [] };
 }
