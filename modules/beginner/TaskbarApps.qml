@@ -6,6 +6,7 @@ import Quickshell
 import qs.components
 import qs.config
 import qs.modules.dock
+import qs.modules.windows
 import qs.services
 import "../../utils/Layout.js" as Layout
 
@@ -20,6 +21,11 @@ ListView {
     // As in the dock: what is pinned by default is written down on first use, so the icons stop moving.
     function keep() { if (Settings.beginner.pins === null && pins.length && !Settings.broken) Settings.set("beginner", "pins", pins); }
     HoverHandler { onHoveredChanged: if (hovered) list.keep() }
+    AppPreviews {
+        id: previews
+        bar: list.QsWindow.window
+        room: bar?.width ?? 0; screenHeight: bar?.screen?.height ?? 1080
+    }
     orientation: ListView.Horizontal; spacing: 4
     clip: true; boundsBehavior: Flickable.StopAtBounds
     WheelHandler {
@@ -55,8 +61,10 @@ ListView {
         iconName: entry?.icon ?? modelData.toLowerCase()
         running: (item?.windows.length ?? 0) > 0
         focused: item?.windows.includes(DockApps.active) ?? false
-        onClicked: if (item) DockApps.open(item)
+        onHoveredChanged: hovered ? previews.enter(this, modelData) : previews.leave(modelData)
+        onClicked: { previews.dismiss(); if (item) DockApps.open(item); }
         onPinClicked: {
+            previews.dismiss();
             const next = DockApps.toggled(list.pins, modelData);
             if (next !== list.pins) Settings.set("beginner", "pins", next);
         }

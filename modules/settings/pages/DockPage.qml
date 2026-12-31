@@ -63,6 +63,13 @@ PageBase {
             checked: Settings.dock.marks
             onToggled: v => Settings.set("dock", "marks", v)
         }
+        ToggleRow {
+            settingPath: "dock.previews"
+            settingId: "dock.previews"
+            text: "Window previews"; subtext: "Point at an open app to see its windows. Click one to go to it, middle click to close it."
+            checked: Settings.dock.previews
+            onToggled: v => Settings.set("dock", "previews", v)
+        }
     }
 
     SectionHeader { text: "Pinned apps"; description: "From left to right. Choose one to move or remove it." }

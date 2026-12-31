@@ -45,6 +45,14 @@ PageBase {
             checked: Settings.bar.wallpaper
             onToggled: v => Settings.set("bar", "wallpaper", v)
         }
+        ToggleRow {      // the same setting as the one on the Dock page, which this layout does not show
+            visible: Theme.beginner
+            settingPath: "dock.previews"
+            settingId: "beginner.previews"
+            text: "Window previews"; subtext: "Point at an open app on the taskbar to see its windows. Click one to go to it, middle click to close it."
+            checked: Settings.dock.previews
+            onToggled: v => Settings.set("dock", "previews", v)
+        }
     }
 
     Rectangle {       // the current wallpaper

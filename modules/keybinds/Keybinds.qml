@@ -21,6 +21,9 @@ Scope {
         { section: "Wernix Shell (bind these yourself)", title: "Clipboard history", combos: [["wernixshell:clipboard"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Session menu", combos: [["wernixshell:session"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Workspace overview", combos: [["wernixshell:overview"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Window switcher", combos: [["wernixshell:switcher"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Window switcher, backwards", combos: [["wernixshell:switcherBack"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Window switcher, letting go of Alt", combos: [["wernixshell:switcherRelease"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Capture menu", combos: [["wernixshell:capture"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Lock screen", combos: [["wernixshell:lock"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Keybinds sheet", combos: [["wernixshell:keybinds"]] }

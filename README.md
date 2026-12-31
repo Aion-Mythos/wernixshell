@@ -18,6 +18,9 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   playing, processor and memory use, and the window title.
 - **Workspace overview** (Super+Tab): every workspace with live previews of its windows. Click to go there, drag a window to
   another workspace, middle click to close it, or use the keyboard.
+- **Window switcher** (Alt+Tab): a row of live previews of all windows, the last used first. One quick tap goes back to the
+  previous window. It needs three binds, see [docs/hyprland.md](docs/hyprland.md).
+- **Window previews**: point at an open app in the dock or on the taskbar to see its windows, go to one or close it.
 - **Dashboard** (the button at the top middle of the screen): it comes down over the whole screen with only a few large
   things: the time (nine clocks to choose from), what is next today, the song with its lyrics or the week's weather, and how the computer is doing. Choose its look, its
   background and what stands beside the time (live graphs, the busiest programs, app time...) in Settings, with a live picture.

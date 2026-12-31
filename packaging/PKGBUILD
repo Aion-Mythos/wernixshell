@@ -97,6 +97,7 @@ check() {
   node tests/layout.test.mjs
   node tests/wallpapers.test.mjs
   node tests/dock.test.mjs
+  node tests/windows.test.mjs
   node tests/packaging.test.mjs
   node tests/standalone.test.mjs
   node tests/wallpaper.test.mjs

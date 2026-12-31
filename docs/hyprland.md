@@ -33,6 +33,10 @@ hl.bind("ALT + Space",       hl.dsp.global("wernixshell:quick"))        -- Quick
 hl.bind("SUPER + D",         hl.dsp.global("wernixshell:dashboard"))    -- the dashboard (also: the button at the top middle)
 hl.bind("SUPER + T",         hl.dsp.global("wernixshell:today"))        -- your day, tasks and projects (also: click the clock)
 hl.bind("SUPER + Tab",       hl.dsp.global("wernixshell:overview"))     -- workspace overview: see, move and close windows
+hl.bind("ALT + Tab",         hl.dsp.global("wernixshell:switcher"),     { repeating = true })   -- window switcher, see below
+hl.bind("ALT + SHIFT + Tab", hl.dsp.global("wernixshell:switcherBack"), { repeating = true })   -- the other way round
+hl.bind("ALT + Alt_L",       hl.dsp.global("wernixshell:switcherRelease"),                      -- letting go of Alt goes there
+        { release = true, transparent = true, ignore_mods = true, non_consuming = true })
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
 hl.bind("SUPER + CTRL + S",  hl.dsp.global("wernixshell:capture"))      -- capture menu: screenshot, record, pick a colour
@@ -49,6 +53,23 @@ combo behave exactly as before (Hyprland cancels the release bind as soon as ano
 holding Super for a long time and letting go alone still counts as a tap, and the `{ release = true }` table is what
 makes it a release bind: without it the launcher would open on every Super press. The shell accepts either: the launcher's
 global shortcut handles both a press and a release.
+
+### Alt+Tab, the window switcher
+
+The three `ALT` binds above belong together. One quick Alt+Tab goes back to the previous window; hold Alt and press Tab
+again (or Shift+Tab, the arrows, the wheel, the pointer) for the others. Letting go of Alt goes to the selected one, `Esc`
+leaves things as they are, `Delete` or a middle click closes a window. Windows of every workspace are in it.
+
+The third bind tells the shell that Alt went up. Keep all four of its options:
+
+- `release`: it runs when Alt is let go, not when it is pressed;
+- `transparent`: without it Hyprland cancels it as soon as Tab joins in, as it does with the Super tap;
+- `ignore_mods`: it also runs while Shift is still down;
+- `non_consuming`: Alt keeps working in your programs, for menus and shortcuts.
+
+Without that bind the switcher still sees Alt go up once it is on the screen, but a very quick tap can be over before
+that, and it then stays open until you press Enter, Esc or Alt. If you switch with the right Alt key, add the same line with
+`ALT + Alt_R`. Remove or change any other bind you have on `ALT + Tab`.
 
 Quick has its own key, `Alt + Space`. See [quick.md](quick.md).
 
@@ -68,6 +89,7 @@ qs -c wernixshell ipc call capture screenshot area    # or: window, screen
 qs -c wernixshell ipc call capture record screen      # or: area; end it with: capture stop
 qs -c wernixshell ipc call capture pick               # a colour
 qs -c wernixshell ipc call overview toggle
+qs -c wernixshell ipc call switcher next               # also: previous, accept, cancel
 qs -c wernixshell ipc call dashboard toggle           # also: open, close
 qs -c wernixshell ipc call today open 1               # 0 the day, 1 your projects; also: toggle, close
 qs -c wernixshell ipc call timers start "10m tea"     # also: timers focus (start or stop a focus session), timers clear
