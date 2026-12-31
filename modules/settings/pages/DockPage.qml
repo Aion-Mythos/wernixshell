@@ -70,6 +70,13 @@ PageBase {
             checked: Settings.dock.previews
             onToggled: v => Settings.set("dock", "previews", v)
         }
+        ToggleRow {
+            settingPath: "dock.badges"
+            settingId: "dock.badges"
+            text: "Unread badges"; subtext: "The number of unread notifications on an app's icon, here and in the launcher."
+            checked: Settings.dock.badges
+            onToggled: v => Settings.set("dock", "badges", v)
+        }
     }
 
     SectionHeader { text: "Pinned apps"; description: "From left to right. Choose one to move or remove it." }

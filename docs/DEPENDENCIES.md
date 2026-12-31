@@ -37,6 +37,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Night light | `hyprsunset` | no line in quick settings; the Display page says to install it |
 | Lock, sleep, restart, shut down | `systemd` | the actions do nothing |
 | Lock before sleep, `loginctl lock-session` | `systemd`, `glib2` (`gdbus`) | the laptop sleeps unlocked |
+| An app's own unread count on its icon | `systemd` (`busctl`) | the badge counts the app's notifications only |
 | Lock screen password | `pam` (the `login` service) | the screen cannot unlock: keep a text console available the first time |
 | Launcher calculator copy, clipboard, About "Copy" | `wl-clipboard` | copy buttons do nothing |
 | Clipboard history (Super+V) | `cliphist`, plus autostart `wl-paste --watch cliphist store` | the history is empty |

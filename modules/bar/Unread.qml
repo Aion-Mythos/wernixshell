@@ -7,7 +7,8 @@ import qs.services
 
 Singleton {
     id: root
-    readonly property int count: Notifs.listOpen ? 0 : Notifs.history.filter(r => r.time > kept.seen).length
+    readonly property var list: Notifs.listOpen ? [] : Notifs.history.filter(r => r.time > kept.seen)       // the app badges (modules/dock/AppBadges) count these too
+    readonly property int count: list.length
     PersistentProperties { id: kept; reloadableId: "unread"; property real seen: Date.now() }
     Connections { target: Notifs; function onListOpenChanged() { kept.seen = Date.now(); } }
 }

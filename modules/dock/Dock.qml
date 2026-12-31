@@ -90,6 +90,7 @@ Scope {
                                 running: (item?.windows.length ?? 0) > 0
                                 focused: item?.windows.includes(root.active) ?? false
                                 marks: Settings.dock.marks
+                                unread: AppBadges.counts[modelData] ?? 0
                                 onHoveredChanged: hovered ? previews.enter(this, modelData) : previews.leave(modelData)
                                 onClicked: { previews.dismiss(); if (item) DockApps.open(item); }
                                 onPinClicked: { previews.dismiss(); if (item) root.pin(item); }
