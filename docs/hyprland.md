@@ -47,6 +47,9 @@ hl.bind("SUPER + L",         hl.dsp.global("wernixshell:lock"))         -- lock 
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))     -- Settings window
 ```
 
+Hyprland runs every bind on the same keys, so remove or change those you had on them. Its example config has two:
+`SUPER + V` (floating on and off) would also float a window each time you open the clipboard history, and `ALT + Tab`.
+
 ### Tap Super for the launcher
 
 The first bind above is a **release bind** on the Super key: Hyprland runs it when Super is let go, and only when no

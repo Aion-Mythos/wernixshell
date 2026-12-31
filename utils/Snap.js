@@ -127,11 +127,39 @@ function same(rect, client) {
     const b = boxOf(client);
     return !!rect && ["x", "y", "width", "height"].every(k => Math.abs(rect[k] - b[k]) <= 2);
 }
-// What to go back to, kept per window: { tiled, box (where it floated), zone (where it is now) }. `old` is what was kept before.
-function remember(old, client, rect) {
-    if (!client.floating) return { tiled: true, box: null, zone: rect };
-    if (old && (old.tiled || same(old.zone, client))) return { tiled: old.tiled, box: old.box, zone: rect };
-    return { tiled: false, box: boxOf(client), zone: rect };
+// What to go back to, kept per window:
+//   tiled    it was not floating
+//   box      where it floated, from the corner of its monitor; null when that is not known
+//   monitor  the name of that monitor
+//   zone     where it was put, and reached: the size it took there, when the program would not have that of the zone
+// `old` is what was kept before, `on` the monitor the window is on.
+function remember(old, client, rect, on) {
+    if (!client.floating) return { tiled: true, box: null, monitor: on.name, zone: rect };
+    if (old && (old.tiled || inZone(old, old.zone, client))) return { tiled: old.tiled, box: old.box, monitor: old.monitor, zone: rect };
+    const b = boxOf(client), m = monitorBox(on);
+    return { tiled: false, box: client.fullscreen > 0 ? null : { x: b.x - m.x, y: b.y - m.y, width: b.width, height: b.height }, monitor: on.name, zone: rect };
+}
+// Whether a window is in the zone at `rect`.
+function inZone(kept, rect, client) {
+    return same(rect, client) || !!kept && !!kept.reached && JSON.stringify(kept.zone) === JSON.stringify(rect) && same(kept.reached, client);
+}
+// Where a window that floated goes back to: { rect, monitor }, the monitor as in snapCommand(). `here` is the one it is on now.
+// When its own is gone, or has become too small, it goes where it can be seen.
+function origin(kept, monitors, here, style) {
+    const own = monitors.find(m => m.name === kept.monitor), on = own || here, a = area(on), m = monitorBox(on);
+    const monitor = own && own.name !== here.name ? own.name : "";
+    if (!kept.box) return { rect: place("centre", a, style), monitor };
+    const r = { x: m.x + kept.box.x, y: m.y + kept.box.y, width: kept.box.width, height: kept.box.height };
+    const seen = r.x + r.width >= m.x + 60 && r.x <= m.x + m.width - 60 && r.y + r.height >= m.y + 60 && r.y <= m.y + m.height - 60;
+    if (own && seen) return { rect: r, monitor };
+    r.width = Math.min(r.width, a.width); r.height = Math.min(r.height, a.height);
+    r.x = Math.max(a.x, Math.min(r.x, a.x + a.width - r.width)); r.y = Math.max(a.y, Math.min(r.y, a.y + a.height - r.height));
+    return { rect: r, monitor };
+}
+// Whether a window still hangs on the pointer: it went as far as that did since the drag began (`was`, `from`), give or take
+// what Hyprland's own sticking to edges does. Any key ends a drag in Hyprland, with the button still down.
+function carried(now, was, point, from) {
+    return !!now && now.address === was.address && Math.abs(now.at[0] - was.at[0] - point.x + from.x) <= 64 && Math.abs(now.at[1] - was.at[1] - point.y + from.y) <= 64;
 }
 // The zones of a layout that are still free. `rect(id)` gives the place of one.
 function remaining(ids, taken, rect, clients) {
@@ -174,8 +202,10 @@ function snapCommand(client, rect, monitor) {
     if (/^[A-Za-z0-9_.-]+$/.test(monitor)) steps.push(`move({ monitor = "${monitor}", ${w} })`);
     return lua(steps.concat(sizeAndPlace(rect, w), `alter_zorder({ mode = "top", ${w} })`));
 }
-function backCommand(client, before) {
+// `to` is what origin() says, null for a window that was tiled.
+function backCommand(client, to) {
     if (!valid(client) || !client.floating) return "";
     const w = `window = "address:${client.address}"`;
-    return lua(before && !before.tiled ? sizeAndPlace(before.box, w) : [`float({ action = "disable", ${w} })`]);
+    if (!to) return lua([`float({ action = "disable", ${w} })`]);
+    return lua((/^[A-Za-z0-9_.-]+$/.test(to.monitor) ? [`move({ monitor = "${to.monitor}", ${w} })`] : []).concat(sizeAndPlace(to.rect, w)));
 }

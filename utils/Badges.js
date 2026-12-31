@@ -5,32 +5,46 @@
 function plain(s) { return String(s ?? "").toLowerCase().replace(/[\s_-]+/g, ""); }
 // The last part of an id like "org.mozilla.Thunderbird", unless that says nothing ("org.telegram.desktop").
 function tail(id) { const t = plain(id.split(".").pop()); return ["desktop", "app", "client", "linux", "main", "gui"].includes(t) ? "" : t; }
-function only(apps, test) { const hits = apps.filter(test); return hits.length === 1 ? hits[0].id : ""; }
+// The apps ([{ id, name, startupClass, icon }]) by everything they are looked up by. Made once per list of apps: with a few
+// hundred of them, comparing each notification with every one was slow enough to see.
+function index(apps) {
+    const by = { exact: new Set(), id: new Map(), startupClass: new Map(), name: new Map(), tail: new Map(), icon: new Map() };
+    const add = (map, key, app) => { if (!key) return; if (!map.has(key)) map.set(key, []); map.get(key).push(app); };
+    for (const a of apps) {
+        by.exact.add(a.id);
+        add(by.id, plain(a.id), a); add(by.startupClass, plain(a.startupClass), a); add(by.name, plain(a.name), a);
+        add(by.tail, tail(a.id), a); add(by.icon, a.icon, a);
+    }
+    return by;
+}
+// The id of the one app under these keys, "" for none or several.
+function only(map, keys, test) {
+    const hits = new Set();
+    for (const k of keys) for (const a of map.get(k) ?? []) if (!test || test(a)) hits.add(a.id);
+    return hits.size === 1 ? [...hits][0] : "";
+}
 
 // The app a desktop-entry hint names, or "". It is an id, sometimes a file name, a path or the window class.
 function byHint(hint, apps) {
     const id = hint.split("/").pop(), ids = [id, id.replace(/\.desktop$/, "")];
-    const exact = apps.find(a => ids.includes(a.id));
-    if (exact) return exact.id;
-    const want = ids.map(plain), end = tail(ids[1]);
-    return only(apps, a => want.includes(plain(a.id))) || only(apps, a => a.startupClass && want.includes(plain(a.startupClass)))
-        || (end ? only(apps, a => tail(a.id) === end) : "");
+    const exact = ids.find(i => apps.exact.has(i));
+    if (exact) return exact;
+    const want = ids.map(plain).filter(w => w !== ""), end = tail(ids[1]), maker = s => plain(s.split(".")[1]);
+    // The last part alone will do for "nautilus", but org.kde.Calendar is not org.gnome.Calendar.
+    return only(apps.id, want) || only(apps.startupClass, want)
+        || (end ? only(apps.tail, [end], a => !ids[1].includes(".") || !a.id.includes(".") || maker(a.id) === maker(ids[1])) : "");
 }
 
 // The id of the app that sent a notification, or "" when that is not certain. A hint that names nothing here still decides:
-// the sender is then some other program, whatever it calls itself. `apps` is [{ id, name, startupClass, icon }].
+// the sender is then some other program, whatever it calls itself. `apps` is from index().
 function appOf(note, apps) {
     if (note.desktopEntry) return byHint(note.desktopEntry, apps);
     const name = plain(note.appName);
     if (name === "") return "";
-    const named = [a => plain(a.id) === name, a => plain(a.startupClass) === name, a => plain(a.name) === name, a => tail(a.id) === name];
-    for (const test of named) {
-        const hits = apps.filter(test);
-        if (hits.length) return hits.length === 1 ? hits[0].id : "";
-    }
+    for (const map of [apps.id, apps.startupClass, apps.name, apps.tail]) if (map.has(name)) return only(map, [name]);
     // Scripts borrow icons, so an icon counts only if the names begin with the same word ("Telegram Desktop", "Telegram").
     const first = s => s.trim().toLowerCase().split(/\s+/)[0];
-    return note.appIcon ? only(apps, a => a.icon === note.appIcon && first(a.name) === first(note.appName)) : "";
+    return note.appIcon ? only(apps.icon, [note.appIcon], a => first(a.name) === first(note.appName)) : "";
 }
 
 // { id: count } for the unread notifications. An app that reports a count itself knows better: `said` is from heard().

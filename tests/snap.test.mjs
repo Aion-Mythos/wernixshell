@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 const d = mkdtempSync(tmpdir() + "/w-"), p = d + "/m.mjs";
-const names = "zones, zoneId, monitorBox, area, gaps, place, layouts, layoutOf, step, press, dragZone, monitorAt, same, remember, remaining, candidates, grid, snapCommand, backCommand";
+const names = "zones, zoneId, monitorBox, area, gaps, place, layouts, layoutOf, step, press, dragZone, monitorAt, same, inZone, carried, origin, remember, remaining, candidates, grid, snapCommand, backCommand";
 writeFileSync(p, readFileSync("utils/Snap.js", "utf8").replace(/^\.pragma.*$/m, "") + `\nexport {${names}}`);
 const S = await import(p);
 const ok = (c, m) => { if (!c) throw new Error("FAIL " + m); };
@@ -130,15 +130,43 @@ const left = S.place("left", hd, style), right = S.place("right", hd, style);
 const placed = r => ({ floating: true, at: [r.x, r.y], size: [r.width, r.height] });
 ok(S.same(left, client(placed(left))) && !S.same(left, client(placed(right))) && !S.same(null, client({})), "in a zone or not");
 ok(S.same(left, client({ ...placed(left), at: [left.x + 1, left.y - 1] })), "a pixel off is the same");
-const r1 = S.remember(undefined, client({}), left);
-eq(r1, { tiled: true, box: null, zone: left }, "it was tiled");
-eq(S.remember(r1, client(placed(left)), right), { tiled: true, box: null, zone: right }, "to another zone: it still was tiled");
-eq(S.remember(r1, client({ floating: true }), right).tiled, true, "dragged away and snapped again: still tiled before");
-const r2 = S.remember(undefined, client({ floating: true }), left);
-eq(r2, { tiled: false, box: { x: 100, y: 120, width: 600, height: 400 }, zone: left }, "it was floating there");
-eq(S.remember(r2, client(placed(left)), right).box, r2.box, "to another zone: the first place counts");
-eq(S.remember(r2, client({ floating: true, at: [7, 8] }), right).box.x, 7, "moved by hand meanwhile: that place counts");
-eq(S.remember(r2, client({}), right).tiled, true, "tiled by hand meanwhile");
+const one = mon({}), two = mon({ name: "DP-2", id: 1, x: 1920, width: 1280, height: 720 });
+const r1 = S.remember(undefined, client({}), left, one);
+eq(r1, { tiled: true, box: null, monitor: "DP-1", zone: left }, "it was tiled");
+eq(S.remember(r1, client(placed(left)), right, one), { ...r1, zone: right }, "to another zone: it still was tiled");
+eq(S.remember(r1, client({ floating: true }), right, one).tiled, true, "dragged away and snapped again: still tiled before");
+const r2 = S.remember(undefined, client({ floating: true }), left, one);
+eq(r2, { tiled: false, box: { x: 100, y: 120, width: 600, height: 400 }, monitor: "DP-1", zone: left }, "it was floating there");
+eq(S.remember(r2, client(placed(left)), right, one).box, r2.box, "to another zone: the first place counts");
+eq(S.remember(r2, client({ floating: true, at: [7, 8] }), right, one).box.x, 7, "moved by hand meanwhile: that place counts");
+eq(S.remember(r2, client({}), right, one).tiled, true, "tiled by hand meanwhile");
+const r3 = S.remember(undefined, client({ floating: true, at: [2020, 200], monitor: 1 }), left, two);
+eq([r3.monitor, r3.box.x, r3.box.y], ["DP-2", 100, 200], "a place is kept from the corner of its monitor");
+eq(S.remember(undefined, client({ floating: true, fullscreen: 1, at: [0, 0], size: [1920, 1080] }), left, one).box, null, "maximised: that is not its own size");
+// A program that will not be as small as its zone is still in it.
+const wide = { ...left, width: left.width + 300 }, r4 = { ...r2, reached: wide };
+ok(S.inZone(r4, left, client(placed(wide))) && S.inZone(r2, left, client(placed(left))), "in the zone at the size it reached");
+ok(!S.inZone(r2, left, client(placed(wide))), "made wider by hand: not in it any more");
+ok(!S.inZone(r4, right, client(placed(wide))) && !S.inZone(undefined, right, client(placed(left))), "nor in another one");
+eq(S.remember(r4, client(placed(wide)), right, one).box, r2.box, "and its first place is kept");
+eq(S.remember(r4, client(placed(wide)), right, one).reached, undefined, "what it reached there is of no use here");
+
+// ---- and where that is now ----
+eq(S.origin(r2, [one, two], one, style), { rect: { x: 100, y: 120, width: 600, height: 400 }, monitor: "" }, "the same monitor");
+eq(S.origin(r3, [one, two], one, style), { rect: { x: 2020, y: 200, width: 600, height: 400 }, monitor: "DP-2" }, "on the other monitor: go there first");
+eq(S.origin(r3, [one, { ...two, x: -1280 }], one, style).rect.x, -1180, "that monitor stands elsewhere now");
+eq(S.origin(r3, [one], one, style), { rect: { x: 100, y: 200, width: 600, height: 400 }, monitor: "" }, "it is unplugged: this one");
+eq(list(S.origin({ ...r3, box: { x: 1800, y: -50, width: 3000, height: 400 } }, [one], one, style).rect), [0, 0, 1920, 400], "and wholly in sight");
+eq(S.origin({ ...r2, box: { x: 1900, y: 100, width: 600, height: 400 } }, [mon({ width: 1280, height: 720 })], one, style).rect.x, 680, "a smaller mode by now");
+eq(S.origin({ ...r2, box: { x: -300, y: 100, width: 600, height: 400 } }, [one], one, style).rect.x, -300, "half outside, as you left it");
+eq(S.origin({ ...r2, box: null }, [one], one, style).rect, S.place("centre", hd, style), "place unknown: the middle");
+
+// ---- does the window follow the pointer? ----
+const from = { x: 300, y: 130 };
+ok(S.carried(client({ at: [1700, 520] }), client({}), { x: 1900, y: 530 }, from), "it does");
+ok(S.carried(client({ at: [1720, 500] }), client({}), { x: 1900, y: 530 }, from), "it sticks to an edge on the way");
+ok(!S.carried(client({ at: [600, 300] }), client({}), { x: 1900, y: 530 }, from), "it was dropped on the way");
+ok(!S.carried(client({ address: "0x1", at: [1700, 520] }), client({}), { x: 1900, y: 530 }, from) && !S.carried(null, client({}), from, from), "another window");
 
 // ---- offering the rest ----
 const quarters = S.layouts(hd, style)[4].zones, rect = z => S.place(z, hd, style);
@@ -172,8 +200,9 @@ ok(S.snapCommand(client({ fullscreen: 2 }), left, "").includes('mode = "fullscre
 ok(S.snapCommand(client({ floating: true }), left, "DP-2").includes(`hl.dsp.window.move({ monitor = "DP-2", ${w} })`), "to the other monitor first");
 eq(S.snapCommand(client({ address: '0x1" })os.exit()--' }), left, ""), "", "an address that is none is not sent");
 ok(!S.snapCommand(client({ floating: true }), left, 'x" })--').includes("monitor"), "nor a strange monitor name");
-eq(S.backCommand(client(placed(left)), r1), `function() hl.dispatch(hl.dsp.window.float({ action = "disable", ${w} })) end`, "back to tiled");
-eq(S.backCommand(client(placed(left)), undefined), S.backCommand(client(placed(left)), r1), "nothing known: tiled");
-eq(S.backCommand(client(placed(left)), r2), `function() hl.dispatch(hl.dsp.window.resize({ x = 600, y = 400, ${w} })); hl.dispatch(hl.dsp.window.move({ x = 100, y = 120, ${w} })) end`, "back to where it floated");
-eq(S.backCommand(client({}), r1), "", "it is tiled already");
+const home = { rect: r2.box, monitor: "" };
+eq(S.backCommand(client(placed(left)), null), `function() hl.dispatch(hl.dsp.window.float({ action = "disable", ${w} })) end`, "back to tiled");
+eq(S.backCommand(client(placed(left)), home), `function() hl.dispatch(hl.dsp.window.resize({ x = 600, y = 400, ${w} })); hl.dispatch(hl.dsp.window.move({ x = 100, y = 120, ${w} })) end`, "back to where it floated");
+ok(S.backCommand(client(placed(left)), { ...home, monitor: "DP-2" }).startsWith(`function() hl.dispatch(hl.dsp.window.move({ monitor = "DP-2", ${w} }))`), "to its monitor first");
+eq(S.backCommand(client({}), null), "", "it is tiled already");
 console.log("ok snap");

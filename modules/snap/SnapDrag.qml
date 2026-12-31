@@ -49,16 +49,16 @@ Scope {
         onTriggered: {
             if (Date.now() - root.since > 120000) { root.stop(); return; }       // the release got lost
             const mine = root.run;
-            HyprAsk.ask(["j/cursorpos"], ([point]) => {
+            HyprAsk.ask(["j/activewindow", "j/cursorpos"], ([now, point]) => {
                 if (!root.held || mine !== root.run) return;
-                if (point) root.follow(point);
+                if (point) root.follow(point, now);
                 again.restart();
             });
         }
     }
     function moved(point) { return Math.abs(point.x - start.x) + Math.abs(point.y - start.y) >= 8; }
-    function follow(point) {
-        const on = Logic.monitorAt(point, Snapping.monitors), next = on && moved(point) ? Logic.dragZone(point, Logic.monitorBox(on)) : "";
+    function follow(point, now) {
+        const on = Logic.monitorAt(point, Snapping.monitors), next = on && moved(point) && Logic.carried(now, client, point, start) ? Logic.dragZone(point, Logic.monitorBox(on)) : "";
         if (next !== "") {
             const r = Snapping.rect(next, on), b = Logic.monitorBox(on);
             spot = { x: r.x - b.x, y: r.y - b.y, width: r.width, height: r.height };
@@ -78,7 +78,7 @@ Scope {
         Snapping.look(() => HyprAsk.ask(["j/cursorpos"], ([point]) => {
             const now = Snapping.find(was.address), on = point ? Logic.monitorAt(point, Snapping.monitors) : null;
             if (mine !== run || !now || !on || !now.floating || now.fullscreen || (now.at[0] === was.at[0] && now.at[1] === was.at[1])) return;
-            if (Math.abs(point.x - from.x) + Math.abs(point.y - from.y) < 8) return;
+            if (Math.abs(point.x - from.x) + Math.abs(point.y - from.y) < 8 || !Logic.carried(now, was, point, from)) return;
             const to = Logic.dragZone(point, Logic.monitorBox(on));
             if (to === "") return;
             Snapping.snap(now, to, on, was);

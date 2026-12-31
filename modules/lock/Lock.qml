@@ -135,7 +135,7 @@ Scope {
     WlSessionLock {
         id: session
         locked: false
-        onLockedChanged: if (locked) SwitcherState.open = false      // Alt going up is not seen while locked
+        onLockedChanged: if (locked) { SwitcherState.open = false; SnapState.open = false; }     // Alt going up is not seen while locked
         WlSessionLockSurface {
             id: lockSurface
             color: Theme.background

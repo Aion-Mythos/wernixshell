@@ -33,21 +33,37 @@ Singleton {
     function snap(client, zone, monitor, was) {
         const place = rect(zone, monitor), command = Logic.snapCommand(client, place, client.monitor === monitor.id ? "" : monitor.name);
         if (command === "") return;
-        before = Object.assign({}, before, { [client.address]: Logic.remember(before[client.address], was ?? client, place) });
+        before = Object.assign({}, before, { [client.address]: Logic.remember(before[client.address], was ?? client, place, monitorOf(was ?? client) ?? monitor) });
         Hyprland.dispatch(command);
+        settle.restart();
         // What comes next (the other zones) counts with the new place, before Hyprland is asked again.
         clients = clients.map(c => c.address !== client.address ? c : Object.assign({}, c, { floating: true, fullscreen: 0, monitor: monitor.id, workspace: client.monitor === monitor.id ? c.workspace : monitor.activeWorkspace,
                                                                                             at: [place.x, place.y], size: [place.width, place.height] }));
     }
     function back(client) {
-        const command = Logic.backCommand(client, before[client.address]);
+        const kept = before[client.address], here = monitorOf(client);
+        const command = Logic.backCommand(client, kept && !kept.tiled && here ? Logic.origin(kept, monitors, here, style) : null);
         if (command !== "") { Hyprland.dispatch(command); forget(client.address); }
     }
     // Choosing the zone it is in already takes it out of there. False when it did.
     function toggle(client, zone, monitor) {
-        const out = client.floating && !!before[client.address] && Logic.same(rect(zone, monitor), client);
+        const out = client.floating && !!before[client.address] && Logic.inZone(before[client.address], rect(zone, monitor), client);
         if (out) back(client); else snap(client, zone, monitor);
         return !out;
+    }
+    // Some programs do not get as small as their zone. The size they took instead is kept, so that they still count as in it.
+    Timer {
+        id: settle
+        interval: 250
+        onTriggered: HyprAsk.ask(["j/clients"], ([now]) => {
+            const next = Object.assign({}, root.before);
+            for (const c of now ?? []) {
+                const kept = next[c.address];
+                if (kept && !kept.reached && c.floating && c.at[0] === kept.zone.x && c.at[1] === kept.zone.y)
+                    next[c.address] = Object.assign({}, kept, { reached: { x: c.at[0], y: c.at[1], width: c.size[0], height: c.size[1] } });
+            }
+            root.before = next;
+        })
     }
     function forget(address) { const rest = Object.assign({}, before); delete rest[address]; before = rest; }
 

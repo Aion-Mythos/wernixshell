@@ -70,6 +70,8 @@ CutShape {
         else if (key === Qt.Key_Tab || key === Qt.Key_Backtab) { awaited = -1; selected = (selected + (key === Qt.Key_Tab ? 1 : targets.length - 1)) % targets.length; }
         else if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space) { if (!event.isAutoRepeat) choose(targets[selected].card, targets[selected].zone); }
         else if (key >= Qt.Key_1 && key <= Qt.Key_9) { if (!event.isAutoRepeat) digit(key - Qt.Key_0); }
+        // The same keys where digits need Shift, as on a French keyboard: 10 is the scan code of the first.
+        else if (event.nativeScanCode >= 10 && event.nativeScanCode <= 18) { if (!event.isAutoRepeat) digit(event.nativeScanCode - 9); }
         else return;
         event.accepted = true;
     }

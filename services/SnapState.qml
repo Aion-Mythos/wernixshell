@@ -63,11 +63,18 @@ Singleton {
         target: Hyprland
         enabled: root.open
         function onRawEvent(event) {
+            const [name, on] = event.data.split(","), mine = root.client?.workspace.name ?? "";
+            if (event.name === "workspacev2" && event.data.slice(event.data.indexOf(",") + 1) !== mine) root.open = false;      // the window is out of sight
+            if (event.name === "activespecial" && on === root.monitor?.name && name !== mine && (name !== "" || mine.startsWith("special:"))) root.open = false;
             if (event.name !== "closewindow") return;
             if (root.client?.address === "0x" + event.data && root.stage === "pick") root.open = false;
             root.offered = root.offered.filter(a => a.replace(/^0x/, "") !== event.data);
             if (root.stage === "fill" && root.offered.length === 0) root.open = false;
         }
+    }
+    Connections {
+        target: Quickshell
+        function onScreensChanged() { if (!Quickshell.screens.some(s => s.name === root.monitor?.name)) root.open = false; }
     }
     // One panel at a time.
     Connections {

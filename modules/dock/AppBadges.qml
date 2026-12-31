@@ -15,7 +15,12 @@ Singleton {
     property var said: ({})             // what the apps report themselves, see heard() in utils/Badges.js
     readonly property bool on: Settings.dock.badges
     readonly property var notes: on ? Unread.list : []
-    readonly property var counts: notes.length || Object.keys(said).length ? Logic.counts(notes, Apps.visibleEntries, said) : ({})
+    readonly property var counts: notes.length || Object.keys(said).length ? Logic.counts(notes, apps, said) : ({})
+    readonly property var apps: Logic.index(on ? Apps.visibleEntries : [])
+    // Apps can report in bursts, and every new `said` counts everything again: at most ten times a second.
+    property var latest: ({})
+    function hear(next) { if (next === latest) return; latest = next; if (!batch.running) batch.start(); }
+    Timer { id: batch; interval: 100; onTriggered: root.said = root.latest }
 
     // It sleeps until the bus has one of these two signals: a new count, or a program that left the bus.
     Process {
@@ -24,8 +29,8 @@ Singleton {
         command: ["setpriv", "--pdeathsig", "TERM", "busctl", "--user", "--json=short",
                   "--match=type='signal',interface='com.canonical.Unity.LauncherEntry',member='Update'",
                   "--match=type='signal',sender='org.freedesktop.DBus',member='NameOwnerChanged',arg2=''", "monitor"]
-        stdout: SplitParser { onRead: line => { bus.tries = 0; root.said = Logic.heard(root.said, line); } }
-        onRunningChanged: if (!running) { root.said = {}; if (root.on && ++tries < 5) again.restart(); }     // without busctl it gives up
+        stdout: SplitParser { onRead: line => { bus.tries = 0; root.hear(Logic.heard(root.latest, line)); } }
+        onRunningChanged: if (!running) { batch.stop(); root.latest = {}; root.said = {}; if (root.on && ++tries < 5) again.restart(); }     // without busctl it gives up
     }
     Timer { id: again; interval: 10000; onTriggered: bus.running = root.on }
     onOnChanged: { bus.tries = 0; bus.running = on; }
