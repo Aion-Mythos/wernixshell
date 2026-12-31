@@ -38,6 +38,8 @@ jobs:
         run: node tests/windows.test.mjs
       - name: Badges
         run: node tests/badges.test.mjs
+      - name: Snap
+        run: node tests/snap.test.mjs
       - name: Packaging
         run: node tests/packaging.test.mjs
       - name: Depth

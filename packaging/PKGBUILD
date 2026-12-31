@@ -99,6 +99,7 @@ check() {
   node tests/dock.test.mjs
   node tests/windows.test.mjs
   node tests/badges.test.mjs
+  node tests/snap.test.mjs
   node tests/packaging.test.mjs
   node tests/standalone.test.mjs
   node tests/wallpaper.test.mjs

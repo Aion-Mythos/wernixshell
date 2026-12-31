@@ -23,6 +23,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **Window previews**: point at an open app in the dock or on the taskbar to see its windows, go to one or close it.
 - **Unread badges**: the number of unread notifications on an app's icon, in the dock, on the taskbar and in the launcher. Apps
   that report their own count (Telegram, for example) show that one.
+- **Snap layouts** (Super+Z): put the active window in a half, a third, a quarter, the middle or all of the screen, then choose
+  windows for the rest. Or drag a floating window to a screen edge. See [docs/hyprland.md](docs/hyprland.md).
 - **Dashboard** (the button at the top middle of the screen): it comes down over the whole screen with only a few large
   things: the time (nine clocks to choose from), what is next today, the song with its lyrics or the week's weather, and how the computer is doing. Choose its look, its
   background and what stands beside the time (live graphs, the busiest programs, app time...) in Settings, with a live picture.

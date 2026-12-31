@@ -20,6 +20,13 @@ PageBase {
             current: Settings.shell.layout
             onPicked: v => Settings.set("shell", "layout", v)
         }
+        ToggleRow {
+            settingPath: "snap.drag"
+            settingId: "snap.drag"
+            text: "Snap windows by dragging"; subtext: "Drag a floating window to a side, a corner or the top of the screen. Needs a line in hyprland.lua, see docs/hyprland.md."
+            checked: Settings.snap.drag
+            onToggled: v => Settings.set("snap", "drag", v)
+        }
         SelectRow {
             visible: Theme.beginner
             settingPath: "beginner.taskbarSize"
