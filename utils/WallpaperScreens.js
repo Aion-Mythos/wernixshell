@@ -67,6 +67,13 @@ function put(list, at, path, mode, later) {
 // The acting main screen shows what path.txt and pair.json say.
 function mirror(list, common) { return change(list, list.findIndex(e => e.acting), common); }
 
+// The place that acts as the main screen since `next`, when another did in `list`; null when it is still the same one. That
+// may have got another name or its description by now, but then nothing is left of the old place.
+function handover(list, next) {
+    const was = acting(list);
+    return was && next.some(e => !e.acting && e.name === was.name && e.id === was.id) ? acting(next) : null;
+}
+
 // The mode changed: every other screen shows its wallpaper for it, or keeps the present one for it too.
 function inMode(list, mode) {
     return list.reduce((l, e, i) => { const path = e[mode] !== "" ? e[mode] : e.now; return e.acting ? l : change(l, i, { now: path, [mode]: path }); }, list);

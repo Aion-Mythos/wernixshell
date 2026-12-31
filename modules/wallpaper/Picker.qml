@@ -108,7 +108,7 @@ Scope {
                         SettingsButton { icon: "shuffle"; text: "Random"
                                          visible: Wallpapers.images.length > 1
                                          onClicked: Wallpapers.random(win.modelData.name) }
-                        PickerStar { on: win.starred; visible: Wallpapers.files.length > 0; onClicked: win.starred = !win.starred }
+                        PickerStar { on: win.starred; visible: Wallpapers.files.length > 0; onClicked: { win.starred = !win.starred; search.focusInput(); } }
                     }
                 }
 

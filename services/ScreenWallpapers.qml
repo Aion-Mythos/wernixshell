@@ -38,7 +38,7 @@ Singleton {
     }
     function setMain(screen) { save(Logic.setMain(list, placeOf(screen))); arrange(); }
     // The main screen's place follows the current wallpaper, except while that is still being looked up.
-    function mirror() { if (on && Wallpapers.started && Wallpapers.current !== "" && Wallpapers.due === "") save(Logic.mirror(list, common)); }
+    function mirror() { if (on && Wallpapers.started && Wallpapers.current !== "" && Wallpapers.due === "") save(Logic.mirror(list, Wallpapers.passing ? Wallpapers.pair : common)); }
     function save(next) {
         if (next === list) return;
         list = next;
@@ -48,12 +48,12 @@ Singleton {
     // Give every screen its place. When another one becomes the main one its wallpaper becomes the current one.
     function arrange() {
         if (!on || !listRead || !Wallpapers.started || Wallpapers.current === "") return;
-        const before = Logic.acting(list);
         mirror();
+        const before = list;
         save(Logic.arrange(list, plugged, common));
-        const now = Logic.acting(list);
+        const now = Logic.handover(before, list);
         if (mode !== "") save(Logic.inMode(list, mode));
-        if (before && now && now.now !== Wallpapers.current) Wallpapers.adopt(now); else mirror();
+        if (now) Wallpapers.adopt(now); else mirror();
         look();
     }
     onOnChanged: arrange()
@@ -61,7 +61,13 @@ Singleton {
         target: Wallpapers
         function onStartedChanged() { if (root.on && root.mode !== "") root.save(Logic.inMode(root.list, root.mode)); settle.restart(); }
         function onSeparateChanged() { if (Wallpapers.separate) root.save(Logic.keepMode(root.list, Wallpapers.mode)); }
-        function onModeChanged() { if (root.on && Wallpapers.separate) { root.save(Logic.inMode(root.list, Wallpapers.mode)); root.look(); } }
+        function onModeChanged() {
+            if (!root.on || !Wallpapers.separate) return;
+            const next = Logic.inMode(root.list, Wallpapers.mode);
+            if (next.some((e, i) => e.now !== root.list[i].now)) Wallpapers.stage();
+            root.save(next);
+            root.look();
+        }
     }
     // Not at once: a screen that wakes up is gone for a moment, and the description of a new one comes after its name.
     onPluggedChanged: settle.restart()

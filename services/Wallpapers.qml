@@ -34,15 +34,19 @@ Singleton {
     // The wallpaper of the main screen, and of all screens unless each has its own.
     function set(path) {
         show(path);
+        record(path);
+    }
+    function record(path) {
         // A FileView does not write what it wrote last, though a script may have changed the file since: make it forget.
         if (!saving) { stateWriter.path = ""; stateWriter.path = stateFile; }
         saving = true; settle.stop();
         stateWriter.setText(path);
     }
+    property bool passing: false     // `current` only fills in: what was chosen cannot be read right now
     // Every change of `current` goes through here. With `passing` it only fills in for one that is missing right now, and the
     // mode keeps the one you chose for it.
     function show(path, passing) {
-        due = ""; lost = false;
+        due = ""; lost = false; root.passing = passing === true;
         if (path !== current) stage();
         current = path;
         if (!passing) remember();
@@ -68,7 +72,9 @@ Singleton {
     readonly property string focused: ScreenWallpapers.on ? Hyprland.focusedMonitor?.name ?? "" : ""       // the one a shortcut acts on
     // Another screen is the main one now: its wallpaper goes into path.txt, its pair into pair.json.
     function adopt(own) {
+        if (own.now === "") return;
         due = own.now;
+        record(own.now);                                         // also when its file is not there right now
         savePair({ light: own.light, dark: own.dark });
         bring(own.now);
     }
@@ -84,13 +90,15 @@ Singleton {
     function stage() {
         if (staged) return;
         staged = true;
-        Qt.callLater(() => staged = false);
+        Qt.callLater(unstage);
         corner = Pair.corner(corner, Math.random());
         drawn = Swap.another(drawn, Math.random());
         pointer = null;
         if (Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") && Swap.effect(Settings.wallpaper.transition, false, Settings.appearance.animations, drawn) === "circle")
             locating = locator.running = true;
     }
+    function unstage() { if (due === "") staged = false; }       // one that is still being looked up belongs to the same change
+    onDueChanged: if (due === "") Qt.callLater(unstage)
     Process {
         id: locator
         command: ["hyprctl", "cursorpos", "-j"]
@@ -146,6 +154,7 @@ Singleton {
     // drive that is not there now.
     function stay(missing) {
         due = "";
+        if (missing) passing = true;
         if (current === "" && saved !== "") showSaved(missing); else if (!missing) remember();
         firstRun();
     }
@@ -170,7 +179,9 @@ Singleton {
         firstRun();
     }
     function firstRun() {
-        if (started && files.length && due === "" && (current === "" || lost)) show(files[0], lost || separate && pair[mode] !== "");
+        if (!started || !files.length || due !== "" || current !== "" && !lost) return;
+        if (lost && files.includes(saved)) show(saved);          // it is there after all: the folder was slow
+        else show(files[0], lost || separate && pair[mode] !== "");
     }
     // The one path.txt names. When its file is not there any more, the first of the folder fills in, or the desktop stays black.
     property bool lost: false
@@ -319,20 +330,37 @@ Singleton {
         return ScreenWallpapers.on || screen === "main" ? "" : "All screens share one wallpaper. Settings > Wallpapers can give each its own.";
     }
 
+    // A path from outside is used only if there is such a file.
+    property var asked: []           // [{ path, screen }]
+    function ask(path, screen) { asked = asked.concat({ path, screen }); if (!asker.running) asker.next(); }
+    Process {
+        id: asker
+        property string path
+        function next() { if (root.asked.length === 0) return; path = root.asked[0].path; running = true; }
+        command: ["test", "-r", path, "-a", "-f", path]
+        onExited: code => {
+            const mine = root.asked.filter(a => a.path === path);
+            root.asked = root.asked.filter(a => a.path !== path);
+            if (code === 0) mine.forEach(a => root.setOn(path, a.screen));
+            else Toasts.show("warning", "Wallpaper not changed", "There is no picture at " + path.slice(0, 200));
+            Qt.callLater(next);
+        }
+    }
+
     // qs -c wernixshell ipc call wallpaper random
     IpcHandler {
         target: "wallpaper"
         function togglePicker(): void { root.pickerOpen = !root.pickerOpen; }
         // On the focused screen when each has its own wallpaper, else on all.
         function random(): void { root.random(root.focused); }
-        function set(path: string): void { root.setOn(path, root.focused); }
+        function set(path: string): void { root.ask(path, root.focused); }
         function next(): void { root.step(1, root.focused); }
         function previous(): void { root.step(-1, root.focused); }
         function nextVideo(): void { root.stepVideo(1, root.focused); }
         function previousVideo(): void { root.stepVideo(-1, root.focused); }
         function toggleFavourite(): void { root.toggleFavourite(root.on(root.focused)); }         // the one in use
         // The same on a screen you name: "DP-1", "main" or "all". They answer with what went wrong.
-        function setOn(screen: string, path: string): string { return root.each(screen, s => root.setOn(path, s)); }
+        function setOn(screen: string, path: string): string { return path.startsWith("/") ? root.each(screen, s => root.ask(path, s)) : "Give the full path of a picture or a video."; }
         function randomOn(screen: string): string { return root.each(screen, s => root.random(s)); }
         function nextOn(screen: string): string { return root.each(screen, s => root.step(1, s)); }
         function previousOn(screen: string): string { return root.each(screen, s => root.step(-1, s)); }

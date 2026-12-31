@@ -6,8 +6,8 @@ import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 
 const d = mkdtempSync(tmpdir() + "/w-");
-writeFileSync(d + "/m.mjs", readFileSync("utils/WallpaperScreens.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport {read, places, arrange, acting, put, mirror, inMode, keepMode, setMain}");
-const { read, places, arrange, acting, put, mirror, inMode, keepMode, setMain } = await import(d + "/m.mjs");
+writeFileSync(d + "/m.mjs", readFileSync("utils/WallpaperScreens.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport {read, places, arrange, acting, put, mirror, handover, inMode, keepMode, setMain}");
+const { read, places, arrange, acting, put, mirror, handover, inMode, keepMode, setMain } = await import(d + "/m.mjs");
 
 const scr = (name, id = "", x = 0, y = 0) => ({ name, id, x, y });
 const common = { now: "/w/c.png", light: "", dark: "" };
@@ -57,6 +57,19 @@ const moved = setMain(back, 2);
 assert.deepEqual(arrange(moved, [L, D, T], common).map(e => [e.main, e.acting]), [[false, false], [false, false], [true, true]], "another main screen");
 assert.equal(arrange([entry("X", "", "", { main: true, acting: true })], [scr("X", "Now known")], common)[0].id, "Now known", "the description is learned later");
 assert.equal(arrange([entry("X", "Known", "/w/a", { main: true, acting: true })], [scr("X")], common)[0].id, "Known", "and not forgotten");
+
+// Who the acting main screen is may change without its picture changing, and its light and dark ones still have to come along.
+const alike = [entry("A", "", "/n", { light: "/x", dark: "/n", main: true, acting: true }), entry("B", "", "/n", { light: "/y", dark: "/n" })];
+assert.equal(handover(alike, arrange(alike, [scr("B")], common))?.light, "/y", "another one stands in, with the same picture");
+assert.equal(handover(alike, arrange(alike, [scr("A"), scr("B")], common)), null, "the same one");
+const named = [entry("A", "Dell", "/n", { main: true, acting: true })];
+assert.equal(handover(named, arrange(named, [scr("DP-9", "Dell")], common)), null, "it only has another name");
+assert.equal(handover(alike, arrange(alike, [scr("A", "Now known"), scr("B")], common)), null, "or a description by now");
+assert.equal(handover([], arrange([], [scr("A")], common)), null, "the very first one");
+const same = [entry("A", "Twin", "/1", { main: true, acting: true }), entry("B", "Twin", "/2")];
+assert.equal(handover(same, arrange(same, [scr("B", "Twin")], common))?.now, "/2", "two alike");
+// While the picture is only filling in for one that cannot be read, the place keeps the real one.
+assert.deepEqual(mirror(alike, { light: "/l", dark: "/d" })[0], { ...alike[0], light: "/l", dark: "/d" });
 
 // ---------- together with light and dark ----------
 list = [entry("A", "", "/a", { main: true, acting: true }), entry("B", "", "/bd", { light: "/bl", dark: "/bd" }), entry("C", "", "/c")];

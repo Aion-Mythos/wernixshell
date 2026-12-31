@@ -30,6 +30,7 @@ Item {
         id: field
         y: 38; width: parent.width; implicitHeight: 44
         placeholder: list.today ? "Add a task: call Ali tomorrow 5pm" : "Add a task for this day"
+        tabStop: false                       // Tab goes into the list below
         onEntered: text => { if (Planner.add(text, list.day)) field.text = ""; }
         Keys.onDownPressed: view.enter()
         Keys.onTabPressed: event => { event.accepted = view.count > 0; view.enter(); }

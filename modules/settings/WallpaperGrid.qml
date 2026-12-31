@@ -22,7 +22,7 @@ Item {
     readonly property real cellWidth: (width - (columns - 1) * 12) / columns
 
     width: parent?.width ?? 400
-    height: shown.length ? flow.height : paths.length ? 64 : 0
+    height: shown.length ? Math.ceil(shown.length / columns) * (Math.round(cellWidth * 9 / 16) + 12) - 12 : paths.length ? 64 : 0
 
     // ~/.cache/wernixshell/thumbs/<md5 of the path>.jpg
     function thumb(path) { return Paths.cache + "/thumbs/" + Qt.md5(path) + ".jpg"; }
@@ -36,8 +36,18 @@ Item {
         // Four at a time. Written under another name first, so a stopped run never leaves half a picture behind.
         command: ["sh", "-c", 'mkdir -p "$1"; shift; printf "%s\\0" "$@" | xargs -0 -n2 -P4 sh -c \'[ "$2" -nt "$1" ] || { nice ffmpeg -nostdin -y -loglevel error -threads 1 -i "$1" -vf thumbnail,scale=480:-2 -frames:v 1 "$2.$$.jpg" && mv "$2.$$.jpg" "$2"; }; echo "$2"\' sh',
                   "sh", Paths.cache + "/thumbs"].concat(...grid.wanted.map(p => [p, grid.thumb(p)]))
-        stdout: SplitParser { onRead: file => { grid.ready[file] = true; grid.readyChanged(); } }
+        stdout: SplitParser { onRead: file => { grid.ready[file] = true; if (!batch.running) batch.start(); } }
     }
+
+    // Every tile looks again at each change, so with a thousand files they are told ten times a second, not at every line.
+    Timer { id: batch; interval: 100; onTriggered: grid.readyChanged() }
+    // Only the tiles down to two pages below what you see, a few at a time: a thousand at once would stop the shell for seconds.
+    property int made: 36
+    property Item page: null                         // the scrolling page around this grid
+    Component.onCompleted: { let p = parent; while (p && p.contentY === undefined) p = p.parent; page = p; }
+    function below() { return page ? mapToItem(page, 0, 0).y + (made / columns - 1) * (cellWidth * 9 / 16 + 12) < 3 * page.height : true; }
+    Timer { running: grid.made < grid.shown.length; repeat: true; interval: 50; onTriggered: if (grid.below()) grid.made += 12 }
+    readonly property string chosen: Wallpapers.chosen(mode, screen)
 
     Label {
         visible: grid.paths.length > 0 && grid.shown.length === 0
@@ -50,12 +60,13 @@ Item {
         width: parent.width
         spacing: 12
         Repeater {
-            model: ScriptModel { values: grid.shown }           // keeps the tiles, and their pictures, while you type
+            model: ScriptModel { values: grid.shown.slice(0, grid.made) }           // keeps the tiles, and their pictures, while you type
             WallpaperTile {
                 required property string modelData
                 path: modelData; width: grid.cellWidth
-                thumb: grid.thumbOf(modelData)
-                current: Wallpapers.chosen(grid.mode, grid.screen) === modelData
+                readonly property string file: grid.thumb(modelData)
+                thumb: grid.ready[file] ? file : ""
+                current: grid.chosen === modelData
                 onPicked: Wallpapers.setFor(grid.mode, modelData, grid.screen)
             }
         }
