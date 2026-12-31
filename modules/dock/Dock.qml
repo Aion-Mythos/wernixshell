@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.components
 import qs.config
+import qs.modules.windows
 import qs.services
 
 Scope {
@@ -27,7 +28,7 @@ Scope {
             readonly property int slot: Settings.dock.size + 20
             readonly property bool always: Settings.dock.show === "always"
             readonly property bool bare: (Hyprland.monitorFor(modelData)?.activeWorkspace?.toplevels.values.length ?? 0) === 0
-            readonly property bool up: open || always || (Settings.dock.show === "empty" && bare)
+            readonly property bool up: open || previews.open || always || (Settings.dock.show === "empty" && bare)
             onUpChanged: if (up) root.keep()
             readonly property int count: root.items.length
             // Room is left for the side bar and the corner button, on both sides as the dock is centred.
@@ -44,6 +45,11 @@ Scope {
             WlrLayershell.namespace: "wernixshell-dock"
             mask: Region { item: zone }          // hidden, only a 3 px strip takes the pointer
 
+            AppPreviews {
+                id: previews
+                bar: win; gap: 8
+                room: win.modelData.width - 2 * (Theme.barLeft + Theme.barRight + 8); screenHeight: win.modelData.height
+            }
             Timer { id: leave; interval: Settings.dock.delay; onTriggered: win.open = false }
             // Everything is inside the hover item: a sibling on top of it would take the hover away.
             Item {
@@ -84,8 +90,9 @@ Scope {
                                 running: (item?.windows.length ?? 0) > 0
                                 focused: item?.windows.includes(root.active) ?? false
                                 marks: Settings.dock.marks
-                                onClicked: if (item) DockApps.open(item)
-                                onPinClicked: if (item) root.pin(item)
+                                onHoveredChanged: hovered ? previews.enter(this, modelData) : previews.leave(modelData)
+                                onClicked: { previews.dismiss(); if (item) DockApps.open(item); }
+                                onPinClicked: { previews.dismiss(); if (item) root.pin(item); }
                             }
                         }
                     }

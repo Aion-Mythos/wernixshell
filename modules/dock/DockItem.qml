@@ -12,6 +12,7 @@ Item {
     property bool running
     property bool focused
     property bool marks: true
+    readonly property alias hovered: over.containsMouse
     signal clicked()
     signal pinClicked()
 

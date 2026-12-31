@@ -25,6 +25,7 @@ import qs.modules.capture
 import qs.modules.overview
 import qs.modules.keybinds
 import qs.modules.dock
+import qs.modules.windows
 import qs.modules.beginner
 import qs.config
 import qs.services
@@ -48,6 +49,7 @@ ShellRoot {
     Session {}
     CaptureMenu {}
     Overview {}
+    Switcher {}                            // Alt+Tab
     Keybinds {}
     ToastStack {}
     ToastEvents {}
@@ -90,7 +92,7 @@ ShellRoot {
     Connections {
         target: Theme
         function onBeginnerChanged() {
-            for (const panel of [LauncherState, QuickState, ClipboardState, SessionState, KeybindsState, DashboardState, TodayState, OverviewState, Capture]) panel.open = false;
+            for (const panel of [LauncherState, QuickState, ClipboardState, SessionState, KeybindsState, DashboardState, TodayState, OverviewState, SwitcherState, Capture]) panel.open = false;
             Notifs.panelOpen = false;
             PopoutState.close();
             BeginnerState.closeAll();
