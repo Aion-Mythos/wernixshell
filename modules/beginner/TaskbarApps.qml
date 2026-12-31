@@ -61,6 +61,7 @@ ListView {
         iconName: entry?.icon ?? modelData.toLowerCase()
         running: (item?.windows.length ?? 0) > 0
         focused: item?.windows.includes(DockApps.active) ?? false
+        unread: AppBadges.counts[modelData] ?? 0
         onHoveredChanged: hovered ? previews.enter(this, modelData) : previews.leave(modelData)
         onClicked: { previews.dismiss(); if (item) DockApps.open(item); }
         onPinClicked: {

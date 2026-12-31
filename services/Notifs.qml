@@ -7,7 +7,7 @@ import qs.config
 import "../utils/NotifGroups.js" as Groups
 
 // Notification server + state. Each notification becomes a "record":
-//   { id, appName, appIcon, summary, body, image, urgency, time, n }
+//   { id, appName, appIcon, desktopEntry, summary, body, image, urgency, time, n }
 // `n` is the live Notification object (has actions, can be dismissed) and is null for records
 // restored from disk after a restart. History is saved to ~/.local/state/wernixshell/notif-history.json.
 Singleton {
@@ -83,7 +83,7 @@ Singleton {
             // After a reload the open ones come again: go on with the record they already have.
             const old = n.lastGeneration ? root.history.find(r => !r.n && r.appName === n.appName && r.summary === n.summary && r.body === n.body) : undefined;
             const rec = {
-                id: old?.id ?? root.nextId++, appName: n.appName, appIcon: n.appIcon, summary: n.summary,
+                id: old?.id ?? root.nextId++, appName: n.appName, appIcon: n.appIcon, desktopEntry: n.desktopEntry, summary: n.summary,
                 body: n.body, image: n.image, urgency: n.urgency, time: old?.time ?? Date.now(), n: n
             };
             // When the app closes it (or we dismiss it) the live object goes away.

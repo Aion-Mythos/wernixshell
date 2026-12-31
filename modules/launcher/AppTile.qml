@@ -1,19 +1,25 @@
 // One app in a grid: its icon on a hexagon with the name under it. The selected one has an accent hexagon; a small
-// hexagon beside it means the app is running.
+// hexagon beside it means the app is running, and a badge counts its unread notifications.
 import QtQuick
 import qs.components
+import qs.modules.dock
 import qs.services
+import "../../utils/Badges.js" as Badges
 
 Item {
     id: tile
     required property var item          // a launcher item, see services/LauncherSearch
     property bool selected: false
     property bool showStar: false       // mark favourites (where they are not already first)
+    readonly property int unread: AppBadges.counts[item.entry?.id ?? ""] ?? 0
     signal activated()
     signal hovered()
     signal menuRequested(real x, real y)
 
     height: 124
+    Accessible.role: Accessible.Button
+    Accessible.name: Badges.spoken(item.name, unread)
+    Accessible.onPressAction: activated()
 
     Hex {
         id: plate
@@ -21,7 +27,8 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         size: 80; fill: tile.selected ? Theme.accent : Theme.surfaceHigh
     }
-    AppIcon { anchors.centerIn: plate; size: 40; iconName: tile.item.iconName ?? ""; label: tile.item.name }
+    AppIcon { id: picture; anchors.centerIn: plate; size: 40; iconName: tile.item.iconName ?? ""; label: tile.item.name }
+    AppBadge { icon: picture; count: tile.unread; ring: tile.selected ? Theme.panel : plate.fill }
     Label {
         anchors { top: plate.bottom; topMargin: 4; horizontalCenter: parent.horizontalCenter }
         width: tile.width - 8

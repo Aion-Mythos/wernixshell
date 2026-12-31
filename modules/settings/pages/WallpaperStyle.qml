@@ -53,6 +53,14 @@ PageBase {
             checked: Settings.dock.previews
             onToggled: v => Settings.set("dock", "previews", v)
         }
+        ToggleRow {      // also on the Dock page, as above
+            visible: Theme.beginner
+            settingPath: "dock.badges"
+            settingId: "beginner.badges"
+            text: "Unread badges"; subtext: "The number of unread notifications on an app's icon, on the taskbar and in the Start menu."
+            checked: Settings.dock.badges
+            onToggled: v => Settings.set("dock", "badges", v)
+        }
     }
 
     Rectangle {       // the current wallpaper
