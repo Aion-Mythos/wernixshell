@@ -4,7 +4,8 @@
 // leaves everything as it was. In hyprland.lua:
 //   hl.bind("ALT + Tab",         hl.dsp.global("wernixshell:switcher"),     { repeating = true })
 //   hl.bind("ALT + SHIFT + Tab", hl.dsp.global("wernixshell:switcherBack"), { repeating = true })
-//   hl.bind("ALT + Alt_L",       hl.dsp.global("wernixshell:switcherRelease"), { release = true, transparent = true, ignore_mods = true, non_consuming = true })
+//   hl.bind("ALT + code:64",     hl.dsp.global("wernixshell:switcherRelease"), { release = true, transparent = true, ignore_mods = true, non_consuming = true })
+// code:64 is the left Alt key; with its name, Hyprland 0.57 skips the bind while Tab is still down.
 // Letting go of Alt comes in twice: through that last bind, and as a key release in this window. The bind is the one that
 // counts for a quick tap, which is over before the window has the keyboard.
 import QtQuick
@@ -18,8 +19,8 @@ import "../../utils/Windows.js" as Logic
 
 Scope {
     id: root
-    GlobalShortcut { appid: "wernixshell"; name: "switcher"; description: "Switch to the next window"; onPressed: root.move(1) }
-    GlobalShortcut { appid: "wernixshell"; name: "switcherBack"; description: "Switch to the previous window"; onPressed: root.move(-1) }
+    GlobalShortcut { appid: "wernixshell"; name: "switcher"; description: "Switch to the next window"; onPressed: { root.move(1); root.held = SwitcherState.open; } }
+    GlobalShortcut { appid: "wernixshell"; name: "switcherBack"; description: "Switch to the previous window"; onPressed: { root.move(-1); root.held = SwitcherState.open; } }
     // A release bind: Hyprland sends it every time Alt goes up, also when nothing is open.
     GlobalShortcut { appid: "wernixshell"; name: "switcherRelease"; description: "Go to the selected window"; onReleased: { root.bound = true; root.accept(); } }
     IpcHandler {
@@ -30,6 +31,7 @@ Scope {
         function cancel(): void { root.cancel(); }
     }
 
+    property bool held: false                    // opened with the shortcut, so a modifier is down
     property bool bound: false                   // the release bind works
     property bool mapped: false                  // the window is up (it waits a moment, so a quick tap shows nothing)
     property string screenName: ""
@@ -82,8 +84,13 @@ Scope {
     function cancel() { SwitcherState.open = false; }
     Connections {
         target: SwitcherState
-        function onOpenChanged() { if (!SwitcherState.open) { showing.stop(); root.mapped = false; } }
+        function onOpenChanged() { if (!SwitcherState.open) { showing.stop(); root.mapped = root.held = false; } }
         function onOtherOpenChanged() { if (SwitcherState.otherOpen) SwitcherState.open = false; }
+    }
+
+    Connections {                                // its screen was unplugged
+        target: Quickshell
+        function onScreensChanged() { if (!Quickshell.screens.some(s => s.name === root.screenName)) root.cancel(); }
     }
 
     property string target: ""                   // where to go
@@ -146,6 +153,8 @@ Scope {
                     else if (key === Qt.Key_End) root.pick(root.windows.length - 1);
                     else if (key === Qt.Key_Return || key === Qt.Key_Enter || key === Qt.Key_Space) root.accept();
                     else if (key === Qt.Key_Delete) OpenWindows.close(root.picked);
+                    // Typing without the modifier: it went up unnoticed, so don't keep the keyboard any longer.
+                    else if (root.held && event.text !== "" && !(event.modifiers & (Qt.AltModifier | Qt.MetaModifier | Qt.ControlModifier))) root.accept();
                     else return;
                     event.accepted = true;
                 }

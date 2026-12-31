@@ -35,7 +35,7 @@ hl.bind("SUPER + T",         hl.dsp.global("wernixshell:today"))        -- your 
 hl.bind("SUPER + Tab",       hl.dsp.global("wernixshell:overview"))     -- workspace overview: see, move and close windows
 hl.bind("ALT + Tab",         hl.dsp.global("wernixshell:switcher"),     { repeating = true })   -- window switcher, see below
 hl.bind("ALT + SHIFT + Tab", hl.dsp.global("wernixshell:switcherBack"), { repeating = true })   -- the other way round
-hl.bind("ALT + Alt_L",       hl.dsp.global("wernixshell:switcherRelease"),                      -- letting go of Alt goes there
+hl.bind("ALT + code:64",     hl.dsp.global("wernixshell:switcherRelease"),                      -- letting go of Alt goes there
         { release = true, transparent = true, ignore_mods = true, non_consuming = true })
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
@@ -60,7 +60,8 @@ The three `ALT` binds above belong together. One quick Alt+Tab goes back to the 
 again (or Shift+Tab, the arrows, the wheel, the pointer) for the others. Letting go of Alt goes to the selected one, `Esc`
 leaves things as they are, `Delete` or a middle click closes a window. Windows of every workspace are in it.
 
-The third bind tells the shell that Alt went up. Keep all four of its options:
+The third bind tells the shell that Alt went up. `code:64` is the left Alt key: with its name, `Alt_L`, Hyprland 0.57 skips
+the bind when Alt comes up before Tab. If you have swapped Alt and Super, use `code:133`. Keep all four of its options:
 
 - `release`: it runs when Alt is let go, not when it is pressed;
 - `transparent`: without it Hyprland cancels it as soon as Tab joins in, as it does with the Super tap;
@@ -68,8 +69,8 @@ The third bind tells the shell that Alt went up. Keep all four of its options:
 - `non_consuming`: Alt keeps working in your programs, for menus and shortcuts.
 
 Without that bind the switcher still sees Alt go up once it is on the screen, but a very quick tap can be over before
-that, and it then stays open until you press Enter, Esc or Alt. If you switch with the right Alt key, add the same line with
-`ALT + Alt_R`. Remove or change any other bind you have on `ALT + Tab`.
+that, and it then stays open until you press a key or click. If you switch with the right Alt key, add the same line with
+`ALT + code:108`. Remove or change any other bind you have on `ALT + Tab`.
 
 Quick has its own key, `Alt + Space`. See [quick.md](quick.md).
 

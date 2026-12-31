@@ -45,9 +45,10 @@ PopupWindow {
     function show() {
         if (!DockApps.windows.some(w => w.appId === wanted)) { appId = ""; return; }       // pinned, but not running
         if (!open) Hyprland.refreshToplevels();  // for the sizes
+        if (shownId !== wanted) zone.kept = 0;
         centre = wantedX; shownId = wanted; appId = wanted;
     }
-    function dismiss() { opening.stop(); closing.stop(); wanted = ""; appId = ""; }
+    function dismiss() { opening.stop(); closing.stop(); wanted = ""; appId = ""; zone.kept = 0; }
 
     Timer { id: opening; interval: 400; onTriggered: if (SwitcherState.open || SwitcherState.otherOpen) restart(); else win.show() }
     Timer { id: closing; interval: 260; onTriggered: win.dismiss() }
@@ -66,13 +67,15 @@ PopupWindow {
 
     Item {
         id: zone                                 // the panel and the gap under it, so the way from the icon has no hole
-        width: card.width; height: card.height + win.gap
+        property real kept: 0                    // closing a window makes the panel narrower: the pointer must not fall out of it
+        width: Math.max(card.width, kept); height: card.height + win.gap
         x: Math.max(0, Math.min(win.width - width, win.centre - win.bar.width / 2 + win.width / 2 - width / 2))
         y: win.height - height
-        HoverHandler { onHoveredChanged: if (hovered) closing.stop(); else if (win.open && win.wanted === "") closing.restart() }
+        HoverHandler { onHoveredChanged: if (hovered) closing.stop(); else { zone.kept = 0; if (win.open && win.wanted === "") closing.restart(); } }
 
         CutShape {
             id: card
+            x: (zone.width - width) / 2
             width: row.width + 24; height: row.height + 24
             fill: Theme.panel
             topLeft: 20; topRight: 20; bottomLeft: win.gap > 0 ? 14 : 0; bottomRight: bottomLeft
@@ -89,7 +92,7 @@ PopupWindow {
                 windows: win.visible ? win.inOrder : []
                 live: win.open
                 onChosen: address => { win.dismiss(); OpenWindows.focus(address); }
-                onCloseAsked: address => OpenWindows.close(address)
+                onCloseAsked: address => { zone.kept = zone.width; OpenWindows.close(address); }
             }
         }
     }
