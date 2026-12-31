@@ -125,6 +125,7 @@ Singleton {
         // the dock at the bottom; show is "hide", "empty" or "always"; size is the icon's; pins are app ids, null = not chosen yet
         dock: { on: true, show: "hide", delay: 350, size: 36, running: true, marks: true, pins: null,
                 previews: true },                                  // pictures of an app's windows when you point at it, also on the taskbar
+        snap: { drag: true },                                      // drag a floating window to a screen edge to place it, see modules/snap
         bar: {
             height: 52, style: "rail",                            // bar height in pixels; the contents scale with it
             appIcons: true,                                         // the icons of the open apps on the workspaces, instead of dots
@@ -263,6 +264,9 @@ Singleton {
         readonly property bool marks: root.get("dock", "marks")
         readonly property bool previews: root.get("dock", "previews")
         readonly property var pins: root.get("dock", "pins")
+    }
+    readonly property QtObject snap: QtObject {
+        readonly property bool drag: root.get("snap", "drag")
     }
     readonly property QtObject fonts: QtObject {
         // The old short name "CaskaydiaCove NF" still works: it is the same family as the bundled "CaskaydiaCove Nerd Font".

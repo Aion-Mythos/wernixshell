@@ -36,6 +36,8 @@ jobs:
         run: node tests/dock.test.mjs
       - name: Windows
         run: node tests/windows.test.mjs
+      - name: Snap
+        run: node tests/snap.test.mjs
       - name: Packaging
         run: node tests/packaging.test.mjs
       - name: Depth

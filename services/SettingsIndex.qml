@@ -81,6 +81,7 @@ Singleton {
         { id: "dock.marks", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Dock marks", description: "Marks for running and focused apps", keywords: "indicator dot" },
         { id: "dock.previews", page: "WallpaperStyle", sub: "pages/DockPage.qml", title: "Window previews", description: "Live pictures of an app's windows when you point at it in the dock", keywords: "thumbnail hover preview taskbar" },
         { id: "shell.layout", page: "WallpaperStyle", title: "Layout", description: "Ricer's Dream or Beginner Friendly", keywords: "taskbar start menu windows simple desktop" },
+        { id: "snap.drag", page: "WallpaperStyle", title: "Snap windows by dragging", description: "Drag a floating window to a screen edge to fill half, a quarter or all of it", keywords: "tile zones layouts edge half quarter corner arrange" },
         { id: "beginner.taskbarSize", page: "WallpaperStyle", title: "Taskbar size", description: "How tall the taskbar is", keywords: "panel bar height small large bigger" },
         { id: "beginner.centred", page: "WallpaperStyle", title: "Centre taskbar icons", description: "Start and apps in the middle, or at the left", keywords: "panel bar alignment left center" },
         { id: "beginner.wallpaper", page: "WallpaperStyle", title: "Wallpaper button", description: "The wallpaper switcher on the taskbar", keywords: "panel bar picker background change next" },

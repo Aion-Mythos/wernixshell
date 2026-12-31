@@ -21,6 +21,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **Window switcher** (Alt+Tab): a row of live previews of all windows, the last used first. One quick tap goes back to the
   previous window. It needs three binds, see [docs/hyprland.md](docs/hyprland.md).
 - **Window previews**: point at an open app in the dock or on the taskbar to see its windows, go to one or close it.
+- **Snap layouts** (Super+Z): put the active window in a half, a third, a quarter, the middle or all of the screen, then choose
+  windows for the rest. Or drag a floating window to a screen edge. See [docs/hyprland.md](docs/hyprland.md).
 - **Dashboard** (the button at the top middle of the screen): it comes down over the whole screen with only a few large
   things: the time (nine clocks to choose from), what is next today, the song with its lyrics or the week's weather, and how the computer is doing. Choose its look, its
   background and what stands beside the time (live graphs, the busiest programs, app time...) in Settings, with a live picture.

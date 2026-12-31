@@ -37,6 +37,8 @@ hl.bind("ALT + Tab",         hl.dsp.global("wernixshell:switcher"),     { repeat
 hl.bind("ALT + SHIFT + Tab", hl.dsp.global("wernixshell:switcherBack"), { repeating = true })   -- the other way round
 hl.bind("ALT + Alt_L",       hl.dsp.global("wernixshell:switcherRelease"),                      -- letting go of Alt goes there
         { release = true, transparent = true, ignore_mods = true, non_consuming = true })
+hl.bind("SUPER + Z",         hl.dsp.global("wernixshell:snap"))         -- snap layouts: a place for the active window, see below
+hl.bind("SUPER + mouse:272", hl.dsp.global("wernixshell:snapDrag"),     { transparent = true, non_consuming = true })   -- snap by dragging
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
 hl.bind("SUPER + CTRL + S",  hl.dsp.global("wernixshell:capture"))      -- capture menu: screenshot, record, pick a colour
@@ -71,6 +73,30 @@ Without that bind the switcher still sees Alt go up once it is on the screen, bu
 that, and it then stays open until you press Enter, Esc or Alt. If you switch with the right Alt key, add the same line with
 `ALT + Alt_R`. Remove or change any other bind you have on `ALT + Tab`.
 
+### Snap layouts
+
+`Super + Z` shows the layouts for the active window: halves, thirds, two thirds and one third, quarters, the whole screen and
+centred (on a screen that is taller than wide, rows in place of columns). Click a zone, use the arrows and Enter, or press two
+numbers: the layout, then the zone in it. The window then floats at exactly that place, with the same gaps and border as your
+tiled ones. Then you can choose other windows of the workspace for the zones that are left; `Esc` skips that. To undo it,
+choose the same zone again or the last picture, "Back to tiled" ("Back to its place" for a window that was floating before).
+
+**By dragging**: hold a **floating** window at the left or right edge of the screen (half), in a corner (quarter) or at the top
+(all of it). The place lights up, and the window goes there when you let go. This needs the second bind above, on the same keys
+that move your windows (`hl.dsp.window.drag()`, usually `SUPER + mouse:272`), and it does not replace that one. Keep its options:
+
+- `transparent`: starting a drag makes Hyprland skip every other bind on the same button, except transparent ones;
+- `non_consuming`: the click still reaches whatever it would have reached.
+
+Good to know:
+
+- Dragging a tiled window stays Hyprland's own: it moves the tile. Programs that you drag by their own title bar do not snap
+  either, because Hyprland tells nobody about such a drag.
+- Between press and release of that bind the shell asks Hyprland about 25 times a second where the pointer is, and never
+  otherwise. Switch it off in Settings > Wallpaper & style > Snap windows by dragging, or leave the bind out.
+- Gaps and border are the general ones; those of a workspace rule or a window rule are not looked at. A program with a
+  minimum size may stay larger than its zone, and a pseudotiled window is an ordinary tiled one when it goes back.
+
 Quick has its own key, `Alt + Space`. See [quick.md](quick.md).
 
 Everything is also reachable from a terminal, for scripts and keybinds:
@@ -90,6 +116,8 @@ qs -c wernixshell ipc call capture record screen      # or: area; end it with: c
 qs -c wernixshell ipc call capture pick               # a colour
 qs -c wernixshell ipc call overview toggle
 qs -c wernixshell ipc call switcher next               # also: previous, accept, cancel
+qs -c wernixshell ipc call snap toggle
+qs -c wernixshell ipc call snap to left                # the zones: snap to list; again, or snap to tiled: back
 qs -c wernixshell ipc call dashboard toggle           # also: open, close
 qs -c wernixshell ipc call today open 1               # 0 the day, 1 your projects; also: toggle, close
 qs -c wernixshell ipc call timers start "10m tea"     # also: timers focus (start or stop a focus session), timers clear
