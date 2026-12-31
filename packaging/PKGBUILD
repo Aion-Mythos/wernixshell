@@ -102,6 +102,7 @@ check() {
   node tests/standalone.test.mjs
   node tests/wallpaper.test.mjs
   node tests/wallpaper-pair.test.mjs
+  node tests/wallpaper-screens.test.mjs
   node tests/backup.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml

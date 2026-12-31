@@ -17,14 +17,14 @@ BarButton {
     onClicked: Wallpapers.pickerOpen = !Wallpapers.pickerOpen
     Accessible.role: Accessible.Button
     Accessible.name: "Wallpaper"
-    TapHandler { acceptedButtons: Qt.RightButton; onTapped: Wallpapers.random() }
+    TapHandler { acceptedButtons: Qt.RightButton; onTapped: Wallpapers.random(button.screenName) }
     WheelHandler {
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
         property real left: 0                        // what a touchpad sent of the next notch
         onWheel: event => {
             const turned = Logic.turn(left, event.angleDelta.y);
             left = turned.left;
-            if (turned.steps !== 0) Wallpapers.step(turned.steps);
+            if (turned.steps !== 0) Wallpapers.step(turned.steps, button.screenName);
         }
     }
     Icon {

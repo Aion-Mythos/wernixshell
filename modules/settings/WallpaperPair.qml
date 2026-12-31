@@ -7,8 +7,9 @@ import qs.services
 Item {
     id: pair
     property string picking: Wallpapers.mode         // "light" or "dark"
+    property string screen: ""                       // whose pair, "" while the screens share one
     required property WallpaperGrid thumbs           // makes the small pictures
-    readonly property var shown: ["light", "dark"].map(m => Wallpapers.chosen(m))
+    readonly property var shown: ["light", "dark"].map(m => Wallpapers.chosen(m, screen))
     readonly property string other: picking === "light" ? "dark" : "light"
 
     width: parent?.width ?? 400
@@ -34,7 +35,7 @@ Item {
                 WallpaperTile {
                     id: tile
                     width: 200
-                    path: side.own !== "" ? side.own : Wallpapers.current
+                    path: side.own !== "" ? side.own : Wallpapers.on(pair.screen)
                     thumb: pair.thumbs.thumbOf(path)
                     current: pair.picking === side.modelData
                     removable: false; starrable: false
@@ -60,7 +61,7 @@ Item {
         width: parent.width
         wrapMode: Text.WordWrap; color: Theme.textDim; font.pixelSize: 13
         text: pair.picking === Wallpapers.mode ? "Pick a wallpaper below for " + pair.picking + " mode, the one in use."
-            : "Pick a wallpaper below for " + pair.picking + " mode. " + (Wallpapers.chosen(pair.picking) === "" ? "Until then it starts with the one of " + pair.other + " mode."
+            : "Pick a wallpaper below for " + pair.picking + " mode. " + (Wallpapers.chosen(pair.picking, pair.screen) === "" ? "Until then it starts with the one of " + pair.other + " mode."
                                                                          : "It comes up when the mode changes.")
     }
 }

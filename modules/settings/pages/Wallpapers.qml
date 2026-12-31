@@ -1,7 +1,8 @@
 // Wallpapers: add pictures and videos, pick one from the grid. The few options are for the wallpaper in use, so the
 // video ones only show while a video is the wallpaper. With a wallpaper each for light and dark the grid picks for the mode
-// that is selected above it. Speed, volume and dim stay in shell.json (wallpaper.video*).
+// that is selected above it, and with a wallpaper for each screen for the screen selected there. Speed, volume and dim stay in shell.json (wallpaper.video*).
 import QtQuick
+import Quickshell
 import qs.config
 import qs.modules.settings
 import qs.modules.settings.rows
@@ -12,7 +13,8 @@ PageBase {
     id: page
     title: "Wallpapers"
 
-    readonly property bool video: Wallpapers.isVideo(Wallpapers.current)
+    readonly property string screen: screens.visible ? screens.picking : ""
+    readonly property bool video: Wallpapers.isVideo(Wallpapers.on(screen))
     // Pictures and videos keep their own timer and fit.
     readonly property string timerKey: video ? "videoPlaylist" : "slideshow"
     readonly property string fitKey: video ? "videoFill" : "fill"
@@ -88,6 +90,14 @@ PageBase {
             onToggled: v => Settings.set("wallpaper", "videoPauseBattery", v)
         }
         ToggleRow {
+            settingPath: "wallpaper.perScreen"
+            settingId: "wall.perScreen"
+            visible: Quickshell.screens.length > 1 || Settings.wallpaper.perScreen
+            text: "A wallpaper for each screen"
+            checked: Settings.wallpaper.perScreen
+            onToggled: v => Settings.set("wallpaper", "perScreen", v)
+        }
+        ToggleRow {
             settingPath: "wallpaper.separate"
             settingId: "wall.separate"
             text: "Separate wallpapers for light and dark"
@@ -96,7 +106,8 @@ PageBase {
         }
     }
 
-    WallpaperPair { id: pair; visible: Settings.wallpaper.separate; thumbs: grid }
+    WallpaperScreens { id: screens; visible: Settings.wallpaper.perScreen; thumbs: grid }
+    WallpaperPair { id: pair; screen: page.screen; visible: Settings.wallpaper.separate; thumbs: grid }
     WallpaperFilter { id: filter; visible: grid.paths.length > 0 }
-    WallpaperGrid { id: grid; query: filter.query; starred: filter.starred; paths: Wallpapers.files.concat(BundledWallpapers.files); others: pair.visible ? pair.shown : []; mode: pair.picking }
+    WallpaperGrid { id: grid; query: filter.query; starred: filter.starred; paths: Wallpapers.files.concat(BundledWallpapers.files); others: (pair.visible ? pair.shown : []).concat(screens.visible ? Wallpapers.shown : []); screen: page.screen; mode: pair.picking }
 }

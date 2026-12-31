@@ -51,6 +51,7 @@ Singleton {
             fill: "fill",                                           // "fill" (crop) | "fit" | "stretch" | "centre" | "tile"
             transition: "hexagons",                                 // how the picture changes: "hexagons" | "circle" | "pixels" | "ascii" | "fade" | "random" (another one each time) | "none"
             separate: false,                                        // a wallpaper each for light and dark mode; which ones is in the state folder, see services/Wallpapers
+            perScreen: false,                                       // a wallpaper for each screen; which ones is in the state folder, see services/ScreenWallpapers
             slideshow: false, slideshowMinutes: 30,   // change wallpaper on a timer
             onlyFavourites: false,                                  // the timers and Random choose from your favourites (kept in the state folder)
             videoPaused: false, videoMuted: true, videoSpeed: 1,    // live (video) wallpapers
@@ -183,6 +184,7 @@ Singleton {
         readonly property string fill: root.get("wallpaper", "fill")
         readonly property string transition: root.get("wallpaper", "transition")
         readonly property bool separate: root.get("wallpaper", "separate")
+        readonly property bool perScreen: root.get("wallpaper", "perScreen")
         readonly property bool slideshow: root.get("wallpaper", "slideshow")
         readonly property int slideshowMinutes: root.get("wallpaper", "slideshowMinutes")
         readonly property bool onlyFavourites: root.get("wallpaper", "onlyFavourites")

@@ -8,6 +8,7 @@ Variants {
     model: Quickshell.screens
     PanelWindow {
         required property var modelData
+        readonly property string wallpaper: Wallpapers.on(modelData.name)
         screen: modelData
         anchors { top: true; bottom: true; left: true; right: true }
         exclusionMode: ExclusionMode.Ignore            // fill the whole screen, bar or not
@@ -17,9 +18,9 @@ Variants {
         // Loader builds only the component that is needed (image or video).
         Loader {
             anchors.fill: parent
-            active: Wallpapers.current !== ""
-            source: Wallpapers.isVideo(Wallpapers.current) ? "VideoWallpaper.qml" : "StillWallpaper.qml"
-            onLoaded: item.source = Qt.binding(() => Wallpapers.current)
+            active: wallpaper !== ""
+            source: Wallpapers.isVideo(wallpaper) ? "VideoWallpaper.qml" : "StillWallpaper.qml"
+            onLoaded: item.source = Qt.binding(() => wallpaper)
         }
         DesktopClock {}
         DesktopPlayer {}

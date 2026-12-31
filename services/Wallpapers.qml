@@ -3,7 +3,8 @@
 // ~/.local/state/wernixshell/wallpaper/path.txt, the file a script can write, so changing the wallpaper from
 // the terminal works too. This service also runs the slideshow and decides when a video wallpaper should pause.
 // With a wallpaper each for light and dark (Settings.wallpaper.separate), path.txt still holds the one in use and pair.json,
-// beside it, both.
+// beside it, both. With a wallpaper for each screen (Settings.wallpaper.perScreen), `current` and path.txt are those of the
+// main screen, and services/ScreenWallpapers.qml has the others.
 pragma Singleton
 import QtQuick
 import Qt.labs.folderlistmodel
@@ -30,6 +31,7 @@ Singleton {
     readonly property string stateFile: Paths.state + "/wallpaper/path.txt"
 
     function isVideo(path) { return Logic.isVideo(path); }
+    // The wallpaper of the main screen, and of all screens unless each has its own.
     function set(path) { show(path); saving = true; settle.stop(); stateWriter.setText(path); }
     // Every change of `current` goes through here.
     function show(path) {
@@ -37,6 +39,31 @@ Singleton {
         if (path !== current) stage();
         current = path;
         remember();
+        ScreenWallpapers.mirror();
+    }
+
+    // ---------- by screen ----------
+    // A screen's name, or "" for the main one. All of these mean the same everywhere while the screens share a wallpaper.
+    function on(screen) {
+        const own = ScreenWallpapers.on ? ScreenWallpapers.entry(screen) : null;
+        if (!started || !own || own.now === "" || own.acting && due === "" || ScreenWallpapers.missing.includes(own.now)) return current;
+        return own.now;
+    }
+    function setOn(path, screen) {
+        if (path === "") return;
+        ScreenWallpapers.admit(screen);
+        if (!ScreenWallpapers.own(screen)) return set(path);
+        if (path !== on(screen)) stage();
+        ScreenWallpapers.put(screen, path, ScreenWallpapers.mode);
+    }
+    readonly property var screens: ScreenWallpapers.on ? ScreenWallpapers.plugged.map(s => s.name) : [""]
+    readonly property var shown: screens.map(s => on(s))
+    readonly property string focused: ScreenWallpapers.on ? Hyprland.focusedMonitor?.name ?? "" : ""       // the one a shortcut acts on
+    // Another screen is the main one now: its wallpaper goes into path.txt, its pair into pair.json.
+    function adopt(own) {
+        due = own.now;
+        savePair({ light: own.light, dark: own.dark });
+        bring(own.now);
     }
 
     // ---------- how a change plays (modules/wallpaper/StillWallpaper.qml) ----------
@@ -46,7 +73,11 @@ Singleton {
     property var pointer: null       // where the circle starts: the pointer in desktop coordinates, null when unknown
     property bool locating: false    // asking Hyprland for it right now
     property var buttons: ({})       // the wallpaper button of each screen's bar, by the screen's name
+    property bool staged: false      // several screens that change together play alike
     function stage() {
+        if (staged) return;
+        staged = true;
+        Qt.callLater(() => staged = false);
         corner = Pair.corner(corner, Math.random());
         drawn = Swap.another(drawn, Math.random());
         pointer = null;
@@ -77,13 +108,22 @@ Singleton {
     property bool started: false     // path.txt has been read
     property string saved: ""        // what it said then
 
-    // The wallpaper of a mode, "" when it has none (any more).
-    function chosen(which) { return which === mode ? current : Pair.gone(pair[which], dir, files) ? "" : pair[which]; }
-    function setFor(which, path) { if (!separate || which === mode) set(path); else savePair(Pair.keep(pair, which, path)); }
+    // The wallpaper of a mode on a screen, "" when it has none (any more).
+    function chosen(which, screen) {
+        if (which === mode) return on(screen);
+        const path = (ScreenWallpapers.own(screen) ? ScreenWallpapers.entry(screen) : pair)[which];
+        return Pair.gone(path, dir, files) ? "" : path;
+    }
+    function setFor(which, path, screen) {
+        if (!separate || which === mode) setOn(path, screen);
+        else if (ScreenWallpapers.own(screen)) ScreenWallpapers.put(screen, path, which);
+        else savePair(Pair.keep(pair, which, path));
+    }
     function savePair(next) {
         if (next === pair) return;
         pair = next;
         pairWriter.setText(JSON.stringify(next));
+        if (due === "") ScreenWallpapers.mirror();
     }
     function remember() { if (started && separate) savePair(Pair.keep(pair, mode, current)); }
 
@@ -133,7 +173,7 @@ Singleton {
     FileView { id: pairWriter; path: Paths.state + "/wallpaper/pair.json"; preload: false; printErrors: false }
 
     // A random still wallpaper (not the current one).
-    function random() { move(Logic.draw(pool(images), current, [], Math.random())); }
+    function random(screen) { move(Logic.draw(pool(images), on(screen), shown, Math.random()), screen); }
 
     // ---------- favourites ----------
     // Kept in favourites.json beside path.txt, a list of paths. With Settings.wallpaper.onlyFavourites the timer and Random stay with them.
@@ -163,23 +203,23 @@ Singleton {
 
     // Step to the next (1) or previous (-1) wallpaper, going round at the ends: among the pictures while a picture is in
     // use, among the videos while a video is. stepVideo always goes to a video.
-    function step(direction) { move(Logic.step(files, current, direction)); }
-    function stepVideo(direction) { move(Logic.along(videos, current, direction)); }
-    function move(path) { if (path !== "" && path !== current) set(path); }
+    function step(direction, screen) { move(Logic.step(files, on(screen), direction), screen); }
+    function stepVideo(direction, screen) { move(Logic.along(videos, on(screen), direction), screen); }
+    function move(path, screen) { if (path !== "" && path !== on(screen)) setOn(path, screen); }
     // The video playlist: while a video is the wallpaper, move to the next one every N minutes.
     Timer {
         interval: Settings.wallpaper.videoPlaylistMinutes * 60000
-        running: Settings.wallpaper.videoPlaylist && root.videos.length > 1 && root.isVideo(root.current)
+        running: Settings.wallpaper.videoPlaylist && root.videos.length > 1 && root.shown.some(p => root.isVideo(p))
         repeat: true
-        onTriggered: root.move(Logic.along(root.pool(root.videos), root.current, 1))
+        onTriggered: { for (const s of root.screens) if (root.isVideo(root.on(s))) root.move(Logic.along(root.pool(root.videos), root.on(s), 1), s); }
     }
 
-    // The slideshow: every N minutes pick another still wallpaper. A video wallpaper is left alone.
+    // The slideshow: every N minutes pick another still wallpaper, for each screen its own. A video wallpaper is left alone.
     Timer {
         interval: Settings.wallpaper.slideshowMinutes * 60000
         running: Settings.wallpaper.slideshow && root.images.length > 1
         repeat: true
-        onTriggered: if (!root.isVideo(root.current)) root.random()
+        onTriggered: { for (const s of root.screens) if (!root.isVideo(root.on(s))) root.random(s); }
     }
 
     // A video wallpaper pauses when you ask, when a window is fullscreen, or on battery (each can be turned off).
@@ -225,7 +265,7 @@ Singleton {
     FileView {
         id: stateReader
         // Only after the old file has been dealt with. With a pair the mode of this moment has to be known as well.
-        path: root.legacyDone && root.pairRead && Settings.ready && (root.started || !root.separate || Themes.modeKnown) ? root.stateFile : ""
+        path: root.legacyDone && root.pairRead && ScreenWallpapers.listRead && Settings.ready && (root.started || !root.separate || Themes.modeKnown) ? root.stateFile : ""
         printErrors: false
         watchChanges: true                               // a script may rewrite this file
         onFileChanged: if (!root.busy) reload()
@@ -253,16 +293,33 @@ Singleton {
 
     Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", Paths.state + "/wallpaper", Paths.cache + "/thumbs"])
 
+    function each(screen, run) {
+        if (screen === "all") { for (const s of screens) run(s); return ""; }
+        if (screen !== "main" && !ScreenWallpapers.plugged.some(s => s.name === screen)) return "There is no screen called " + screen + ".";
+        run(screen === "main" ? "" : screen);
+        return ScreenWallpapers.on || screen === "main" ? "" : "All screens share one wallpaper. Settings > Wallpapers can give each its own.";
+    }
+
     // qs -c wernixshell ipc call wallpaper random
     IpcHandler {
         target: "wallpaper"
         function togglePicker(): void { root.pickerOpen = !root.pickerOpen; }
-        function random(): void { root.random(); }
-        function set(path: string): void { root.set(path); }
-        function next(): void { root.step(1); }
-        function previous(): void { root.step(-1); }
-        function nextVideo(): void { root.stepVideo(1); }
-        function previousVideo(): void { root.stepVideo(-1); }
-        function toggleFavourite(): void { root.toggleFavourite(root.current); }          // the one in use
+        // On the focused screen when each has its own wallpaper, else on all.
+        function random(): void { root.random(root.focused); }
+        function set(path: string): void { root.setOn(path, root.focused); }
+        function next(): void { root.step(1, root.focused); }
+        function previous(): void { root.step(-1, root.focused); }
+        function nextVideo(): void { root.stepVideo(1, root.focused); }
+        function previousVideo(): void { root.stepVideo(-1, root.focused); }
+        function toggleFavourite(): void { root.toggleFavourite(root.on(root.focused)); }         // the one in use
+        // The same on a screen you name: "DP-1", "main" or "all". They answer with what went wrong.
+        function setOn(screen: string, path: string): string { return root.each(screen, s => root.setOn(path, s)); }
+        function randomOn(screen: string): string { return root.each(screen, s => root.random(s)); }
+        function nextOn(screen: string): string { return root.each(screen, s => root.step(1, s)); }
+        function previousOn(screen: string): string { return root.each(screen, s => root.step(-1, s)); }
+        // One line for each screen: its name, "main" or "-", its wallpaper.
+        function screens(): string {
+            return ScreenWallpapers.plugged.map(s => s.name + "\t" + (s.name === ScreenWallpapers.mainName ? "main" : "-") + "\t" + root.on(s.name)).join("\n");
+        }
     }
 }

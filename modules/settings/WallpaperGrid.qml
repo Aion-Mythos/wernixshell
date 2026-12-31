@@ -16,6 +16,7 @@ Item {
     readonly property var shown: Logic.matching(starred ? paths.filter(p => Wallpapers.isFavourite(p)) : paths, query, Fuzzy.score)
     property var others: []                          // pictures the page shows elsewhere: they get a thumbnail as well
     property string mode: Wallpapers.mode            // "light" or "dark": what a click picks for, with a wallpaper each
+    property string screen: ""                       // and the screen it picks for, "" while they share a wallpaper
     property var ready: ({})                         // thumbnail files that exist by now
     readonly property int columns: Math.max(2, Math.floor(width / 200))
     readonly property real cellWidth: (width - (columns - 1) * 12) / columns
@@ -54,8 +55,8 @@ Item {
                 required property string modelData
                 path: modelData; width: grid.cellWidth
                 thumb: grid.thumbOf(modelData)
-                current: Wallpapers.chosen(grid.mode) === modelData
-                onPicked: Wallpapers.setFor(grid.mode, modelData)
+                current: Wallpapers.chosen(grid.mode, grid.screen) === modelData
+                onPicked: Wallpapers.setFor(grid.mode, modelData, grid.screen)
             }
         }
     }

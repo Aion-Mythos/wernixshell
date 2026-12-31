@@ -83,6 +83,11 @@ qs -c wernixshell ipc call launcher toggle
 qs -c wernixshell ipc call themes setMode dark
 qs -c wernixshell ipc call wallpaper random           # also: next, previous, togglePicker (what the bar button opens), toggleFavourite
 qs -c wernixshell ipc call wallpaper set ~/Pictures/sea.jpg
+# with a wallpaper for each screen these act on the focused one; to name a screen ("DP-1", "main" or "all"):
+qs -c wernixshell ipc call wallpaper setOn DP-1 ~/Pictures/sea.jpg             # also: randomOn, nextOn, previousOn
+qs -c wernixshell ipc call wallpaper screens         # the screens, which one is the main one, and their wallpapers
+# ~/.local/state/wernixshell/wallpaper/path.txt is always the main screen's: the one at the top left until you choose another
+# in Settings > Wallpapers. While it is unplugged another screen stands in, and path.txt has that one's.
 qs -c wernixshell ipc call lock lock
 qs -c wernixshell ipc call nightlight toggle
 qs -c wernixshell ipc call capture toggle             # the menu

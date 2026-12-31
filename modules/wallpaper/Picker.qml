@@ -53,6 +53,7 @@ Scope {
 
             // What the strip shows: everything, only the favourites, or what matches the search, the best match first.
             property bool starred: false
+            readonly property string now: Wallpapers.on(modelData.name)             // the wallpaper of this screen
             readonly property var shown: Logic.matching(starred ? Wallpapers.files.filter(f => Wallpapers.isFavourite(f)) : Wallpapers.files, search.text, Fuzzy.score)
             readonly property bool typed: search.text.trim() !== ""
             onStarredChanged: if (visible) Qt.callLater(list.settle)
@@ -60,7 +61,7 @@ Scope {
             // The window calls reset() on the list each time it opens (an Item's `visible` doesn't follow the window).
             onVisibleChanged: if (visible) list.reset()
             // The wheel on the bar button, or Random: the strip goes along.
-            Connections { target: Wallpapers; enabled: win.visible; function onCurrentChanged() { list.follow(); } }
+            onNowChanged: if (visible) list.follow()
 
             MouseArea { anchors.fill: parent; onClicked: picker.close() }
             Shortcut { sequence: "Escape"; onActivated: { if (search.text !== "") search.text = ""; else picker.close(); } }
@@ -92,7 +93,8 @@ Scope {
                     color: Theme.accent
                     Label { x: 24; y: 24; width: parent.width - 32; text: "Wallpapers"; elide: Text.ElideRight
                             font.family: Theme.fontTitle; font.pixelSize: 28; color: Theme.textOnAccent }
-                    Label { x: 24; y: 64; text: list.count + (list.count === 1 ? " file" : " files"); color: Theme.textOnAccent }
+                    Label { x: 24; y: 64; width: parent.width - 48; elide: Text.ElideRight; color: Theme.textOnAccent
+                            text: list.count + (list.count === 1 ? " file" : " files") + (ScreenWallpapers.on ? ", " + win.modelData.name : "") }
                     PickerSearch {
                         id: search
                         x: 24; y: 104; width: parent.width - 48
@@ -105,7 +107,7 @@ Scope {
                         spacing: 8
                         SettingsButton { icon: "shuffle"; text: "Random"
                                          visible: Wallpapers.images.length > 1
-                                         onClicked: Wallpapers.random() }
+                                         onClicked: Wallpapers.random(win.modelData.name) }
                         PickerStar { on: win.starred; visible: Wallpapers.files.length > 0; onClicked: win.starred = !win.starred }
                     }
                 }
@@ -159,15 +161,15 @@ Scope {
                     }
                     // What is shown changed: go to the best match, without a search to the wallpaper in use.
                     function settle() {
-                        currentIndex = win.typed ? 0 : Math.max(0, win.shown.indexOf(Wallpapers.current));
+                        currentIndex = win.typed ? 0 : Math.max(0, win.shown.indexOf(win.now));
                         positionViewAtIndex(currentIndex, ListView.Center);
                     }
-                    function follow() { const i = win.shown.indexOf(Wallpapers.current); if (i >= 0) currentIndex = i; }
+                    function follow() { const i = win.shown.indexOf(win.now); if (i >= 0) currentIndex = i; }
                     WheelHandler { onWheel: event => event.angleDelta.y + event.angleDelta.x < 0 ? list.incrementCurrentIndex() : list.decrementCurrentIndex() }
 
                     function pick(i) {
                         if (i < 0 || i >= count) return;
-                        Wallpapers.set(win.shown[i]);
+                        Wallpapers.setOn(win.shown[i], win.modelData.name);
                         picker.close();
                     }
 
@@ -179,7 +181,7 @@ Scope {
                         Accessible.role: Accessible.Button
                         Accessible.name: modelData.split("/").pop() + (isCurrent ? ", in use" : "")
                         Accessible.onPressAction: list.pick(index)
-                        readonly property bool isCurrent: modelData === Wallpapers.current
+                        readonly property bool isCurrent: modelData === win.now
                         readonly property bool isVideo: Wallpapers.isVideo(modelData)
 
                         Rectangle { anchors.fill: parent; color: Theme.surfaceHigh }
