@@ -13,7 +13,15 @@ ConnectedRect {
     height: 60
     color: drop.containsDrag ? Qt.alpha(Theme.accent, 0.18) : grouped ? "transparent" : Theme.surface
 
-    function ask() { Phone.wantsFiles = false; dialog.open(); }
+    // The phone it was opened for. The files go to that one or nowhere.
+    property string toId: ""
+    property string toName: ""
+    function ask() {
+        Phone.wantsFiles = false;
+        if (!box.phone) return;
+        toId = box.phone.id; toName = box.phone.name;
+        dialog.open();
+    }
     // The window has to be there first.
     Timer { id: soon; interval: 350; onTriggered: if (Phone.wantsFiles && box.phone?.can.send) box.ask() }
     Component.onCompleted: soon.start()
@@ -21,10 +29,10 @@ ConnectedRect {
     Connections { target: Phone; function onPickFiles() { soon.restart(); } }
     FileDialog {
         id: dialog
-        title: "Send files to " + (box.phone?.name ?? "the phone")
+        title: "Send files to " + box.toName
         fileMode: FileDialog.OpenFiles
         currentFolder: Paths.url(Paths.home)
-        onAccepted: if (box.phone) Phone.send(box.phone, selectedFiles)
+        onAccepted: Phone.sendTo(box.toId, box.toName, selectedFiles)
     }
 
     Icon { id: sign; x: 16; anchors.verticalCenter: parent.verticalCenter; text: "send" }

@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 const d = mkdtempSync(tmpdir() + "/w-"), p = d + "/m.mjs";
 writeFileSync(p, readFileSync("utils/Phone.js", "utf8").replace(/^\.pragma.*$/m, "")
-    + "\nexport { clean, percent, read, heard, nothing, phones, chosen, icon, status, key, trusted, fileUrl, pathOf, folder, warning, isId, failure }");
+    + "\nexport { clean, percent, read, heard, nothing, phones, chosen, icon, status, key, trusted, fileUrl, pathOf, folder, warning, isId, failure, keep, pairFailed, later }");
 const P = await import(p);
 const is = (got, want, m) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`FAIL ${m}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); };
 
@@ -88,6 +88,33 @@ const three = { ...s, devices: [mk("c", "Zed"), mk("b", "Old", { reachable: fals
 is(P.phones(three).map(x => x.id), ["a", "t", "c", "b"], "order");
 is([P.chosen(P.phones(three), "").id, P.chosen(P.phones(three), "c").id, P.chosen(P.phones(three), "gone").id, P.chosen([], "c")], ["a", "c", "a", null], "choice");
 is(P.chosen(P.phones(three), "b").id, "b", "the chosen one, also while it is away");
+// The phone things go to stays the same one: the last used, or the only one. Another is taken only when it is no longer paired.
+const list = P.phones(three);
+is([P.keep("c", list), P.keep("b", list)], ["c", "b"], "it stays, also out of reach and with others that sort first");
+is([P.keep("", list), P.keep("gone", list), P.keep("", [])], ["a", "a", ""], "none yet, or not paired any more");
+const away = list.map(x => ({ ...x, reachable: false }));
+is([P.keep("", away), P.keep("", away.slice(1, 2)), P.keep("gone", away)], ["", "t", ""], "no guess among several out of reach");
+is(P.chosen(list, "gone", true), null, "while the popout is open no other phone takes the place of the one shown");
+
+// A phone that did not answer is still paired: only a complete answer says that there is none.
+is(s.whole, false, "no end, so cut short");
+const part = P.read("installed - 1\nrunning - 1\nexpect p1 1\nexpect p2 1\ndevice p2 " + dev("B") + "\nend - 1", s);
+is([part.whole, part.devices.map(x => x.id)], [false, ["p2", "p1"]], "one did not answer: as it was");
+is(part.devices[1], s.devices[0], "with all that was known");
+is(P.read("installed - 1\nrunning - 1\nexpect p2 1\ndevice p2 " + dev("B") + "\nend - 1", s), { ...P.read("running - 1\ndevice p2 " + dev("B")), installed: true, whole: true }, "all answered: who is not named is gone");
+is(P.read("installed - 1\nrunning - 1\nend - 1", s).whole, true, "no devices at all");
+
+// Pairing that you refused or cancelled yourself is no failure, though the daemon reports it as one.
+is(P.pairFailed({}, {}, { id: "n1", why: "Timed out" }, 1000), { n1: "Timed out" }, "a real one");
+is(P.pairFailed({ n2: "x" }, { n1: 1000 }, { id: "n1", why: "Cancelled by user" }, 2000), { n2: "x" }, "refused here");
+is(P.pairFailed({}, { n1: 1000 }, { id: "n1", why: "Timed out" }, 60000), { n1: "Timed out" }, "long ago");
+is(P.pairFailed({}, {}, { id: "n1", why: "" }, 0), { n1: "It did not work" }, "no reason");
+
+// One thing at a time: what comes meanwhile waits. Only files are worth doing twice.
+const job = (what, ...args) => ({ what, args });
+is([P.later([], job("browse", "a"), job("send", "a", "/x")), P.later([job("send", "a", "/x")], job("browse", "a"), job("send", "a", "/x"))], [true, true], "files always");
+is([P.later([], job("ring", "a"), job("ring", "a")), P.later([job("ring", "a")], job("browse", "a"), job("ring", "a")), P.later([], job("browse", "a"), job("ring", "a"))], [false, false, true], "a double click is one");
+
 is(["phone", "tablet", "laptop", "desktop", "tv", "unknown"].map(P.icon), ["smartphone", "smartphone", "laptop", "computer", "tv", "devices"], "icons");
 is(P.status(s.devices[0]), "64%, charging · 5G, signal 3 of 4", "status");
 is(P.status({ ...s.devices[0], charging: false, strength: -1, network: "" }), "64%", "battery only");
@@ -130,7 +157,7 @@ is([P.failure("busctl: Call failed: Unknown object '/x'\n"), P.failure("first\nI
 const bin = d + "/bin", log = d + "/log"; mkdirSync(bin);
 writeFileSync(bin + "/busctl", `#!/bin/sh
 for a; do printf '%s\\037' "$a" >>'${log}'; done; echo >>'${log}'
-case "$*" in *get-property*) printf '{"type":"i","data":%s}\\n' "$STATE";; *ListActivatable*) echo '{"type":"as","data":[["org.kde.kdeconnect"]]}';;
+case "$*" in *"devices/$DEAD "*GetAll*) exit 1;; *get-property*verificationKey*) printf '{"type":"i","data":%s}\\n{"type":"s","data":"%s"}\\n' "$STATE" "$KEY";; *get-property*) printf '{"type":"i","data":%s}\\n' "$STATE";; *ListActivatable*) echo '{"type":"as","data":[["org.kde.kdeconnect"]]}';;
 *NameHasOwner*) echo '{"type":"b","data":[true]}';; *" devices "*) echo '{"type":"as","data":[["p1","bad-id","$(touch x)","p2"]]}';;
 *GetAll*) echo '{"type":"a{sv}","data":[{}]}';; *loadedPlugins*) echo '{"type":"as","data":[["kdeconnect_battery"]]}';; esac\n`);
 chmodSync(bin + "/busctl", 0o755);
@@ -147,6 +174,19 @@ is([o.status, o.stdout.trim()], [0, "2"], "how many went");
 is(run(["send", "p1", d + "/gone", "file:///gone"]).status !== 0, true, "nothing to send");
 is(run(["pair", "p1"], { STATE: "0" }).calls.at(-1).at(-1), "requestPairing", "asks to pair");
 is(run(["pair", "p1"], { STATE: "2" }).calls.some(c => c.includes("requestPairing")), false, "never says yes to a request that came in meanwhile");
+is([run(["pair", "p1"], { STATE: "2" }).stderr.trim(), run(["pair", "p1"], { STATE: "1" }).stderr.trim()], ["It asks to pair already. Compare the key.", "It was asked already. Accept on the device."], "and says why");
+// Accept only with the key that was on the screen.
+const accept = (key, KEY, STATE = "2") => { const r = run(["accept", "p1", key], { KEY, STATE }); return [r.calls.some(c => c.includes("acceptPairing")), r.status]; };
+is(accept("1A2B 3C4D", "1a2b3c4d"), [true, 0], "the same key");
+is([accept("1A2B 3C4D", "99999999"), accept("", "1A2B3C4D"), accept("1A2B 3C4D", "1A2B3C4D", "0"), accept("1A2B 3C4D", "1A2B3C4D", "1"), accept("", ""), accept("*", "1A2B3C4D")].map(x => x[0]), [false, false, false, false, false, false], "another key, none, or nobody asks");
+is(accept("1A2B 3C4D", "Pairing is not in progress", "3"), [false, 0], "a second click, when it is paired, is no failure");
+is(run(["accept", "p1", "1A2B 3C4D"], { KEY: "99999999", STATE: "2" }).stderr.trim(), "It asks with another key now. Compare it again.", "and says so");
+// KDE Connect itself tries for 10 seconds to reach the phone's files.
+writeFileSync(bin + "/sshfs", "#!/bin/sh\n"); chmodSync(bin + "/sshfs", 0o755);
+is(run(["browse", "p1"], { XDG_RUNTIME_DIR: d }).calls.find(c => c.includes("mountAndWait")).includes("--timeout=15"), true, "time for a slow phone");
+o = run(["read", "no"], { DEAD: "p2" });
+is([P.read(o.stdout).whole, P.read(run(["read", "no"]).stdout).whole], [false, true], "a phone that does not answer is noticed");
+
 is(["send", "pair", "ring", "browse", "folder", "accept"].map(x => run([x, "../x", "y", "z"])).every(r => r.status !== 0 && r.calls.length === 0), true, "a wrong id goes nowhere");
 execFileSync("sh", ["-n", "utils/phone.sh"]);
 console.log("ok phone");

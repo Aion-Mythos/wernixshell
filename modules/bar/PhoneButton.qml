@@ -11,5 +11,6 @@ BarButton {
     onClicked: PopoutState.toggle("phone", button)
     Accessible.role: Accessible.Button
     Accessible.name: "Phone"
+    Accessible.onPressAction: clicked()
     Icon { anchors.verticalCenter: parent.verticalCenter; text: "smartphone"; color: PopoutState.current === "phone" ? Theme.barMark : Theme.barDim }
 }

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Talks to KDE Connect's daemon (org.kde.kdeconnect on the session bus) for services/Phone.qml. Ids, paths and addresses
-# only ever arrive here as arguments.   phone.sh read yes|no   phone.sh ring|clipboard|pair|accept|refuse|unpair|browse|folder <id>
-#   phone.sh send <id> [<path> <address>]...   phone.sh search
+# only ever arrive here as arguments.   phone.sh read yes|no   phone.sh ring|clipboard|pair|refuse|unpair|browse|folder <id>
+#   phone.sh accept <id> <the key on the screen>   phone.sh send <id> [<path> <address>]...   phone.sh search
 # Only "read yes" and "search" may start the daemon. The rest is for a phone that is there, so it runs already.
 base=/modules/kdeconnect; name=org.kde.kdeconnect; start=no; wait=5; what=$1; id=$2
 bus() { busctl --user --json=short --auto-start=$start --timeout=$wait -- "$@"; }
@@ -21,13 +21,14 @@ read)
     wait=5; echo "running - 1"
     bus call $name $base $name.daemon announcedName 2>/dev/null | say name -
     printf '%s' "$ids" | sed 's/.*"data":\[//' | tr '"' '\n' | grep -xE '[A-Za-z0-9_]{1,64}' | head -n 30 | while read -r id; do
+        echo "expect $id 1"
         all "" | say device "$id"
         plugins=$(device "" loadedPlugins 2>/dev/null </dev/null)
         printf '%s\n' "$plugins" | say plugins "$id"
         case $plugins in *'"kdeconnect_battery"'*) all battery | say battery "$id" ;; esac
         case $plugins in *'"kdeconnect_connectivity_report"'*) all connectivity_report | say signal "$id" ;; esac
     done
-    exit 0 ;;
+    echo "end - 1"; exit 0 ;;
 search) start=yes; bus call $name $base $name.daemon forceOnNetworkChange >/dev/null; exit ;;
 esac
 
@@ -37,8 +38,24 @@ ring) device findmyphone ring >/dev/null ;;
 clipboard) device clipboard sendClipboard >/dev/null ;;
 pair)
     # requestPairing also says yes to a phone that asked first. That must be a click of its own, with the key in sight.
-    case $(bus get-property $name "$base/devices/$id" $name.device pairState) in *'"data":0'*) device "" requestPairing >/dev/null ;; *) exit 3 ;; esac ;;
-accept) device "" acceptPairing >/dev/null ;;
+    case $(bus get-property $name "$base/devices/$id" $name.device pairState) in
+        *'"data":0'*) device "" requestPairing >/dev/null ;;
+        *'"data":1'*) echo "It was asked already. Accept on the device." >&2; exit 3 ;;
+        *'"data":2'*) echo "It asks to pair already. Compare the key." >&2; exit 3 ;;
+        *'"data":3'*) echo "It is paired already." >&2; exit 3 ;;
+        *) exit 3 ;;
+    esac ;;
+accept)
+    # Only the request that was on the screen: another one may have taken its place.
+    key=$(printf %s "$3" | tr -d ' ' | tr a-z A-Z)
+    now=$(bus get-property $name "$base/devices/$id" $name.device pairState verificationKey | tr a-z A-Z)
+    case $key in ''|*[!0-9A-F]*) exit 2 ;; esac
+    case $now in
+        *'"DATA":2'*"\"$key\""*) device "" acceptPairing >/dev/null ;;
+        *'"DATA":2'*) echo "It asks with another key now. Compare it again." >&2; exit 3 ;;
+        *'"DATA":3'*) ;;                  # a second click: it is paired
+        *) echo "It does not ask any more." >&2; exit 3 ;;
+    esac ;;
 refuse) device "" cancelPairing >/dev/null ;;
 unpair) device "" unpair >/dev/null ;;
 send)
@@ -52,7 +69,8 @@ send)
 browse)
     command -v sshfs >/dev/null || { echo "Install the package sshfs to see the files of the phone." >&2; exit 4; }
     at="${XDG_RUNTIME_DIR:?}/$id"
-    case $(device sftp mountAndWait) in
+    wait=15; mounted=$(device sftp mountAndWait); wait=5        # it tries for 10 seconds itself
+    case $mounted in
         *true*) ;;
         *) device sftp getMountError | sed 's/.*"data":\["//; s/"\]}$//' >&2; exit 5 ;;
     esac
