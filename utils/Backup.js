@@ -36,7 +36,7 @@ var RULES = {
     nightLight: { mode: "word", on: "bool", from: "time", until: "time", temperature: ["number", 1000, 10000] },
     saver: { dim: "bool", refresh: "bool", keys: "bool" },
     sounds: { on: "bool", volume: ["number", 0, 1], theme: "word", devices: "bool", windows: "bool", shell: "bool", alerts: "bool" },
-    capture: { sound: "bool", textLanguages: "ids" },
+    capture: { sound: "bool", textLanguages: "textLanguages" },
     weather: { units: "word" },
     dashboard: { look: "word", background: "word", side: "word", lyrics: "bool", next: "bool", figures: "bool", waves: "bool", user: "bool" },
     shell: { layout: "word" },
@@ -82,6 +82,7 @@ var kinds = {
     themeId: v => customId(v) ?? word(v),
     engine: v => v === "custom" ? undefined : word(v),                      // it means nothing without its address
     ids: v => Array.isArray(v) ? unique(v.slice(0, 300).map(x => matching(x, /^[^\/\\<>\u0000-\u001f]{1,200}$/))) : undefined,      // ids of apps, themes and sources: only ever compared
+    textLanguages: v => Array.isArray(v) ? unique(v.slice(0, 200).map(x => matching(x, /^[A-Za-z][A-Za-z0-9_]{0,40}(\/[A-Za-z0-9_]{1,40})?$/))) : undefined,      // "eng", "script/Latin"
     idsOrNone: v => v === null ? null : kinds.ids(v),
     lookId: v => v === "" ? v : lookId(v),
     scheme: v => matching(v, /^scheme-[a-z]+(-[a-z]+)*$/),                 // goes to a program as an argument

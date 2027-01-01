@@ -13,8 +13,9 @@ Singleton {
     property var programs: []                // which of grim, slurp, tesseract and wl-copy are there
     property var installed: []               // the languages tesseract has here
     property bool deaf: false                // tesseract is there but does not even list its languages
-    readonly property string systemLanguage: Read.ofLocale(Qt.locale().name)
-    readonly property var languages: Read.languages(Settings.capture.textLanguages, Qt.locale().name, installed)
+    readonly property string systemLocale: Read.systemLocale(Qt.locale().name, Quickshell.env("LC_ALL"), Quickshell.env("LC_MESSAGES"), Quickshell.env("LANG"))
+    readonly property string systemLanguage: Read.ofLocale(systemLocale)
+    readonly property var languages: Read.languages(Settings.capture.textLanguages, systemLocale, installed)
     readonly property string missing: deaf ? "tesseract does not answer" : Read.missing(programs, installed)      // "": ready to read
     readonly property bool reading: area !== null
 
@@ -60,7 +61,7 @@ Singleton {
 
     // grim does the enlarging. Its failure is told on stderr, because the exit code is tesseract's. 124 and 137: out of time.
     readonly property string script: '{ timeout 10 grim -s "$1" -g "$2" -t ppm - || echo "no picture" >&2; echo taken >&2; } |\n'
-        + 'setpriv --pdeathsig TERM timeout -k 2 "$5" setpriv --pdeathsig KILL tesseract stdin stdout --dpi 300 -l "$3" -c "thresholding_method=$4" -c tessedit_create_tsv=1'
+        + 'setpriv --pdeathsig TERM timeout -k 2 "$5" setpriv --pdeathsig KILL tesseract stdin stdout --dpi 300 -l "$3" --psm "$6" -c "thresholding_method=$4" -c tessedit_create_tsv=1'
     Instantiator {
         id: readers
         model: Read.WAYS
@@ -73,7 +74,8 @@ Singleton {
             property string lastLine: ""
             environment: ({ OMP_THREAD_LIMIT: "2" })
             command: ["setpriv", "--pdeathsig", "TERM", "sh", "-c", root.script, "sh", Read.scale(root.area?.width ?? 1, root.area?.height ?? 1), root.area?.grim ?? "",
-                      root.languages.join("+"), modelData, Read.patience(root.area?.width ?? 1, root.area?.height ?? 1)]
+                      root.languages.join("+"), modelData, Read.patience(root.area?.width ?? 1, root.area?.height ?? 1),
+                      Read.layout(root.area?.width ?? 1, root.area?.height ?? 1)]
             onStarted: { of = root.area; taken = false; shot = true; lastLine = ""; }
             stdout: StdioCollector { id: table }
             stderr: SplitParser {
@@ -102,9 +104,9 @@ Singleton {
     function finish(): void {
         slow.stop();
         area = null;
+        find();                              // a language may have been installed or removed: the next time uses it
         if (tables.length === 0) {
             Toasts.show("error", "Could not read the text", failure, "warning");
-            find();                          // the languages may have changed
             return;
         }
         const text = Read.best(tables);

@@ -13,6 +13,7 @@ Singleton {
     id: root
     property bool open: false                // the menu is open
     property bool menuShowing: false         // written by the menu: some of it is still on screen (closing animation)
+    property bool locked: false              // written by the lock screen: nothing may be chosen on a locked screen
     readonly property string monitor: Hyprland.focusedMonitor?.name ?? ""
     property var installed: []               // which of the programs below are there
     readonly property bool canShoot: installed.includes("grim") && installed.includes("slurp")
@@ -30,7 +31,7 @@ Singleton {
     property real now: 0
     Timer { interval: 250; repeat: true; running: root.recording; onTriggered: root.now = Date.now() }
 
-    function toggle(): void { if (open || job === null) open = !open; }      // not into the picture being taken
+    function toggle(): void { if (open || (job === null && !locked)) open = !open; }      // not into the picture being taken
     function shoot(area: string): void {
         if (!["area", "window", "screen"].includes(area)) console.warn("capture: no such screenshot area:", area);
         else if (!canShoot) fail("Screenshots need grim and slurp");
@@ -52,7 +53,11 @@ Singleton {
     }
     // Choose an area and get the text in it. What is missing may have been installed since, so look again before saying so.
     property bool textAsked: false
+    property bool textNext: false            // asked while a picture is being taken: begins after it
+    onJobChanged: if (job === null && textNext) { textNext = false; Qt.callLater(copyText); }
     function copyText(): void {
+        if (locked) return;
+        if (job !== null && job.target !== null && ["text", "shoot"].includes(job.kind)) textNext = true;
         if (busy) return;
         ScreenText.stop();                   // asked again while it still reads: this one counts
         if (ScreenText.missing === "") begin("text", "area");
@@ -83,11 +88,12 @@ Singleton {
 
     // ---------- before the capture: the menu goes, then you choose ----------
     function begin(kind, area, sound) {
-        if (busy) return;
+        if (busy || (locked && area !== "screen")) return;
         job = { kind, area, fading: open || menuShowing, cancelled: false, target: null, sound };
         open = false;
         if (menuShowing) menuLimit.restart(); else choose();
     }
+    onLockedChanged: if (locked && job !== null && job.area !== "screen") { job.cancelled = true; select.running = false; }
     onMenuShowingChanged: if (!menuShowing && menuLimit.running) { menuLimit.stop(); choose(); }
     Timer { id: menuLimit; interval: 1000; onTriggered: root.choose() }          // a menu that never closes must not block this
 
@@ -109,6 +115,7 @@ Singleton {
         command: ["sh", "-c", 'printf "[%s,%s]" "$(hyprctl clients -j)" "$(hyprctl monitors -j)"']
         stdout: StdioCollector { id: windowList }
         onExited: {
+            if (root.job.cancelled) { root.job = null; return; }
             let boxes = "";
             try { boxes = Format.windowBoxes(...JSON.parse(windowList.text)); } catch (e) { console.warn("capture: hyprctl:", e); }
             if (boxes === "") { root.job = null; root.fail("No window to capture"); return; }

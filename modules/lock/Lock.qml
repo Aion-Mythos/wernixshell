@@ -131,6 +131,7 @@ Scope {
     // screen recording would end without a word.
     // shortcut: files changed meanwhile are only picked up at the next change or restart, reload afterwards if that matters.
     Binding { target: Quickshell; property: "watchFiles"; value: !session.locked && !Capture.unfinished }
+    Binding { target: Capture; property: "locked"; value: session.locked }
 
     WlSessionLock {
         id: session

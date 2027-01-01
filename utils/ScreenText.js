@@ -32,8 +32,15 @@ function ofLocale(locale) {
     const [language, ...rest] = locale.replace(/[.@].*$/, "").split(/[_-]/), more = rest.join("_");
     if (language === "zh" && /TW|HK|MO|Hant/i.test(more)) return "chi_tra";
     if (language === "sr" && (/Latn/i.test(more) || /@latin/i.test(locale))) return "srp_latn";
+    if (/Cyrl|@cyrillic/i.test(locale) && (language === "uz" || language === "az")) return language === "uz" ? "uzb_cyrl" : "aze_cyrl";
     const same = { nn: "nb", no: "nb", fil: "tl", iw: "he", in: "id" }[language] ?? language;
     return same === "" ? "" : (LANGUAGES.find(l => l[1] === same) ?? [""])[0];
+}
+
+// The system's locale. Qt's name for it ("sr_RS") leaves out "@latin" and "@cyrillic", so those come from the environment.
+function systemLocale(qt, all, messages, lang) {
+    const set = all || messages || lang || "";
+    return /@(latin|cyrillic)/i.test(set) ? set : qt;
 }
 
 // The answer of `tesseract --list-langs`: a heading, then one name a line. osd, equ and snum are not languages.
@@ -70,10 +77,26 @@ function scale(width, height) {
 // How many seconds tesseract gets before it counts as stuck: a slow computer needs half a minute for a small screen of text.
 function patience(width, height) { return Math.min(180, 20 + Math.round(width * height / 40000)); }
 
+// How tesseract looks at the picture (its --psm): as a page (3), or a small area as one block of text (6), because it finds
+// no page in a word or two.
+function layout(width, height) { return width * height <= 20000 ? "6" : "3"; }
+
 function wordsOf(lines) { return lines.reduce((all, l) => { l.words.forEach(w => all.push(w)); return all; }, []); }      // not concat(...): QML takes only so many arguments
 function median(list) { const s = list.slice().sort((a, b) => a - b); return s.length === 0 ? 0 : s[Math.floor(s.length / 2)]; }
 var RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 var READABLE = /[^\s!-\/:-@\[-`{-~\u0080-\u00bf\u2000-\u2bff\u3000-\u303f\ufffd]/;       // anything but signs; QML does not know \p{L}
+
+// Scripts without spaces between words, where tesseract makes a word of nearly every character. Chinese and Japanese have
+// none at all. Thai, Lao, Tibetan, Burmese and Khmer have one between sentences.
+var HAN = "[\\u2e80-\\u2fff\\u3000-\\u312f\\u3190-\\u9fff\\uf900-\\ufaff\\uff01-\\uff9f]|[\\ud840-\\ud88f][\\udc00-\\udfff]", SIGN = "[\u00b7\u2014\u2018\u2019\u201c\u201d\u2026]";
+var THAI = "[\\u0e00-\\u0fff\\u1000-\\u109f\\u1780-\\u17ff\\u19e0-\\u19ff\\ua9e0-\\ua9ff\\uaa60-\\uaa7f]";
+var UNSPACED = new RegExp(HAN + "|" + THAI), WIDE = new RegExp(HAN, "g");
+var EDGES = { han: [new RegExp("(" + HAN + ")$"), new RegExp("^(" + HAN + ")")], sign: [new RegExp(SIGN + "$"), new RegExp("^" + SIGN + "|^[,.;:!?](?![A-Za-z0-9])")], thai: [new RegExp(THAI + "$"), new RegExp("^" + THAI)] };
+function touching(a, b, height) {
+    const ends = kind => EDGES[kind][0].test(a.text), starts = kind => EDGES[kind][1].test(b.text);
+    if (ends("thai") && starts("thai")) return b.x - a.x - a.w < 0.5 * height;
+    return (ends("han") && (starts("han") || starts("sign"))) || (ends("sign") && starts("han"));
+}
 
 // tesseract's table of words (its "tsv") as text. The lines stay as they are on the screen, a gap of a line becomes one
 // blank line, and columns come one after the other. Code and terminals (letters of one width) keep their indents and
@@ -87,7 +110,7 @@ function toText(tsv) {
         if (c[0] !== "5" || c.length < 12) continue;
         const text = c.slice(11).join("\t").replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\ufeff]/g, "").trim();
         const word = { x: +c[6], y: +c[7], w: +c[8], h: +c[9], sure: +c[10], text, letters: [...text].length };
-        if (text === "" || (word.sure < 40 && (word.letters < 3 || !READABLE.test(text)))) continue;
+        if (text === "" || (word.sure < 40 && !UNSPACED.test(text) && (word.letters < 3 || !READABLE.test(text)))) continue;
         const k = c.slice(1, 5).join();
         if (k !== key) { lines.push({ words: [], block: c[2] }); key = k; }
         lines[lines.length - 1].words.push(word);
@@ -131,7 +154,7 @@ function columnText(lines) {
         if (cell > 0) out += " ".repeat(Math.max(0, Math.round((l.left - left) / cell)));
         l.words.forEach((w, j) => {
             const before = l.words[j - 1];
-            if (before) out += " ".repeat(cell === 0 ? 1 : Math.max(1, Math.round((w.x - before.x) / cell) - before.letters));
+            if (before && !touching(before, w, l.bottom - l.top)) out += " ".repeat(cell === 0 ? 1 : Math.max(1, Math.round((w.x - before.x) / cell) - before.letters - (before.text.match(WIDE) ?? []).length));
             out += w.text;
         });
     });
@@ -142,7 +165,7 @@ function columnText(lines) {
 // characters because the first and last do not fill their places.
 function cellWidth(lines) {
     if (lines.some(l => l.words.some(w => RTL.test(w.text)))) return 0;
-    const long = wordsOf(lines).filter(w => w.letters >= 4), widths = long.map(w => w.w / (w.letters - 0.2));
+    const long = wordsOf(lines).filter(w => w.letters >= 4 && !UNSPACED.test(w.text)), widths = long.map(w => w.w / (w.letters - 0.2));
     const usual = median(widths);
     return widths.length >= 4 && long.some(w => w.letters !== long[0].letters) && widths.filter(w => Math.abs(w - usual) < 0.07 * usual).length >= 0.8 * widths.length ? usual : 0;
 }
