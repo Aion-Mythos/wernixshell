@@ -1,4 +1,4 @@
-// Which bar popout is open ("battery", "media", "timers", "drives" or "" for none) and where it hangs. The control panel
+// Which bar popout is open ("battery", "media", "timers", "drives", "phone" or "" for none) and where it hangs. The control panel
 // (Notifs.panelOpen) is not one of them, but toggle("quick") opens it, and only one of the two is open at a time.
 pragma Singleton
 import QtQuick

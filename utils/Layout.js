@@ -15,7 +15,7 @@ function startResults(results) { return results.filter(r => r.kind !== "action")
 var tiles = [
     { name: "Personalisation", icon: "palette", pages: ["WallpaperStyle", "ThemeCenter", "Fonts"] },
     { name: "Network and internet", icon: "wifi", pages: ["Network"] },
-    { name: "Bluetooth and devices", icon: "bluetooth", pages: ["Bluetooth"] },
+    { name: "Bluetooth and devices", icon: "bluetooth", pages: ["Bluetooth", "PhonePage"] },
     { name: "Sound", icon: "volume_up", pages: ["Audio"] },
     { name: "Screen", icon: "monitor", pages: ["Display"] },
     { name: "Power and battery", icon: "battery_full", pages: ["Power", "PbdPage"] },

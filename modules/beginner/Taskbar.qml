@@ -36,6 +36,7 @@ PanelWindow {
                     RecordButton { anchors.verticalCenter: parent.verticalCenter }      // shown while recording
                     Tray { anchors.verticalCenter: parent.verticalCenter }
                     DriveButton { anchors.verticalCenter: parent.verticalCenter }       // shown while a USB drive is in
+                    PhoneButton { anchors.verticalCenter: parent.verticalCenter }       // shown while your phone is in reach
                     WallpaperButton { anchors.verticalCenter: parent.verticalCenter }
                     StatusButton { anchors.verticalCenter: parent.verticalCenter }
                     BatteryIndicator { anchors.verticalCenter: parent.verticalCenter }

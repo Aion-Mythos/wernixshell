@@ -55,7 +55,7 @@ Scope {
                 Loader {
                     id: loader
                     x: 24; y: 24
-                    source: ({ battery: "BatteryPopout.qml", media: "MediaPopout.qml", timers: "TimerPopout.qml", drives: "DrivePopout.qml" })[win.shown] ?? ""
+                    source: ({ battery: "BatteryPopout.qml", media: "MediaPopout.qml", timers: "TimerPopout.qml", drives: "DrivePopout.qml", phone: "PhonePopout.qml" })[win.shown] ?? ""
                 }
             }
         }
