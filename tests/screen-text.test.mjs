@@ -79,6 +79,10 @@ assert.equal(text([{ y: 0, words: [[0, " ", 95]] }]), "", "an empty box");
 assert.equal(text([{ y: 0, words: [[300, "پاکستان\u200f"], [200, "می\u200cخواهم"], [90, "\u200eWi-Fi"]] }]), "پاکستان می\u200cخواهم Wi-Fi");
 assert.equal(text([{ y: 0, words: [[0, "a\u0007b\u001b[2Jcd"]] }]), "ab[2Jcd", "no control characters");
 
+const many = Array.from({ length: 50000 }, (_, i) => ({ y: i * 30, words: [[0, "word" + i]] })), start = Date.now();
+assert.equal(text(many).split("\n").length, 50000, "a huge text");
+assert.ok(Date.now() - start < 3000, "and quickly");
+
 // ---------- two ways of reading ----------
 const little = table([{ y: 0, words: [[0, "Settings"]] }]), more = table([{ y: 0, words: [[0, "Settings"], [90, "Search"]] }]), noise = table([{ y: 0, words: [[0, "xqzzgh", 41], [90, "kkwqpsdfgh", 42], [200, "wwqsdfghjkl", 40]] }]);
 assert.equal(S.best([little, more]), "Settings Search");

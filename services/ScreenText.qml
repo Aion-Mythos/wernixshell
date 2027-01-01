@@ -97,7 +97,7 @@ Singleton {
             }
         }
     }
-    Timer { id: slow; interval: 1500; onTriggered: Toasts.show("abc", "Reading the text…") }
+    Timer { id: slow; interval: 1500; onTriggered: Toasts.show("title", "Reading the text…") }
 
     function finish(): void {
         slow.stop();
@@ -109,15 +109,16 @@ Singleton {
         }
         const text = Read.best(tables);
         tables = [];
-        if (text === "") Toasts.show("abc", "No text found", "Try again with only the text in the area.");
+        if (text === "") Toasts.show("title", "No text found", "Try again with only the text in the area.");
         else if (copier.running) Toasts.show("error", "Could not copy the text", "", "warning");
         else { copier.text = text; copier.stdinEnabled = true; copier.running = true; }
     }
-    // wl-copy stays behind to serve the clipboard, so it must not hold on to our output.
+    // wl-copy buffers its input in a file it deletes at once: keep that in the private runtime folder. It stays behind to
+    // serve the clipboard, so it must not hold on to our output.
     Process {
         id: copier
         property string text: ""
-        command: ["sh", "-c", 'timeout 10 wl-copy --type text/plain >/dev/null 2>&1']
+        command: ["sh", "-c", 'TMPDIR="${XDG_RUNTIME_DIR:-/tmp}" timeout 10 wl-copy --type text/plain >/dev/null 2>&1']
         onStarted: { write(text); stdinEnabled = false; }
         onExited: code => {
             if (code === 0) Toasts.show("content_copy", "Text copied", Read.firstWords(text));

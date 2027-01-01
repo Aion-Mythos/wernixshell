@@ -70,6 +70,7 @@ function scale(width, height) {
 // How many seconds tesseract gets before it counts as stuck: a slow computer needs half a minute for a small screen of text.
 function patience(width, height) { return Math.min(180, 20 + Math.round(width * height / 40000)); }
 
+function wordsOf(lines) { return lines.reduce((all, l) => { l.words.forEach(w => all.push(w)); return all; }, []); }      // not concat(...): QML takes only so many arguments
 function median(list) { const s = list.slice().sort((a, b) => a - b); return s.length === 0 ? 0 : s[Math.floor(s.length / 2)]; }
 var RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 var READABLE = /[^\s!-\/:-@\[-`{-~\u0080-\u00bf\u2000-\u2bff\u3000-\u303f\ufffd]/;       // anything but signs; QML does not know \p{L}
@@ -106,7 +107,7 @@ function toText(tsv) {
         const under = before && l.top + l.bottom > before.top + before.bottom && l.top > before.top;
         if (under && last.some(o => l.left < o.right && o.left < l.right)) last.push(l); else columns.push([l]);
     }
-    const weight = [].concat(...kept.map(l => l.words)).reduce((n, w) => n + Math.max(0, w.sure - 50) * w.letters, 0);
+    const weight = wordsOf(kept).reduce((n, w) => n + Math.max(0, w.sure - 50) * w.letters, 0);
     return { text: columns.map(columnText).join("\n\n"), weight };
 }
 
@@ -120,7 +121,7 @@ function columnText(lines) {
     const height = median(lines.map(l => l.bottom - l.top)), middle = l => (l.top + l.bottom) / 2;
     const steps = lines.slice(1).map((l, i) => middle(l) - middle(lines[i])).sort((a, b) => a - b);
     const step = steps[Math.floor(steps.length / 4)] ?? 0;
-    const cell = cellWidth(lines), left = Math.min(...lines.map(l => l.left));
+    const cell = cellWidth(lines), left = lines.reduce((x, l) => Math.min(x, l.left), Infinity);
     let out = "";
     lines.forEach((l, i) => {
         if (i > 0) {
@@ -141,7 +142,7 @@ function columnText(lines) {
 // characters because the first and last do not fill their places.
 function cellWidth(lines) {
     if (lines.some(l => l.words.some(w => RTL.test(w.text)))) return 0;
-    const long = [].concat(...lines.map(l => l.words)).filter(w => w.letters >= 4), widths = long.map(w => w.w / (w.letters - 0.2));
+    const long = wordsOf(lines).filter(w => w.letters >= 4), widths = long.map(w => w.w / (w.letters - 0.2));
     const usual = median(widths);
     return widths.length >= 4 && long.some(w => w.letters !== long[0].letters) && widths.filter(w => Math.abs(w - usual) < 0.07 * usual).length >= 0.8 * widths.length ? usual : 0;
 }
