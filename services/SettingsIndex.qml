@@ -20,7 +20,7 @@ Singleton {
         { file: "NotificationsPage",  name: "Notifications",     icon: "notifications", about: "Popups, timeouts, history", category: "desktop" },
         { file: "TimersPage",         name: "Timers & work",     icon: "timer",         about: "Focus sessions, projects, calendars", category: "desktop" },
         // System
-        { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and connections", category: "system" },
+        { file: "Network",            name: "Network",           icon: "wifi",          about: "Wi-Fi and VPN", category: "system" },
         { file: "Bluetooth",          name: "Bluetooth",         icon: "bluetooth",     about: "Pair and connect devices", category: "system" },
         { file: "Audio",              name: "Audio",             icon: "volume_up",     about: "Volume, devices, app volumes", category: "system" },
         { file: "Display",            name: "Display",           icon: "monitor",       about: "Brightness, night light, monitors", category: "system" },
@@ -133,6 +133,7 @@ Singleton {
         { id: "anim.speed",     page: "WallpaperStyle", sub: "pages/AnimationsPage.qml", title: "Animation speed", description: "How fast shell animations play", keywords: "motion faster slower" },
         { id: "net.wifi",       page: "Network", title: "Wi-Fi", description: "Turn wireless on or off", keywords: "wireless internet" },
         { id: "net.list",       page: "Network", title: "Available networks", description: "Connect to a Wi-Fi network", keywords: "connect password ssid" },
+        { id: "net.vpn",        page: "Network", title: "VPN", description: "Switch VPN connections, add one from a file or remove one", keywords: "wireguard openvpn ovpn conf import private tunnel connection" },
         { id: "bt.power",       page: "Bluetooth", title: "Bluetooth", description: "Turn Bluetooth on or off", keywords: "wireless" },
         { id: "bt.scan",        page: "Bluetooth", title: "Scan for new devices", description: "Look for devices in pairing mode", keywords: "pair discover" },
         { id: "bt.devices",     page: "Bluetooth", title: "Devices", description: "Paired and nearby devices", keywords: "headphones speaker keyboard mouse connect" },

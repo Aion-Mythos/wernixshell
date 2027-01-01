@@ -28,7 +28,7 @@ Rectangle {
     Keys.onSpacePressed: row.clicked()
 
     Icon { visible: row.icon !== ""; x: 12; anchors.verticalCenter: parent.verticalCenter; text: row.icon; size: 20; color: row.ink }
-    Label { x: row.icon === "" ? 12 : 44; width: side.x - x - 8; anchors.verticalCenter: parent.verticalCenter; text: row.text; elide: Text.ElideRight
+    Label { x: row.icon === "" ? 12 : 44; width: side.x - x - 8; anchors.verticalCenter: parent.verticalCenter; text: row.text; textFormat: Text.PlainText; elide: Text.ElideRight
             font.weight: row.checked ? Font.DemiBold : Font.Normal; color: row.ink }
     Row {
         id: side
