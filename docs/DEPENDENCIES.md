@@ -29,6 +29,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Function | Package | What happens without it |
 |---|---|---|
 | Wi-Fi, network indicator, Network page | `networkmanager` (service running) | the page and indicator stay empty |
+| VPN switch, VPN in Settings > Network | `networkmanager`, `systemd` (`busctl`), `glib2` (`gdbus`) | no VPN switch |
 | Bluetooth page | `bluez` (service `bluetooth` running), `bluez-utils` for pairing | the page stays empty; new devices do not pair |
 | Volume, Sound page, bar volume | `pipewire`, `wireplumber` | no volume control |
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |
@@ -69,6 +70,8 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Your own Pictures and Videos folders for captures | `xdg-user-dirs` (without it `~/Pictures` and `~/Videos` are used) |
 | The shell's sounds | `pipewire-audio` (`pw-play`) |
 | Ejecting a USB drive from Quick | `udisks2` |
+| OpenVPN connections, and adding `.ovpn` files (WireGuard needs nothing more) | `networkmanager-openvpn` |
+| Changing a VPN connection in a window, and asking for its password | `nm-connection-editor`, `network-manager-applet` (`nm-applet`, started with the session) |
 | Wernix login screen | `sddm` (see `packaging/install-boot-themes.sh sddm`) |
 | Wernix boot splash | `plymouth` (see `packaging/install-boot-themes.sh plymouth`) |
 | Changing the shaders of the wallpaper transitions (`assets/shaders/compile.sh`) | `qt6-shadertools` |

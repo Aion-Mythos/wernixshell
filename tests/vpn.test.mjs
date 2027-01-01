@@ -76,7 +76,7 @@ is(V.summary([]), "", "no VPN");
 is(V.summary([v(1, 0, "Home")]), "Home is off", "one, off"); is(V.summary([v(1, 1, "Home"), v(2, 2, "Work")]), "Off, last used: Work", "several, off"); is(V.summary([v(1, 0, "Home"), v(2, 0, "Work")]), "Off", "several, never used");
 is(V.summary([v(1, 0, "Home", "on"), v(2, 2, "Work")]), "Connected to Home", "one on"); is(V.summary([v(1, 0, "Home", "on"), v(2, 2, "Work", "on")]), "Connected to Home and Work", "two on");
 is(V.summary([v(1, 0, "Home", "on"), v(2, 2, "Work", "connecting")]), "Connecting to Work…", "connecting goes first"); is(V.summary([v(1, 0, "Home", "ending")]), "Disconnecting…", "ending");
-is(V.summary([v(1, 0, "Home")], { [U(1)]: "No reply." }), "Home: No reply.", "what went wrong"); is(V.summary([v(1, 0, "Home"), v(2, 0, "Work", "on")], { [U(1)]: "No reply." }), "Connected to Work", "not while another one is on");
+is(V.summary([v(1, 0, "Home")], { [U(1)]: "No reply." }), "No reply. (Home)", "what went wrong"); is(V.summary([v(1, 0, "Home"), v(2, 0, "Work")], { [U(2)]: "Lost.", [U(1)]: "No reply.", [U(9)]: "Gone." }), "No reply. (Home)", "the latest, of those that are still there"); is(V.summary([v(1, 0, "Home"), v(2, 0, "Work", "on")], { [U(1)]: "No reply." }), "Connected to Work", "not while another one is on");
 is(V.listing([v(1, 0, "Home", "on"), v(2, 0, "Work")]), `on\t${U(1)}\tHome\noff\t${U(2)}\tWork`, "for scripts");
 
 // ---------- import ----------

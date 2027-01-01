@@ -96,7 +96,7 @@ Singleton {
         if (e.kind === "gone") {
             const were = Logic.lost(watch);
             running = false; starting = {};
-            if (were.length) Toasts.show("key", "VPN may be off", "NetworkManager stopped, and it kept " + were.map(nameOf).join(" and ") + " connected.", "warning");
+            if (were.length) Toasts.show("key", "VPN may be off", "NetworkManager stopped, so " + were.map(nameOf).join(" and ") + " may no longer be connected.", "warning");
         }
         refresh();
     }

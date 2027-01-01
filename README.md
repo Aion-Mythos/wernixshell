@@ -42,6 +42,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
 - **Control panel**: Wi-Fi, Bluetooth, switches, sliders and your notifications by app in one panel. Reply to a message from
   its popup; Do Not Disturb keeps popups away.
+- **VPN**: a switch in the control panel and a key in the bar while one is on, for the WireGuard and other VPN connections of
+  NetworkManager. Settings > Network adds one from a `.conf` or `.ovpn` file, switches and removes them.
 - **Clipboard history** with a large preview, **session menu**, **searchable shortcut sheet**, **volume/brightness OSD**.
 - **Sounds**, every one calculated by the shell itself (no recordings): a drive or USB device going in or out, the charger,
   Bluetooth, windows, workspaces, panels, switches, screenshots, the lock screen, notifications and warnings. Loudness, a

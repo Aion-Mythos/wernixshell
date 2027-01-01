@@ -131,8 +131,8 @@ function summary(list, errors) {
     if (connecting.length) return "Connecting to " + connecting[0] + "…";
     if (of("ending").length) return "Disconnecting…";
     if (on.length) return "Connected to " + on.join(" and ");
-    const wrong = list.find(v => errors?.[v.uuid]);
-    if (wrong) return wrong.name + ": " + errors[wrong.uuid];
+    const wrong = Object.keys(errors ?? {}).map(uuid => list.find(v => v.uuid === uuid)).filter(v => v).pop();      // the latest
+    if (wrong) return errors[wrong.uuid] + " (" + wrong.name + ")";        // the name last: a long one must not hide the reason
     if (list.length === 1) return list[0].name + " is off";
     const last = lastUsed(list);
     return last.used > 0 ? "Off, last used: " + last.name : "Off";

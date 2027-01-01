@@ -120,6 +120,8 @@ qs -c wernixshell ipc call wallpaper screens         # the screens, which one is
 # in Settings > Wallpapers. While it is unplugged another screen stands in, and path.txt has that one's.
 qs -c wernixshell ipc call lock lock
 qs -c wernixshell ipc call nightlight toggle
+qs -c wernixshell ipc call vpn toggle                 # the last used one; also: on, off (all of them), list
+qs -c wernixshell ipc call vpn connect Work           # by name or UUID; also: disconnect
 qs -c wernixshell ipc call capture toggle             # the menu
 qs -c wernixshell ipc call capture screenshot area    # or: window, screen
 qs -c wernixshell ipc call capture record screen      # or: area; end it with: capture stop
