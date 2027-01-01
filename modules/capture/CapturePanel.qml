@@ -115,7 +115,7 @@ Item {
                 CaptureChoice {
                     id: pickText
                     enabled: ScreenText.missing === ""; opacity: enabled ? 1 : 0.4
-                    width: recordArea.width; height: panel.small; icon: "abc"; text: "Copy text"
+                    width: recordArea.width; height: panel.small; icon: "title"; text: "Copy text"
                     KeyNavigation.up: sound; KeyNavigation.left: pick
                     onChosen: Capture.copyText()
                 }

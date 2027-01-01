@@ -72,7 +72,7 @@ function patience(width, height) { return Math.min(180, 20 + Math.round(width * 
 
 function median(list) { const s = list.slice().sort((a, b) => a - b); return s.length === 0 ? 0 : s[Math.floor(s.length / 2)]; }
 var RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
-var READABLE = /[\p{L}\p{N}]/u;
+var READABLE = /[^\s!-\/:-@\[-`{-~\u0080-\u00bf\u2000-\u2bff\u3000-\u303f\ufffd]/;       // anything but signs; QML does not know \p{L}
 
 // tesseract's table of words (its "tsv") as text. The lines stay as they are on the screen, a gap of a line becomes one
 // blank line, and columns come one after the other. Code and terminals (letters of one width) keep their indents and
