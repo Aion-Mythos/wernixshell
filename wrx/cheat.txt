@@ -3,6 +3,16 @@ Packages
   wrx remove [-y] <pkg>...      remove packages and their unused deps
   wrx search <term>             search repos and the AUR
   wrx update [-y]               update packages, projects and wrx
+  wrx update --check            list what is waiting, change nothing
+  wrx info <pkg>                details from the repos or the AUR
+  wrx why <pkg>                 what needs it
+  wrx owns <file|command>       which package it belongs to
+  wrx big                       the largest packages
+  wrx log                       recent package changes
+  wrx undo                      reverse the last install or removal
+  wrx clean                     unused packages, old cache, build files
+  wrx try <pkg>                 install it until you exit the shell
+  wrx hold|unhold <pkg>         leave a package out of updates
   wrx rollback                  put the shell back as before the last update
   wrx get [bundle]              list bundles, or install one
   wrx cheat                     list these commands

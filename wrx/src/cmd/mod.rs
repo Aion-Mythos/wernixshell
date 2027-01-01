@@ -1,4 +1,5 @@
 pub mod letmeripp;
+pub mod tools;
 
 use crate::cli::Commands;
 use crate::daemon::{self, Request};
@@ -38,19 +39,43 @@ pub fn run(ctx: &Ctx, cmd: Commands) -> Result<i32> {
         Commands::Install { pkgs, yes } => pkg(PkgOp::Install, &pkgs, yes),
         Commands::Remove { pkgs, yes } => pkg(PkgOp::Remove, &pkgs, yes),
         Commands::Search { term } => pkg(PkgOp::Search, &[term], false),
-        Commands::Update { yes } => {
+        Commands::Why { pkg } => tools::why(ctx.runner, &pkg),
+        Commands::Info { pkg } => tools::info(ctx.runner, &pkg),
+        Commands::Owns { what } => tools::owns(ctx.runner, &what),
+        Commands::Big => tools::big(ctx.runner),
+        Commands::Log => tools::log(),
+        Commands::Undo => tools::undo(ctx.runner, ctx.euid, ctx.daemon),
+        Commands::Clean => tools::clean(
+            ctx.runner,
+            ctx.euid,
+            ctx.daemon,
+            &Paths::from_system()?.home,
+        ),
+        Commands::Try { pkg } => tools::try_out(ctx.runner, ctx.euid, ctx.daemon, &pkg),
+        Commands::Hold { pkg } => {
+            tools::set_held(&Paths::from_system()?.config_dir.join("held"), &pkg, true)?;
+            println!(
+                "{pkg} is held: wrx update skips it. Arch does not support partial upgrades, so unhold it soon."
+            );
+            Ok(0)
+        }
+        Commands::Unhold { pkg } => {
+            tools::set_held(&Paths::from_system()?.config_dir.join("held"), &pkg, false)?;
+            Ok(0)
+        }
+        Commands::Update { check: true, .. } => tools::check_updates(ctx.runner),
+        Commands::Update { yes, .. } => {
             pkg::refuse_root(ctx.euid)?;
+            tools::warnings_before(ctx.runner);
+            let since = tools::log_length();
             // A way back first. Without one (no btrfs, no password) the update still runs.
             if ctx.daemon && !matches!(daemon::call(&Request::AutoSnap), Ok(0)) {
                 eprintln!("warning: no snapshot was taken before this update");
             }
-            update::update(
-                ctx.runner,
-                ctx.euid,
-                ctx.daemon,
-                &Paths::from_system()?,
-                yes,
-            )
+            let paths = Paths::from_system()?;
+            let code = update::update(ctx.runner, ctx.euid, ctx.daemon, &paths, yes)?;
+            tools::notes_after(since);
+            Ok(code)
         }
         Commands::Rollback => update::rollback(ctx.runner, ctx.euid, &Paths::from_system()?),
         Commands::Get { thing } => get::run(ctx.runner, ctx.euid, ctx.daemon, thing.as_deref()),

@@ -74,6 +74,13 @@ pub fn check_pacman(args: &[String]) -> Result<&'static str, String> {
                 }
             }
             "--needed" | "--noconfirm" | "--asdeps" | "--asexplicit" | "--noprogressbar" => {}
+            // held packages (`wrx hold`): names only, comma separated
+            "--ignore" => {
+                let ok = |b: u8| b.is_ascii_alphanumeric() || b"@._+-,".contains(&b);
+                if !it.next().is_some_and(|v| v.bytes().all(ok)) {
+                    return Err("bad --ignore".into());
+                }
+            }
             "--sysupgrade" => ops.push('u'),
             "--refresh" => ops.push('y'),
             "--color" => {

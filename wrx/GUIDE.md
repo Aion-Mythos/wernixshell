@@ -61,6 +61,23 @@ Run `wrx` as yourself, not with `sudo`. It refuses to run as root.
 
 `-y` skips the confirmation. It does not skip the password: see [Passwords](#passwords).
 
+## More package commands
+
+| Command | What it does |
+|---|---|
+| `wrx info <pkg>` | Details from the repositories or the AUR |
+| `wrx why <pkg>` | Why it is installed and what needs it |
+| `wrx owns <file or command>` | Which package it came from |
+| `wrx big` | The 20 largest packages |
+| `wrx log` | Recent installs, removals and upgrades |
+| `wrx undo` | Reverse the last install or removal (not upgrades) |
+| `wrx clean` | Unused packages, old package files, AUR build files |
+| `wrx try <pkg>` | Install it, open a shell, remove it when you type `exit` |
+| `wrx hold <pkg>` / `unhold` | Leave it out of `wrx update`. Arch does not support partial upgrades |
+| `wrx update --check` | List waiting updates and change nothing |
+
+An update warns about low disk space or battery first, and lists new `.pacnew` files and a needed restart after.
+
 ## The Packages window
 
 Wernix Shell has a window for `wrx`: search, install, remove, update and snapshots. In the launcher, type `>Packages`.

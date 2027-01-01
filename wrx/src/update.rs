@@ -401,7 +401,14 @@ pub fn update(r: &dyn Runner, euid: u32, daemon: bool, p: &Paths, yes: bool) -> 
     // Repository packages first: if pacman fails, the system is half updated and nothing else is started. The AUR comes
     // after, and a package that fails to build there does not hold up the rest.
     for (op, what) in [(PkgOp::Update, "packages"), (PkgOp::UpdateAur, "AUR")] {
-        match pkg::run(r, euid, daemon, op, &[], yes) {
+        let held = crate::cmd::tools::held(&p.config_dir.join("held"));
+        let skip = if held.is_empty() {
+            Vec::new()
+        } else {
+            println!("Held back: {}", held.join(" "));
+            vec!["--ignore".to_string(), held.join(",")]
+        };
+        match pkg::run(r, euid, daemon, op, &skip, yes) {
             Ok(0) => continue,
             Ok(code) => s.failed.push(format!("{what}: yay exited with {code}")),
             Err(e) => s.failed.push(format!("{what}: {e:#}")),

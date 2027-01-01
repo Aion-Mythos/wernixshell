@@ -37,8 +37,31 @@ pub enum Commands {
     },
     /// search for packages
     Search { term: String },
+    /// show what needs a package
+    Why { pkg: String },
+    /// details from the repositories or the AUR
+    Info { pkg: String },
+    /// which package a file or command belongs to
+    Owns { what: String },
+    /// the largest packages
+    Big,
+    /// recent package changes
+    Log,
+    /// reverse the last install or removal
+    Undo,
+    /// remove unused packages and old files
+    Clean,
+    /// install a package until you exit a shell
+    Try { pkg: String },
+    /// leave a package out of wrx update
+    Hold { pkg: String },
+    /// update a held package again
+    Unhold { pkg: String },
     /// update packages, Wernix Shell and its projects
     Update {
+        /// only list what is waiting
+        #[arg(long)]
+        check: bool,
         /// do not ask for confirmation
         #[arg(short, long)]
         yes: bool,
@@ -122,6 +145,16 @@ mod tests {
                 "install",
                 "remove",
                 "search",
+                "why",
+                "info",
+                "owns",
+                "big",
+                "log",
+                "undo",
+                "clean",
+                "try",
+                "hold",
+                "unhold",
                 "update",
                 "rollback",
                 "get",
