@@ -16,7 +16,7 @@ Singleton {
 
     // A bar item calls this when clicked: opens its popout, or closes it if it is already open.
     function toggle(name, item) {
-        if (name === "quick") { Notifs.panelOpen = !Notifs.panelOpen; return; }
+        if (name === "quick") { Notifs.toggleQuick(); return; }
         Notifs.panelOpen = false;
         if (current === name) { close(); return; }
         hoverOpened = false;

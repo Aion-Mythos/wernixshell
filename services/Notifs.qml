@@ -17,7 +17,10 @@ Singleton {
     property var popups: []         // records currently shown as popups
     property bool dnd: false        // Do Not Disturb: no popups, history still fills
     property bool panelOpen: false  // the control panel (modules/notifications/Center.qml)
-    property bool panelFromRight: false          // it was opened from a right corner, so it slides out of that side
+    property bool panelFromRight: false          // the whole panel, out of the right side; from the bell in the bar it holds only the notifications
+    readonly property bool quickOpen: panelOpen && (Theme.beginner || panelFromRight)
+    function toggleQuick() { const open = quickOpen; panelFromRight = true; panelOpen = !open; }
+    function toggleList() { if (panelOpen) panelOpen = false; else openList(); }
     property int nextId: 1
     property Item replyCard: null   // the card you are writing a reply on; its window then takes the keyboard
 
@@ -28,7 +31,7 @@ Singleton {
     // Where every notification is listed: the control panel, or in Beginner Friendly the flyout over the clock
     // (there panelOpen is quick settings, which lists none).
     readonly property bool listOpen: Theme.beginner ? BeginnerState.notificationsOpen : panelOpen
-    function openList() { if (Theme.beginner) BeginnerState.notificationsOpen = true; else panelOpen = true; }
+    function openList() { if (Theme.beginner) BeginnerState.notificationsOpen = true; else if (!panelOpen) { panelFromRight = false; panelOpen = true; } }
     function closeList() { if (Theme.beginner) BeginnerState.notificationsOpen = false; else panelOpen = false; }
     onListOpenChanged: { openedApps = []; replyCard = null; if (listOpen) popups = []; }      // it lists them all
     onPanelOpenChanged: if (panelOpen) PopoutState.close()
@@ -116,7 +119,7 @@ Singleton {
     IpcHandler {
         target: "notifs"
         function toggleDnd(): void { root.dnd = !root.dnd; }
-        function togglePanel(): void { root.panelOpen = !root.panelOpen; }
+        function togglePanel(): void { root.toggleQuick(); }
         function clear(): void { root.clearAll(); }
     }
 }

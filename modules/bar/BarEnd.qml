@@ -1,6 +1,6 @@
 // The last group of the bar, what needs you: the song (off by default), the recording button (only while recording),
 // tray, USB drives (only while one is in), the wallpaper switcher, processor and memory (off by default), a key while a VPN is on, battery, and the
-// control panel with the unread notifications. Wi-Fi, volume and brightness are in that panel; volume and brightness also in the bar that slides out of the opposite edge.
+// bell. Wi-Fi, volume and brightness are in quick settings, behind the right corners of the screen; volume and brightness also in the bar that slides out of the opposite edge.
 import QtQuick
 import qs.components
 import qs.services

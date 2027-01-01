@@ -40,9 +40,10 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **Quick** (Alt+Space): a KRunner-style search that slides out of the rail and grows as you type. One ranked list of files and folders (from the [wernixd](wernixd/README.md) file index), settings, calculator and unit
   conversions (no prefix needed), clipboard history, open windows, timers and tasks, `>` commands, `?` web and `:` emoji, with action buttons
   on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
-- **Control panel**: Wi-Fi, Bluetooth, switches, sliders and your notifications by app in one panel. Reply to a message from
+- **Notifications and quick settings**: the bell in the bar opens your notifications by app. The right corners of the screen
+  open quick settings: Wi-Fi, Bluetooth, switches and sliders, with the notifications below. Reply to a message from
   its popup; Do Not Disturb keeps popups away.
-- **VPN**: a switch in the control panel and a key in the bar while one is on, for the WireGuard and other VPN connections of
+- **VPN**: a switch in quick settings and a key in the bar while one is on, for the WireGuard and other VPN connections of
   NetworkManager. Settings > Network adds one from a `.conf` or `.ovpn` file, switches and removes them.
 - **Clipboard history** with a large preview, **session menu**, **searchable shortcut sheet**, **volume/brightness OSD**.
 - **Sounds**, every one calculated by the shell itself (no recordings): a drive or USB device going in or out, the charger,

@@ -36,7 +36,7 @@ Scope {
     property bool armed: false                   // ignore the values read at start-up
     Timer { interval: 2500; running: true; onTriggered: root.armed = true }
     Timer { id: hide; interval: 1600; onTriggered: root.flash = false }
-    function poke() { if (armed && !Notifs.panelOpen) { flash = true; hide.restart(); } }
+    function poke() { if (armed && !Notifs.quickOpen) { flash = true; hide.restart(); } }
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     Connections {
@@ -45,7 +45,7 @@ Scope {
         function onMutedChanged() { root.poke(); }
     }
     Connections { target: Brightness; function onChangedByUser() { root.poke(); } }
-    Connections { target: Notifs; function onPanelOpenChanged() { if (Notifs.panelOpen) root.flash = false; } }
+    Connections { target: Notifs; function onQuickOpenChanged() { if (Notifs.quickOpen) root.flash = false; } }
 
     Variants {
         model: Quickshell.screens

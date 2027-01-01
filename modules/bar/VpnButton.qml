@@ -6,7 +6,7 @@ import qs.services
 BarButton {
     id: button
     visible: Vpn.on
-    onClicked: Notifs.panelOpen = !Notifs.panelOpen
+    onClicked: Notifs.toggleQuick()
     Accessible.role: Accessible.Button
     Accessible.name: "VPN: " + Vpn.words + ". Opens quick settings"
     Accessible.onPressAction: clicked()
