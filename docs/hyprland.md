@@ -41,7 +41,8 @@ hl.bind("SUPER + Z",         hl.dsp.global("wernixshell:snap"))         -- snap 
 hl.bind("SUPER + mouse:272", hl.dsp.global("wernixshell:snapDrag"),     { transparent = true, non_consuming = true })   -- snap by dragging
 hl.bind("SUPER + Escape",    hl.dsp.global("wernixshell:session"))      -- power menu
 hl.bind("SUPER + V",         hl.dsp.global("wernixshell:clipboard"))    -- clipboard history
-hl.bind("SUPER + CTRL + S",  hl.dsp.global("wernixshell:capture"))      -- capture menu: screenshot, record, pick a colour
+hl.bind("SUPER + CTRL + S",  hl.dsp.global("wernixshell:capture"))      -- capture menu: screenshot, record, pick a colour, copy text
+hl.bind("SUPER + CTRL + T",  hl.dsp.global("wernixshell:captureText"))  -- copy the text in an area of the screen
 hl.bind("SUPER + F1",        hl.dsp.global("wernixshell:keybinds"))     -- shortcut cheat sheet
 hl.bind("SUPER + L",         hl.dsp.global("wernixshell:lock"))         -- lock (switch it on in Settings > Power first)
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))     -- Settings window
@@ -126,6 +127,7 @@ qs -c wernixshell ipc call capture toggle             # the menu
 qs -c wernixshell ipc call capture screenshot area    # or: window, screen
 qs -c wernixshell ipc call capture record screen      # or: area; end it with: capture stop
 qs -c wernixshell ipc call capture pick               # a colour
+qs -c wernixshell ipc call capture text               # the text in an area of the screen
 qs -c wernixshell ipc call overview toggle
 qs -c wernixshell ipc call switcher next               # also: previous, accept, cancel
 qs -c wernixshell ipc call snap toggle

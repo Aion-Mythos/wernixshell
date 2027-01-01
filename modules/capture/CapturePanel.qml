@@ -1,4 +1,4 @@
-// What is in the capture menu: Screenshot, Record and Colour, as big choices down the drawer. While a recording runs,
+// What is in the capture menu: Screenshot, Record, and Colour and text, as big choices down the drawer. While a recording runs,
 // Record shows its time and a Stop button. A group whose program is missing is dimmed and says what to install. Tab moves
 // through the choices in order and the arrow keys by position; both skip the ones that can't be used (hidden or disabled).
 import QtQuick
@@ -10,12 +10,13 @@ import qs.services
 Item {
     id: panel
     readonly property int big: height > 780 ? 96 : 60      // the screenshot choices shrink on a short screen
+    readonly property int small: height > 620 ? 72 : 60    // and the others
 
     function focusFirst() {
-        (([shotArea, recordArea, stop, pick].find(c => c.enabled && c.visible)) ?? panel).forceActiveFocus();
+        (([shotArea, recordArea, stop, pick, pickText].find(c => c.enabled && c.visible)) ?? panel).forceActiveFocus();
     }
     // The choice with the focus may just have gone (Record becomes Stop), or the first one may just have become usable.
-    readonly property string usable: [Capture.canShoot, Capture.canRecord, Capture.canPick, Capture.unfinished].join()
+    readonly property string usable: [Capture.canShoot, Capture.canRecord, Capture.canPick, ScreenText.missing, Capture.unfinished].join()
     onUsableChanged: Qt.callLater(focusFirst)
 
     Column {
@@ -55,13 +56,13 @@ Item {
                 spacing: 8
                 CaptureChoice {
                     id: recordArea
-                    width: (groups.width - 8) / 2; icon: "crop"; text: "Area"
+                    width: (groups.width - 8) / 2; height: panel.small; icon: "crop"; text: "Area"
                     KeyNavigation.right: recordScreen; KeyNavigation.up: shotScreen; KeyNavigation.down: sound
                     onChosen: Capture.record("area")
                 }
                 CaptureChoice {
                     id: recordScreen
-                    width: recordArea.width; icon: "monitor"; text: "Screen"
+                    width: recordArea.width; height: panel.small; icon: "monitor"; text: "Screen"
                     KeyNavigation.left: recordArea; KeyNavigation.up: shotScreen; KeyNavigation.down: sound
                     onChosen: Capture.record("screen")
                 }
@@ -77,7 +78,7 @@ Item {
                 }
                 CaptureChoice {
                     id: stop
-                    width: parent.width; icon: "stop"; text: "Stop"
+                    width: parent.width; height: panel.small; icon: "stop"; text: "Stop"
                     visible: !Capture.finishing; usable: true          // also while it is still starting
                     KeyNavigation.up: shotScreen; KeyNavigation.down: pick
                     onChosen: { Capture.stop(); Capture.open = false; }
@@ -87,7 +88,8 @@ Item {
                 id: sound
                 visible: !Capture.unfinished
                 solid: false
-                width: parent.width
+                Accessible.role: Accessible.CheckBox; Accessible.name: "Record sound"; Accessible.checked: Settings.capture.sound
+                width: parent.width; height: panel.small
                 KeyNavigation.up: recordArea; KeyNavigation.down: pick
                 onChosen: Settings.set("capture", "sound", !Settings.capture.sound)
                 Column {
@@ -101,14 +103,29 @@ Item {
         }
 
         CaptureGroup {
-            title: "Colour"
-            missing: Capture.canPick ? "" : "Install hyprpicker"
-            CaptureChoice {
-                id: pick
-                width: parent.width; icon: "palette"; text: "Pick a colour"
-                KeyNavigation.up: sound
-                onChosen: Capture.pick()
+            title: "Colour and text"
+            Row {
+                spacing: 8
+                CaptureChoice {
+                    id: pick
+                    enabled: Capture.canPick; opacity: enabled ? 1 : 0.4
+                    width: recordArea.width; height: panel.small; icon: "palette"; text: "Pick a colour"
+                    KeyNavigation.up: sound; KeyNavigation.right: pickText
+                    onChosen: Capture.pick()
+                }
+                CaptureChoice {
+                    id: pickText
+                    enabled: ScreenText.missing === ""; opacity: enabled ? 1 : 0.4
+                    width: recordArea.width; height: panel.small; icon: "title"; text: "Copy text"
+                    KeyNavigation.up: sound; KeyNavigation.left: pick
+                    onChosen: Capture.copyText()
+                }
             }
+        }
+        // What to install for those two. Outside the group, which would dim it.
+        Label {
+            width: parent.width; wrapMode: Text.Wrap; color: Theme.textDim; visible: text !== ""
+            text: [Capture.canPick ? "" : "Pick a colour: install hyprpicker", ScreenText.missing === "" ? "" : "Copy text: " + ScreenText.missing.replace("Install", "install")].filter(t => t !== "").join("\n")
         }
     }
 }

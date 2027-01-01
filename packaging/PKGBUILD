@@ -50,6 +50,8 @@ optdepends=(
   'swappy: edit a screenshot'
   'gpu-screen-recorder: screen recording'
   'hyprpicker: pick a colour from the screen'
+  'tesseract: copy text from the screen'
+  'tesseract-data-eng: copy English text from the screen (other languages: tesseract-data-*)'
   'xdg-user-dirs: save captures in your own Pictures and Videos folders'
   'pipewire-audio: the sounds of the shell'
   'udisks2: ejecting a USB drive from Quick'
@@ -106,6 +108,7 @@ check() {
   node tests/badges.test.mjs
   node tests/snap.test.mjs
   node tests/phone.test.mjs
+  node tests/screen-text.test.mjs
   node tests/packaging.test.mjs
   node tests/standalone.test.mjs
   node tests/wallpaper.test.mjs

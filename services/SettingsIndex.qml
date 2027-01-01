@@ -41,7 +41,7 @@ Singleton {
         "pages/DesktopPage.qml": "Desktop", "pages/BarPage.qml": "Bar", "pages/DockPage.qml": "Dock", "pages/Wallpapers.qml": "Wallpapers",
         "pages/AnimationsPage.qml": "Animations",
         "pages/ThemeAdvanced.qml": "Advanced", "pages/FontsAdvanced.qml": "Advanced", "pages/DesktopAdvanced.qml": "Desktop › Advanced", "pages/LauncherAdvanced.qml": "Advanced",
-        "pages/RegionAdvanced.qml": "Advanced", "pages/AboutAdvanced.qml": "Advanced", "pages/BackupPage.qml": "Back up and restore",
+        "pages/RegionAdvanced.qml": "Advanced", "pages/CopyTextPage.qml": "Copy text from the screen", "pages/AboutAdvanced.qml": "Advanced", "pages/BackupPage.qml": "Back up and restore",
         "pages/ProfilePicture.qml": "Your picture", "pages/LockClock.qml": "Clock", "pages/LockBackground.qml": "Background", "pages/LockWidgets.qml": "Widgets", "pages/LockSecurity.qml": "Password & Security", "pages/LockAnimations.qml": "Animations", "pages/LockMonitors.qml": "Monitors", "pages/LockPresets.qml": "Presets"
     })
     function crumbs(entry) {
@@ -165,6 +165,7 @@ Singleton {
         { id: "reg.temp",    page: "Region", title: "Temperature unit", description: "Celsius or Fahrenheit", keywords: "weather degrees units" },
         { id: "reg.clock",   page: "Region", title: "Clock format", description: "12-hour or 24-hour time", keywords: "time am pm" },
         { id: "reg.data",    page: "Region", sub: "pages/RegionAdvanced.qml", title: "Data sizes", description: "KiB/MiB or KB/MB", keywords: "units network speed binary decimal" },
+        { id: "capture.text", page: "Region", sub: "pages/CopyTextPage.qml", title: "Copy text from the screen", description: "Which languages are read", keywords: "ocr tesseract recognise read screenshot capture language" },
         { id: "pow.screenoff",  page: "Power", title: "Turn the screen off", description: "After no keyboard or mouse input", keywords: "idle timeout dpms" },
         { id: "pow.suspend",    page: "Power", title: "Suspend", description: "Sleep after no input", keywords: "sleep idle timeout" },
         { id: "pow.lid",        page: "Power", title: "Closing the lid", description: "What happens when the lid closes", keywords: "laptop logind" },

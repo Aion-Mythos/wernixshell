@@ -36,7 +36,7 @@ var RULES = {
     nightLight: { mode: "word", on: "bool", from: "time", until: "time", temperature: ["number", 1000, 10000] },
     saver: { dim: "bool", refresh: "bool", keys: "bool" },
     sounds: { on: "bool", volume: ["number", 0, 1], theme: "word", devices: "bool", windows: "bool", shell: "bool", alerts: "bool" },
-    capture: { sound: "bool" },
+    capture: { sound: "bool", textLanguages: "ids" },
     weather: { units: "word" },
     dashboard: { look: "word", background: "word", side: "word", lyrics: "bool", next: "bool", figures: "bool", waves: "bool", user: "bool" },
     shell: { layout: "word" },

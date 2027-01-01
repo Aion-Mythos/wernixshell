@@ -54,8 +54,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
 - **Your phone**, through KDE Connect: a mark in the bar while it is in reach, with its battery and signal, and buttons to ring
   it, send files or the clipboard and browse its files. Pair it in Settings > Phone. KDE Connect is started only when a phone is
   paired or you open that page.
-- **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, and a colour
-  picker.
+- **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, a colour
+  picker, and **Copy text**: choose an area and the text in it is in the clipboard, in over 100 languages (with tesseract).
 - **Night light**: warmer colours by hand, between two hours or from sunset to sunrise.
 - **Power saver**: in Saver on battery the screen dims, its refresh rate drops and the keyboard light goes off.
 - **pbd**, the power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,

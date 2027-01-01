@@ -60,6 +60,7 @@ PageBase {
 
     SectionHeader { text: "More" }
     RowGroup {
+        NavRow { label: "Copy text from the screen"; subtext: "The languages it reads"; value: ScreenText.languages.map(ScreenText.name).join(", "); page: "pages/CopyTextPage.qml" }
         NavRow { label: "Advanced"; subtext: "How data sizes are written"; page: "pages/RegionAdvanced.qml" }
     }
 }
