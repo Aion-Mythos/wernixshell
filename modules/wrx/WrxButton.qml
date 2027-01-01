@@ -19,7 +19,7 @@ Item {
     onActiveFocusChanged: if (!activeFocus) fill.keyDown = false
 
     CutShape { anchors.fill: parent; topLeft: 8; bottomRight: 8; fill: hover.hovered || button.activeFocus ? Theme.surfaceHigh : Theme.surfaceTop }
-    HoldFill { id: fill; visible: button.hold; held: button.hold && tap.pressed; fill: Theme.accent; topLeft: 8; bottomRight: 8; onDone: button.done() }
+    HoldFill { id: fill; visible: button.hold && progress > 0; held: button.hold && tap.pressed; fill: Theme.accent; topLeft: 8; bottomRight: 8; onDone: button.done() }
     Label { id: text; anchors.centerIn: parent; text: button.label }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: tap; onTapped: if (!button.hold) button.done() }

@@ -29,7 +29,12 @@ Singleton {
         if (t === "" || t.startsWith("-") || finder.running) return;
         term = t;
         status = "";
-        finder.command = ["wrx", "search", t];
+        find();
+    }
+    // Also run after an action, to show what changed; what the action said stays.
+    function find() {
+        if (finder.running) return;
+        finder.command = ["wrx", "search", term];
         finder.running = true;
     }
     function install(name) { run(["wrx", "install", "-y", name], "Installed " + name); }
@@ -59,7 +64,7 @@ Singleton {
         stdout: StdioCollector {
             onStreamFinished: {
                 root.results = Wrx.packages(text, root.term);
-                if (root.results.length === 0) root.status = "Nothing found for " + root.term;
+                if (root.results.length === 0 && root.status === "") root.status = "Nothing found for " + root.term;
             }
         }
     }
@@ -74,7 +79,7 @@ Singleton {
         onExited: code => {
             root.status = code === 0 ? root.done : "That did not work. See the messages below.";
             lister.running = true;
-            if (root.term !== "") root.search(root.term);
+            if (root.term !== "") root.find();
         }
     }
 }

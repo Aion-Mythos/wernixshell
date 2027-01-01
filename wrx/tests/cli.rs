@@ -12,6 +12,11 @@ fn cheat_prints_sheet_and_exits_zero() {
 
 #[test]
 fn daemon_does_not_need_home() {
+    // As root this would start a real daemon; only the refusal can be tested.
+    // SAFETY: geteuid has no preconditions.
+    if unsafe { libc::geteuid() } == 0 {
+        return;
+    }
     let out = Command::new(env!("CARGO_BIN_EXE_wrx"))
         .arg("daemon")
         .env_remove("HOME")

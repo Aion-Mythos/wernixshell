@@ -63,7 +63,8 @@ Run `wrx` as yourself, not with `sudo`. It refuses to run as root.
 
 ## The Packages window
 
-Wernix Shell has a window for `wrx`: search, install, remove, update and snapshots. Open it with:
+Wernix Shell has a window for `wrx`: search, install, remove, update and snapshots. In the launcher, type `>Packages`.
+You can also open it with:
 
 ```bash
 qs -c wernixshell ipc call wrx toggle
