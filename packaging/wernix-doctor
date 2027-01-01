@@ -65,6 +65,9 @@ bin grim && bin slurp && ok "grim and slurp (screenshots)" || warn "grim, slurp:
 bin swappy && ok "swappy (edit a screenshot)" || warn "swappy: only needed to edit a screenshot"
 bin gpu-screen-recorder && bin slurp && ok "gpu-screen-recorder and slurp (screen recording)" || warn "gpu-screen-recorder, slurp: only needed for screen recording"
 bin hyprpicker && ok "hyprpicker (pick a colour)" || warn "hyprpicker: only needed to pick a colour from the screen"
+if ! bin tesseract; then warn "tesseract, tesseract-data-eng: only needed to copy text from the screen"
+elif tesseract --list-langs 2>/dev/null | tail -n +2 | grep -qvxE 'osd|equ|snum'; then ok "tesseract (copy text from the screen)"
+else warn "tesseract has no language: install tesseract-data-eng, or tesseract-data-* for another"; fi
 bin notify-send && ok "notify-send (planner reminders, buttons after a capture)" || warn "libnotify: needed for planner reminders and the Open and Show in folder buttons after a capture"
 bin xdg-user-dir && ok "xdg-user-dir (your Pictures and Videos folders)" || warn "xdg-user-dirs: only needed when your Pictures or Videos folder has another name"
 bin pw-play && ok "pw-play (sounds)" || warn "pipewire-audio: only needed for the sounds of the shell"

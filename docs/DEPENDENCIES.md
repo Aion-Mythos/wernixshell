@@ -66,6 +66,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | "Edit" on a new screenshot | `swappy` |
 | Screen recording | `gpu-screen-recorder`, `slurp` |
 | Picking a colour | `hyprpicker`, `wl-clipboard` |
+| Copying text from the screen | `tesseract`, `tesseract-data-eng`, `grim`, `slurp`, `wl-clipboard`; one `tesseract-data-*` package for each other language, such as `tesseract-data-urd` |
 | Your own Pictures and Videos folders for captures | `xdg-user-dirs` (without it `~/Pictures` and `~/Videos` are used) |
 | The shell's sounds | `pipewire-audio` (`pw-play`) |
 | Ejecting a USB drive from Quick | `udisks2` |

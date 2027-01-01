@@ -322,7 +322,7 @@ const anim = (...list) => JSON.stringify([list.map(([name, overridden, speed, en
 ok(Cap.fadeOut(anim(["global", true, 8], ["fade", true, 6], ["layers", false, 0], ["layersOut", true, 4], ["fadeLayers", true, 5], ["fadeLayersOut", false, 0])) === 500, "capture: how long a closed layer stays, inherited from the parent animation");
 ok(Cap.fadeOut(anim(["global", true, 8, false])) === 0 && Cap.fadeOut(anim(["global", true, 80])) === 1000 && Cap.fadeOut("nonsense") === 500, "capture: animations off, very slow, unknown");
 ok(Cap.colour("\u001b[1m#A1B2c3\u001b[0m\n") === "#a1b2c3" && Cap.colour("") === "" && Cap.colour("[ERR] #12 1234567") === "", "capture: the picked colour");
-ok(/capture: \{ sound: false \}/.test(readFileSync("config/Settings.qml", "utf8")), "capture: sound is off by default");
+ok(/capture: \{ sound: false,/.test(readFileSync("config/Settings.qml", "utf8")), "capture: sound is off by default");
 console.log("ok capture");
 
 const Tm = await load("utils/Timers.js", "parse, command, length, remaining");

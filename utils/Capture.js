@@ -20,7 +20,7 @@ function fileName(kind, date, extension) {
 function selection(text) {
     const m = text.trim().match(/^(-?\d+),(-?\d+) (\d+)x(\d+)$/);
     if (!m || m[3] < 5 || m[4] < 5) return null;
-    return { grim: m[0], recorder: m[3] + "x" + m[4] + "+" + m[1] + "+" + m[2] };
+    return { grim: m[0], width: +m[3], height: +m[4], recorder: m[3] + "x" + m[4] + "+" + m[1] + "+" + m[2] };
 }
 
 // The windows you can see, one "x,y WxH" per line for slurp, from `hyprctl clients -j` and `hyprctl monitors -j`.

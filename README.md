@@ -48,8 +48,8 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   switch for each group and a button to hear each sound are in Settings > Audio > Sounds. Three sound themes:
   Soft, Glass and Retro.
 - **USB drives**: a button in the bar while one is plugged in, with the space left, Open and Eject. `eject` in Quick works too.
-- **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, and a colour
-  picker.
+- **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, a colour
+  picker, and **Copy text**: choose an area and the text in it is in the clipboard, in over 100 languages (with tesseract).
 - **Night light**: warmer colours by hand, between two hours or from sunset to sunrise.
 - **Power saver**: in Saver on battery the screen dims, its refresh rate drops and the keyboard light goes off.
 - **pbd**, the power daemon in [pbd/](pbd/README.md): it warns and suspends from how the battery really behaves,

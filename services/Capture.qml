@@ -1,4 +1,4 @@
-// Screenshots, screen recording and picking a colour. grim, gpu-screen-recorder and hyprpicker do the work, slurp lets you
+// Screenshots, screen recording, picking a colour and copying text (services/ScreenText reads it). grim, gpu-screen-recorder and hyprpicker do the work, slurp lets you
 // choose the area or window. The capture menu, the bar and keybinds all go through here.
 pragma Singleton
 import QtQuick
@@ -50,13 +50,30 @@ Singleton {
         if (!canPick) fail("Picking a colour needs hyprpicker");
         else begin("pick", "");
     }
+    // Choose an area and get the text in it. What is missing may have been installed since, so look again before saying so.
+    property bool textAsked: false
+    function copyText(): void {
+        if (busy) return;
+        ScreenText.stop();                   // asked again while it still reads: this one counts
+        if (ScreenText.missing === "") begin("text", "area");
+        else { textAsked = true; ScreenText.find(); }
+    }
+    Connections {
+        target: ScreenText
+        function onLooked() {
+            if (!root.textAsked) return;
+            root.textAsked = false;
+            if (ScreenText.missing === "") root.begin("text", "area"); else root.fail("Cannot read text yet", ScreenText.missing);
+        }
+        function onTaken() { if (root.job?.kind === "text") root.job = null; }
+    }
     function stop(): void {
         if (job?.kind === "record") { job.cancelled = true; select.running = false; }      // nothing is being recorded yet
         else if (recorder.running && !recorder.stopping) { recorder.stopping = true; recorder.asked = 0; recorder.signal(15); insist.restart(); }
     }
     function fail(title, body) { Toasts.show("error", title, body, "warning"); }
 
-    onOpenChanged: if (open) find.running = true         // something may have been installed since
+    onOpenChanged: if (open) { find.running = true; ScreenText.find(); }         // something may have been installed since
     Process {
         id: find
         running: true
@@ -106,7 +123,7 @@ Singleton {
         onExited: code => {
             const area = Format.selection(selected.text);
             if (code === 0 && area && !root.job.cancelled) {
-                root.job.target = { grim: ["-g", area.grim], recorder: area.recorder };
+                root.job.target = { grim: ["-g", area.grim], recorder: area.recorder, area };
                 fades.running = true;
                 return;
             }
@@ -127,6 +144,7 @@ Singleton {
         const { kind, target, cancelled, sound } = job;
         if (cancelled) { job = null; return; }
         if (kind === "pick") { picker.running = true; return; }
+        if (kind === "text") { ScreenText.read(target.area); return; }
         if (kind === "shoot") {
             shot.command = ["sh", "-c", root.place + root.shotScript, "sh", "PICTURES", "Pictures", "Screenshots", Format.fileName("Screenshot", new Date(), "png"), ...target.grim];
             shot.running = true;
@@ -252,5 +270,6 @@ Singleton {
         function stop(): void { root.stop(); }
         function toggleRecord(area: string, sound: bool): void { root.toggleRecord(area, sound); }
         function pick(): void { root.pick(); }
+        function text(): void { root.copyText(); }
     }
 }

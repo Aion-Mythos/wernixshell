@@ -114,7 +114,7 @@ Singleton {
         saver: { dim: true, refresh: true, keys: true },               // while saving power on battery, see services/PowerSaver
         display: { monitors: {} },                                     // your resolution and scale per monitor name, see services/Displays
         sounds: { on: true, volume: 0.6, theme: "soft", devices: true, windows: true, shell: true, alerts: true },      // the shell's own sounds and what they are for, see services/Sounds
-        capture: { sound: false },                                     // record what the computer plays along with the screen, see services/Capture
+        capture: { sound: false, textLanguages: [] },                  // record what the computer plays along with the screen, see services/Capture; tesseract languages for copying text, [] = the system's and English
         weather: { mode: "auto", city: "", latitude: null, longitude: null, units: "metric" },   // auto = found from your internet address
         dashboard: {                                                // Settings > Dashboard
             look: "hexagons", background: "honeycomb",              // a look of modules/dashboard/BigTime.qml; "glass" | "honeycomb" | "cover"
@@ -298,6 +298,7 @@ Singleton {
     }
     readonly property QtObject capture: QtObject {
         readonly property bool sound: root.get("capture", "sound")
+        readonly property var textLanguages: root.get("capture", "textLanguages")
     }
     readonly property QtObject weather: QtObject {
         readonly property string mode: root.get("weather", "mode")             // "auto" | "manual"

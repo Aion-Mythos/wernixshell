@@ -67,6 +67,9 @@ function scale(width, height) {
     return Math.max(Math.min(1, 32000 / Math.max(width, height)), Math.floor(s * 100) / 100);
 }
 
+// How many seconds tesseract gets before it counts as stuck: a slow computer needs half a minute for a small screen of text.
+function patience(width, height) { return Math.min(180, 20 + Math.round(width * height / 40000)); }
+
 function median(list) { const s = list.slice().sort((a, b) => a - b); return s.length === 0 ? 0 : s[Math.floor(s.length / 2)]; }
 var RTL = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/;
 var READABLE = /[\p{L}\p{N}]/u;

@@ -27,6 +27,7 @@ Scope {
         { section: "Wernix Shell (bind these yourself)", title: "Snap layouts", combos: [["wernixshell:snap"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Snap by dragging", combos: [["wernixshell:snapDrag"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Capture menu", combos: [["wernixshell:capture"]] },
+        { section: "Wernix Shell (bind these yourself)", title: "Copy text from the screen", combos: [["wernixshell:captureText"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Lock screen", combos: [["wernixshell:lock"]] },
         { section: "Wernix Shell (bind these yourself)", title: "Keybinds sheet", combos: [["wernixshell:keybinds"]] }
     ]
