@@ -63,7 +63,9 @@ jobs:
       - name: Backup
         run: node tests/backup.test.mjs
       - name: VPN
-        run: node tests/vpn.test.mjs
+        run: |
+          node tests/vpn.test.mjs
+          node tests/vpn-import.test.mjs
 
   qmllint:
     name: qmllint (syntax)

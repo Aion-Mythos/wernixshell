@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 const d = mkdtempSync(tmpdir() + "/w-"), p = d + "/m.mjs";
-writeFileSync(p, readFileSync("utils/Vpn.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport { parse, event, note, know, lost, lastUsed, find, why, callError, importResult, importError, summary, listing }");
+writeFileSync(p, readFileSync("utils/Vpn.js", "utf8").replace(/^\.pragma.*$/m, "") + "\nexport { parse, event, note, know, lost, lastUsed, find, why, callError, importResult, importError, keepsFiles, summary, listing }");
 const V = await import(p);
 const is = (got, want, m) => { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`FAIL ${m}: ${JSON.stringify(got)}, not ${JSON.stringify(want)}`); };
 const ok = (c, m) => { if (!c) throw new Error("FAIL " + m); };
@@ -18,14 +18,18 @@ const text = [
     `${U(5)}:vpn:deactivating:5:${A(9)}:Zed`, `${U(6)}:tun:activated:5:${A(4)}:tailscale0`, ""].join("\n");
 const list = V.parse(text);
 is(list.map(v => v.uuid), [U(3), U(4), U(2), U(5)], "only VPN connections, by name");
-is(list[0], { uuid: U(3), wireguard: true, state: "off", used: 0, active: "", name: "berlin" }, "one that is off");
-is(list[2], { uuid: U(2), wireguard: false, state: "on", used: 1700000500, active: A(7), name: 'Work: \\office\\ "main" <b>x</b>' }, "colons and backslashes in a name");
+is(list[0], { uuid: U(3), wireguard: true, state: "off", used: 0, active: "", external: false, name: "berlin" }, "one that is off");
+is(list[2], { uuid: U(2), wireguard: false, state: "on", used: 1700000500, active: A(7), external: false, name: 'Work: \\office\\ "main" <b>x</b>' }, "colons and backslashes in a name");
 is([list[1].state, list[1].name], ["connecting", `Two lines ${U(9)}:vpn:activated:1::Fake`], "a name with line breaks cannot make up another connection");
 is(list[3].state, "ending", "disconnecting");
 is(V.parse(""), [], "nothing set up");
 is(V.parse(`${U(1)}:vpn::0::a\\\n${U(2)}:vpn::0::b`).length, 2, "a backslash at the end of a name");
 is(V.parse(`${U(1)}:vpn::0::\u202egnp\u0007`)[0].name, "gnp", "no control or direction marks");
 is(V.parse(`${U(1)}:vpn::0::`)[0].name, "VPN without a name", "an empty name");
+
+// What comes before the line "--" is `nmcli device status`: whether another program (wg-quick) made the connection.
+const both = V.parse(`${U(2)}:connected\n${U(3)}:connected (externally)\n:unmanaged\n--\n${U(2)}:wireguard:activated:1:${A(2)}:a\n--\n${U(3)}:connected (externally)\n${U(3)}:wireguard:activated:1:${A(3)}:b\n`);
+is(both.map(v => [v.uuid, v.external]), [[U(2), false], [U(3), true]], "made by another program"); ok(both[0].name.startsWith("a --"), "a name cannot bring in a second list");
 
 // ---------- gdbus monitor ----------
 is(V.event(`${A(7)}: org.freedesktop.NetworkManager.Connection.Active.StateChanged (uint32 4, uint32 10)`), { kind: "state", path: A(7), state: 4, reason: 10 }, "a state");
@@ -57,6 +61,8 @@ V.know(w, A(6), U(6), true); V.know(w, A(6), U(6), false);
 is(V.note(w, A(6), 4, 0).how, "dropped", "an older list does not make it forget that it was on");
 for (let i = 100; i < 300; i++) V.note(w, A(i), 4, 3);
 ok(Object.keys(w).length <= 60, "Wi-Fi connections that ended do not pile up");
+w = {}; V.know(w, A(1), U(1), true, true);
+is(V.note(w, A(1), 4, 3).how, "asked", "another program made it, and takes it away"); V.know(w, A(1), U(1), true, true); is(V.lost(w), [], "nor is it lost with NetworkManager");
 w = {}; V.know(w, A(1), U(1), true); V.know(w, A(2), U(2), false); V.note(w, A(3), 2, 1);
 is(V.lost(w), [U(1)], "NetworkManager stopped: the ones that were on"); is(w, {}, "nothing is known any more");
 
@@ -80,7 +86,10 @@ is(V.summary([v(1, 0, "Home")], { [U(1)]: "No reply." }), "No reply. (Home)", "w
 is(V.listing([v(1, 0, "Home", "on"), v(2, 0, "Work")]), `on\t${U(1)}\tHome\noff\t${U(2)}\tWork`, "for scripts");
 
 // ---------- import ----------
-is(V.importResult(`uuid ${U(1)}\ncommands PostUp PostDown\n`), { uuid: U(1), commands: ["PostUp", "PostDown"] }, "added"); is(V.importResult("commands \n"), { uuid: "", commands: [] }, "not added");
+is(V.importResult(`uuid ${U(1)}\ncommands PostUp PostDown\n`), { uuid: U(1), commands: ["PostUp", "PostDown"], stays: false, taken: false }, "added"); is(V.importResult("commands \n"), { uuid: "", commands: [], stays: false, taken: false }, "not added");
+is(V.importResult(`uuid ${U(1)}\nstays\n`), { uuid: U(1), commands: [], stays: true, taken: false }, "it cannot be switched off"); is(V.importResult("taken\n").taken, true, "the name is taken");
+ok(/Rename/.test(V.importError("", true)) && /\.cert\/nm-openvpn/.test(V.importError("", true)), "what to do then, and where the files are");
+ok(V.keepsFiles("vpn.data:ca = /home/a/.cert/nm-openvpn/client-ca.pem, remote = x\n"), "key files of its own"); ok(!V.keepsFiles("vpn.data:ca = /home/a/keys/ca.pem, remote = x\n"), "the person's own files");
 const wg = "Error: failed to import '/home/a/my long name.conf': ";
 ok(/15/.test(V.importError(wg + 'The name of the WireGuard config must be a valid interface name followed by ".conf".')), "the file name");
 is(V.importError(wg + "invalid value for 'Address' at /home/a/x.conf:12."), "Line 12 of the file is not right (Address).", "a line"); is(V.importError(wg + "invalid secret 'PrivateKey' at /home/a/x.conf:2."), "Line 2 of the file is not right (PrivateKey).", "a key");

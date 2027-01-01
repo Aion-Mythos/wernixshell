@@ -57,6 +57,11 @@ Item {
         scrollAnim.to = Math.max(0, Math.min(max, flick.contentY + dy));
         scrollAnim.restart();
     }
+    // Just far enough to show all of `item`, which may have grown this moment (so the content's height is not asked).
+    function reveal(item) {
+        const y = item.mapToItem(col, 0, 0).y, to = Math.min(y, Math.max(flick.contentY, y + item.height + 12 - flick.height));
+        if (to !== flick.contentY) { scrollAnim.to = to; scrollAnim.restart(); }
+    }
     NumberAnimation { id: scrollAnim; target: flick; property: "contentY"; duration: Theme.dur(140); easing.type: Theme.ease }
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "Down"; onActivated: page.scrollBy(90) }
     Shortcut { enabled: page.visible && SettingsState.menu === null && !SettingsState.navHover; sequence: "Up"; onActivated: page.scrollBy(-90) }
