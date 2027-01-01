@@ -2,8 +2,29 @@ use crate::pkg::refuse_root;
 use crate::runner::Runner;
 use anyhow::{Result, bail};
 
-pub const BUNDLES: &[(&str, &str, &[&str])] =
-    &[("plasma", "KDE Plasma desktop", &["plasma-meta", "sddm"])];
+pub const BUNDLES: &[(&str, &str, &[&str])] = &[
+    ("plasma", "KDE Plasma desktop", &["plasma-meta", "sddm"]),
+    (
+        "dev",
+        "Compilers, git and an editor",
+        &["base-devel", "git", "neovim", "ripgrep"],
+    ),
+    (
+        "media",
+        "Play and record video and music",
+        &["mpv", "vlc", "obs-studio"],
+    ),
+    (
+        "creator",
+        "Draw, edit photos, video and 3D",
+        &["gimp", "inkscape", "kdenlive", "blender"],
+    ),
+    (
+        "laptop",
+        "Brightness and Bluetooth tools",
+        &["brightnessctl", "bluez", "bluez-utils"],
+    ),
+];
 
 pub fn run(r: &dyn Runner, euid: u32, daemon: bool, name: Option<&str>) -> Result<i32> {
     let Some(name) = name else {

@@ -58,6 +58,7 @@ Run `wrx` as yourself, not with `sudo`. It refuses to run as root.
 | `wrx search <term>` | Search the repositories and the AUR |
 | `wrx get` | List the bundles |
 | `wrx get plasma` | Install KDE Plasma and SDDM |
+| `wrx get dev`, `media`, `creator`, `laptop` | Other bundles |
 
 `-y` skips the confirmation. It does not skip the password: see [Passwords](#passwords).
 
@@ -75,6 +76,9 @@ Run `wrx` as yourself, not with `sudo`. It refuses to run as root.
 | `wrx try <pkg>` | Install it, open a shell, remove it when you type `exit` |
 | `wrx hold <pkg>` / `unhold` | Leave it out of `wrx update`. Arch does not support partial upgrades |
 | `wrx update --check` | List waiting updates and change nothing |
+| `wrx shell restart\|stop\|log` | Control Wernix Shell. Refuses to stop it while the screen is locked |
+| `wrx services` | Whether the Wernix daemons are running |
+| `wrx boot` | Slowest and failed services |
 
 An update warns about low disk space or battery first, and lists new `.pacnew` files and a needed restart after.
 

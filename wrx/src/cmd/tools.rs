@@ -297,6 +297,66 @@ pub fn log_length() -> usize {
     read_log().map_or(0, |l| l.len())
 }
 
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
+pub enum ShellOp {
+    Restart,
+    Stop,
+    Log,
+}
+
+pub fn shell(r: &dyn Runner, op: ShellOp) -> Result<i32> {
+    if matches!(op, ShellOp::Log) {
+        return r.status(&["qs", "-c", "wernixshell", "log"]);
+    }
+    // Killing the shell that holds the lock strands the screen. Unknown counts as locked.
+    let locked = r
+        .output(&["hyprctl", "-j", "locked"], None)
+        .ok()
+        .and_then(|out| serde_json::from_slice::<serde_json::Value>(&out).ok())
+        .and_then(|v| v["locked"].as_bool());
+    if locked != Some(false) {
+        bail!("the screen is locked, or Hyprland did not say; the shell is left running");
+    }
+    let code = r.status(&["qs", "-c", "wernixshell", "kill"])?;
+    if matches!(op, ShellOp::Stop) {
+        return Ok(code);
+    }
+    // From Hyprland, so the new shell does not inherit this terminal.
+    r.status(&[
+        "hyprctl",
+        "dispatch",
+        r#"hl.dsp.exec_cmd("qs -c wernixshell -n -d")"#,
+    ])
+}
+
+/// Whether each of Wernix's daemons is running.
+pub fn services(r: &dyn Runner) -> Result<i32> {
+    for (scope, unit) in [
+        ("--system", "wrxd"),
+        ("--system", "pbd"),
+        ("--user", "pbd-agent"),
+        ("--user", "wernixd"),
+        ("--user", "wernix-monitor-record"),
+    ] {
+        print!("{unit:<24}");
+        std::io::Write::flush(&mut std::io::stdout())?;
+        // is-active prints the state and fails for anything but "active"
+        r.status(&["systemctl", scope, "is-active", unit])?;
+    }
+    Ok(0)
+}
+
+/// What made the last start slow, and what failed.
+pub fn boot(r: &dyn Runner) -> Result<i32> {
+    println!("Slowest at start:");
+    let blame = text(r, &["systemd-analyze", "blame", "--no-pager"])?;
+    for line in blame.lines().take(10) {
+        println!("{line}");
+    }
+    println!("\nFailed:");
+    r.status(&["systemctl", "--failed", "--no-pager"])
+}
+
 /// List waiting updates and change nothing.
 pub fn check_updates(r: &dyn Runner) -> Result<i32> {
     // checkupdates (pacman-contrib) looks at fresh lists without touching yours.
@@ -387,6 +447,14 @@ mod tests {
         let r = FakeRunner::default();
         r.push_status(0); // pacman -Qq: it is installed
         assert!(try_out(&r, 1000, false, "x").is_err());
+        assert_eq!(r.calls().len(), 1);
+    }
+
+    #[test]
+    fn the_shell_is_not_stopped_under_a_locked_screen() {
+        let r = FakeRunner::default();
+        r.push_output(br#"{"locked":true}"#.to_vec());
+        assert!(shell(&r, ShellOp::Stop).is_err());
         assert_eq!(r.calls().len(), 1);
     }
 

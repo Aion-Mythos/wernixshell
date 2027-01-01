@@ -57,6 +57,12 @@ pub enum Commands {
     Hold { pkg: String },
     /// update a held package again
     Unhold { pkg: String },
+    /// restart, stop or read the log of Wernix Shell
+    Shell { op: crate::cmd::tools::ShellOp },
+    /// whether the Wernix daemons are running
+    Services,
+    /// slow and failed services from the last start
+    Boot,
     /// update packages, Wernix Shell and its projects
     Update {
         /// only list what is waiting
@@ -155,6 +161,9 @@ mod tests {
                 "try",
                 "hold",
                 "unhold",
+                "shell",
+                "services",
+                "boot",
                 "update",
                 "rollback",
                 "get",
