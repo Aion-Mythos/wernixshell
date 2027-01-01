@@ -1,4 +1,4 @@
-// The notifications by app, newest first, and what stands there when there are none. The control panel and the Beginner
+// The notifications by app, newest first, and what stands there when there are none. The drawer of the bell and the Beginner
 // flyout show it. Keys: arrows move, Enter opens one, Delete removes it.
 import QtQuick
 import Quickshell

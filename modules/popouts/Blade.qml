@@ -1,4 +1,4 @@
-// The slanted mark of the control panel: behind the icon of a switch that is on, and the filled part of a slider.
+// The slanted mark of quick settings: behind the icon of a switch that is on, and the filled part of a slider.
 import QtQuick
 import qs.services
 

@@ -1,4 +1,4 @@
-// How many notifications came since the list of them (the control panel, or the flyout) was last open. Kept over a reload of the shell.
+// How many notifications came since the list of them (the drawer, or the flyout) was last open. Kept over a reload of the shell.
 // shortcut: after a restart of the shell the old ones count as read; save `seen` in services/Notifs if that matters.
 pragma Singleton
 import QtQuick

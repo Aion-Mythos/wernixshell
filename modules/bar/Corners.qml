@@ -1,4 +1,4 @@
-// The top right corner of the screen: push the pointer into it, or click there, and the control panel slides out of that
+// The top right corner of the screen: push the pointer into it, or click there, and quick settings slides out of that
 // side. The bottom one has a button (CornerButton.qml). Off in Settings > Bar > Right corners. It lies under full-screen
 // windows, so games and videos are safe.
 import QtQuick
@@ -19,7 +19,7 @@ Variants {
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "wernixshell-corner"
         color: "transparent"
-        function show() { if (Notifs.panelOpen) return; Notifs.panelFromRight = true; Notifs.panelOpen = true; }
+        function show() { Notifs.panelOpen = true; }
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true

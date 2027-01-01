@@ -1,5 +1,5 @@
-// Which bar popout is open ("battery", "media", "timers", "drives", "phone" or "" for none) and where it hangs. The control panel
-// (Notifs.panelOpen) is not one of them, but toggle("quick") opens it, and only one of the two is open at a time.
+// Which bar popout is open ("battery", "media", "timers", "drives", "phone" or "" for none) and where it hangs. Quick settings
+// (Notifs.panelOpen) is not one of them, but toggle("quick") opens it, and only one of them is open at a time.
 pragma Singleton
 import QtQuick
 import Quickshell
@@ -16,8 +16,8 @@ Singleton {
 
     // A bar item calls this when clicked: opens its popout, or closes it if it is already open.
     function toggle(name, item) {
-        if (name === "quick") { Notifs.toggleQuick(); return; }
-        Notifs.panelOpen = false;
+        if (name === "quick") { Notifs.panelOpen = !Notifs.panelOpen; return; }
+        Notifs.closePanels();
         if (current === name) { close(); return; }
         hoverOpened = false;
         const pt = item.mapToItem(null, item.width / 2, item.height / 2);
@@ -45,11 +45,11 @@ Singleton {
     Timer { id: closeTimer; interval: 260; onTriggered: if (root.hoverOpened && !root.overCard && !root.overAnchor) root.close() }
     function close() { current = ""; }
 
-    // Open a page of the Settings window (by its file name, e.g. "Audio") and close the popout or the control panel.
+    // Open a page of the Settings window (by its file name, e.g. "Audio") and close the popout and the panels.
     function openSettings(file) {
         SettingsState.show(file);
         SettingsState.open = true;
         close();
-        Notifs.panelOpen = false;
+        Notifs.closePanels();
     }
 }

@@ -1,4 +1,4 @@
-// A volume for each app that is playing, folded away under one line of the control panel. The line is only there while
+// A volume for each app that is playing, folded away under one line of quick settings. The line is only there while
 // something plays.
 pragma ComponentBehavior: Bound
 import QtQuick

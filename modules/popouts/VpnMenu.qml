@@ -1,4 +1,4 @@
-// The VPN menu in the control panel, like the Wi-Fi one: every VPN connection with its state, and a way to their settings.
+// The VPN menu in quick settings, like the Wi-Fi one: every VPN connection with its state, and a way to their settings.
 import QtQuick
 import Quickshell
 import qs.components

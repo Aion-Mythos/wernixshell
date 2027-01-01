@@ -84,6 +84,7 @@ ShellRoot {
             Dock {}
             Launcher {}
             Center {}
+            NotifDrawer {}
             SettingsWindow {}
         }
     }
@@ -96,7 +97,7 @@ ShellRoot {
         target: Theme
         function onBeginnerChanged() {
             for (const panel of [LauncherState, QuickState, ClipboardState, SessionState, KeybindsState, DashboardState, TodayState, OverviewState, SwitcherState, SnapState, Capture]) panel.open = false;
-            Notifs.panelOpen = false;
+            Notifs.closePanels();
             PopoutState.close();
             BeginnerState.closeAll();
             Wallpapers.pickerOpen = false;

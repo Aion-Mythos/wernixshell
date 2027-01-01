@@ -8,10 +8,10 @@ Singleton {
     property bool open: false
     readonly property bool otherOpen: panelOpen || SnapState.open
     readonly property bool panelOpen: LauncherState.open || QuickState.open || ClipboardState.open || SessionState.open || KeybindsState.open || DashboardState.open
-                                      || TodayState.open || OverviewState.open || Capture.open || Notifs.panelOpen || BeginnerState.notificationsOpen || PopoutState.current !== "" || Wallpapers.pickerOpen
+                                      || TodayState.open || OverviewState.open || Capture.open || Notifs.panelOpen || Notifs.drawerOpen || BeginnerState.notificationsOpen || PopoutState.current !== "" || Wallpapers.pickerOpen
     function closeOthers() {
         for (const other of [LauncherState, QuickState, ClipboardState, SessionState, KeybindsState, DashboardState, TodayState, OverviewState, SnapState, Capture]) other.open = false;
-        Notifs.panelOpen = false;
+        Notifs.closePanels();
         BeginnerState.closeAll();
         PopoutState.close();
         Wallpapers.pickerOpen = false;

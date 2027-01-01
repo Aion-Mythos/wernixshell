@@ -1,4 +1,4 @@
-// The small Bluetooth menu in the control panel: the paired devices, a switch that looks for new ones, and a way to all
+// The small Bluetooth menu in quick settings: the paired devices, a switch that looks for new ones, and a way to all
 // Bluetooth settings. It stops looking when it closes.
 import QtQuick
 import Quickshell

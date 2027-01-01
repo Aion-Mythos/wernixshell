@@ -1,4 +1,4 @@
-// A slider of the control panel: a bar with a slanted end, its icon at the left and the number at the right. Drag or click
+// A slider of quick settings: a bar with a slanted end, its icon at the left and the number at the right. Drag or click
 // anywhere; a click on the icon is `iconClicked` when `iconButton` is on (it mutes). Tab focuses it, the arrows move it,
 // Enter mutes. A volume past 100% fills it and shows its number.
 import QtQuick

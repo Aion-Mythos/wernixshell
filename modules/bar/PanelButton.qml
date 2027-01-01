@@ -8,7 +8,7 @@ import qs.services
 BarButton {
     id: button
     readonly property int unread: Unread.count
-    readonly property bool open: Notifs.panelOpen && !Notifs.quickOpen
+    readonly property bool open: Notifs.listOpen
     onClicked: Notifs.toggleList()
     Accessible.role: Accessible.Button
     Accessible.name: "Notifications" + (unread > 0 ? ", " + unread + " unread" : "") + (Notifs.dnd ? ", do not disturb is on" : "")

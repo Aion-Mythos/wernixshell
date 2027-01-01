@@ -16,25 +16,24 @@ Singleton {
     property var history: []        // all records, newest first (max 50)
     property var popups: []         // records currently shown as popups
     property bool dnd: false        // Do Not Disturb: no popups, history still fills
-    property bool panelOpen: false  // the control panel (modules/notifications/Center.qml)
-    property bool panelFromRight: false          // the whole panel, out of the right side; from the bell in the bar it holds only the notifications
-    readonly property bool quickOpen: panelOpen && (Theme.beginner || panelFromRight)
-    function toggleQuick() { const open = quickOpen; panelFromRight = true; panelOpen = !open; }
-    function toggleList() { if (panelOpen) panelOpen = false; else openList(); }
+    property bool panelOpen: false  // quick settings (modules/notifications/Center.qml, or the flyout of Beginner Friendly)
+    property bool drawerOpen: false // the notifications in Ricer's Dream (modules/notifications/NotifDrawer.qml)
+    function toggleList() { if (listOpen) closeList(); else openList(); }
+    function closePanels() { panelOpen = false; drawerOpen = false; }
     property int nextId: 1
     property Item replyCard: null   // the card you are writing a reply on; its window then takes the keyboard
 
-    // In the control panel: one heading per app, and its older messages only after a click on it.
+    // In the list: one heading per app, and its older messages only after a click on it.
     property var openedApps: []
     readonly property var grouped: Groups.group(history, openedApps)
     function toggleApp(name) { openedApps = openedApps.includes(name) ? openedApps.filter(a => a !== name) : [...openedApps, name]; }
-    // Where every notification is listed: the control panel, or in Beginner Friendly the flyout over the clock
-    // (there panelOpen is quick settings, which lists none).
-    readonly property bool listOpen: Theme.beginner ? BeginnerState.notificationsOpen : panelOpen
-    function openList() { if (Theme.beginner) BeginnerState.notificationsOpen = true; else if (!panelOpen) { panelFromRight = false; panelOpen = true; } }
-    function closeList() { if (Theme.beginner) BeginnerState.notificationsOpen = false; else panelOpen = false; }
+    // Where every notification is listed: the drawer of the bell, or in Beginner Friendly the flyout over the clock.
+    readonly property bool listOpen: Theme.beginner ? BeginnerState.notificationsOpen : drawerOpen
+    function openList() { if (Theme.beginner) BeginnerState.notificationsOpen = true; else drawerOpen = true; }
+    function closeList() { if (Theme.beginner) BeginnerState.notificationsOpen = false; else drawerOpen = false; }
     onListOpenChanged: { openedApps = []; replyCard = null; if (listOpen) popups = []; }      // it lists them all
     onPanelOpenChanged: if (panelOpen) PopoutState.close()
+    onDrawerOpenChanged: if (drawerOpen) PopoutState.close()
     function dismissApp(name) {
         const own = history.filter(r => r.appName === name);
         history = history.filter(r => r.appName !== name);
@@ -119,7 +118,8 @@ Singleton {
     IpcHandler {
         target: "notifs"
         function toggleDnd(): void { root.dnd = !root.dnd; }
-        function togglePanel(): void { root.toggleQuick(); }
+        function togglePanel(): void { root.panelOpen = !root.panelOpen; }
+        function toggleList(): void { root.toggleList(); }
         function clear(): void { root.clearAll(); }
     }
 }

@@ -1,5 +1,5 @@
 .pragma library
-// Wi-Fi networks and Bluetooth devices, as the control panel and Settings show them.
+// Wi-Fi networks and Bluetooth devices, as quick settings and Settings show them.
 
 // The icon for a signal strength (0..1).
 function signalIcon(s) { return s > 0.75 ? "wifi" : s > 0.5 ? "network_wifi_3_bar" : s > 0.25 ? "network_wifi_2_bar" : "network_wifi_1_bar"; }

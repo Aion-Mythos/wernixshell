@@ -1,4 +1,4 @@
-// The first line of a notification: the app's name. In the control panel it stands once above all messages of the app, with
+// The first line of a notification: the app's name. In the list it stands once above all messages of the app, with
 // a button that shows or hides the older ones and one that clears them; in a popup it has the time, once that says something.
 import QtQuick
 import qs.components

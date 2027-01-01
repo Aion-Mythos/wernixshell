@@ -1,4 +1,4 @@
-// Quick settings above the taskbar's status button: the control panel's switches and sliders, and the buttons for
+// Quick settings above the taskbar's status button: the switches and sliders, and the buttons for
 // Capture, Settings and Power. It follows Notifs.panelOpen, so the same keybinds and IPC calls open it.
 import QtQuick
 import qs.components

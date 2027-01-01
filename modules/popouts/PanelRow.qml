@@ -1,4 +1,4 @@
-// One line of the control panel: an icon, on a slanted mark while it is on, a name and in words what it is doing. A click
+// One line of quick settings: an icon, on a slanted mark while it is on, a name and in words what it is doing. A click
 // switches it. With `more` there is an arrow at the right, which folds open what belongs to it (so does a right click, or the
 // right arrow key). What is put in it stands at the right.
 import QtQuick

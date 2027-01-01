@@ -15,6 +15,6 @@ BarButton {
     Timer {      // the bar needs a moment to give the button its place
         id: placed
         interval: 200
-        onTriggered: if (button.QsWindow.window?.screen?.name === Hyprland.focusedMonitor?.name && !Notifs.dnd && !GameMode.on && !Notifs.panelOpen && PopoutState.current === "") PopoutState.peek("drives", button)
+        onTriggered: if (button.QsWindow.window?.screen?.name === Hyprland.focusedMonitor?.name && !Notifs.dnd && !GameMode.on && !Notifs.panelOpen && !Notifs.drawerOpen && PopoutState.current === "") PopoutState.peek("drives", button)
     }
 }

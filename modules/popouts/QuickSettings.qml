@@ -1,4 +1,4 @@
-// The top of the control panel: volume and brightness, then a calm list. Each line says what it is doing; a click switches it,
+// Quick settings: volume and brightness, then a calm list. Each line says what it is doing; a click switches it,
 // and an arrow folds open what belongs to it (networks, devices, the microphone's level, the switches used less).
 import QtQuick
 import Quickshell

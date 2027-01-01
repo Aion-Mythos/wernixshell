@@ -1,5 +1,4 @@
-// The control panel, in the drawer (ControlPanel.qml): the notifications from the bell in the bar, and quick settings with
-// them from the right side.
+// Quick settings in Ricer's Dream, in the drawer, out of the right side of the screen (ControlPanel.qml).
 import QtQuick
 import Quickshell
 import qs.components
@@ -10,10 +9,9 @@ Variants {
     DrawerWindow {
         id: win
         name: "control"; open: Notifs.panelOpen; drawerWidth: 460
-        fromRight: Notifs.panelFromRight
-        onVisibleChanged: if (!visible && !open) Notifs.panelFromRight = false
-        escapes: false                                    // ControlPanel does it: a reply closes first
+        fromRight: true
+        escapes: false                                    // ControlPanel does it: a menu closes first
         onCloseRequested: Notifs.panelOpen = false
-        Loader { anchors.fill: parent; active: win.showing; focus: true; sourceComponent: ControlPanel { listOnly: !Notifs.panelFromRight } }
+        Loader { anchors.fill: parent; active: win.showing; focus: true; sourceComponent: ControlPanel {} }
     }
 }

@@ -41,7 +41,7 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   conversions (no prefix needed), clipboard history, open windows, timers and tasks, `>` commands, `?` web and `:` emoji, with action buttons
   on the selected row. No apps (that is the launcher). See [docs/quick.md](docs/quick.md).
 - **Notifications and quick settings**: the bell in the bar opens your notifications by app. The right corners of the screen
-  open quick settings: Wi-Fi, Bluetooth, switches and sliders, with the notifications below. Reply to a message from
+  open quick settings: Wi-Fi, Bluetooth, switches and sliders. Reply to a message from
   its popup; Do Not Disturb keeps popups away.
 - **VPN**: a switch in quick settings and a key in the bar while one is on, for the WireGuard and other VPN connections of
   NetworkManager. Settings > Network adds one from a `.conf` or `.ovpn` file, switches and removes them.

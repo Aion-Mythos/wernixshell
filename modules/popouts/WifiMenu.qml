@@ -1,4 +1,4 @@
-// The small Wi-Fi menu in the control panel: the networks in reach, and a way to all network settings. It looks for networks
+// The small Wi-Fi menu in quick settings: the networks in reach, and a way to all network settings. It looks for networks
 // only while it exists.
 import QtQuick
 import Quickshell

@@ -1,4 +1,4 @@
-// The button in the bottom right corner of the screen that opens the control panel: quick settings and notifications. It
+// The button in the bottom right corner of the screen that opens quick settings. It
 // is out of sight until the pointer comes to the corner, and only a click opens the panel. Not there when the bar is at the bottom, and off, with the top
 // corner (Corners.qml), in Settings > Bar > Right corners. It lies under full-screen windows.
 import QtQuick
@@ -22,7 +22,7 @@ Variants {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "wernixshell-cornerbutton"
-        function press() { Notifs.panelFromRight = true; Notifs.panelOpen = true; }
+        function press() { Notifs.panelOpen = true; }
         MouseArea {
             id: over
             anchors.fill: parent
