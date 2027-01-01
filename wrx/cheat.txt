@@ -9,6 +9,9 @@ Packages
 
 System
   wrx snap <name>               snapshot the system under a name
-  wrx snaps                     list the snapshots
+  wrx snaps [--size]            list the snapshots (and their size)
+  wrx unsnap <name>             delete a snapshot
+  wrx diff <name>               packages changed since that snapshot
+  wrx restore <name> <file>     bring one file back from it
   wrx fallback <name>           boot into that snapshot at the next reboot
   wrx letmeripp [-sn] [-y]      gaming setup for this hardware (-sn: NVIDIA drivers too)

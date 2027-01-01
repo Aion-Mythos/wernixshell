@@ -35,6 +35,18 @@ pub enum Request {
         name: String,
     },
     Multilib,
+    Unsnap {
+        name: String,
+    },
+    AutoSnap,
+    Sizes,
+    Diff {
+        name: String,
+    },
+    Restore {
+        name: String,
+        file: String,
+    },
     /// Make yay use IPv4 for the AUR (its IPv6 path resets connections here).
     AurIpv4,
 }
@@ -118,10 +130,18 @@ pub fn check_pacman(args: &[String]) -> Result<&'static str, String> {
 pub fn action_for(req: &Request) -> Result<Option<&'static str>, String> {
     Ok(match req {
         Request::Pacman { args } => Some(check_pacman(args)?),
-        Request::Snap { .. } => Some("org.wrx.snapshot"),
+        Request::Snap { name } if name.starts_with(snap::AUTO) => {
+            return Err(format!(
+                "names starting with '{}' are for automatic snapshots",
+                snap::AUTO
+            ));
+        }
+        Request::Snap { .. } | Request::AutoSnap => Some("org.wrx.snapshot"),
+        Request::Unsnap { .. } => Some("org.wrx.unsnap"),
+        Request::Restore { .. } => Some("org.wrx.restore"),
         Request::Fallback { .. } => Some("org.wrx.fallback"),
         Request::Multilib => Some("org.wrx.multilib"),
-        Request::Snaps | Request::AurIpv4 => None,
+        Request::Snaps | Request::Sizes | Request::Diff { .. } | Request::AurIpv4 => None,
     })
 }
 
@@ -326,6 +346,13 @@ fn dispatch(s: &mut UnixStream, lock: &Mutex<()>) -> Result<i32> {
         Request::Fallback { name } => {
             snap::fallback(&r, &l, name, &crate::timefmt::now("%Y%m%d%H%M%S"))?
         }
+        Request::Unsnap { name } => snap::delete(&r, &l, name)?,
+        Request::AutoSnap => snap::auto(&r, &l, &crate::timefmt::now("%Y%m%d-%H%M%S"))?,
+        Request::Sizes => snap::sizes(&r, &l)?,
+        Request::Diff { name } => snap::diff(&r, &l, name)?,
+        Request::Restore { name, file } => {
+            snap::restore(&r, &l, name, file, &crate::timefmt::now("%Y%m%d%H%M%S"))?
+        }
         Request::Multilib => enable_multilib(Path::new(PACMAN_CONF))?,
         Request::AurIpv4 => route_aur_ipv4(&r)?,
     };
@@ -489,6 +516,8 @@ mod tests {
             "snapshot",
             "fallback",
             "multilib",
+            "unsnap",
+            "restore",
         ] {
             assert!(
                 policy.contains(&format!("<action id=\"org.wrx.{id}\">")),

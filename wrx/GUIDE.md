@@ -150,12 +150,21 @@ sudo reboot
 - Your bootloader and `fstab` must mount the root by name (`subvol=@`), not by `subvolid`, or the switch has no effect.
 - The previous root is kept as `@.before-<name>-<timestamp>`.
 
-`wrx` does not delete snapshots or old roots, so they take up space. To remove one by hand:
+```bash
+wrx snaps --size                        # space each one takes
+wrx diff before-drivers                 # packages changed since
+wrx restore before-drivers /etc/fstab   # one file back; the current one is kept beside it
+wrx unsnap before-drivers               # delete it
+```
+
+`wrx update` takes a snapshot named `auto-<date>` first and keeps the last five. Names starting `auto-` are reserved.
+
+Old roots left by `fallback` are not deleted by `wrx`, so they take up space. To remove one by hand:
 
 ```bash
 sudo mount -o subvolid=5 /dev/<root-device> /mnt
 ls /mnt /mnt/@snapshots
-sudo btrfs subvolume delete /mnt/@snapshots/<name>
+sudo btrfs subvolume delete /mnt/@.before-<name>-<timestamp>
 sudo umount /mnt
 ```
 

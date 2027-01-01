@@ -52,7 +52,17 @@ pub enum Commands {
     /// take a named snapshot of the system (wrx snap x3)
     Snap { name: String },
     /// list the named snapshots
-    Snaps,
+    Snaps {
+        /// show the space each one takes
+        #[arg(long)]
+        size: bool,
+    },
+    /// delete a snapshot
+    Unsnap { name: String },
+    /// packages changed since a snapshot
+    Diff { name: String },
+    /// bring one file back from a snapshot
+    Restore { name: String, file: String },
     /// boot into a named snapshot at the next reboot (wrx fallback x3)
     Fallback { name: String },
     /// gaming setup: probe the hardware, snapshot, install only what fits
@@ -118,6 +128,9 @@ mod tests {
                 "cheat",
                 "snap",
                 "snaps",
+                "unsnap",
+                "diff",
+                "restore",
                 "fallback",
                 "letmeripp"
             ]
