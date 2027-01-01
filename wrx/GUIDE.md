@@ -61,6 +61,18 @@ Run `wrx` as yourself, not with `sudo`. It refuses to run as root.
 
 `-y` skips the confirmation. It does not skip the password: see [Passwords](#passwords).
 
+## The Packages window
+
+Wernix Shell has a window for `wrx`: search, install, remove, update and snapshots. Open it with:
+
+```bash
+qs -c wernixshell ipc call wrx toggle
+```
+
+or bind a key in Hyprland: `hl.bind("SUPER + P", hl.dsp.global("wernixshell:packages"))`. It needs the `wrxd` helper
+and a polkit agent for the password prompts. Remove and going back to a snapshot are held down, not clicked.
+"Update everything" opens a terminal.
+
 ## Update
 
 ```bash
