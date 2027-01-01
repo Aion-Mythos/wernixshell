@@ -128,6 +128,7 @@ Singleton {
         dock: { on: true, show: "hide", delay: 350, size: 36, running: true, marks: true, pins: null,
                 previews: true,                                    // pictures of an app's windows when you point at it, also on the taskbar
                 badges: true },                                    // unread notifications on the app icons, also on the taskbar and in the launcher
+        phone: { mark: true, lowBattery: false },                  // a paired phone (KDE Connect): the mark in the bar, a warning at 15%
         snap: { drag: true },                                      // drag a floating window to a screen edge to place it, see modules/snap
         bar: {
             height: 52, style: "rail",                            // bar height in pixels; the contents scale with it
@@ -270,6 +271,10 @@ Singleton {
         readonly property bool previews: root.get("dock", "previews")
         readonly property bool badges: root.get("dock", "badges")
         readonly property var pins: root.get("dock", "pins")
+    }
+    readonly property QtObject phone: QtObject {
+        readonly property bool mark: root.get("phone", "mark")
+        readonly property bool lowBattery: root.get("phone", "lowBattery")
     }
     readonly property QtObject snap: QtObject {
         readonly property bool drag: root.get("snap", "drag")

@@ -61,11 +61,11 @@ ShellRoot {
 
     // Singletons load lazily; referencing them here starts them at boot: the bundled fonts, the notification server,
     // the theme list, the part that applies the theme to other programs (which must run to follow theme changes) and
-    // the night light, and the capture, timer, planner, calendar, app time and backup services (so their IPC calls work before anything shows them).
+    // the night light, and the capture, timer, planner, calendar, app time, backup and phone services (so their IPC calls work before anything shows them).
     // Super + Shift + T (or whatever you bind): the Settings window. hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))
     GlobalShortcut { appid: "wernixshell"; name: "settings"; description: "Open the Settings window"; onPressed: SettingsState.toggle() }
 
-    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready, PowerSaver.active, Backup.busy, Vpn.any]
+    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready, PowerSaver.active, Backup.busy, Vpn.any, Phone.ready]
 
     // Only in Ricer's Dream. Variants creates one Bar per connected monitor and keeps them in sync on hotplug.
     LazyLoader {

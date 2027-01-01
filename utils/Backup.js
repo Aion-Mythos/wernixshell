@@ -42,6 +42,7 @@ var RULES = {
     shell: { layout: "word" },
     beginner: { taskbarSize: ["number", 32, 72], centred: "bool", pins: "idsOrNone" },
     dock: { on: "bool", show: "word", delay: ["number", 0, 2000], size: ["number", 24, 64], running: "bool", marks: "bool", previews: "bool", badges: "bool", pins: "idsOrNone" },
+    phone: { mark: "bool", lowBattery: "bool" },
     snap: { drag: "bool" },
     bar: { height: ["number", 24, 64], style: "word", appIcons: "bool", topButton: "bool", corners: "bool", wallpaper: "bool", media: "bool", stats: "bool", title: "bool" }
 };

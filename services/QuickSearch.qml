@@ -44,6 +44,7 @@ Singleton {
             if (Settings.quick.on("calc")) items.push(...calcItems(text));
             if (Settings.quick.on("planner")) items.push(...plannerItems(text));
             items.push(...driveItems(text));
+            items.push(...phoneItems(text));
             if (Settings.quick.on("projects")) items.push(...projectItems(text));
             if (Settings.quick.on("windows")) items.push(...windowItems(text));
             if (Settings.quick.on("commands")) items.push(...layoutItems(text));
@@ -142,6 +143,17 @@ Singleton {
         if (asked && Drives.list.length === 0 && q.toLowerCase() === "eject") return [inert("No drive to eject", "eject")];
         return Drives.list.map(d => ({ key: "drive:" + d.path, source: "planner", title: "Eject " + d.name, sub: "Drive · " + d.size, glyph: "eject", hl: [],
                                        rel: asked ? 1 : Rank.nameRelevance(q, d.name), first: asked, primary: "run", actions: [], run: () => Drives.eject(d) })).filter(r => r.rel >= 0.4);
+    }
+
+    // What the phone allows, while one is in reach.
+    function phoneItems(q) {
+        const p = Phone.phones.find(x => x.id === Phone.current?.id && x.reachable) ?? Phone.phones.find(x => x.reachable);
+        if (!p) return [];
+        return [["ring", "Ring the phone", "volume_up", () => Phone.ring(p)], ["send", "Send files to the phone", "send", () => { Phone.picked = p.id; Phone.chooseFiles(); }],
+                ["clipboard", "Send the clipboard to the phone", "content_paste", () => Phone.clipboard(p)], ["browse", "Browse the files of the phone", "folder_open", () => Phone.browse(p)]]
+            .filter(x => p.can[x[0]])
+            .map(([id, title, glyph, run]) => ({ key: "phone:" + id, source: "planner", title, sub: p.name, glyph, hl: Match.ranges(q, title),
+                                                 rel: Math.max(Rank.nameRelevance(q, title), 0.8 * Rank.nameRelevance(q, p.name)), primary: "run", actions: [], run })).filter(r => r.rel >= 0.4);
     }
 
     function projectItems(q) {

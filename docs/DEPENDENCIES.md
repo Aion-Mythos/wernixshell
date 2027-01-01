@@ -72,6 +72,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Ejecting a USB drive from Quick | `udisks2` |
 | OpenVPN connections, and adding `.ovpn` files (WireGuard needs nothing more) | `networkmanager-openvpn` |
 | Changing a VPN connection in a window, and asking for its password | `nm-connection-editor`, `network-manager-applet` (`nm-applet`, started with the session) |
+| Your phone in the bar and in Settings | `kdeconnect`, and the KDE Connect app on the phone; `sshfs` to browse its files. With a firewall, allow the ports 1714 to 1764, TCP and UDP |
 | Wernix login screen | `sddm` (see `packaging/install-boot-themes.sh sddm`) |
 | Wernix boot splash | `plymouth` (see `packaging/install-boot-themes.sh plymouth`) |
 | Changing the shaders of the wallpaper transitions (`assets/shaders/compile.sh`) | `qt6-shadertools` |

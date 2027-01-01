@@ -134,6 +134,7 @@ qs -c wernixshell ipc call dashboard toggle           # also: open, close
 qs -c wernixshell ipc call today open 1               # 0 the day, 1 your projects; also: toggle, close
 qs -c wernixshell ipc call timers start "10m tea"     # also: timers focus (start or stop a focus session), timers clear
 qs -c wernixshell ipc call planner add "Buy milk"     # also: planner toggle
+qs -c wernixshell ipc call phone ring                 # also: phone clipboard, phone send /full/path/to/file
 qs -c wernixshell ipc call backup save ""             # settings and own themes, in Documents; or give a new file or a folder
 qs -c wernixshell ipc call backup restore ~/setup.json   # without asking; also: backup undo, backup state (how it ended)
 ```

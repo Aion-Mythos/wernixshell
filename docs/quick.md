@@ -48,6 +48,7 @@ One mixed list, best match first. There are no tabs, no groups and no preview pa
 | Focus session | `focus` | starts one, or stops the one that runs |
 | Files and folders | part of a name | opens it (needs `wernixd`, see below) |
 | Settings | a page or an option: `wallpaper folder`, `dnd` | opens Settings on that page and flashes the row |
+| Phone | `ring the phone`, `send files`, or its name, while a paired phone is in reach | rings it, sends files or the clipboard, or opens its files (needs `kdeconnect`) |
 | Clipboard history | text you copied | copies it again (needs `cliphist`) |
 | Open windows | part of a title or app name | switches to that window |
 | Commands | `> htop`, `> sudo pacman -Syu` | runs it in a terminal |

@@ -56,6 +56,8 @@ optdepends=(
   'networkmanager-openvpn: OpenVPN connections and .ovpn files'
   'nm-connection-editor: change a VPN connection in a window'
   'network-manager-applet: asks for VPN passwords that are not saved'
+  'kdeconnect: your phone in the bar and in Settings'
+  'sshfs: browsing the files of the phone'
   'sddm: the matching login screen (see /usr/share/wernixshell/packaging)'
   'plymouth: the matching boot splash (see /usr/share/wernixshell/packaging)'
   'papirus-icon-theme: app icons in the launcher and notifications'
@@ -103,6 +105,7 @@ check() {
   node tests/windows.test.mjs
   node tests/badges.test.mjs
   node tests/snap.test.mjs
+  node tests/phone.test.mjs
   node tests/packaging.test.mjs
   node tests/standalone.test.mjs
   node tests/wallpaper.test.mjs

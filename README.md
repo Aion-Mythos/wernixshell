@@ -51,6 +51,9 @@ The list below describes Ricer's Dream. The dashboard, Today, Quick, lock screen
   switch for each group and a button to hear each sound are in Settings > Audio > Sounds. Three sound themes:
   Soft, Glass and Retro.
 - **USB drives**: a button in the bar while one is plugged in, with the space left, Open and Eject. `eject` in Quick works too.
+- **Your phone**, through KDE Connect: a mark in the bar while it is in reach, with its battery and signal, and buttons to ring
+  it, send files or the clipboard and browse its files. Pair it in Settings > Phone. KDE Connect is started only when a phone is
+  paired or you open that page.
 - **Capture menu**: screenshots of an area, a window or the screen, screen recording with or without sound, and a colour
   picker.
 - **Night light**: warmer colours by hand, between two hours or from sunset to sunrise.
