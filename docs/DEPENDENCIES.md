@@ -29,7 +29,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Function | Package | What happens without it |
 |---|---|---|
 | Wi-Fi, network indicator, Network page | `networkmanager` (service running) | the page and indicator stay empty |
-| VPN switch, VPN in Settings > Network | `networkmanager`, `systemd` (`busctl`), `glib2` (`gdbus`) | no VPN switch |
+| VPN switch, VPN in Settings > Network | `networkmanager`, `systemd` (`busctl`), `glib2` (`gdbus`) | no VPN switch; without `gdbus` it does not notice what other programs change, nor why a connection failed |
 | Bluetooth page | `bluez` (service `bluetooth` running), `bluez-utils` for pairing | the page stays empty; new devices do not pair |
 | Volume, Sound page, bar volume | `pipewire`, `wireplumber` | no volume control |
 | Battery indicator, battery popout | `upower` (service running) | no battery shown |

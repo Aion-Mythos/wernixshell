@@ -13,6 +13,12 @@ ConnectedRect {
     readonly property string error: Vpn.errors[modelData.uuid] ?? ""
     readonly property string kind: modelData.wireguard ? "WireGuard" : "VPN"
 
+    function ask() {
+        if (!modelData.wireguard) Vpn.look(modelData.uuid);
+        asking = true; keep.forceActiveFocus();
+    }
+    onHeightChanged: if (asking) SettingsState.currentPage?.reveal(row)
+
     width: parent?.width ?? 400
     height: Math.max(56, words.height + 20) + (asking ? question.height + 16 : 0)
     clip: true
@@ -24,7 +30,7 @@ ConnectedRect {
         spacing: 2
         Label { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: row.modelData.name }
         Label { width: parent.width; elide: Text.ElideRight; color: Theme.textDim; font.pixelSize: 12
-                text: row.kind + ", " + (({ on: "connected", connecting: "connecting…", ending: "disconnecting…" })[row.state] ?? (row.fresh ? "added, off" : "off")) }
+                text: row.kind + ", " + (({ on: "connected", connecting: "connecting…", ending: "disconnecting…" })[row.state] ?? (row.fresh ? "added, off" : "off")) + (row.modelData.external ? ", by another program" : "") }
         Label { visible: row.error !== ""; width: parent.width; wrapMode: Text.Wrap; textFormat: Text.PlainText; text: row.error; color: Theme.error; font.pixelSize: 12 }
     }
     Row {
@@ -32,11 +38,12 @@ ConnectedRect {
         anchors { right: parent.right; rightMargin: 16 }
         y: words.y + (words.height - height) / 2; spacing: 12
         SettingsButton {
+            id: remove
             anchors.verticalCenter: parent.verticalCenter
-            visible: !row.asking
+            visible: !row.asking && !row.modelData.external
             text: "Remove"
             Accessible.name: "Remove " + row.modelData.name
-            onClicked: { row.asking = true; keep.forceActiveFocus(); }
+            onClicked: row.ask()
         }
         Toggle {
             id: flip
@@ -59,11 +66,13 @@ ConnectedRect {
         visible: row.asking
         x: 56; y: Math.max(56, words.height + 20); width: parent.width - x - 16
         spacing: 10
-        Label { width: parent.width; wrapMode: Text.Wrap; text: "Remove this connection? Its keys and passwords go with it, so you need its file or settings to add it again." }
+        Label { width: parent.width; wrapMode: Text.Wrap; 
+                text: "Remove this connection? Its " + (row.modelData.wireguard ? "keys" : "settings and saved passwords") + " go with it, so you need its file or details to add it again."
+                    + (Vpn.keeps[row.modelData.uuid] ? " Its key files stay in ~/.cert/nm-openvpn." : "") }
         Row {
             spacing: 10
             SettingsButton { text: "Remove"; icon: "delete"; kind: "destructive"; onClicked: { row.asking = false; Vpn.remove(row.modelData.uuid); } }
-            SettingsButton { id: keep; text: "Keep"; onClicked: row.asking = false }
+            SettingsButton { id: keep; text: "Keep"; onClicked: { row.asking = false; remove.forceActiveFocus(); } }
         }
     }
 }

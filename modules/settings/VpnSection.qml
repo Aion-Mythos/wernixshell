@@ -11,6 +11,7 @@ Column {
     width: parent?.width ?? 400
     readonly property var last: Vpn.imported
     readonly property string added: Vpn.list.find(v => v.uuid === last?.uuid)?.name ?? "The connection"
+    Component.onDestruction: Vpn.imported = null
 
     FileDialog {
         id: dialog
@@ -36,8 +37,14 @@ Column {
         }
         InfoRow { visible: (section.last?.error ?? "") !== ""; label: "Nothing was added"; subtext: section.last?.error ?? "" }
         InfoRow {
+            visible: (section.last?.uuid ?? "") !== ""
+            label: "Added: " + section.added
+            subtext: section.last?.stays ? "It may connect by itself: it could not be switched off for good, nor removed again. Remove it below, or ask who looks after this computer."
+                   : "It is off. Switch it on below."
+        }
+        InfoRow {
             visible: (section.last?.commands?.length ?? 0) > 0
-            label: "The commands in the file were left out"
+            label: "The commands in its file were left out"
             subtext: (section.last?.commands ?? []).join(", ") + ": NetworkManager does not run them. If one of them blocks traffic while the VPN is off (a kill switch), that protection is missing here."
         }
         Repeater {

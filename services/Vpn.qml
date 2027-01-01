@@ -14,7 +14,7 @@ Singleton {
     property bool running: false             // does NetworkManager answer?
     property bool editor: false              // is nm-connection-editor installed?
     property var known: []                   // see parse() in utils/Vpn.js
-    property var starting: ({})              // uuid -> true: asked to connect, and NetworkManager does not list it as such yet
+    property var starting: ({})              // uuid -> "asked" to connect, or "placed": NetworkManager said yes
     property var errors: ({})                // uuid -> what went wrong the last time, in plain words
     readonly property var list: known.map(v => v.state === "off" && starting[v.uuid] ? Object.assign({}, v, { state: "connecting" }) : v)
     readonly property bool any: list.length > 0
@@ -32,14 +32,14 @@ Singleton {
     }
     function fail(uuid, text) {
         starting = put(starting, uuid); errors = put(errors, uuid, text);
-        Toasts.show("key", "VPN not connected", nameOf(uuid) + ": " + text, "warning");
+        Toasts.show("key", "VPN not connected: " + nameOf(uuid), text, "warning");
     }
 
     // ---------- switching ----------
     function connect(uuid) {
         const it = list.find(v => v.uuid === uuid);
         if (!it || it.state !== "off") return;
-        errors = put(errors, uuid); starting = put(starting, uuid, true);
+        errors = put(errors, uuid); starting = put(starting, uuid, "asked");
         // The connection is looked up by its UUID right before: a path from an old list could be another one by now.
         run(["sh", "-c", 'nm() { o=$1; i=$2; shift 2; busctl --system --timeout=120 call org.freedesktop.NetworkManager "$o" "$i" "$@"; }; '
             + 'c=$(nm /org/freedesktop/NetworkManager/Settings org.freedesktop.NetworkManager.Settings GetConnectionByUuid s "$1") || exit 1; c=${c#*\\"}; '
@@ -47,16 +47,16 @@ Singleton {
             const path = /"(\/[^"]*)"/.exec(out)?.[1] ?? "";
             if (!starting[uuid]) { if (code === 0) stop(uuid); return; }      // cancelled in the meantime
             if (code !== 0 || path === "") { fail(uuid, Logic.callError(err)); return; }
+            starting = put(starting, uuid, "placed");
             judge(Logic.know(watch, path, uuid, false));
             refresh();
         });
     }
     function disconnect(uuid) {
         errors = put(errors, uuid);
-        const pending = starting[uuid] === true;
+        const asked = starting[uuid] === "asked";       // then connect() stops it when NetworkManager has answered
         starting = put(starting, uuid);
-        if (!pending || known.some(v => v.uuid === uuid && v.state !== "off")) stop(uuid);
-        else cancel.start();                 // it may be under way without being in the list yet
+        if (!asked) stop(uuid);
     }
     function stop(uuid) {
         run(["nmcli", "-w", "10", "connection", "down", "uuid", uuid], (code, out, err) => {
@@ -64,7 +64,6 @@ Singleton {
             refresh();
         });
     }
-    Timer { id: cancel; interval: 500; onTriggered: root.known.filter(v => v.state === "connecting" && !root.starting[v.uuid]).forEach(v => root.stop(v.uuid)) }
     function flip(uuid) { if (list.find(v => v.uuid === uuid)?.state === "off") connect(uuid); else disconnect(uuid); }
     // One switch for all of them: off when something is on or connecting, else the last used one.
     function toggle() {
@@ -72,7 +71,7 @@ Singleton {
         if (active.length) for (const v of active) disconnect(v.uuid);
         else if (!busy) turnOn();
     }
-    function turnOn() { const last = Logic.lastUsed(list); if (last && !on) connect(last.uuid); }
+    function turnOn() { const last = Logic.lastUsed(list); if (last && !on && !busy) connect(last.uuid); }
     function turnOff() { for (const v of list) if (v.state === "on" || v.state === "connecting") disconnect(v.uuid); }
 
     // ---------- what NetworkManager says ----------
@@ -87,7 +86,7 @@ Singleton {
         }
         starting = put(starting, end.uuid);
         errors = put(errors, end.uuid, "Disconnected by itself. " + text);
-        Toasts.show("key", "VPN disconnected", nameOf(end.uuid) + ": " + text + " Your traffic no longer goes through it.", "warning");
+        Toasts.show("key", "VPN disconnected: " + nameOf(end.uuid), text + " Your traffic no longer goes through it.", "warning");
     }
     function hear(line) {
         const e = Logic.event(line);
@@ -114,16 +113,21 @@ Singleton {
                 if (v.state === "on") { had = put(had, v.uuid); if (errors[v.uuid]) errors = put(errors, v.uuid); }
             }
             known = next; starting = had;
-            for (const v of next) if (v.active !== "") judge(Logic.know(watch, v.active, v.uuid, v.state === "on"));
+            if (!unheard().length) silent.stop(); else if (!silent.running) silent.start();
+            for (const v of next) if (v.active !== "") judge(Logic.know(watch, v.active, v.uuid, v.state === "on", v.external));
         } else if (code !== 124) known = [];
         if (again) { again = false; refresh(); }
     }
+    // Without gdbus nothing tells that an attempt is over: look now and then while there is one, and notice that it is gone.
+    Timer { running: root.busy && !monitor.running; interval: 2000; repeat: true; onTriggered: root.refresh() }
+    function unheard() { return known.filter(v => v.state === "off" && starting[v.uuid] === "placed"); }
+    Timer { id: silent; interval: 1500; onTriggered: root.unheard().forEach(v => root.fail(v.uuid, Logic.why(0, "failed", v.wireguard))) }
     readonly property var plain: ({ LC_ALL: "C.UTF-8", LANGUAGE: "" })      // nmcli's own words, but names as they are
     Process {
         id: lister
         running: true
         environment: root.plain
-        command: ["sh", "-c", 'command -v nmcli >/dev/null || exit 127; exec timeout 20 nmcli -t -e yes -f "$1" connection show', "sh", Logic.fields]
+        command: ["sh", "-c", 'command -v nmcli >/dev/null || exit 127; timeout 20 nmcli -t -f CON-UUID,STATE device status; echo --; exec timeout 20 nmcli -t -e yes -f "$1" connection show', "sh", Logic.fields]
         stdout: StdioCollector { id: rows }
         onExited: code => root.take(code, rows.text)
     }
@@ -155,16 +159,21 @@ Singleton {
 
     // ---------- adding and removing ----------
     property bool importing: false
-    property var imported: null              // { name, uuid, commands } or { error }: how the last import went
+    property var imported: null              // { uuid, commands, stays } or { error }: how the last import went, until its page closes
     function importFile(path) {
         if (importing) return;
         importing = true; imported = null;
-        run(["sh", Quickshell.shellPath("utils/vpn-import.sh"), path], (code, out, err) => {
+        // Detached: a restart of the shell must not stop it between adding the connection and switching it off.
+        run(["setsid", "-f", "-w", "sh", Quickshell.shellPath("utils/vpn-import.sh"), path], (code, out, err) => {
             const got = Logic.importResult(out);
             importing = false;
-            imported = code === 0 && got.uuid !== "" ? { uuid: got.uuid, commands: got.commands } : { error: Logic.importError(err) };
+            imported = code === 0 && got.uuid !== "" ? got : { error: Logic.importError(err, got.taken) };
             refresh();
         });
+    }
+    property var keeps: ({})                 // uuid -> true: its key files stay when it is removed
+    function look(uuid) {
+        run(["nmcli", "-w", "5", "-t", "-f", "vpn.data", "connection", "show", "uuid", uuid], (code, out) => keeps = put(keeps, uuid, Logic.keepsFiles(out)));
     }
     function remove(uuid) {
         const name = nameOf(uuid);

@@ -18,10 +18,13 @@ function split(line) {
 function tidy(name) {
     return name.replace(/[\s\u2028\u2029]+/g, " ").replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim() || "VPN without a name";
 }
-// -> [{ uuid, wireguard, state: "off" | "connecting" | "on" | "ending", used (seconds), active (D-Bus path), name }], by name.
-// A line that does not start with a UUID and a bare ":" is the rest of a name with a line break in it.
+// -> [{ uuid, wireguard, state: "off" | "connecting" | "on" | "ending", used (seconds), active (D-Bus path), external, name }], by name.
+// A line that does not start with a UUID and a bare ":" is the rest of a name with a line break in it. Above the first line
+// "--" are the connections of the devices, without names: it says there which ones another program made, like wg-quick.
 function parse(text) {
-    const rows = [];
+    const rows = [], cut = /^--$/m.exec(text)?.index ?? -1;
+    const external = new Set(cut < 0 ? [] : text.slice(0, cut).split("\n").filter(l => l.includes("(externally)")).map(l => l.slice(0, 36)));
+    if (cut >= 0) text = text.slice(cut + 3);
     for (const line of text.split("\n")) {
         if (/^[0-9a-f-]{36}:/.test(line)) rows.push(line);
         else if (rows.length) rows[rows.length - 1] += "\n" + line;
@@ -29,7 +32,7 @@ function parse(text) {
     const states = { activating: "connecting", activated: "on", deactivating: "ending" };
     return rows.map(split).filter(f => f[1] === "vpn" || f[1] === "wireguard")
         .map(f => ({ uuid: f[0], wireguard: f[1] === "wireguard", state: states[f[2]] ?? "off", used: Number(f[3]) || 0,
-                     active: (f[4] ?? "").startsWith("/") ? f[4] : "", name: tidy(f.slice(5).join(":")) }))
+                     active: (f[4] ?? "").startsWith("/") ? f[4] : "", external: external.has(f[0]), name: tidy(f.slice(5).join(":")) }))
         .sort((a, b) => a.name.localeCompare(b.name) || (a.uuid < b.uuid ? -1 : 1));
 }
 
@@ -71,14 +74,15 @@ function note(watch, path, state, reason) {
     if (state === DEACTIVATED) { p.over = true; p.reason = reason; }
     return settle(watch, path);
 }
-function know(watch, path, uuid, on) {
+// What another program made (`external`) is that program's business: its end is never a surprise.
+function know(watch, path, uuid, on, external) {
     const p = entry(watch, path);
-    p.uuid = uuid; p.on = p.on || on;
+    p.uuid = uuid; p.user = p.user || external; p.on = p.on || on;
     return settle(watch, path);
 }
 // NetworkManager itself stopped: the connections that were on until now. Everything is forgotten.
 function lost(watch) {
-    const were = Object.keys(watch).map(k => watch[k]).filter(p => p.uuid && p.on).map(p => p.uuid);
+    const were = Object.keys(watch).map(k => watch[k]).filter(p => p.uuid && p.on && !p.user).map(p => p.uuid);
     for (const path in watch) delete watch[path];
     return were;
 }
@@ -141,12 +145,14 @@ function summary(list, errors) {
 function listing(list) { return list.map(v => [v.state, v.uuid, v.name].join("\t")).join("\n"); }
 
 // ---------- adding one from a file ----------
-// The answer of the script in services/Vpn.qml.
+// The answer of utils/vpn-import.sh. stays: it is there, but could not be switched off for good; taken: refused, for its name.
 function importResult(text) {
-    return { uuid: /^uuid ([0-9a-f-]{36})$/m.exec(text)?.[1] ?? "", commands: (/^commands (.*)$/m.exec(text)?.[1] ?? "").split(" ").filter(c => c !== "") };
+    return { uuid: /^uuid ([0-9a-f-]{36})$/m.exec(text)?.[1] ?? "", commands: (/^commands (.*)$/m.exec(text)?.[1] ?? "").split(" ").filter(c => c !== ""),
+             stays: /^stays$/m.test(text), taken: /^taken$/m.test(text) };
 }
 // Only messages we know are shown, never the text itself: it could quote from a file with keys in it.
-function importError(text) {
+function importError(text, taken) {
+    if (taken) return "A VPN from a file with this name was added before, or its key files are still in ~/.cert/nm-openvpn. Rename the file first.";
     if (/valid interface name/.test(text)) return "WireGuard uses the file's name for its network device. Rename the file to at most 15 letters, digits, - or _, with .conf at the end.";
     if (/VPN plugin/.test(text)) return "The plugin for OpenVPN is not installed. On Arch it is in the package networkmanager-openvpn.";
     if (denied.test(text)) return "You are not allowed to add network connections.";
@@ -155,3 +161,6 @@ function importError(text) {
     if (line) return "Line " + line + " of the file is not right" + (key ? " (" + key + ")" : "") + ".";
     return "This is not a WireGuard or OpenVPN file that NetworkManager can read.";
 }
+// The OpenVPN plugin writes the keys of an added file into a folder of its own, and leaves them there when the connection goes.
+// `text` is the connection's vpn.data, which has paths and no secrets.
+function keepsFiles(text) { return text.includes("/.cert/nm-openvpn/"); }
