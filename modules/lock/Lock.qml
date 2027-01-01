@@ -19,6 +19,7 @@ Scope {
     property string notice: ""                       // what the screen tells you: "Wrong password", ...
     property bool checking: false
     property bool testMode: false                    // set only by testLock: the one lock that may unlock by itself
+    property bool held: false                        // session.locked for bindings: that one does not tell when it becomes false
     property bool unlocking: false                   // the password was right; the unlock animation plays, then the session unlocks
 
     // The monitor that gets the full lock UI when Settings > Lock Screen > Monitors is "primary": the focused one when
@@ -102,7 +103,7 @@ Scope {
         unlockDelay.restart();
     }
     // `unlocking` goes last: false brings the lock UI back, which must not flash up on the way out.
-    function finishUnlock() { testMode = false; autoUnlock.stop(); stopFingerprint(); session.locked = false; unlocking = false; Sounds.play("unlock"); }
+    function finishUnlock() { testMode = false; autoUnlock.stop(); stopFingerprint(); session.locked = false; held = session.locked; unlocking = false; Sounds.play("unlock"); }
     Timer { id: unlockDelay; interval: 420; onTriggered: lock.finishUnlock() }
 
     GlobalShortcut { appid: "wernixshell"; name: "lock"; description: "Lock the screen"; onPressed: lock.lockNow() }
@@ -130,12 +131,13 @@ Scope {
     // A changed file (an update, a git pull) reloads the shell: the new copy would start unlocked and release the lock, and a
     // screen recording would end without a word.
     // shortcut: files changed meanwhile are only picked up at the next change or restart, reload afterwards if that matters.
-    Binding { target: Quickshell; property: "watchFiles"; value: !session.locked && !Capture.unfinished }
+    Binding { target: Quickshell; property: "watchFiles"; value: !lock.held && !Capture.unfinished }
+    Binding { target: Capture; property: "locked"; value: lock.held }
 
     WlSessionLock {
         id: session
         locked: false
-        onLockedChanged: if (locked) { SwitcherState.open = false; SnapState.open = false; }     // Alt going up is not seen while locked
+        onLockedChanged: { lock.held = locked; if (locked) { SwitcherState.open = false; SnapState.open = false; } }     // Alt going up is not seen while locked
         WlSessionLockSurface {
             id: lockSurface
             color: Theme.background

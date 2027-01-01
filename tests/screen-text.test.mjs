@@ -7,15 +7,26 @@ import assert from "node:assert/strict";
 
 const d = mkdtempSync(tmpdir() + "/w-");
 writeFileSync(d + "/m.mjs", readFileSync("utils/ScreenText.js", "utf8").replace(/^\.pragma.*$/m, "")
-    + "\nexport {LANGUAGES, languageName, ofLocale, installed, languages, missing, scale, patience, toText, best, firstWords}");
+    + "\nexport {LANGUAGES, languageName, ofLocale, systemLocale, layout, installed, languages, missing, scale, patience, toText, best, firstWords}");
 const S = await import(d + "/m.mjs");
 
 // ---------- languages ----------
 const codes = S.LANGUAGES.map(l => l[0]), twos = S.LANGUAGES.map(l => l[1]).filter(c => c !== "");
 assert.equal(new Set(codes).size, codes.length, "each language once");
 assert.equal(new Set(twos).size, twos.length, "a system language leads to one of them");
-assert.deepEqual(["ur_PK", "en_GB.UTF-8", "de-AT", "zh_CN", "zh_TW", "zh-Hant-HK", "nn_NO", "sr_RS", "sr_RS@latin", "ca_ES@valencia", "C", "", "tlh"].map(S.ofLocale),
-                 ["urd", "eng", "deu", "chi_sim", "chi_tra", "chi_tra", "nor", "srp", "srp_latn", "cat", "", "", ""]);
+// What the shell has: the name Qt gives, which is without a script, and the environment for "@latin" and "@cyrillic".
+const system = (qt, all, messages, lang) => S.ofLocale(S.systemLocale(qt, all, messages, lang));
+assert.deepEqual(["ur_PK", "en_GB", "de_AT", "zh_CN", "zh_SG", "zh_TW", "zh_HK", "nb_NO", "nn_NO", "sr_RS", "uz_UZ", "ca_ES", "C", "tlh_US"].map(n => system(n, null, null, n + ".UTF-8")),
+                 ["urd", "eng", "deu", "chi_sim", "chi_sim", "chi_tra", "chi_tra", "nor", "nor", "srp", "uzb", "cat", "", ""]);
+assert.equal(system("sr_RS", null, null, "sr_RS@latin"), "srp_latn");
+assert.equal(system("sr_RS", "", "sr_RS.UTF-8@latin", "de_DE.UTF-8"), "srp_latn");
+assert.equal(system("uz_UZ", null, "", "uz_UZ@cyrillic"), "uzb_cyrl");
+assert.equal(system("az_AZ", "az_AZ@cyrillic", null, "en_US.UTF-8"), "aze_cyrl");
+assert.equal(system("de_DE", "de_DE.UTF-8", null, "sr_RS@latin"), "deu", "the first that is set counts");
+assert.equal(system("ca_ES", null, null, "ca_ES@valencia"), "cat");
+assert.equal(system("de_DE", null, null, "de_DE@euro"), "deu");
+assert.equal(system("en_US", null, null, "en_US@latin"), "eng");
+
 assert.deepEqual(S.installed('List of available languages in "/usr/share/tessdata/" (5):\nurd\neng\nosd\nequ\nscript/Latin\n\n-x\na;b\n'), ["eng", "script/Latin", "urd"], "names only, in the order they are shown");
 assert.deepEqual(S.installed("Error opening data file /usr/share/tessdata/eng.traineddata"), []);
 assert.equal(S.languageName("urd"), "Urdu");
@@ -47,6 +58,8 @@ for (const [w, h] of [[1920, 1080], [3840, 2160], [20, 1080], [30000, 40], [6000
 assert.ok(S.scale(1920, 1080) > 1.8 && S.scale(1920, 1080) < 2.5);
 assert.equal(S.patience(300, 200), 22);
 assert.equal(S.patience(9000, 9000), 180);
+assert.deepEqual([[20, 20], [300, 30], [90, 100]].map(a => S.layout(...a)), ["6", "6", "6"], "a word or two is one block: tesseract finds no page in it");
+assert.deepEqual([[400, 200], [170, 200], [1280, 720]].map(a => S.layout(...a)), ["3", "3", "3"]);
 
 // ---------- words to text ----------
 // A line of words: [x, text, how sure (95)], 10 pixels a character and 20 high.
@@ -82,6 +95,22 @@ assert.equal(text([{ y: 0, words: [[0, "a\u0007b\u001b[2Jcd"]] }]), "ab[2Jcd", "
 const many = Array.from({ length: 50000 }, (_, i) => ({ y: i * 30, words: [[0, "word" + i]] })), start = Date.now();
 assert.equal(text(many).split("\n").length, 50000, "a huge text");
 assert.ok(Date.now() - start < 3000, "and quickly");
+
+// Chinese, Japanese and Thai: rows as tesseract gives them. It makes a word of nearly every character; only the spaces
+// that are on the screen may come out.
+const rows = (...lines) => S.toText(head + lines.map((l, n) => l.split(" ").map((w, i) => { const [x, y, wd, h, sure, t] = w.split("|"); return [5, 1, 1, 1, n, i, x, y, wd, h, sure, t].join("\t"); }).join("\n")).join("\n")).text;
+assert.equal(rows("13|17|87|43|96.9|今天 117|17|27|44|96.7|的 166|17|50|44|93.1|会 239|17|22|44|92.6|议 282|18|20|40|87.2|改 526|18|69|42|92.9|开始 601|48|11|12|93|。",
+                  "12|74|44|44|95.7|请 75|73|25|44|96.9|大 113|72|31|46|96.4|家 390|68|91|60|93.3|材料 482|105|7|12|77.7|， 507|75|105|42|92.6|谢"), "今天的会议改开始。\n请大家材料，谢");
+assert.equal(rows("14|14|111|40|96.9|今日 125|9|40|60|97|の 165|13|55|42|93.2|会 220|9|40|60|12|議 260|16|19|36|97|は 420|13|25|42|88.9|三 869|42|13|12|30|。"), "今日の会議は三。", "an unsure character is a character, not a speck");
+assert.equal(rows("0|10|90|40|95|打开 110|10|200|40|95|Settings 330|10|40|40|95|可 400|10|40|40|95|以"), "打开 Settings 可以", "the spaces around a Latin word stay");
+assert.equal(rows("0|10|20|40|95|“ 30|10|40|40|95|你 80|10|40|40|95|好 130|10|20|40|95|” 160|10|40|40|95|他"), "“你好”他");
+assert.equal(rows("0|10|80|40|95|近日 90|40|10|12|90|, 130|10|60|40|95|国家 210|10|90|40|95|.bashrc"), "近日, 国家 .bashrc", "a comma read as a Latin one belongs to the word before it");
+assert.equal(rows("0|10|80|40|95|설정을 110|10|80|40|95|여세요"), "설정을 여세요", "Korean has spaces");
+assert.equal(rows("15|34|21|26|92.6|ก 39|34|15|26|92.3|า 59|34|18|27|96.8|ร 130|35|35|37|30|ชุ 200|35|13|26|96.9|น"), "การ ชุ น", "Thai: a gap of half a line is a space");
+assert.equal(rows("0|30|50|40|95|ລາວ 55|30|50|40|95|ລາວ 130|30|50|40|95|ລາວ", "0|90|50|40|95|ខ្មែរ 55|90|50|40|95|ខ្មែរ", "0|150|50|40|95|မြန် 55|150|50|40|95|မာ"), "ລາວລາວ ລາວ\nខ្មែរខ្មែរ\nမြန်မာ");
+// In a terminal a Chinese character is two cells wide, and still nothing comes between two of them.
+assert.equal(rows("0|0|78|20|95|drwxr-xr 100|0|38|20|95|4096 160|0|38|20|95|下载 200|0|38|20|95|文件", "0|30|98|20|95|-rw-r--r-- 120|30|38|20|95|1024 180|30|38|20|95|a.md"), "drwxr-xr  4096  下载文件\n-rw-r--r--  1024  a.md");
+assert.ok(!/^ /m.test(rows("60|0|160|40|95|今天下午 0|0|0|0|0|", "0|60|240|40|95|请大家提前准", "0|120|160|40|95|打开设置", "0|180|200|40|95|更改语言吧")), "Chinese prose is not code");
 
 // ---------- two ways of reading ----------
 const little = table([{ y: 0, words: [[0, "Settings"]] }]), more = table([{ y: 0, words: [[0, "Settings"], [90, "Search"]] }]), noise = table([{ y: 0, words: [[0, "xqzzgh", 41], [90, "kkwqpsdfgh", 42], [200, "wwqsdfghjkl", 40]] }]);

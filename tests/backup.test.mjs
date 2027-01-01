@@ -24,6 +24,11 @@ for (const k of ["theme.latitude", "theme.longitude", "theme.source", "weather.c
     ok(B.KEPT[g].includes(n), k + " stays on the computer");
 }
 
+// ---- the languages for copying text: tesseract's names, which may hold one slash ----
+const lang = v => B.changes(B.parse(JSON.stringify({ ...B.build(defaults, [], "0.3.0", new Date()), settings: { capture: { textLanguages: v } } })).file, structuredClone(defaults), {}, []).capture?.textLanguages;
+eq(lang(["urd", "script/Latin", "chi_sim", "urd"]), ["urd", "script/Latin", "chi_sim"], "text languages");
+eq(lang(["urd", "../../x", "a/b/c", "--psm", "eng+deu", 5]), ["urd"], "only names of languages");
+
 // ---- making one ----
 const ocean = { id: "custom:ocean", label: "Ocean", mode: "dark", colours: { background: "001122", primary: "88c0d0", onSurface: "ffffff" } };
 const mine = structuredClone(defaults);

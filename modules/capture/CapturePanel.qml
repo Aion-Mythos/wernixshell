@@ -12,6 +12,9 @@ Item {
     readonly property int big: height > 780 ? 96 : 60      // the screenshot choices shrink on a short screen
     readonly property int small: height > 620 ? 72 : 60    // and the others
 
+    readonly property Item above: Capture.unfinished ? stop : sound             // where Up and Down go between Record and the last group
+    readonly property Item below: pick.enabled ? pick : pickText
+
     function focusFirst() {
         (([shotArea, recordArea, stop, pick, pickText].find(c => c.enabled && c.visible)) ?? panel).forceActiveFocus();
     }
@@ -80,7 +83,7 @@ Item {
                     id: stop
                     width: parent.width; height: panel.small; icon: "stop"; text: "Stop"
                     visible: !Capture.finishing; usable: true          // also while it is still starting
-                    KeyNavigation.up: shotScreen; KeyNavigation.down: pick
+                    KeyNavigation.up: shotScreen; KeyNavigation.down: panel.below
                     onChosen: { Capture.stop(); Capture.open = false; }
                 }
             }
@@ -90,7 +93,7 @@ Item {
                 solid: false
                 Accessible.role: Accessible.CheckBox; Accessible.name: "Record sound"; Accessible.checked: Settings.capture.sound
                 width: parent.width; height: panel.small
-                KeyNavigation.up: recordArea; KeyNavigation.down: pick
+                KeyNavigation.up: recordArea; KeyNavigation.down: panel.below
                 onChosen: Settings.set("capture", "sound", !Settings.capture.sound)
                 Column {
                     anchors { left: parent.left; leftMargin: 16; right: toggle.left; rightMargin: 12; verticalCenter: parent.verticalCenter }
@@ -110,14 +113,14 @@ Item {
                     id: pick
                     enabled: Capture.canPick; opacity: enabled ? 1 : 0.4
                     width: recordArea.width; height: panel.small; icon: "palette"; text: "Pick a colour"
-                    KeyNavigation.up: sound; KeyNavigation.right: pickText
+                    KeyNavigation.up: panel.above; KeyNavigation.right: pickText
                     onChosen: Capture.pick()
                 }
                 CaptureChoice {
                     id: pickText
                     enabled: ScreenText.missing === ""; opacity: enabled ? 1 : 0.4
                     width: recordArea.width; height: panel.small; icon: "title"; text: "Copy text"
-                    KeyNavigation.up: sound; KeyNavigation.left: pick
+                    KeyNavigation.up: panel.above; KeyNavigation.left: pick
                     onChosen: Capture.copyText()
                 }
             }
