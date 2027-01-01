@@ -37,6 +37,7 @@ PanelWindow {
                     Tray { anchors.verticalCenter: parent.verticalCenter }
                     DriveButton { anchors.verticalCenter: parent.verticalCenter }       // shown while a USB drive is in
                     WallpaperButton { anchors.verticalCenter: parent.verticalCenter }
+                    VpnButton { anchors.verticalCenter: parent.verticalCenter }         // shown while a VPN is on
                     StatusButton { anchors.verticalCenter: parent.verticalCenter }
                     BatteryIndicator { anchors.verticalCenter: parent.verticalCenter }
                     Row {                                       // unread notifications, or Do Not Disturb

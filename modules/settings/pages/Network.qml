@@ -1,4 +1,4 @@
-// Wi-Fi: on/off, nearby networks, connect (with a password for new secured ones), disconnect, forget.
+// VPN (VpnSection) and Wi-Fi: on/off, nearby networks, connect (with a password for new secured ones), disconnect, forget.
 // Uses Quickshell's built-in NetworkManager support, so the password goes straight to NetworkManager
 // and never appears on a command line.
 import QtQuick
@@ -125,4 +125,6 @@ PageBase {
             }
         }
     }
+
+    VpnSection {}
 }

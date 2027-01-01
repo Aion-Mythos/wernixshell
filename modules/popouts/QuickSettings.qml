@@ -39,7 +39,7 @@ Column {
     property bool mediaPage: false
     function unfold(name) { menu = menu === name ? "" : name; }
     function fold() {                        // with Escape: the keyboard goes back to the line it hangs under
-        ({ volume: mixer.head, wifi: wifiRow, bluetooth: bluetoothRow, mic: micRow, layout: layoutRow, more: moreRow })[menu].forceActiveFocus();
+        ({ volume: mixer.head, wifi: wifiRow, vpn: vpnRow, bluetooth: bluetoothRow, mic: micRow, layout: layoutRow, more: moreRow })[menu].forceActiveFocus();
         menu = "";
     }
 
@@ -109,6 +109,16 @@ Column {
             onOpened: col.unfold("wifi")
         }
         Loader { visible: active; active: col.menu === "wifi"; width: parent.width; sourceComponent: WifiMenu {} }      // looks for networks only while it is here
+        PanelRow {      // a click switches the last used one
+            id: vpnRow
+            visible: Vpn.any
+            implicitHeight: col.line; more: Vpn.list.length > 1; unfolded: col.menu === "vpn" && more
+            icon: "key"; text: "VPN"; on: Vpn.on || Vpn.busy
+            words: Vpn.words
+            onClicked: Vpn.toggle()
+            onOpened: col.unfold("vpn")
+        }
+        Loader { visible: active; active: col.menu === "vpn" && vpnRow.more; width: parent.width; sourceComponent: VpnMenu {} }
         PanelRow {
             id: bluetoothRow
             visible: col.adapter !== null

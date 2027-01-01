@@ -69,6 +69,8 @@ bin notify-send && ok "notify-send (planner reminders, buttons after a capture)"
 bin xdg-user-dir && ok "xdg-user-dir (your Pictures and Videos folders)" || warn "xdg-user-dirs: only needed when your Pictures or Videos folder has another name"
 bin pw-play && ok "pw-play (sounds)" || warn "pipewire-audio: only needed for the sounds of the shell"
 bin udisksctl && ok "udisksctl (eject a drive from Quick)" || warn "udisks2: only needed to eject a USB drive from Quick"
+bin nm-connection-editor && ok "nm-connection-editor (change a VPN connection)" || warn "nm-connection-editor: only needed to change a VPN connection in a window"
+compgen -G "/usr/lib/NetworkManager/VPN/*openvpn*" >/dev/null && ok "networkmanager-openvpn (OpenVPN)" || warn "networkmanager-openvpn: only needed for OpenVPN connections (WireGuard works without)"
 bin sddm && ok "SDDM (login screen: packaging/install-boot-themes.sh sddm)" || warn "sddm: only for the Wernix login screen"
 bin plymouth-set-default-theme && ok "Plymouth (boot splash: packaging/install-boot-themes.sh plymouth)" || warn "plymouth: only for the Wernix boot splash"
 

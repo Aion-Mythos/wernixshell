@@ -21,7 +21,7 @@ depends=(
   'ffmpeg'                     # wallpaper thumbnails in Settings, and exts reads pictures and videos with it
   'libnotify'                  # planner reminders, and the buttons after a screenshot or recording
   'xdg-utils'                  # open folders and links
-  'glib2'                      # gio trash, gsettings, gdbus (lock before sleep)
+  'glib2'                      # gio trash, gsettings, gdbus (lock before sleep, VPN)
   'networkmanager'             # Wi-Fi page and the bar network indicator (nmcli)
   'pipewire'                   # volume, sound page
   'wireplumber'
@@ -53,6 +53,9 @@ optdepends=(
   'xdg-user-dirs: save captures in your own Pictures and Videos folders'
   'pipewire-audio: the sounds of the shell'
   'udisks2: ejecting a USB drive from Quick'
+  'networkmanager-openvpn: OpenVPN connections and .ovpn files'
+  'nm-connection-editor: change a VPN connection in a window'
+  'network-manager-applet: asks for VPN passwords that are not saved'
   'sddm: the matching login screen (see /usr/share/wernixshell/packaging)'
   'plymouth: the matching boot splash (see /usr/share/wernixshell/packaging)'
   'papirus-icon-theme: app icons in the launcher and notifications'
@@ -106,6 +109,7 @@ check() {
   node tests/wallpaper-pair.test.mjs
   node tests/wallpaper-screens.test.mjs
   node tests/backup.test.mjs
+  node tests/vpn.test.mjs
   cargo test --release --locked --manifest-path exts/Cargo.toml
   cargo test --release --locked --manifest-path wernixd/Cargo.toml
   CARGO_TARGET_DIR=target cargo test --release --locked --manifest-path wrx/Cargo.toml
