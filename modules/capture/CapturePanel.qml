@@ -88,6 +88,7 @@ Item {
                 id: sound
                 visible: !Capture.unfinished
                 solid: false
+                Accessible.role: Accessible.CheckBox; Accessible.name: "Record sound"; Accessible.checked: Settings.capture.sound
                 width: parent.width; height: panel.small
                 KeyNavigation.up: recordArea; KeyNavigation.down: pick
                 onChosen: Settings.set("capture", "sound", !Settings.capture.sound)

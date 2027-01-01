@@ -22,6 +22,9 @@ CutShape {
     line: activeFocus && !solid ? Theme.accent : "transparent"
     lineWidth: 2
     activeFocusOnTab: true
+    Accessible.role: Accessible.Button
+    Accessible.name: text
+    Accessible.onPressAction: press()
     Keys.onReturnPressed: press()
     Keys.onEnterPressed: press()
     Keys.onSpacePressed: press()
