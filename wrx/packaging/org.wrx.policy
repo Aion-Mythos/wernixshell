@@ -3,6 +3,24 @@
  "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
 <policyconfig>
   <vendor>Wernix Shell</vendor>
+  <action id="org.wrx.install">
+    <description>Install packages with wrx</description>
+    <message>Authentication is required to install packages</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.wrx.install-file">
+    <description>Install a package file with wrx</description>
+    <message>Authentication is required to install a package file, which can run commands as root</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
   <action id="org.wrx.remove">
     <description>Remove packages with wrx</description>
     <message>Authentication is required to remove packages</message>
@@ -15,6 +33,33 @@
   <action id="org.wrx.update">
     <description>Update the system with wrx</description>
     <message>Authentication is required to update the system</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.wrx.snapshot">
+    <description>Take a system snapshot with wrx</description>
+    <message>Authentication is required to take a snapshot</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+  </action>
+  <action id="org.wrx.fallback">
+    <description>Boot into a snapshot with wrx</description>
+    <message>Authentication is required to change which system boots</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="org.wrx.multilib">
+    <description>Enable multilib with wrx</description>
+    <message>Authentication is required to change the pacman configuration</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>

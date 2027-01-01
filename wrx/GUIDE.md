@@ -13,7 +13,7 @@ You need:
 - a btrfs root mounted from a named subvolume (such as `@`), for `snap` and `fallback`
 - your user in the `wheel` group, to talk to the daemon
 
-Read [Security](#security) before you enable the daemon on a machine that you share or care about.
+See [Passwords](#passwords) for what the daemon asks before it acts.
 
 ## Build and install
 
@@ -59,7 +59,7 @@ Run `wrx` as yourself, not with `sudo`. It refuses to run as root.
 | `wrx get` | List the bundles |
 | `wrx get plasma` | Install KDE Plasma and SDDM |
 
-`-y` skips the confirmation. With the daemon running, installing asks for no password, while removing and upgrading do.
+`-y` skips the confirmation. It does not skip the password: see [Passwords](#passwords).
 
 ## Update
 
@@ -161,17 +161,26 @@ stops. Run `wrx update`, then `wrx letmeripp` again.
 
 The `-sn` drivers are built with DKMS, so install the headers for your kernel first.
 
-## Security
+## Passwords
 
-The `wrxd` daemon runs as root and accepts requests from members of `wheel`.
+The `wrxd` daemon runs as root and accepts requests from members of `wheel`. polkit asks for an administrator password
+before anything that changes the system:
 
-- **Any process running as a `wheel` user can get root without a password.** Installing needs no authentication, and
-  that includes `pacman -U` on a local package file. A package can carry an install script that pacman runs as root.
-- `snap`, `fallback` and enabling `multilib` also need no password.
-- Removing packages and upgrading the system ask for a password.
+| What | polkit action | Password remembered |
+|---|---|---|
+| Install from the repositories | `org.wrx.install` | briefly |
+| Install a package file, including AUR builds | `org.wrx.install-file` | briefly |
+| Update the system | `org.wrx.update` | briefly |
+| Take a snapshot | `org.wrx.snapshot` | briefly |
+| Remove packages | `org.wrx.remove` | no |
+| Boot into a snapshot | `org.wrx.fallback` | no |
+| Enable `multilib` | `org.wrx.multilib` | no |
 
-If that is not acceptable, do not enable `wrxd`. Package commands then use `yay` with normal `sudo`, and you lose
-snapshots and `letmeripp`.
+Listing snapshots, searching and the AUR IPv4 route ask for nothing. "Briefly" is polkit's `auth_admin_keep`, about five
+minutes for related processes, so one command can still ask more than once. The prompts need a polkit agent: your
+desktop's, or on a console, run `pkttyagent --process $$ &` first.
+
+Approving an AUR package lets it run commands as root, so read its `PKGBUILD` first.
 
 ## Other behaviour to know
 
@@ -193,6 +202,7 @@ ip -6 route show type blackhole
 | `group 'wheel' not found` | Create the group and add your user, then restart `wrxd` |
 | `root is not a btrfs subvolume` | Snapshots need a btrfs root |
 | `nothing to roll back` | No update has moved the shell yet |
+| `not authorized for org.wrx...` | Give the password; check that a polkit agent is running |
 | `git would lose uncommitted work` | Commit or stash your changes, then retry |
 
 Daemon log: `journalctl -u wrxd`. All commands: `wrx cheat`.

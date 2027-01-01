@@ -3,9 +3,9 @@
 //! The daemon listens on a unix socket (group `wheel` only) and does the few
 //! things that need root: pacman, btrfs snapshots, enabling multilib. yay and
 //! makepkg refuse root, so yay runs as the user with `--sudo wrx-root`;
-//! that shim forwards each `pacman ...` call here. Installing needs no
-//! password; removing and updating go through polkit (`pkcheck`), which
-//! prompts through the desktop's polkit agent.
+//! that shim forwards each `pacman ...` call here. Everything that changes the
+//! system goes through polkit (`pkcheck`, see `action_for`), which prompts
+//! through the desktop's polkit agent.
 
 use crate::runner::{Runner, SystemRunner};
 use crate::snap;
@@ -41,17 +41,11 @@ pub enum Request {
 
 // ---------- pacman argument checking (daemon side) ----------
 
-#[derive(Debug, PartialEq)]
-pub enum Auth {
-    None,
-    /// polkit action id that must be granted first.
-    Action(&'static str),
-}
-
 /// Accept only the pacman invocations yay makes; anything else is refused.
 /// Long options are an allowlist (no `--root`, `--config`, `--overwrite`, ...),
-/// `-U` takes only absolute package-file paths (no URLs).
-pub fn check_pacman(args: &[String]) -> Result<Auth, String> {
+/// `-U` takes only absolute package-file paths (no URLs). Returns the polkit
+/// action the call needs; no pacman call that gets through here is free.
+pub fn check_pacman(args: &[String]) -> Result<&'static str, String> {
     let mut ops = String::new();
     let mut pkgs: Vec<&str> = Vec::new();
     let mut it = args.iter().map(String::as_str);
@@ -112,9 +106,22 @@ pub fn check_pacman(args: &[String]) -> Result<Auth, String> {
         }
     }
     Ok(match op {
-        'R' => Auth::Action("org.wrx.remove"),
-        'S' if ops.contains(['u', 'y']) => Auth::Action("org.wrx.update"),
-        _ => Auth::None,
+        'R' => "org.wrx.remove",
+        'U' => "org.wrx.install-file",
+        'S' if ops.contains(['u', 'y']) => "org.wrx.update",
+        _ => "org.wrx.install",
+    })
+}
+
+/// The polkit action a request needs, or None when anyone on the socket may make
+/// it: listing snapshot names, and the AUR IPv4 route (one fixed host).
+pub fn action_for(req: &Request) -> Result<Option<&'static str>, String> {
+    Ok(match req {
+        Request::Pacman { args } => Some(check_pacman(args)?),
+        Request::Snap { .. } => Some("org.wrx.snapshot"),
+        Request::Fallback { .. } => Some("org.wrx.fallback"),
+        Request::Multilib => Some("org.wrx.multilib"),
+        Request::Snaps | Request::AurIpv4 => None,
     })
 }
 
@@ -210,6 +217,7 @@ fn enable_multilib(conf: &Path) -> Result<String> {
 
 struct Peer {
     pid: i32,
+    uid: u32,
 }
 
 fn peer(s: &UnixStream) -> Result<Peer> {
@@ -229,7 +237,10 @@ fn peer(s: &UnixStream) -> Result<Peer> {
     if rc != 0 {
         bail!("SO_PEERCRED: {}", std::io::Error::last_os_error());
     }
-    Ok(Peer { pid: cred.pid })
+    Ok(Peer {
+        pid: cred.pid,
+        uid: cred.uid,
+    })
 }
 
 /// Field 22 (starttime) of /proc/<pid>/stat; polkit uses it to pin the process.
@@ -238,22 +249,26 @@ fn start_time(stat: &str) -> Option<&str> {
     stat.rsplit_once(')')?.1.split_whitespace().nth(19)
 }
 
+fn pkcheck_args(action: &str, p: &Peer, start: &str) -> Vec<String> {
+    [
+        "--action-id",
+        action,
+        "--process",
+        &format!("{},{start},{}", p.pid, p.uid),
+        "--allow-user-interaction",
+    ]
+    .map(String::from)
+    .to_vec()
+}
+
 fn authorize(action: &str, p: &Peer) -> Result<()> {
     let stat = std::fs::read_to_string(format!("/proc/{}/stat", p.pid))?;
     let start = start_time(&stat).context("cannot read the caller's start time")?;
-    let code = SystemRunner.run_quiet_env(
-        &[
-            "pkcheck",
-            "--action-id",
-            action,
-            "--process",
-            &format!("{},{start}", p.pid),
-            "--allow-user-interaction",
-        ],
-        &[],
-    )?;
-    if code != 0 {
-        bail!("not authorized");
+    let args = pkcheck_args(action, p, start);
+    let mut cmd = vec!["pkcheck"];
+    cmd.extend(args.iter().map(String::as_str));
+    if SystemRunner.run_quiet_env(&cmd, &[])? != 0 {
+        bail!("not authorized for {action} (is a polkit agent running?)");
     }
     Ok(())
 }
@@ -294,11 +309,8 @@ fn dispatch(s: &mut UnixStream, lock: &Mutex<()>) -> Result<i32> {
     let mut line = String::new();
     std::io::BufReader::new(s.try_clone()?.take(64 * 1024)).read_line(&mut line)?;
     let req: Request = serde_json::from_str(&line).context("bad request")?;
-    if let Request::Pacman { args } = &req {
-        match check_pacman(args).map_err(anyhow::Error::msg)? {
-            Auth::None => {}
-            Auth::Action(a) => authorize(a, &p)?,
-        }
+    if let Some(action) = action_for(&req).map_err(anyhow::Error::msg)? {
+        authorize(action, &p)?;
     }
     let _g = lock.lock().unwrap_or_else(|e| e.into_inner());
     let r = SystemRunner;
@@ -326,9 +338,10 @@ pub fn run_daemon() -> Result<()> {
     if unsafe { libc::geteuid() } != 0 {
         bail!("the daemon must run as root (systemctl enable --now wrxd)");
     }
+    let wheel = wheel_gid()?;
     let _ = std::fs::remove_file(SOCKET);
     let l = UnixListener::bind(SOCKET).with_context(|| format!("binding {SOCKET}"))?;
-    secure_socket()?;
+    secure_socket(wheel)?;
     eprintln!("wrxd listening on {SOCKET}");
     let lock = Arc::new(Mutex::new(()));
     for conn in l.incoming() {
@@ -339,17 +352,20 @@ pub fn run_daemon() -> Result<()> {
     Ok(())
 }
 
-/// root:wheel 0660 so only wheel members can talk to the daemon.
-fn secure_socket() -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
+fn wheel_gid() -> Result<libc::gid_t> {
     // SAFETY: getgrnam gets a valid C string; the result is read at once, single-threaded here.
-    let gid = unsafe {
+    unsafe {
         let g = libc::getgrnam(c"wheel".as_ptr());
         if g.is_null() {
             bail!("group 'wheel' not found");
         }
-        (*g).gr_gid
-    };
+        Ok((*g).gr_gid)
+    }
+}
+
+/// root:wheel 0660 so only wheel members can talk to the daemon.
+fn secure_socket(gid: libc::gid_t) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
     std::os::unix::fs::chown(SOCKET, Some(0), Some(gid))?;
     std::fs::set_permissions(SOCKET, std::fs::Permissions::from_mode(0o660))?;
     Ok(())
@@ -417,34 +433,77 @@ mod tests {
     }
 
     #[test]
-    fn install_needs_no_auth_remove_and_update_do() {
+    fn every_package_change_needs_authorization() {
+        for (args, action) in [
+            (
+                &["-S", "--needed", "steam", "extra/foo"][..],
+                "org.wrx.install",
+            ),
+            (&["-S", "--ask", "4", "lib32-mesa"], "org.wrx.install"),
+            (&["-D", "--asdeps", "lib32-mesa"], "org.wrx.install"),
+            (
+                &["-U", "/home/u/.cache/yay/x/x-1-1-x86_64.pkg.tar.zst"],
+                "org.wrx.install-file",
+            ),
+            (&["-Rns", "foo"], "org.wrx.remove"),
+            (&["-Syu"], "org.wrx.update"),
+            (&["-S", "-y"], "org.wrx.update"),
+            (
+                &["--sysupgrade", "-S", "--color", "always"],
+                "org.wrx.update",
+            ),
+        ] {
+            assert_eq!(check_pacman(&a(args)), Ok(action), "{args:?}");
+        }
+    }
+
+    #[test]
+    fn only_reading_and_the_aur_route_need_no_authorization() {
+        let name = || "x".to_string();
+        for (req, action) in [
+            (Request::Snaps, None),
+            (Request::AurIpv4, None),
+            (Request::Snap { name: name() }, Some("org.wrx.snapshot")),
+            (Request::Fallback { name: name() }, Some("org.wrx.fallback")),
+            (Request::Multilib, Some("org.wrx.multilib")),
+            (
+                Request::Pacman {
+                    args: a(&["-S", "x"]),
+                },
+                Some("org.wrx.install"),
+            ),
+        ] {
+            assert_eq!(action_for(&req), Ok(action), "{req:?}");
+        }
+        assert!(action_for(&Request::Pacman { args: a(&["-Q"]) }).is_err());
+    }
+
+    #[test]
+    fn every_action_is_in_the_polkit_policy() {
+        let policy = include_str!("../packaging/org.wrx.policy");
+        for id in [
+            "install",
+            "install-file",
+            "remove",
+            "update",
+            "snapshot",
+            "fallback",
+            "multilib",
+        ] {
+            assert!(
+                policy.contains(&format!("<action id=\"org.wrx.{id}\">")),
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn polkit_is_told_the_callers_user_too() {
+        // pid and start time alone can name a different process after a pid is reused
+        let args = pkcheck_args("org.wrx.install", &Peer { pid: 42, uid: 1000 }, "999");
         assert_eq!(
-            check_pacman(&a(&["-S", "--needed", "steam", "extra/foo"])),
-            Ok(Auth::None)
-        );
-        assert_eq!(
-            check_pacman(&a(&["-S", "--asdeps", "lib32-mesa"])),
-            Ok(Auth::None)
-        );
-        assert_eq!(
-            check_pacman(&a(&["-U", "/home/u/.cache/yay/x/x-1-1-x86_64.pkg.tar.zst"])),
-            Ok(Auth::None)
-        );
-        assert_eq!(
-            check_pacman(&a(&["-Rns", "foo"])),
-            Ok(Auth::Action("org.wrx.remove"))
-        );
-        assert_eq!(
-            check_pacman(&a(&["-Syu"])),
-            Ok(Auth::Action("org.wrx.update"))
-        );
-        assert_eq!(
-            check_pacman(&a(&["-S", "-y"])),
-            Ok(Auth::Action("org.wrx.update"))
-        );
-        assert_eq!(
-            check_pacman(&a(&["--sysupgrade", "-S", "--color", "always"])),
-            Ok(Auth::Action("org.wrx.update"))
+            args[..4],
+            ["--action-id", "org.wrx.install", "--process", "42,999,1000"]
         );
     }
 
@@ -475,7 +534,7 @@ mod tests {
                 "/etc/pacman.conf",
                 "--"
             ])),
-            Ok(Auth::Action("org.wrx.update"))
+            Ok("org.wrx.update")
         );
         assert_eq!(
             check_pacman(&a(&[
@@ -488,7 +547,7 @@ mod tests {
                 "steam",
                 "lib32-mesa"
             ])),
-            Ok(Auth::None)
+            Ok("org.wrx.install")
         );
         assert_eq!(
             check_pacman(&a(&[
@@ -501,7 +560,7 @@ mod tests {
                 "--",
                 "lib32-mesa"
             ])),
-            Ok(Auth::Action("org.wrx.remove"))
+            Ok("org.wrx.remove")
         );
         // Anything after `--` is still checked as a package argument.
         assert!(check_pacman(&a(&["-S", "--", "a;b"])).is_err());
