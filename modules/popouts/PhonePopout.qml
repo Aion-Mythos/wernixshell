@@ -13,11 +13,13 @@ Column {
     spacing: 0
 
     Column {
-        visible: Phone.phones.length > 1
+        visible: names.count > 0
         width: parent.width
         bottomPadding: 20
         Repeater {
-            model: Phone.phones.length > 1 ? Phone.phones : []
+            id: names
+            // By name, so that a row does not move when a phone comes into reach.
+            model: Phone.phones.length > 1 || col.phone === null ? [...Phone.phones].sort((a, b) => a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1)) : []
             PopoutRow {
                 required property var modelData
                 icon: Phone.icon(modelData.type); text: modelData.name; checked: modelData.id === col.phone?.id
@@ -31,7 +33,7 @@ Column {
             text: col.phone?.name ?? "Phone" }
     Item { width: 1; height: 4 }
     Label { width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText; color: col.low ? Theme.error : Theme.textDim
-            text: col.phone ? Phone.status(col.phone) : Phone.asked && !Phone.state.running ? "KDE Connect stopped, so there is no link to the phone." : "Looking for the phone…" }
+            text: col.phone ? Phone.status(col.phone) : Phone.asked && !Phone.state.running ? "KDE Connect stopped, so there is no link to the phone." : Phone.phones.length > 0 ? "It is not paired any more." : "Looking for the phone…" }
     Item { width: 1; height: 12; visible: bar.visible }
     SolidBar { id: bar; visible: col.here && col.phone.charge >= 0; width: parent.width; value: (col.phone?.charge ?? 0) / 100; fill: col.low ? Theme.error : Theme.accent }
     Label { visible: col.phone !== null && !col.here; topPadding: 8; width: parent.width; wrapMode: Text.WordWrap; color: Theme.textDim

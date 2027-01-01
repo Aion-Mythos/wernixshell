@@ -1,5 +1,5 @@
 // Phone: pair your phone through KDE Connect, send it files, and what of it shows in the bar. Opening this page starts
-// KDE Connect's daemon if it is installed; without a paired phone nothing else does.
+// KDE Connect's daemon if it is installed. It then runs until you log out, also when no phone is paired.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -94,7 +94,7 @@ PageBase {
 
     SectionHeader { text: "In the shell" }
     RowGroup {
-        footer: "With both off, KDE Connect is started only when you open this page."
+        footer: "With both off, KDE Connect starts only when you open this page. Once started, it runs until you log out."
         ToggleRow {
             settingId: "phone.mark"; settingPath: "phone.mark"
             text: "Phone in the bar"; subtext: "A mark while a paired phone is in reach. Click it for the battery and to ring it or send something."

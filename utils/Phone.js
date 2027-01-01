@@ -19,20 +19,22 @@ function isId(id) { return typeof id === "string" && /^[A-Za-z0-9_]{1,64}$/.test
 // "1A2B 3C4D". While nobody is pairing the daemon gives a sentence instead, so only a real key is shown.
 function key(text) { return typeof text === "string" && /^[0-9a-f]{8}$/i.test(text) ? text.slice(0, 4).toUpperCase() + " " + text.slice(4).toUpperCase() : ""; }
 
-function nothing() { return { installed: false, running: false, name: "", devices: [] }; }
+function nothing() { return { installed: false, running: false, whole: false, name: "", devices: [] }; }
 
 function data(json) { try { var d = JSON.parse(json).data; return Array.isArray(d) ? d[0] : undefined; } catch (e) { return undefined; } }
 function prop(all, name, type) { var v = all ? all[name] : undefined; return v && typeof v.data === type ? v.data : undefined; }
 
-// Lines of "<what> <id or -> <busctl's JSON>".
-function read(text) {
-    var out = nothing(), found = new Map();
+// Lines of "<what> <id or -> <busctl's JSON>". whole: every device answered. One that did not stays as it was in `before`.
+function read(text, before) {
+    var out = nothing(), found = new Map(), expected = [], end = false;
     String(text).split("\n").forEach(line => {
         var m = line.match(/^([a-z]+) (\S+) (.+)$/);
         if (!m) return;
         var what = m[1], id = m[2];
         if (what === "installed") { out.installed = true; return; }
         if (what === "running") { out.running = true; return; }
+        if (what === "end") { end = true; return; }
+        if (what === "expect") { if (isId(id) && expected.length < MOST) expected.push(id); return; }
         var d = data(m[3]);
         if (what === "name") { out.name = clean(d, 40); return; }
         if (!isId(id) || d === undefined || d === null) return;
@@ -44,7 +46,9 @@ function read(text) {
         else if (what === "battery") { dev.charge = percent(prop(d, "charge", "number")); dev.charging = prop(d, "isCharging", "boolean") === true; }
         else if (what === "signal") { dev.strength = bars(prop(d, "cellularNetworkStrength", "number")); dev.network = clean(prop(d, "cellularNetworkType", "string"), 12); }
     });
-    out.devices = Array.from(found.values());
+    var missing = expected.filter(id => !found.has(id));
+    out.whole = end && missing.length === 0;
+    out.devices = Array.from(found.values()).concat(before ? before.devices.filter(d => missing.includes(d.id)) : []);
     return out;
 }
 function device(id, all) {
@@ -90,7 +94,21 @@ function isPhone(d) { return d.type !== "laptop" && d.type !== "desktop" && d.ty
 function phones(state) {
     return state.devices.filter(d => d.paired && isPhone(d)).sort((a, b) => b.reachable - a.reachable || a.name.localeCompare(b.name) || (a.id < b.id ? -1 : 1));
 }
-function chosen(list, id) { return list.find(d => d.id === id) || list[0] || null; }
+// Without a choice the first one. `held`: no other may take the place of the one that is shown.
+function chosen(list, id, held) { return list.find(d => d.id === id) || (held && id !== "" ? null : list[0]) || null; }
+// The phone that stays chosen when the list changes: the same one, or else the only one or the first in reach.
+function keep(id, list) { return list.some(d => d.id === id) ? id : list.length === 1 || list[0]?.reachable ? list[0].id : ""; }
+
+// The new list of "why pairing did not work". One that you refused or cancelled here (`refused`: id -> when) is no failure.
+function pairFailed(failures, refused, failed, now) {
+    var out = Object.assign({}, failures);
+    if (now - (refused[failed.id] ?? -1e9) < 10000) delete out[failed.id]; else out[failed.id] = failed.why || "It did not work";
+    return out;
+}
+// Something to do while `doing` is not done: does it wait in the queue? The same thing twice (a double click) does not, files do.
+function later(queue, doing, next) {
+    return next.what === "send" || ![doing].concat(queue).some(j => j.what === next.what && j.args.join("\n") === next.args.join("\n"));
+}
 function icon(type) { return { laptop: "laptop", desktop: "computer", tv: "tv", phone: "smartphone", tablet: "smartphone" }[type] || "devices"; }
 function status(d) {
     if (!d.reachable) return "Out of reach";
