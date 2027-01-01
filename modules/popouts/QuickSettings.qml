@@ -162,17 +162,19 @@ Column {
             sourceComponent: PanelSlider { text: "Microphone level"; icon: off ? "mic_off" : "mic"; off: !col.micOn; value: col.mic?.audio?.volume ?? 0; onMoved: v => col.mic.audio.volume = v }
         }
         PanelRow {
+            id: powerRow
             visible: col.battery?.isLaptopBattery ?? false
             implicitHeight: col.line; pressable: false
             icon: "bolt"; text: "Power mode"
             words: Pbd.running && !Pbd.manual ? "Automatic" : PowerProfiles.profile === PowerProfile.PowerSaver ? "Saves battery" : PowerProfiles.profile === PowerProfile.Performance ? "Fastest" : "Balanced"
-            Segmented {
-                options: [{ value: PowerProfile.PowerSaver, label: "Saver" }, { value: PowerProfile.Balanced, label: "Balanced" },
-                          ...(PowerProfiles.hasPerformanceProfile ? [{ value: PowerProfile.Performance, label: "Fast" }] : [])]
-                current: PowerProfiles.profile
-                onPicked: v => { PowerProfiles.profile = v; again.restart(); }
-                Timer { id: again; interval: 500; onTriggered: Pbd.refresh() }      // a picked mode is no longer the automatic one
-            }
+        }
+        Segmented {     // on a line of its own: the panel is narrow
+            visible: powerRow.visible; x: 60
+            options: [{ value: PowerProfile.PowerSaver, label: "Saver" }, { value: PowerProfile.Balanced, label: "Balanced" },
+                      ...(PowerProfiles.hasPerformanceProfile ? [{ value: PowerProfile.Performance, label: "Fast" }] : [])]
+            current: PowerProfiles.profile
+            onPicked: v => { PowerProfiles.profile = v; again.restart(); }
+            Timer { id: again; interval: 500; onTriggered: Pbd.refresh() }      // a picked mode is no longer the automatic one
         }
         PanelRow {
             implicitHeight: col.line

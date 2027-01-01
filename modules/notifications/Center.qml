@@ -8,7 +8,7 @@ Variants {
     model: Quickshell.screens
     DrawerWindow {
         id: win
-        name: "control"; open: Notifs.panelOpen; drawerWidth: 460
+        name: "control"; open: Notifs.panelOpen; drawerWidth: 360
         fromRight: true
         escapes: false                                    // ControlPanel does it: a menu closes first
         onCloseRequested: Notifs.panelOpen = false

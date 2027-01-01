@@ -9,7 +9,7 @@ Variants {
     model: Quickshell.screens
     DrawerWindow {
         id: win
-        name: "notifications"; open: Notifs.drawerOpen; drawerWidth: 460
+        name: "notifications"; open: Notifs.drawerOpen; drawerWidth: 360
         escapes: false
         onCloseRequested: Notifs.drawerOpen = false
         Loader { anchors.fill: parent; active: win.showing; focus: true; sourceComponent: drawer }
