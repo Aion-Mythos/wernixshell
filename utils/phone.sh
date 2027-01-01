@@ -3,8 +3,8 @@
 # only ever arrive here as arguments.   phone.sh read yes|no   phone.sh ring|clipboard|pair|accept|refuse|unpair|browse|folder <id>
 #   phone.sh send <id> [<path> <address>]...   phone.sh search
 # Only "read yes" and "search" may start the daemon. The rest is for a phone that is there, so it runs already.
-base=/modules/kdeconnect; name=org.kde.kdeconnect; start=no; what=$1; id=$2
-bus() { busctl --user --json=short --auto-start=$start --timeout=5 -- "$@"; }
+base=/modules/kdeconnect; name=org.kde.kdeconnect; start=no; wait=5; what=$1; id=$2
+bus() { busctl --user --json=short --auto-start=$start --timeout=$wait -- "$@"; }
 device() { sub=$1; shift; bus call $name "$base/devices/$id${sub:+/$sub}" "$name.device${sub:+.$sub}" "$@"; }
 all() { bus call $name "$base/devices/$id${1:+/$1}" org.freedesktop.DBus.Properties GetAll s "$name.device${1:+.$1}" 2>/dev/null; }
 # "<what> <id> <answer>" on one line, unless there is no answer or it is far too long
@@ -12,13 +12,13 @@ say() { read -r answer; [ -n "$answer" ] && [ ${#answer} -le 65536 ] && printf '
 
 case $what in
 read)
-    start=$2
+    start=$2; [ "$start" = no ] || wait=20        # it may have to start first
     case $(bus call org.freedesktop.DBus / org.freedesktop.DBus ListActivatableNames; bus call org.freedesktop.DBus / org.freedesktop.DBus NameHasOwner s $name) in
         *"\"$name\""*|*true*) echo "installed - 1" ;;
         *) exit 0 ;;
     esac
     ids=$(bus call $name $base $name.daemon devices bb false false 2>/dev/null) || exit 0
-    echo "running - 1"
+    wait=5; echo "running - 1"
     bus call $name $base $name.daemon announcedName 2>/dev/null | say name -
     printf '%s' "$ids" | sed 's/.*"data":\[//' | tr '"' '\n' | grep -xE '[A-Za-z0-9_]{1,64}' | head -n 30 | while read -r id; do
         all "" | say device "$id"

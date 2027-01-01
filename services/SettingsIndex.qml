@@ -138,7 +138,7 @@ Singleton {
         { id: "bt.scan",        page: "Bluetooth", title: "Scan for new devices", description: "Look for devices in pairing mode", keywords: "pair discover" },
         { id: "bt.devices",     page: "Bluetooth", title: "Devices", description: "Paired and nearby devices", keywords: "headphones speaker keyboard mouse connect" },
         { id: "phone.devices",  page: "PhonePage", title: "Pair a phone", description: "Phones and computers nearby, through KDE Connect", keywords: "kde connect android iphone link smartphone tablet unpair nearby" },
-        { id: "phone.send",     page: "PhonePage", title: "Send files to the phone", description: "Pick files, or drop them", keywords: "share transfer upload photo kde connect" },
+        { id: "phone.send",     page: "PhonePage", title: "Choose files for the phone", description: "Pick files, or drop them", keywords: "send share transfer upload photo kde connect" },
         { id: "phone.folder",   page: "PhonePage", title: "Files from the phone", description: "The folder where files from the phone arrive", keywords: "received download kde connect" },
         { id: "phone.mark",     page: "PhonePage", title: "Phone in the bar", description: "A mark while your phone is in reach", keywords: "icon indicator taskbar kde connect" },
         { id: "phone.lowBattery", page: "PhonePage", title: "Warn when the phone's battery is low", description: "A message at 15% and at 5%", keywords: "charge percent kde connect" },

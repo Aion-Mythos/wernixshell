@@ -51,19 +51,6 @@ PageBase {
         Repeater { model: page.paired; PhoneRow { required property var modelData; required property int index; device: modelData; settingId: index === 0 ? "phone.devices" : "" } }
     }
 
-    SectionHeader { visible: page.running; text: "Nearby" }
-    StatusPage {
-        visible: page.running && page.near.length === 0
-        icon: "devices"; title: page.paired.length ? "Nothing else nearby" : "No phone found yet"
-        description: "Open the KDE Connect app on the phone, with both on the same network. If it stays away, a firewall may be in between: allow the ports 1714 to 1764, TCP and UDP. Guest networks often keep devices apart as well."
-    }
-    RowGroup {
-        visible: page.running
-        footer: Phone.state.name !== "" ? "The phone sees this computer as " + Phone.state.name + "." : ""
-        Repeater { model: page.near; PhoneRow { required property var modelData; required property int index; device: modelData; settingId: index === 0 && page.paired.length === 0 ? "phone.devices" : "" } }
-        ActionRow { label: "Search again"; subtext: "Devices also show up by themselves."; buttonText: "Search"; onActivated: Phone.search() }
-    }
-
     SectionHeader { visible: page.running && Phone.phones.length > 0; text: "Files" }
     RowGroup {
         visible: page.running && Phone.phones.length > 0
@@ -90,6 +77,19 @@ PageBase {
         onDeviceChanged: if (device !== "") running = true
         command: ["sh", Quickshell.shellPath("utils/phone.sh"), "folder", device]
         stdout: StdioCollector { onStreamFinished: folder.path = Logic.folder(text, Paths.home, text.match(/^downloads=(.*)$/m)?.[1] ?? "", Phone.current?.name ?? "") }
+    }
+
+    SectionHeader { visible: page.running; text: "Nearby" }
+    StatusPage {
+        visible: page.running && page.near.length === 0 && page.paired.length === 0
+        icon: "devices"; title: "No phone found yet"
+        description: "Open the KDE Connect app on the phone, with both on the same network. If it stays away, a firewall may be in between: allow the ports 1714 to 1764, TCP and UDP. Guest networks often keep devices apart as well."
+    }
+    RowGroup {
+        visible: page.running
+        footer: Phone.state.name !== "" ? "The phone sees this computer as " + Phone.state.name + "." : ""
+        Repeater { model: page.near; PhoneRow { required property var modelData; required property int index; device: modelData; settingId: index === 0 && page.paired.length === 0 ? "phone.devices" : "" } }
+        ActionRow { label: "Search again"; subtext: page.near.length || !page.paired.length ? "Devices also show up by themselves." : "Nothing else is nearby. Devices also show up by themselves."; buttonText: "Search"; onActivated: Phone.search() }
     }
 
     SectionHeader { text: "In the shell" }

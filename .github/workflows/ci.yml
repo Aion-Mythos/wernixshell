@@ -40,6 +40,8 @@ jobs:
         run: node tests/badges.test.mjs
       - name: Snap
         run: node tests/snap.test.mjs
+      - name: Phone link tests
+        run: node tests/phone.test.mjs
       - name: Packaging
         run: node tests/packaging.test.mjs
       - name: Depth

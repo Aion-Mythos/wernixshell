@@ -33,7 +33,7 @@ Singleton {
         state = next; asked = true;
         if (next.running) known = Logic.phones(next).length > 0;
         if (Settings.phone.lowBattery) for (const p of phones)
-            if (Logic.warning(warned, p)) Toasts.show("battery_alert", p.name + " is low", p.charge + "% left. Plug it in.", "warning");
+            if (Logic.warning(warned, p)) Toasts.show("battery_alert", p.name + ": battery low", p.charge + "% left. Plug it in.", "warning");
         if (phones.length === 0 && next.running && PopoutState.current === "phone") PopoutState.close();
     }
     property var warned: ({})
@@ -42,7 +42,7 @@ Singleton {
     onWatchingChanged: {
         bus.tries = 0; bus.running = watching;
         if (watching) refresh(true);
-        else { again.stop(); revive.stop(); state = Logic.nothing(); asked = false; failures = {}; trusted.reload(); }
+        else { again.stop(); revive.stop(); state = Logic.nothing(); asked = false; failures = {}; }
     }
     Process {
         id: bus
@@ -85,6 +85,7 @@ Singleton {
             if (!root.watching) root.state = Logic.nothing();       // it was only for this once, and would get old
         }
     }
+    // Read at start and when it changes. Once the daemon has answered, its word counts and not this file.
     readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || Paths.home + "/.config"
     FileView { id: trusted; path: root.config + "/kdeconnect/trusted_devices"; printErrors: false; watchChanges: true; onFileChanged: reload()
                onLoaded: if (!root.state.running) root.known = Logic.trusted(text()) }
@@ -118,7 +119,7 @@ Singleton {
     function send(p, paths) {
         const files = paths.map(f => Logic.pathOf(String(f))).filter(f => f !== "" && Logic.fileUrl(f) !== "").slice(0, 100);
         if (!files.length) { Toasts.show("send", "Nothing to send", "Pick one or more files."); return; }
-        run("send", [p.id, ...files.flatMap(f => [f, Logic.fileUrl(f)])], (ok, said) => {
+        run("send", [p.id].concat(...files.map(f => [f, Logic.fileUrl(f)])), (ok, said) => {
             if (!ok) { tell("Could not send to " + p.name, "send")(ok, said); return; }
             const left = paths.length - Number(said);
             Toasts.show("send", "Sending " + (said === "1" ? "a file" : said + " files") + " to " + p.name, left > 0 ? left + " could not be read." : "");

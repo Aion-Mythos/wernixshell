@@ -9,7 +9,8 @@ ConnectedRect {
     required property var device
     readonly property bool free: Phone.busy === ""
     readonly property string failed: Phone.failures[device.id] ?? ""
-    readonly property string about: device.pairing === "asked" ? "Wants to pair. Accept only if it shows the same key."
+    readonly property string about: device.pairing !== "" && device.key === "" ? "It gives no key to compare, so this cannot be checked."
+        : device.pairing === "asked" ? "Wants to pair. Accept only if it shows the same key."
         : device.pairing === "waiting" ? "Now accept on the device, if it shows the same key."
         : device.paired ? Phone.status(device)
         : failed !== "" ? "Pairing did not work: " + failed : "Not paired"
@@ -33,7 +34,7 @@ ConnectedRect {
         spacing: 6
         enabled: row.free
         SettingsButton { visible: row.device.pairing === "asked"; text: "Refuse"; onClicked: Phone.reply(row.device, false) }
-        SettingsButton { visible: row.device.pairing === "asked"; text: "Accept"; kind: "primary"; onClicked: Phone.reply(row.device, true) }
+        SettingsButton { visible: row.device.pairing === "asked" && row.device.key !== ""; text: "Accept"; kind: "primary"; onClicked: Phone.reply(row.device, true) }
         SettingsButton { visible: row.device.pairing === "waiting"; text: "Cancel"; onClicked: Phone.reply(row.device, false) }
         SettingsButton { visible: row.device.pairing === "" && row.device.paired; text: "Unpair"; kind: "destructive"; hold: true; onClicked: Phone.unpair(row.device) }
         SettingsButton { visible: row.device.pairing === "" && !row.device.paired; text: "Pair"; onClicked: Phone.pair(row.device) }

@@ -28,7 +28,7 @@ Column {
     }
 
     Label { width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; font.family: Theme.fontTitle; font.pixelSize: 22
-            text: col.phone?.name ?? "No phone" }
+            text: col.phone?.name ?? "Phone" }
     Item { width: 1; height: 4 }
     Label { width: parent.width; wrapMode: Text.WordWrap; textFormat: Text.PlainText; color: col.low ? Theme.error : Theme.textDim
             text: col.phone ? Phone.status(col.phone) : Phone.asked && !Phone.state.running ? "KDE Connect stopped, so there is no link to the phone." : "Looking for the phone…" }

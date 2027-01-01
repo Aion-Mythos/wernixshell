@@ -69,6 +69,7 @@ the other clock styles are unaffected. (Package names are Arch's and may differ.
 | Your own Pictures and Videos folders for captures | `xdg-user-dirs` (without it `~/Pictures` and `~/Videos` are used) |
 | The shell's sounds | `pipewire-audio` (`pw-play`) |
 | Ejecting a USB drive from Quick | `udisks2` |
+| Your phone in the bar and in Settings | `kdeconnect`, and the KDE Connect app on the phone; `sshfs` to browse its files. With a firewall, allow the ports 1714 to 1764, TCP and UDP |
 | Wernix login screen | `sddm` (see `packaging/install-boot-themes.sh sddm`) |
 | Wernix boot splash | `plymouth` (see `packaging/install-boot-themes.sh plymouth`) |
 | Changing the shaders of the wallpaper transitions (`assets/shaders/compile.sh`) | `qt6-shadertools` |

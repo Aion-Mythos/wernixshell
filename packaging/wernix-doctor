@@ -68,6 +68,9 @@ bin hyprpicker && ok "hyprpicker (pick a colour)" || warn "hyprpicker: only need
 bin notify-send && ok "notify-send (planner reminders, buttons after a capture)" || warn "libnotify: needed for planner reminders and the Open and Show in folder buttons after a capture"
 bin xdg-user-dir && ok "xdg-user-dir (your Pictures and Videos folders)" || warn "xdg-user-dirs: only needed when your Pictures or Videos folder has another name"
 bin pw-play && ok "pw-play (sounds)" || warn "pipewire-audio: only needed for the sounds of the shell"
+if [ -e /usr/share/dbus-1/services/org.kde.kdeconnect.service ]; then
+  ok "kdeconnect (your phone)"; bin sshfs && ok "sshfs (the phone's files)" || warn "sshfs: only needed to browse the files of the phone"
+else warn "kdeconnect: only needed for your phone in the bar and in Settings"; fi
 bin udisksctl && ok "udisksctl (eject a drive from Quick)" || warn "udisks2: only needed to eject a USB drive from Quick"
 bin sddm && ok "SDDM (login screen: packaging/install-boot-themes.sh sddm)" || warn "sddm: only for the Wernix login screen"
 bin plymouth-set-default-theme && ok "Plymouth (boot splash: packaging/install-boot-themes.sh plymouth)" || warn "plymouth: only for the Wernix boot splash"
