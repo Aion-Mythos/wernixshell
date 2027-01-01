@@ -128,6 +128,7 @@ qs -c wernixshell ipc call capture screenshot area    # or: window, screen
 qs -c wernixshell ipc call capture record screen      # or: area; end it with: capture stop
 qs -c wernixshell ipc call capture pick               # a colour
 qs -c wernixshell ipc call capture text               # the text in an area of the screen
+qs -c wernixshell ipc call notifs togglePanel       # quick settings; notifs toggleList: the notifications
 qs -c wernixshell ipc call overview toggle
 qs -c wernixshell ipc call switcher next               # also: previous, accept, cancel
 qs -c wernixshell ipc call snap toggle

@@ -23,10 +23,13 @@ Variants {
         MouseArea {
             anchors.fill: parent
             hoverEnabled: true
-            onEntered: rest.restart()
+            onEntered: if (!gone.running) rest.restart()
             onExited: rest.stop()
             onClicked: corner.show()
         }
+        // The panel lay over the corner. A pointer that is still here when it goes must leave first, or Escape would open it again.
+        Connections { target: Notifs; function onPanelOpenChanged() { rest.stop(); if (!Notifs.panelOpen) gone.restart(); } }
+        Timer { id: gone; interval: 300 + Theme.dur(400) }
         Timer { id: rest; interval: 120; onTriggered: corner.show() }        // passing by is not enough
     }
 }

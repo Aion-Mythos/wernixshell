@@ -32,6 +32,9 @@ import qs.config
 import qs.services
 
 ShellRoot {
+    id: root
+    property bool taskbar: false           // Beginner Friendly is loaded. Only after the panels are closed: one opened while it loads could not be closed
+
     // Bundled fonts: services/BundledFonts.qml (started below) loads the ones your settings use at startup, and
     // each other one the first time a setting calls for it.
 
@@ -65,7 +68,10 @@ ShellRoot {
     // Super + Shift + T (or whatever you bind): the Settings window. hl.bind("SUPER + SHIFT + T", hl.dsp.global("wernixshell:settings"))
     GlobalShortcut { appid: "wernixshell"; name: "settings"; description: "Open the Settings window"; onPressed: SettingsState.toggle() }
 
-    Component.onCompleted: [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready, PowerSaver.active, Backup.busy, Vpn.any, Phone.ready]
+    Component.onCompleted: {
+        taskbar = Theme.beginner;
+        [BundledFonts.families, Notifs.dnd, Themes.all, SystemTheme.targets, Weather.ready, Displays.monitors, NightLight.on, Capture.busy, Timers.ready, Planner.ready, Calendars.folder, Usage.ready, Sounds.ready, PowerSaver.active, Backup.busy, Vpn.any, Phone.ready];
+    }
 
     // Only in Ricer's Dream. Variants creates one Bar per connected monitor and keeps them in sync on hotplug.
     LazyLoader {
@@ -89,7 +95,7 @@ ShellRoot {
         }
     }
     // Only in Beginner Friendly. Loaded by path, so a mistake in there cannot stop the other layout from starting.
-    LazyLoader { active: Theme.beginner; source: "modules/beginner/Beginner.qml" }
+    LazyLoader { active: root.taskbar; source: "modules/beginner/Beginner.qml" }
     LauncherKeys {}
 
     // Changing the layout closes what is open. The Settings window stays.
@@ -101,6 +107,7 @@ ShellRoot {
             PopoutState.close();
             BeginnerState.closeAll();
             Wallpapers.pickerOpen = false;
+            root.taskbar = Theme.beginner;
         }
     }
 }

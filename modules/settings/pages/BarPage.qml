@@ -54,7 +54,7 @@ PageBase {
         ToggleRow {
             settingPath: "bar.corners"
             settingId: "bar.corners"
-            text: "Right corners"; subtext: "For quick settings: push the pointer into the top right corner, or press the button that appears in the bottom right one."
+            text: "Right corners"; subtext: "For quick settings: push the pointer into the top right corner, or press the button that appears in the bottom right one. When this is off, quick settings opens only with a keyboard shortcut."
             checked: Settings.bar.corners
             onToggled: v => Settings.set("bar", "corners", v)
         }
